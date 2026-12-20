@@ -105,6 +105,7 @@ export default function ChooserView({onUseDifferent, redirectUrl}: {onUseDiffere
                             onPress={onUseDifferent}
                             className='h-10 items-center justify-center px-6'
                             testID='Sign in'
+                            suggested
                         >
                             <GtkLabel className=''>Sign in</GtkLabel>
                         </GtkButton>

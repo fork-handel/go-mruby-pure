@@ -82,12 +82,23 @@
     --color-yellow-4: #f5c211;
     --color-yellow-5: #e5a50a;
 
-    /* Registered so every documented variable has a matching Tailwind color. */
-    --color-accent-bg-color: #3584e4;
+    /* Registered so every documented variable has a matching Tailwind color.
+       The accent is our brand orange rather than Adwaita's default blue. */
+    --color-accent-bg-color: #c84117;
     --color-destructive-fg-color: #ffffff;
     --color-error-fg-color: #ffffff;
     --color-scrollbar-outline-color: #ffffff;
     --color-success-fg-color: #ffffff;
+
+    /* Older token names still used by components, mapped onto Adwaita:
+       primary -> accent, background -> window, role-on-surface -> view fg,
+       role-secondary -> button fill (fg 10%), role-surface-container-high ->
+       trough (fg 15%). */
+    --color-primary: #c84117;
+    --color-background: #fafafb;
+    --color-role-on-surface: rgb(0 0 6 / 80%);
+    --color-role-secondary: rgb(0 0 6 / 10%);
+    --color-role-surface-container-high: rgb(0 0 6 / 15%);
 
     /* Adwaita UI colors (light; dark overrides below) */
     --color-accent-blue: #3584e4;
@@ -151,7 +162,7 @@
 @layer theme {
     :root {
         @variant light {
-            --accent-bg-color: var(--accent-blue);
+            --accent-bg-color: #c84117;
             --accent-blue: #3584e4;
             --accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));
             --accent-fg-color: #ffffff;
@@ -368,9 +379,14 @@
             --color-error-fg-color: var(--error-fg-color);
             --color-scrollbar-outline-color: var(--scrollbar-outline-color);
             --color-success-fg-color: var(--success-fg-color);
+            --color-primary: var(--accent-bg-color);
+            --color-background: var(--window-bg-color);
+            --color-role-on-surface: var(--view-fg-color);
+            --color-role-secondary: rgb(0 0 6 / 10%);
+            --color-role-surface-container-high: rgb(0 0 6 / 15%);
         }
         @variant dark {
-            --accent-bg-color: var(--accent-blue);
+            --accent-bg-color: #c84117;
             --accent-blue: #3584e4;
             --accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));
             --accent-fg-color: #ffffff;
@@ -587,6 +603,11 @@
             --color-error-fg-color: var(--error-fg-color);
             --color-scrollbar-outline-color: var(--scrollbar-outline-color);
             --color-success-fg-color: var(--success-fg-color);
+            --color-primary: var(--accent-bg-color);
+            --color-background: var(--window-bg-color);
+            --color-role-on-surface: var(--view-fg-color);
+            --color-role-secondary: rgb(255 255 255 / 10%);
+            --color-role-surface-container-high: rgb(255 255 255 / 15%);
         }
     }
 }

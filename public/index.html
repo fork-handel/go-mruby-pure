@@ -30,6 +30,26 @@
       @media (prefers-color-scheme: dark) {
         html, body, #root { background-color: #1e1e20; }
       }
+
+      /* Boot spinner: sits in #root until React's first render replaces it.
+         Sized and timed like react-native-web's large ActivityIndicator, which
+         SplashView (src/components/SplashView.tsx) shows next. */
+      #boot-splash {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #boot-splash::after {
+        content: "";
+        width: 30px;
+        height: 30px;
+        border: 3px solid rgb(200 65 23 / 20%);
+        border-top-color: #c84117;
+        border-radius: 50%;
+        animation: boot-spin 0.75s linear infinite;
+      }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
     </style>
 
     <!--
@@ -63,6 +83,6 @@
 
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root"><div id="boot-splash" role="progressbar" aria-label="Loading"></div></div>
   </body>
 </html>

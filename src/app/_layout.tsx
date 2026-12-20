@@ -14,6 +14,7 @@ import {KeyboardProvider} from 'react-native-keyboard-controller';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 import ExtensionProvider from '@/extension-system/ExtensionProvider';
+import SplashView from '@/components/SplashView';
 import {BRAND_GROUND, BRAND_ON_GROUND, BRAND_RUST} from '@/constants';
 import {startFileProviderSync} from '@/managers/file_provider';
 import {NavigationStore} from '@/store/navigation_store';
@@ -137,7 +138,7 @@ export default function RootLayout() {
     );
 
     if (!appReady) {
-        return null;
+        return <SplashView />;
     }
 
     return (
