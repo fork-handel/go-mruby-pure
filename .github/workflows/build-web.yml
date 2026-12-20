@@ -1,0 +1,61 @@
+name: build-web
+
+# Builds the Expo web bundle once per push to main or random, so deploying kubevirt-01
+# (~/infra/clan/machines/kubevirt-01, served by nginx as the cloud UI) does not
+# have to build it. Built with the same derivation the deploy uses
+# (.#plaat-fm-web, nix/package/plaat-fm-web), so the output is identical.
+#
+# Published as the asset plaat-fm-web.tar.gz on the rolling `web-latest`
+# release, and as a per-commit release `web-<sha>` to pin a deploy to.
+
+on:
+  push:
+    branches:
+      - main
+      - random
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-web
+  cancel-in-progress: true
+
+jobs:
+  build-web:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: ci/checkout-repo
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: ci/install-nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+
+      - name: ci/build-web-bundle
+        run: nix build .#plaat-fm-web --print-build-logs
+
+      - name: ci/package-web-bundle
+        run: tar -czf plaat-fm-web.tar.gz -C result .
+
+      - name: ci/publish-web-bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          short="${SHA::12}"
+
+          # Per-commit release, to pin a deploy to a known bundle.
+          gh release create "web-$short" plaat-fm-web.tar.gz \
+            --target "$SHA" \
+            --title "Web bundle $short" \
+            --notes "Expo web export (.#plaat-fm-web) of $SHA." \
+            --prerelease
+
+          # Rolling release that always holds the latest main bundle.
+          gh release delete web-latest --yes --cleanup-tag || true
+          gh release create web-latest plaat-fm-web.tar.gz \
+            --target "$SHA" \
+            --title "Web bundle (latest)" \
+            --notes "Expo web export (.#plaat-fm-web) of $SHA." \
+            --prerelease
