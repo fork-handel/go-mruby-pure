@@ -59,7 +59,11 @@ stdenv.mkDerivation (finalAttrs: {
     CI = "1";
     EXPO_NO_TELEMETRY = "1";
     npm_config_manage_package_manager_versions = "false";
-  } // lib.optionalAttrs gtk { PLAAT_FM_GTK = "1"; };
+  } // lib.optionalAttrs gtk { PLAAT_FM_GTK = "1"; }
+  # Served by the server it signs in to, so "Sign in" skips the server screen
+  # (src/utils/origin_server.web.ts). Not the GTK bundle: the shell serves it
+  # from its own plaat.fm:// origin.
+  // lib.optionalAttrs (!gtk) { EXPO_PUBLIC_SERVER_IS_ORIGIN = "1"; };
 
   configurePhase = ''
     runHook preConfigure
