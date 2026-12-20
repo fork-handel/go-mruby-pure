@@ -17,7 +17,7 @@ function getExtensionPoints(options?): ExtensionPoint<
   | "copilotTool">[];
 ```
 
-Defined in: [extension-system/extension-points.ts:175](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L175)
+Defined in: [extension-system/extension-points.ts:175](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L175)
 
 web's `getExtensionPoints`: the live list, which account/apps.tsx needs to enumerate preferences.
 

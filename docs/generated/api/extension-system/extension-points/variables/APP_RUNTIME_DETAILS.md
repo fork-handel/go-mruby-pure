@@ -6,6 +6,6 @@
 const APP_RUNTIME_DETAILS: "app.runtime.details" = "app.runtime.details";
 ```
 
-Defined in: [extension-system/extension-points.ts:70](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L70)
+Defined in: [extension-system/extension-points.ts:70](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L70)
 
 The window's details pane. Nothing registered = no pane at all.

@@ -6,7 +6,7 @@
 function canCreatePermissions(permissions?): boolean;
 ```
 
-Defined in: [actions/types.ts:80](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L80)
+Defined in: [actions/types.ts:80](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L80)
 
 web-client's `canCreate()` on the open folder, read through the context:
 the create-new entries are offered only where the folder is createable.

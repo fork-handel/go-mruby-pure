@@ -6,7 +6,7 @@
 type ActionContext = object;
 ```
 
-Defined in: [actions/types.ts:6](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L6)
+Defined in: [actions/types.ts:6](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L6)
 
 Everything an action needs, passed in rather than pulled from hooks.
 
@@ -18,7 +18,7 @@ Everything an action needs, passed in rather than pulled from hooks.
 serverUrl: string;
 ```
 
-Defined in: [actions/types.ts:8](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L8)
+Defined in: [actions/types.ts:8](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L8)
 
 The server the action targets, so server-scoped stores are read by key.
 
@@ -30,7 +30,7 @@ The server the action targets, so server-scoped stores are read by key.
 driveId: string;
 ```
 
-Defined in: [actions/types.ts:9](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L9)
+Defined in: [actions/types.ts:9](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L9)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [actions/types.ts:9](https://github.com/plaat-fm/app/blob/main/src/a
 path: string;
 ```
 
-Defined in: [actions/types.ts:11](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L11)
+Defined in: [actions/types.ts:11](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L11)
 
 The folder currently open.
 
@@ -52,7 +52,7 @@ The folder currently open.
 optional folderPermissions?: string;
 ```
 
-Defined in: [actions/types.ts:17](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L17)
+Defined in: [actions/types.ts:17](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L17)
 
 DAV permission letters of the folder currently open, when the view
 resolved one. The create/upload menu gates on these: upstream's
@@ -66,7 +66,7 @@ resolved one. The create/upload menu gates on these: upstream's
 resources: Resource[];
 ```
 
-Defined in: [actions/types.ts:18](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L18)
+Defined in: [actions/types.ts:18](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L18)
 
 ***
 
@@ -76,7 +76,7 @@ Defined in: [actions/types.ts:18](https://github.com/plaat-fm/app/blob/main/src/
 optional drive?: Drive;
 ```
 
-Defined in: [actions/types.ts:20](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L20)
+Defined in: [actions/types.ts:20](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L20)
 
 Optional: the drive/space this action targets (used by space admin actions).
 
@@ -88,7 +88,7 @@ Optional: the drive/space this action targets (used by space admin actions).
 navigate: (href) => void;
 ```
 
-Defined in: [actions/types.ts:21](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L21)
+Defined in: [actions/types.ts:21](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L21)
 
 #### Parameters
 
@@ -108,7 +108,7 @@ Defined in: [actions/types.ts:21](https://github.com/plaat-fm/app/blob/main/src/
 prompt: (title, initial?) => Promise<string | null>;
 ```
 
-Defined in: [actions/types.ts:23](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L23)
+Defined in: [actions/types.ts:23](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L23)
 
 Supplied by the UI so actions stay free of components. Resolves null on cancel.
 
@@ -134,7 +134,7 @@ Supplied by the UI so actions stay free of components. Resolves null on cancel.
 confirm: (title) => Promise<boolean>;
 ```
 
-Defined in: [actions/types.ts:24](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L24)
+Defined in: [actions/types.ts:24](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L24)
 
 #### Parameters
 

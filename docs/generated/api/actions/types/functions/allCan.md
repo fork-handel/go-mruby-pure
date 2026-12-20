@@ -6,7 +6,7 @@
 function allCan(resources, permission): boolean;
 ```
 
-Defined in: [actions/types.ts:85](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L85)
+Defined in: [actions/types.ts:85](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L85)
 
 ## Parameters
 

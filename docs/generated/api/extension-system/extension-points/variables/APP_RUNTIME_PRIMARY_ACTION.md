@@ -6,4 +6,4 @@
 const APP_RUNTIME_PRIMARY_ACTION: "app.runtime.primary-action" = "app.runtime.primary-action";
 ```
 
-Defined in: [extension-system/extension-points.ts:65](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L65)
+Defined in: [extension-system/extension-points.ts:65](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L65)

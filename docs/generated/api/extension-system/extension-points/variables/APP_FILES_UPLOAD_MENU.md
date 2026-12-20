@@ -6,4 +6,4 @@
 const APP_FILES_UPLOAD_MENU: "app.files.upload-menu" = "app.files.upload-menu";
 ```
 
-Defined in: [extension-system/extension-points.ts:82](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L82)
+Defined in: [extension-system/extension-points.ts:82](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L82)

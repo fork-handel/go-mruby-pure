@@ -6,4 +6,4 @@
 const APP_FILES_SIDEBAR_SHARES_PANEL_SHARED_WITH_BOTTOM: "app.files.sidebar.shares-panel.shared-with.bottom" = "app.files.sidebar.shares-panel.shared-with.bottom";
 ```
 
-Defined in: [extension-system/extension-points.ts:102](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L102)
+Defined in: [extension-system/extension-points.ts:102](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L102)

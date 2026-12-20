@@ -6,7 +6,7 @@
 const Permission: object;
 ```
 
-Defined in: [actions/types.ts:56](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L56)
+Defined in: [actions/types.ts:56](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L56)
 
 OpenCloud permission letters, see DavPermission in web-client.
 

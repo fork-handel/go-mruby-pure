@@ -6,4 +6,4 @@
 const GLOBAL_FILES_RESOURCE_INDICATOR: "global.files.resource-indicator" = "global.files.resource-indicator";
 ```
 
-Defined in: [extension-system/extension-points.ts:104](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L104)
+Defined in: [extension-system/extension-points.ts:104](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L104)

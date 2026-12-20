@@ -6,4 +6,4 @@
 const APP_FILES_FOLDER_VIEWS_TRASH_OVERVIEW: "app.files.folder-views.trash-overview" = "app.files.folder-views.trash-overview";
 ```
 
-Defined in: [extension-system/extension-points.ts:95](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L95)
+Defined in: [extension-system/extension-points.ts:95](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L95)

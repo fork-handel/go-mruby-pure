@@ -234,3 +234,19 @@ services:
       - traefik.http.routers.collabora-hosting.tls=true
       - traefik.http.services.collabora.loadbalancer.server.port=9980
 
+  app-controller:
+    build:
+      context: .
+      dockerfile: app-controller/Dockerfile
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      OC_LOG_LEVEL: debug
+      OC_JWT_SECRET: dev-app-controller-jwt-secret
+    healthcheck:
+      test: ["CMD", "/usr/bin/app-controller", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+

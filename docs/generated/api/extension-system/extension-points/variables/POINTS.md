@@ -196,4 +196,4 @@ const POINTS: readonly [{
 }];
 ```
 
-Defined in: [extension-system/extension-points.ts:114](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L114)
+Defined in: [extension-system/extension-points.ts:114](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L114)

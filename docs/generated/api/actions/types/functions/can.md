@@ -6,7 +6,7 @@
 function can(resource, permission): boolean;
 ```
 
-Defined in: [actions/types.ts:71](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L71)
+Defined in: [actions/types.ts:71](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L71)
 
 ## Parameters
 

@@ -6,7 +6,7 @@
 function useExtensionPoint<I>(id): { [K in "appMenuItem" | "customComponent" | "sidebarNav" | "action" | "folderView" | "sidebarPanel" | "search" | "accountExtension" | "resourceIndicator" | "vault" | "copilotTool"]: Payloads[K][] };
 ```
 
-Defined in: [extension-system/extension-points.ts:239](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L239)
+Defined in: [extension-system/extension-points.ts:239](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L239)
 
 What is registered at a point, keyed by the point's own extension type:
 `const { action } = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS)`.

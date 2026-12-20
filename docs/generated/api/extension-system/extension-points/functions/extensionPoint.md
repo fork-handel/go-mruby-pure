@@ -6,7 +6,7 @@
 function extensionPoint<I>(id, serverUrl?): { [K in "appMenuItem" | "customComponent" | "sidebarNav" | "action" | "folderView" | "sidebarPanel" | "search" | "accountExtension" | "resourceIndicator" | "vault" | "copilotTool"]: Payloads[K][] };
 ```
 
-Defined in: [extension-system/extension-points.ts:267](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L267)
+Defined in: [extension-system/extension-points.ts:267](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L267)
 
 The same, for code that is not a component.
 

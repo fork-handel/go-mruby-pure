@@ -6,7 +6,7 @@
 type FileAction = object;
 ```
 
-Defined in: [actions/types.ts:36](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L36)
+Defined in: [actions/types.ts:36](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L36)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [actions/types.ts:36](https://github.com/plaat-fm/app/blob/main/src/
 id: string;
 ```
 
-Defined in: [actions/types.ts:37](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L37)
+Defined in: [actions/types.ts:37](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L37)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [actions/types.ts:37](https://github.com/plaat-fm/app/blob/main/src/
 label: string;
 ```
 
-Defined in: [actions/types.ts:38](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L38)
+Defined in: [actions/types.ts:38](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L38)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [actions/types.ts:38](https://github.com/plaat-fm/app/blob/main/src/
 optional icon?: IconName;
 ```
 
-Defined in: [actions/types.ts:39](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L39)
+Defined in: [actions/types.ts:39](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L39)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [actions/types.ts:39](https://github.com/plaat-fm/app/blob/main/src/
 optional priority?: number;
 ```
 
-Defined in: [actions/types.ts:41](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L41)
+Defined in: [actions/types.ts:41](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L41)
 
 Lower sorts first.
 
@@ -58,7 +58,7 @@ Lower sorts first.
 optional category?: ActionCategory;
 ```
 
-Defined in: [actions/types.ts:42](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L42)
+Defined in: [actions/types.ts:42](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L42)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [actions/types.ts:42](https://github.com/plaat-fm/app/blob/main/src/
 optional destructive?: boolean;
 ```
 
-Defined in: [actions/types.ts:44](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L44)
+Defined in: [actions/types.ts:44](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L44)
 
 Renders in the destructive style wherever the action is shown.
 
@@ -80,7 +80,7 @@ Renders in the destructive style wherever the action is shown.
 optional shortcut?: string;
 ```
 
-Defined in: [actions/types.ts:46](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L46)
+Defined in: [actions/types.ts:46](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L46)
 
 ActionMenuItem.vue's `action.shortcut`, shown at the row's end.
 
@@ -92,7 +92,7 @@ ActionMenuItem.vue's `action.shortcut`, shown at the row's end.
 optional img?: string;
 ```
 
-Defined in: [actions/types.ts:48](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L48)
+Defined in: [actions/types.ts:48](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L48)
 
 A URL rather than a named icon — ActionMenuItem.vue's `action.img`.
 
@@ -104,7 +104,7 @@ A URL rather than a named icon — ActionMenuItem.vue's `action.img`.
 optional disabledTooltip?: (ctx) => string;
 ```
 
-Defined in: [actions/types.ts:50](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L50)
+Defined in: [actions/types.ts:50](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L50)
 
 Shown instead of the label's tooltip when the action is unavailable.
 
@@ -126,7 +126,7 @@ Shown instead of the label's tooltip when the action is unavailable.
 isEnabled: (ctx) => boolean;
 ```
 
-Defined in: [actions/types.ts:51](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L51)
+Defined in: [actions/types.ts:51](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L51)
 
 #### Parameters
 
@@ -146,7 +146,7 @@ Defined in: [actions/types.ts:51](https://github.com/plaat-fm/app/blob/main/src/
 run: (ctx) => Promise<void> | void;
 ```
 
-Defined in: [actions/types.ts:52](https://github.com/plaat-fm/app/blob/main/src/actions/types.ts#L52)
+Defined in: [actions/types.ts:52](https://github.com/fork-handel/go-mruby-pure/blob/main/src/actions/types.ts#L52)
 
 #### Parameters
 

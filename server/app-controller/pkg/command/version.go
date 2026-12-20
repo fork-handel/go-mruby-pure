@@ -43,6 +43,6 @@ func Version(cfg *config.Config) *cobra.Command {
 			}
 			table.Render()
 			return nil
-		}
+		},
 	}
 }

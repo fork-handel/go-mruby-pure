@@ -6,4 +6,4 @@
 const GLOBAL_FILES_DEFAULT_ACTION_FALLBACK: "global.files.default-action-fallback" = "global.files.default-action-fallback";
 ```
 
-Defined in: [extension-system/extension-points.ts:87](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L87)
+Defined in: [extension-system/extension-points.ts:87](https://github.com/fork-handel/go-mruby-pure/blob/main/src/extension-system/extension-points.ts#L87)
