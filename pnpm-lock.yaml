@@ -11,6 +11,7 @@ patchedDependencies:
   browser-fs-access@0.29.1: f34da8a087625eeb5734a61ef8783a2eca6f15e4ba10fab1d96e19234d30b79b
   expo-modules-jsi@58.0.24: 5c7dae010e760291508db6c37515d6d53689ee71b29ce952d54e4b5aa44fb1d2
   expo-router@58.0.34: 4a22b612199196c86a002c64c7c4a77eefbe6c279af10046051c5ddd024649a6
+  expo-splash-screen@58.0.15: 9c841ec95cec93c9c3092cc1525ec66982024b59a979bb9eba15d239f3e2d59a
   expo@58.1.1: 3820d6b72c700ca0b3f18e8bb857a4fbfb37b2afa4ec414fb256e7b1565d2d21
   react-native-tus-client: 7308b099e35c2d605eef89f15209d7274f0f32855d2349ead24d19b7f9bb537e
 
@@ -236,7 +237,7 @@ importers:
         version: 58.0.24(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)(supports-color@11.0.0)(typescript@6.0.3)
       expo-splash-screen:
         specifier: ^58.0.15
-        version: 58.0.15(expo@58.1.1)(supports-color@11.0.0)(typescript@6.0.3)
+        version: 58.0.15(patch_hash=9c841ec95cec93c9c3092cc1525ec66982024b59a979bb9eba15d239f3e2d59a)(expo@58.1.1)(supports-color@11.0.0)(typescript@6.0.3)
       expo-sqlite:
         specifier: ~58.0.19
         version: 58.0.19(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
@@ -15454,7 +15455,7 @@ snapshots:
       - supports-color
       - typescript
 
-  expo-splash-screen@58.0.15(expo@58.1.1)(supports-color@11.0.0)(typescript@6.0.3):
+  expo-splash-screen@58.0.15(patch_hash=9c841ec95cec93c9c3092cc1525ec66982024b59a979bb9eba15d239f3e2d59a)(expo@58.1.1)(supports-color@11.0.0)(typescript@6.0.3):
     dependencies:
       '@expo/config-plugins': 58.0.14(supports-color@11.0.0)(typescript@6.0.3)
       '@expo/image-utils': 0.12.7(supports-color@11.0.0)(typescript@6.0.3)

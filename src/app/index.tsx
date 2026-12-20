@@ -17,9 +17,10 @@ export default function RootIndex() {
     }, []);
 
     if (!launchResult) {
-        return null;
+        return null; // Still determining initial route
     }
 
+    // Redirect to the determined route with params
     const href: Href = {pathname: launchResult.route, params: propsToParams(launchResult.params)};
     return <Redirect href={href} />;
 }

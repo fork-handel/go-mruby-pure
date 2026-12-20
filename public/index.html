@@ -16,7 +16,7 @@
          https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       html, body { height: 100%; }
-      body { overflow: hidden; }
+      body { overflow: hidden; margin: 0; }
       #root { display: flex; height: 100%; flex: 1; }
     </style>
 
@@ -32,8 +32,7 @@
       }
 
       /* Boot spinner: sits in #root until React's first render replaces it.
-         Sized and timed like react-native-web's large ActivityIndicator, which
-         SplashView (src/components/SplashView.tsx) shows next. */
+         Sized and timed like react-native-web's large ActivityIndicator. */
       #boot-splash {
         flex: 1;
         display: flex;
@@ -42,8 +41,12 @@
       }
       #boot-splash::after {
         content: "";
-        width: 30px;
-        height: 30px;
+        /* Explicit, because Tailwind's preflight (src/global.css) sets
+           border-box on ::after once the bundle loads, which shrank the
+           spinner from 36px to 30px. */
+        box-sizing: border-box;
+        width: 36px;
+        height: 36px;
         border: 3px solid rgb(200 65 23 / 20%);
         border-top-color: #c84117;
         border-radius: 50%;

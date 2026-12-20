@@ -14,6 +14,7 @@ patchedDependencies:
   browser-fs-access@0.29.1: patches/browser-fs-access@0.29.1.patch
   expo-modules-jsi@58.0.24: patches/expo-modules-jsi@58.0.24.patch
   expo-router@58.0.34: patches/expo-router@58.0.34.patch
+  expo-splash-screen@58.0.15: patches/expo-splash-screen@58.0.15.patch
   expo@58.1.1: patches/expo@58.1.1.patch
   react-native-tus-client: patches/react-native-tus-client.patch
 minimumReleaseAgeExclude:
