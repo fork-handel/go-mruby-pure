@@ -176,11 +176,7 @@ func (s *svc) handleLaunch(w http.ResponseWriter, r *http.Request) {
 		openReq.Opaque = utils.AppendPlainToOpaque(openReq.Opaque, "mobile", "1")
 	}
 
-	var (
-		appURL     string
-		method     string
-		formParams map[string]string
-	)
+	var appURLPayload interface{}
 	if fileID != "" {
 		resourceID, err := storagespace.ParseID(fileID)
 		if err != nil {
@@ -239,9 +235,7 @@ func (s *svc) handleLaunch(w http.ResponseWriter, r *http.Request) {
 			writeError(w, r, appErrorServerError, openRes.Status.Message, status.NewErrorFromCode(openRes.Status.Code, "error calling OpenInApp"))
 			return
 		}
-		appURL = openRes.AppUrl.GetAppUrl()
-		method = openRes.AppUrl.GetMethod()
-		formParams = openRes.AppUrl.GetFormParameters()
+		appURLPayload = openRes.AppUrl
 	} else {
 		// app launch (no file): resolve provider by app name and call it directly.
 		list, err := client.ListSupportedMimeTypes(ctx, &appregistry.ListSupportedMimeTypesRequest{})
@@ -293,20 +287,10 @@ func (s *svc) handleLaunch(w http.ResponseWriter, r *http.Request) {
 			writeError(w, r, appErrorServerError, openRes.Status.Message, status.NewErrorFromCode(openRes.Status.Code, "error calling OpenInApp"))
 			return
 		}
-		appURL = openRes.AppUrl.GetAppUrl()
-		method = openRes.AppUrl.GetMethod()
-		formParams = openRes.AppUrl.GetFormParameters()
+		appURLPayload = openRes.AppUrl
 	}
 
-	if method == "" {
-		method = http.MethodPost
-	}
-
-	js, err := json.Marshal(map[string]interface{}{
-		"app_url":         appURL,
-		"method":          method,
-		"form_parameters": formParams,
-	})
+	js, err := json.Marshal(appURLPayload)
 	if err != nil {
 		writeError(w, r, appErrorServerError, "Internal error with JSON payload", errors.Wrap(err, "error marshalling JSON response"))
 		return
