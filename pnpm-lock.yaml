@@ -7,7 +7,7 @@ settings:
 patchedDependencies:
   '@mattermost/react-native-emm@2.0.1': c186b275dd5c8d6faa47d9b73cb6879fd3b7203f9d4ac63b428d1ab07268cc68
   '@nozbe/lokijs@1.5.12-wmelon8': 303c3874fb3f9007dde804518b2fdf859f5d6a4d5a1d592d8c95778a07311a49
-  '@nozbe/watermelondb@0.28.1-0': e26dd06a638ed9e7288bbd2672fd2511e7ace3d1e84517eb21db372864882e4d
+  '@nozbe/watermelondb@0.28.1-0': 543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e
   browser-fs-access@0.29.1: f34da8a087625eeb5734a61ef8783a2eca6f15e4ba10fab1d96e19234d30b79b
   expo-modules-jsi@58.0.24: 5c7dae010e760291508db6c37515d6d53689ee71b29ce952d54e4b5aa44fb1d2
   expo-router@58.0.34: 4a22b612199196c86a002c64c7c4a77eefbe6c279af10046051c5ddd024649a6
@@ -47,7 +47,7 @@ importers:
         version: 3.46.0
       '@nozbe/watermelondb':
         specifier: 0.28.1-0
-        version: 0.28.1-0(patch_hash=e26dd06a638ed9e7288bbd2672fd2511e7ace3d1e84517eb21db372864882e4d)
+        version: 0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)
       '@plaat-fm/lucide-icons':
         specifier: github:plaat-fm/lucide-icons#gh-pages
         version: https://codeload.github.com/plaat-fm/lucide-icons/tar.gz/1957e85c6fcff28b9c49828f924686c51197aa12
@@ -237,6 +237,9 @@ importers:
       expo-splash-screen:
         specifier: ^58.0.15
         version: 58.0.15(expo@58.1.1)(supports-color@11.0.0)(typescript@6.0.3)
+      expo-sqlite:
+        specifier: ~58.0.19
+        version: 58.0.19(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
       expo-status-bar:
         specifier: ^58.0.5
         version: 58.0.5(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
@@ -4336,6 +4339,9 @@ packages:
   assertion-error-formatter@3.0.0:
     resolution: {integrity: sha512-6YyAVLrEze0kQ7CmJfUgrLHb+Y7XghmL2Ie7ijVa2Y9ynP3LV+VDiwFk62Dn0qtqbmY0BT0ss6p1xxpiF2PYbQ==}
 
+  await-lock@2.2.2:
+    resolution: {integrity: sha512-aDczADvlvTGajTDjcjpJMqRkOF6Qdz3YbPZm/PyW6tKPkx2hlYBzxMhEywM/tU72HrVZjgl5VCdRuMlA7pZ8Gw==}
+
   babel-jest@29.7.0:
     resolution: {integrity: sha512-BrvGY3xZSwEcCzKvKsCi2GgHqDqsYkOP4/by5xCgIwGXQxIEh+8ew3gmrE1y7XRR6LHZIj6yLYnUi/mm2KXKBg==}
     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
@@ -5585,6 +5591,13 @@ packages:
     resolution: {integrity: sha512-yPgRWGhmhdbvF7kVPOymQXtiB6l3yuDYaGM24wQY39QYPDXk004CZul2f0DWZxJwgKcmPKC65LbBrcosqnmmxQ==}
     peerDependencies:
       expo: '*'
+
+  expo-sqlite@58.0.19:
+    resolution: {integrity: sha512-h9BHTXQFdl/u41W6J8ftFQcxCn2D8AWSdi3hBDOeoMc+da+emEVWwQZJ98z8Q4LPyYt/icgYcHUAmr3FfIghyg==}
+    peerDependencies:
+      expo: '*'
+      react: '*'
+      react-native: '*'
 
   expo-status-bar@58.0.5:
     resolution: {integrity: sha512-Lq1h7QpNY2FY7+Dyrn15atrFZs1Yd4IfMfhwyyWb3TqWc+vwtYZH54W9VhhjqXtgitXe+RVAX7YZoCekjbLmug==}
@@ -12009,7 +12022,7 @@ snapshots:
 
   '@nozbe/sqlite@3.46.0': {}
 
-  '@nozbe/watermelondb@0.28.1-0(patch_hash=e26dd06a638ed9e7288bbd2672fd2511e7ace3d1e84517eb21db372864882e4d)':
+  '@nozbe/watermelondb@0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)':
     dependencies:
       '@babel/runtime': 7.26.0
       '@nozbe/simdjson': 3.9.4
@@ -13981,6 +13994,8 @@ snapshots:
       pad-right: 0.2.2
       repeat-string: 1.6.1
 
+  await-lock@2.2.2: {}
+
   babel-jest@29.7.0(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0):
     dependencies:
       '@babel/core': 7.29.7(supports-color@11.0.0)
@@ -15448,6 +15463,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
       - typescript
+
+  expo-sqlite@58.0.19(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0):
+    dependencies:
+      await-lock: 2.2.2
+      expo: 58.1.1(patch_hash=3820d6b72c700ca0b3f18e8bb857a4fbfb37b2afa4ec414fb256e7b1565d2d21)(c2b1cca74f82598133a5d3440823aa68)
+      react: 19.3.0
+      react-native: 0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0)
 
   expo-status-bar@58.0.5(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0):
     dependencies:

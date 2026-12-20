@@ -309,7 +309,7 @@ index 0af2b6cbae3191dbe94788e8c16b4935d97b437f..193d7e98cb5c532154be06438646da0b
      if ('production' !== process.env.NODE_ENV) {
        (0, _common.invariant)(operations && 'object' === typeof operations && 1 === Object.keys(operations).length && (Array.isArray(operations.sqls) || 'string' === typeof operations.sqlString), "unsafeExecute expects an { sqls: [ [sql, [args..]], ... ] } or { sqlString: 'foo; bar' } object");
 diff --git a/adapters/sqlite/sqlite-node/DatabaseBridge.js b/adapters/sqlite/sqlite-node/DatabaseBridge.js
-index 896e027856ac429a39c2518ccff3943df81a8c0b..ce4866d109e0d59ade6d6b84ce9753ea1580bfd1 100644
+index 896e027856ac429a39c2518ccff3943df81a8c0b..ec18b563eb9d837ab8d910d05b1d364e8560c82f 100644
 --- a/adapters/sqlite/sqlite-node/DatabaseBridge.js
 +++ b/adapters/sqlite/sqlite-node/DatabaseBridge.js
 @@ -113,6 +113,14 @@ var DatabaseBridge = /*#__PURE__*/function () {
@@ -322,7 +322,7 @@ index 896e027856ac429a39c2518ccff3943df81a8c0b..ce4866d109e0d59ade6d6b84ce9753ea
 +        version: schemaVersion,
 +        sql: schema
 +      });
-+    }
++    });
 +  };
    _proto.getLocal = function (tag, key, resolve, reject) {
      this.withDriver(tag, resolve, reject, 'getLocal', function (driver) {

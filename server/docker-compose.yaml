@@ -88,7 +88,7 @@ services:
       - --providers.file.filename=/etc/traefik/dynamic.yaml
       - --entrypoints.websecure.address=127.0.0.1:18000
       - --entrypoints.websecure.forwardedHeaders.insecure=true
-      - --entrypoints.websecure.http.middlewares=strip-www-authenticate@file
+      - --entrypoints.websecure.http.middlewares=strip-www-authenticate@file,cross-origin-isolation@file
       - --log.level=INFO
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

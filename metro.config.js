@@ -64,9 +64,26 @@ config.resolver.alias = {
 // Not a Metro platform: `expo export` only knows ios/android/web, and a real
 // platform would stop `.web.tsx` resolving. uniwind chains
 // `config.resolver.resolveRequest`, so this has to be set before it wraps.
+// expo-sqlite's web build loads SQLite as a .wasm asset.
+config.resolver.assetExts = [...config.resolver.assetExts, "wasm"];
+
+// WatermelonDB's SQLiteAdapter runs its JS driver on web (the one it uses
+// under Node). That driver opens SQLite through sqlite-node/Database.js, which
+// wraps better-sqlite3; on web it gets the same class backed by expo-sqlite.
+const watermelonSqliteDriver = path.join("adapters", "sqlite", "sqlite-node", "DatabaseDriver.js");
+const webSqliteDatabase = path.resolve(__dirname, "src/database/sqlite-web/Database.web.ts");
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === "@excalidraw/excalidraw/index.css") {
     return { type: "sourceFile", filePath: excalidrawCss };
+  }
+
+  if (
+    platform === "web" &&
+    moduleName === "./Database" &&
+    context.originModulePath.endsWith(watermelonSqliteDriver)
+  ) {
+    return { type: "sourceFile", filePath: webSqliteDatabase };
   }
 
   if (process.env.PLAAT_FM_GTK === "1") {
@@ -103,6 +120,13 @@ config.server = {
       : metroMiddleware;
 
     return (req, res, next) => {
+      // expo-sqlite's web build blocks on SharedArrayBuffer, which needs a
+      // cross-origin isolated page. `credentialless` rather than
+      // `require-corp`, so cross-origin scripts without CORP headers (the
+      // Cast SDK) still load, just without cookies.
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+      res.setHeader("Cross-Origin-Embedder-Policy", "credentialless");
+
       if (req.url?.split("?")[0] === DEVTOOLS_WORKSPACE) {
         res.setHeader("Content-Type", "application/json");
         res.end(

@@ -33,13 +33,14 @@ import {attemptServerDatabaseRecovery} from '@/database/recovery';
 import {schema as appSchema} from '@/database/schema/app';
 import {serverSchema} from '@/database/schema/server';
 import {beforeUpgrade} from '@/helpers/database/upgrade';
-import {findActiveServer, findServer, findServerByIdentifier} from '@/queries/app/server_records';
+import {findActiveServer, findAllServers, findServer, findServerByIdentifier} from '@/queries/app/server_records';
 import {deleteFile} from '@/utils/file';
 import {logDebug, logError} from '@/utils/log';
 import {deleteIOSDatabase, getIOSAppGroupDetails, renameIOSDatabase} from '@/utils/mattermost_managed';
 import {urlSafeBase64Encode} from '@/utils/security';
 
 import {createAdapter, closeAdapterConnection} from '@/database/manager/adapter';
+import {deleteWebDatabase, waitForWebDatabaseEngine} from '@/database/sqlite-web/Database';
 import type {CloseableAdapter} from '@/database/manager/adapter.types';
 
 type ActiveServerOptions = {
@@ -123,7 +124,7 @@ class DatabaseManagerSingleton {
         } else if (Platform.OS === 'web') {
             // expo-file-system has no web implementation, so reading
             // Paths.document there only logs "not supported on web". The web
-            // adapter persists to IndexedDB, which needs a database name, not a
+            // adapter keys its databases (expo-sqlite, OPFS) by name, not a
             // filesystem path.
             this.databaseDirectory = '/databases/';
         } else {
@@ -187,6 +188,7 @@ class DatabaseManagerSingleton {
             const modelClasses = this.appModels;
             const schema = appSchema;
 
+            await waitForWebDatabaseEngine();
             const adapter = createAdapter({
                 dbName: databaseFilePath,
                 migrationEvents: this.buildMigrationCallbacks(databaseName),
@@ -219,7 +221,7 @@ class DatabaseManagerSingleton {
 
         if (serverUrl) {
             try {
-                // Replacing an existing client would leak its IndexedDB
+                // Replacing an existing client would leak its SQLite
                 // connection on web (and the old database with it), so close
                 // it before creating the new adapter.
                 this.closeWebDatabaseConnection(this.serverDatabases[serverUrl]?.database.adapter);
@@ -242,6 +244,7 @@ class DatabaseManagerSingleton {
                     }
                 }
 
+                await waitForWebDatabaseEngine();
                 const adapter = createAdapter({
                     dbName: zpm ? `zpm_${databaseName}` : databaseFilePath,
                     migrationEvents: this.buildMigrationCallbacks(databaseName, serverUrl),
@@ -543,36 +546,6 @@ class DatabaseManagerSingleton {
         closeAdapterConnection(adapter);
     };
 
-    private closeAllWebDatabaseConnections = (): void => {
-        if (Platform.OS !== 'web') {
-            return;
-        }
-        this.closeWebDatabaseConnection(this.appDatabase?.database.adapter);
-        for (const server of Object.values(this.serverDatabases)) {
-            this.closeWebDatabaseConnection(server?.database.adapter);
-        }
-    };
-
-    private deleteIndexedDBDatabase = (name: string): Promise<void> => {
-        return new Promise((resolve) => {
-            const request = globalThis.indexedDB?.deleteDatabase(name);
-            if (!request) {
-                resolve();
-                return;
-            }
-            request.onsuccess = () => resolve();
-            request.onerror = () => resolve();
-            request.onblocked = () => {
-                // Another connection (usually another tab) is still open. Its
-                // versionchange handler closes it, and the delete then
-                // completes. Resolving here would race a newly opened
-                // connection against the still-pending delete, which can wipe
-                // the new database.
-                logDebug('deleteIndexedDBDatabase: blocked by another connection', name);
-            };
-        });
-    };
-
     private deleteServerDatabaseFilesByName = async (databaseName: string): Promise<void> => {
         if (Platform.OS === 'ios') {
             await deleteIOSDatabase({databaseName});
@@ -580,12 +553,10 @@ class DatabaseManagerSingleton {
         }
 
         if (Platform.OS === 'web') {
-            // LokiJS persists to IndexedDB under the adapter's dbName; drop it
-            // the same way the native branch drops the SQLite files. Any open
-            // connection must be closed first, otherwise IndexedDB blocks the
-            // delete (the caller closes it before calling this).
-            await this.deleteIndexedDBDatabase(`${this.databaseDirectory}${databaseName}.db`);
-            await this.deleteIndexedDBDatabase(`zpm_${databaseName}`);
+            // expo-sqlite keeps the databases in the origin private file
+            // system; deleteWebDatabase closes the connection, then drops it.
+            deleteWebDatabase(`${this.databaseDirectory}${databaseName}.db`);
+            deleteWebDatabase(`zpm_${databaseName}`);
             return;
         }
 
@@ -642,20 +613,16 @@ class DatabaseManagerSingleton {
             }
 
             if (Platform.OS === 'web') {
-                // Close this tab's IndexedDB connections first, otherwise every
-                // delete below is blocked by them.
-                this.closeAllWebDatabaseConnections();
-                const databases = await (
-                    globalThis.indexedDB as IDBFactory & {databases?: () => Promise<Array<{name: string}>>}
-                )?.databases?.();
-                await Promise.all(
-                    (databases ?? []).map((db) => {
-                        if (!db.name) {
-                            return Promise.resolve();
-                        }
-                        return this.deleteIndexedDBDatabase(db.name);
-                    }),
-                );
+                // expo-sqlite cannot list its databases, so delete every one
+                // this manager creates: each server's (and its zero-persistence
+                // twin) as recorded in the app database, then the app database.
+                const servers = await findAllServers(this.appDatabase?.database);
+                for (const server of servers) {
+                    const databaseName = urlSafeBase64Encode(server.url);
+                    deleteWebDatabase(`${this.databaseDirectory}${databaseName}.db`);
+                    deleteWebDatabase(`zpm_${databaseName}`);
+                }
+                deleteWebDatabase(this.getDatabaseFilePath(APP_DATABASE));
                 return true;
             }
 

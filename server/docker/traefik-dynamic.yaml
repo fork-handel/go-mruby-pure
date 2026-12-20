@@ -11,6 +11,16 @@ http:
         customResponseHeaders:
           Www-Authenticate: ""
 
+    # expo-sqlite's web build (the app's WatermelonDB storage) blocks on
+    # SharedArrayBuffer, which needs a cross-origin isolated page. Expo's web
+    # setup: these two headers from the web server. Set here rather than in
+    # Metro because Expo CLI serves `/` before any custom Metro middleware.
+    cross-origin-isolation:
+      headers:
+        customResponseHeaders:
+          Cross-Origin-Opener-Policy: same-origin
+          Cross-Origin-Embedder-Policy: credentialless
+
 tls:
   certificates:
     - certFile: /certs/server.crt
