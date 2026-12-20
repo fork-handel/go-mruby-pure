@@ -1,9 +1,9 @@
 import NetworkManager from "@/managers/network_manager";
 
 /**
- * The app-provider's `/app/open` — what web-pkg's `useAppFileHandling` calls
- * to turn a file id plus a provider name (`/app/list`'s `app_providers[].name`,
- * e.g. "Office" for Collabora) into a WOPI session.
+ * The app-provider's `/app/launch` (and `/app/open`) endpoint — what web-pkg's
+ * `useAppFileHandling` calls to turn an app name plus an optional file id into
+ * a WOPI/app session.
  *
  * `method` decides how the url is loaded: GET means it already carries
  * `WOPISrc` and `access_token`, POST means the parameters have to be posted to
@@ -19,9 +19,10 @@ export type OpenedInApp = {
 /** Omitted `view_mode` lets the server pick one from the file's permissions. */
 export type ViewMode = "write" | "read" | "view";
 
-export function openInApp(serverUrl: string, fileId: string, appName: string, viewMode?: ViewMode) {
+export function openInApp(serverUrl: string, appName: string, fileId?: string, viewMode?: ViewMode) {
   const client = NetworkManager.getClient(serverUrl);
-  const params = new URLSearchParams({ file_id: fileId, app_name: appName });
+  const params = new URLSearchParams({ app_name: appName });
+  if (fileId) params.set("file_id", fileId);
   if (viewMode) params.set("view_mode", viewMode);
-  return client.post<OpenedInApp>(`${client.getBaseUrl()}/app/open?${params}`);
+  return client.post<OpenedInApp>(`${client.getBaseUrl()}/app/launch?${params}`);
 }

@@ -11,15 +11,15 @@ import {useServerUrl} from '@/context/server';
 import type {OpenedInApp} from '@/extension-system/external-wopi/api/openWopiApp';
 
 /**
- * The WOPI session for `resource` in the external app `appName`. The token on
- * it is short-lived, so this re-opens at half its life the way
- * useIframeAppUrl does; a WOPI frame picks the new one up on its own
- * refresh, and a remount gets a fresh session either way.
+ * The WOPI/app session for `fileId` (optional) in the external app `appName`.
+ * The token on it is short-lived, so this re-opens at half its life the way
+ * useIframeAppUrl does; a WOPI frame picks the new one up on its own refresh,
+ * and a remount gets a fresh session either way.
  */
 const SAFETY = 0.5;
 const DEFAULT_TTL_MS = 10 * 60_000;
 
-export function useAppOpen(appName: string | undefined, fileId: string | undefined) {
+export function useAppOpen(appName: string | undefined, fileId?: string) {
     const serverUrl = useServerUrl();
     const [data, setData] = useState<OpenedInApp | undefined>(undefined);
     const [error, setError] = useState<unknown>(null);
@@ -28,7 +28,7 @@ export function useAppOpen(appName: string | undefined, fileId: string | undefin
     const dataRef = useRef<OpenedInApp | undefined>(undefined);
 
     const load = useCallback(async (): Promise<OpenedInApp | undefined> => {
-        if (!serverUrl || !appName || !fileId) {
+        if (!serverUrl || !appName) {
             dataRef.current = undefined;
             setData(undefined);
             setError(null);
@@ -40,7 +40,7 @@ export function useAppOpen(appName: string | undefined, fileId: string | undefin
         }
         setError(null);
         try {
-            const res = await openInApp(serverUrl, fileId, appName);
+            const res = await openInApp(serverUrl, appName, fileId);
             dataRef.current = res;
             setData(res);
             return res;
