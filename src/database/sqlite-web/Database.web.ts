@@ -45,7 +45,11 @@ export default class Database {
 
     open(): void {
         try {
-            this.instance = openDatabaseSync(this.isInMemoryDatabase() ? MEMORY : fileName(this.path));
+            // enableMultiTabSupport (patches/expo-sqlite@58.0.19.patch, expo/expo#50611):
+            // without it a second tab fails with NoModificationAllowedError.
+            this.instance = openDatabaseSync(this.isInMemoryDatabase() ? MEMORY : fileName(this.path), {
+                enableMultiTabSupport: true,
+            });
         } catch (error) {
             throw new Error(`Failed to open the database. - ${(error as Error).message}`);
         }
