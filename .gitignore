@@ -7,6 +7,8 @@ dist
 vendor
 !linux/vendor/
 !linux/vendor/plaat-fm-web-gtk.tar.xz
+!server/opencloud/overlay/vendor/
+!server/opencloud/overlay/vendor/**
 public/theme.css
 public/excalidraw-index.css
 
