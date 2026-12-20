@@ -1,0 +1,18 @@
+# Multi-backend configuration for the collaboration service (overlayed).
+# OpenCloud still sees one provider; collaboration aggregates backends internally.
+app:
+  name: Collabora
+  product: Collabora
+  icon: image-edit
+
+apps:
+  - id: store-one
+    name: StoreOne
+    product: Collabora
+    addr: http://127.0.0.1:9101
+    insecure: true
+  - id: store-two
+    name: StoreTwo
+    product: Collabora
+    addr: http://127.0.0.1:9102
+    insecure: true

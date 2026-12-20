@@ -7,6 +7,7 @@ import (
 
 	"plaat.fm/app-controller/pkg/config"
 	"plaat.fm/app-controller/pkg/config/parser"
+	"plaat.fm/app-controller/pkg/server/debug"
 	"github.com/opencloud-eu/opencloud/pkg/config/configlog"
 	"github.com/opencloud-eu/opencloud/pkg/log"
 	"github.com/opencloud-eu/opencloud/pkg/runner"
@@ -31,9 +32,22 @@ func Server(cfg *config.Config) *cobra.Command {
 			}
 			ctx := cfg.Context
 
-			logger.Info().Str("service", cfg.Service.Name).Msg("starting service")
-
 			gr := runner.NewGroup()
+
+			{
+				debugServer, err := debug.Server(
+					debug.Logger(logger),
+					debug.Context(ctx),
+					debug.Config(cfg),
+				)
+				if err != nil {
+					logger.Info().Err(err).Str("server", "debug").Msg("Failed to initialize server")
+					return err
+				}
+
+				gr.Add(runner.NewGolangHttpServerRunner(cfg.Service.Name+".debug", debugServer))
+			}
+
 			grResults := gr.Run(ctx)
 			for _, grResult := range grResults {
 				if grResult.RunnerError != nil {

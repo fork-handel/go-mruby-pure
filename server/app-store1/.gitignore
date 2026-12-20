@@ -1,0 +1,6 @@
+node_modules/
+public/_modeler/vite/
+public/vite-dev/
+public/vite-test/
+tmp/
+.direnv/

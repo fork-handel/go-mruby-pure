@@ -50,6 +50,7 @@ services:
       - ./docker/idp.yaml:/etc/opencloud/idp.yaml:ro
       - ./docker/proxy.yaml:/etc/opencloud/proxy.yaml:ro
       - ./docker/csp.yaml:/etc/opencloud/csp.yaml:ro
+      - ./docker/collaboration.yaml:/etc/opencloud/collaboration.yaml:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9200/health"]
       interval: 10s
@@ -191,6 +192,40 @@ services:
     volumes:
       - ./docker/server.crt:/certs/server.crt:ro
     stop_grace_period: 20s
+
+  app-store1:
+    build:
+      context: ./app-store1
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PORT: "9101"
+      APP_NAME: StoreOne
+      BASE_URL: http://127.0.0.1:9101
+      EXTENSIONS: "txt,csv"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9101/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  app-store2:
+    build:
+      context: ./app-store2
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      PORT: "9102"
+      APP_NAME: StoreTwo
+      BASE_URL: http://127.0.0.1:9102
+      EXTENSIONS: "md,rtf"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9102/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
   collabora:
     image: collabora/code:25.04.2.1.1

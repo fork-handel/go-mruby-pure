@@ -19,11 +19,20 @@ FROM quay.io/opencloudeu/nodejs-ci:24 AS generate
 
 COPY ./ /opencloud/
 
-WORKDIR /opencloud/opencloud
+# `node-generate-prod` is a noop in opencloud/Makefile; the loop over modules
+# lives in the root Makefile, which .dockerignore excludes. Without this the
+# binary embeds no idp/web assets and idp dies with "Could not open index
+# template" (the upstream build only worked from a tree with prebuilt assets).
+# web's `download-assets` starts with `git clean`, which fails here because
+# .git is dockerignored, so its download is inlined.
+WORKDIR /opencloud
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     --mount=type=cache,target=/root/.cache \
     --mount=type=cache,target=/root/.npm \
-    make node-generate-prod
+    make -C services/idp node-generate-prod && \
+    WEB_ASSETS_VERSION=$(sed -n 's/^WEB_ASSETS_VERSION = //p' services/web/Makefile) && \
+    curl --fail -sSL "https://github.com/opencloud-eu/web/releases/download/${WEB_ASSETS_VERSION}/web.tar.gz" \
+      | tar xzf - -C services/web/assets/core/
 
 FROM quay.io/opencloudeu/golang-ci:1.26 AS build
 

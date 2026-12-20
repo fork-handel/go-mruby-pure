@@ -17,6 +17,9 @@ func FullDefaultConfig() *config.Config {
 // DefaultConfig returns a basic default configuration
 func DefaultConfig() *config.Config {
 	return &config.Config{
+		Commons: &shared.Commons{
+			Log: &shared.Log{},
+		},
 		Debug: config.Debug{
 			Addr:   "127.0.0.1:9165",
 			Token:  "",
@@ -45,6 +48,13 @@ func DefaultConfig() *config.Config {
 
 // EnsureDefaults adds default values to the configuration if they are not set yet
 func EnsureDefaults(cfg *config.Config) {
+	if cfg.Commons == nil {
+		cfg.Commons = &shared.Commons{}
+	}
+	if cfg.Commons.Log == nil {
+		cfg.Commons.Log = &shared.Log{}
+	}
+
 	if cfg.LogLevel == "" {
 		cfg.LogLevel = "error"
 	}
