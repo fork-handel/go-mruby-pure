@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="theme-color" content="#1e1e20" />
+
+    <!--
+      `web.output: "single"` builds one shell for every route, and that shell
+      comes from this file -- src/app/+html.tsx is only read for the `static`
+      and `server` outputs, so anything put there never reached the browser.
+    -->
+
+    <!-- react-native-web's recommended reset:
+         https://necolas.github.io/react-native-web/docs/setup/#root-element -->
+    <style id="expo-reset">
+      html, body { height: 100%; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+    </style>
+
+    <!-- The bundle has not booted yet, so nothing else knows which scheme
+         applies, and picking the wrong one is a visible flash on every load. -->
+    <style>
+      html, body, #root {
+        background-color: #fafafa;
+        font-family: -webkit-system-font, system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        html, body, #root { background-color: #1e1e20; }
+      }
+    </style>
+
+    <!--
+      The Google Cast sender SDK. Google's instruction is that "All pages of
+      your app must refer to the library as follows", with
+      `__onGCastApiAvailable` set before it loads:
+      https://developers.google.com/cast/docs/web_sender/integrate
+
+      It belongs in the shell rather than in an injected tag because the app
+      loads its extensions twice -- once on mount, again when the token
+      arrives -- and a second copy of the SDK throws NotSupportedError on the
+      custom element the first one already defined.
+
+      The SDK answers with whether this browser can cast at all; the answer is
+      parked here because it can land before the bundle boots, and it is the app
+      that knows the receiver id `setOptions` needs.
+    -->
+    <script>
+      window.__onGCastApiAvailable = function (available) {
+        window.__gcastAvailable = available;
+        window.dispatchEvent(new Event("gcastapiavailable"));
+      };
+    </script>
+    <!--
+      `async` is required: the bundle is `defer`, so it only runs once the page
+      is parsed, and a blocking script here leaves the app blank for as long as
+      gstatic.com is slow or unreachable.
+    -->
+    <script async src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+  </head>
+
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

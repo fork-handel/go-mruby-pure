@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+nix_bin="${NIX_BIN:-$(command -v nix || echo /run/current-system/sw/bin/nix)}"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+
+platform="${E2E_PLATFORM:-web}"
+case "$platform" in
+    web|android|ios) ;;
+    *)
+        echo "bin/dev-pepperoni: unknown E2E_PLATFORM '$platform' (expected web, android, or ios)" >&2
+        exit 64
+        ;;
+esac
+mcp_port="${PEPPERONI_MCP_PORT:-8788}"
+export E2E_PLATFORM="$platform"
+
+exec "$nix_bin" run --refresh github:n-at-han-k/pepperoni#desktop -- \
+    --language javascript \
+    --root "test/e2e/$platform" \
+    --mcp-port "$mcp_port"

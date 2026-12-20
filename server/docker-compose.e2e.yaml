@@ -1,0 +1,9 @@
+# CI e2e override: run the released opencloud 8.1.0 image instead of building
+# server/opencloud/upstream (+ overlay) from source. The e2e features use none of
+# the overlay's additions, and the Go build took ages and filled the runners' disks.
+#
+#   docker compose -f server/docker-compose.yaml -f server/docker-compose.e2e.yaml up -d --build
+services:
+  opencloud:
+    image: opencloudeu/opencloud-rolling:8.1.0
+    build: !reset null

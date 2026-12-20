@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+# The opencloud image builds from server/opencloud/upstream, a gitignored clone of
+# opencloud with server/opencloud/overlay copied on top (server/opencloud/Rakefile).
+# A fresh checkout (CI) has no clone yet.
+if [[ ! -d server/opencloud/upstream ]]; then
+    (cd server/opencloud && rake clone)
+fi
+cp -a server/opencloud/overlay/. server/opencloud/upstream/
+
+docker compose -f server/docker-compose.yaml up -d --build

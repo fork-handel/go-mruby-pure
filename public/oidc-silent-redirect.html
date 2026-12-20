@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Renewing session</title>
+  </head>
+  <body>
+    <script>
+      // Hands the redirect -- authorization code or error -- back to the app
+      // that opened this frame. See src/auth/renew.web.ts.
+      window.parent.postMessage(
+        { source: 'plaat-oidc-silent', url: window.location.href },
+        window.location.origin
+      )
+    </script>
+  </body>
+</html>

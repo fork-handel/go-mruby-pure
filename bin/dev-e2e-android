@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+# Use a project-local PM2 daemon, separate from the desktop ~/.pm2 daemon.
+export PM2_HOME="${PLAAT_PM2_HOME:-$root/.pm2}"
+# nix develop exports `name=nix-shell-env`, which PM2 otherwise adopts as
+# every app's name.
+unset name
+
+pnpm install
+pm2 start test/e2e/android/ecosystem.config.cjs

@@ -1,0 +1,12 @@
+node_modules
+
+# Vite build output. The production dir is config/vite.json's publicOutputDir,
+# which is under /_apps so the URL reaches a container.
+/public/_apps
+/public/vite-dev
+/public/vite-test
+
+# vite_ruby's build cache.
+/tmp
+
+.env

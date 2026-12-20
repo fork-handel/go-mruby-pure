@@ -1,0 +1,37 @@
+diff --git a/src/incremental-indexeddb-adapter.js b/src/incremental-indexeddb-adapter.js
+index eddd73e181477f54d47e62dd529c25a44273fef3..1c9081f79ffed0b98e3e1315f5542a0e5ddae73d 100644
+--- a/src/incremental-indexeddb-adapter.js
++++ b/src/incremental-indexeddb-adapter.js
+@@ -613,6 +613,14 @@
+       var tx = this.idb.transaction(['LokiIncrementalData'], "readonly");
+       var store = tx.objectStore('LokiIncrementalData');
+ 
++      // Report the chunks only once this transaction is over. An empty database is deleted as soon
++      // as it has loaded, and that delete would be blocked by our own transaction.
++      function finishWithChunks(chunks) {
++        tx.oncomplete = function() {
++          callback(chunks);
++        };
++      }
++
+       var deserializeChunk = this.options.deserializeChunk;
+       var lazyCollections = this.lazyCollections;
+ 
+@@ -639,7 +647,7 @@
+ 
+           megachunksReceived += 1;
+           if (megachunksReceived === megachunkCount) {
+-            callback(allChunks);
++            finishWithChunks(allChunks);
+           }
+         }
+ 
+@@ -671,7 +679,7 @@
+           allChunks.forEach(function (chunk) {
+             parseChunk(chunk, deserializeChunk, lazyCollections);
+           });
+-          callback(allChunks);
++          finishWithChunks(allChunks);
+         }, function(e) {
+           callback(e);
+         });

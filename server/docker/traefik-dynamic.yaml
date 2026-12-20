@@ -1,0 +1,17 @@
+# Never let the browser see a Basic auth challenge: OpenCloud's proxy adds
+# `WWW-Authenticate: Basic` on 401s when PROXY_ENABLE_BASIC_AUTH is on (it is,
+# for the e2e support client and font previews), and Chrome turns that into a
+# native login dialog. The API client suppresses it with X-Requested-With, but
+# subresources cannot set headers, so strip it at the browser edge for every
+# router on the websecure entrypoint.
+http:
+  middlewares:
+    strip-www-authenticate:
+      headers:
+        customResponseHeaders:
+          Www-Authenticate: ""
+
+tls:
+  certificates:
+    - certFile: /certs/server.crt
+      keyFile: /certs/server.key

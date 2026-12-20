@@ -1,0 +1,27 @@
+diff --git a/package.json b/package.json
+index ca43d5b8f4857de2ae41fa14e783661f9436eccf..cada4708617398702858e41c80331a210fd9b694 100644
+--- a/package.json
++++ b/package.json
+@@ -83,6 +83,22 @@
+       "expo-source": "./src/matchers.tsx",
+       "default": "./build/matchers.js"
+     },
++    "./build/head": {
++      "types": {
++        "expo-source": "./src/head/index.ts",
++        "default": "./build/head/index.d.ts"
++      },
++      "expo-source": "./src/head/index.ts",
++      "default": "./build/head/index.js"
++    },
++    "./build/hooks": {
++      "types": {
++        "expo-source": "./src/hooks/index.ts",
++        "default": "./build/hooks/index.d.ts"
++      },
++      "expo-source": "./src/hooks/index.ts",
++      "default": "./build/hooks/index.js"
++    },
+     "./build/*.js": {
+       "types": {
+         "expo-source": "./src/*.ts",

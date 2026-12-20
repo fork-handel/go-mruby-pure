@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PostToolUse": [],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "nix develop --command bin/rubocop -A || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}

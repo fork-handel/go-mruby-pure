@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>plaat.fm - <%= title %></title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      html, body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: <%= background_color %>;
+        color: #f6f5f4;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        text-align: center;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        padding: 24px;
+        max-width: 420px;
+      }
+
+      .logo {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+      }
+
+      p {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: rgba(246, 245, 244, 0.85);
+      }
+
+      .close-button {
+        appearance: none;
+        border: none;
+        border-radius: 9999px;
+        padding: 10px 24px;
+        font: inherit;
+        font-weight: 600;
+        color: #ffffff;
+        background: #c84117;
+        cursor: pointer;
+      }
+
+      .close-button:hover {
+        filter: brightness(1.08);
+      }
+
+      .close-button:active {
+        filter: brightness(0.95);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+<% if logo_data_uri -%>
+      <img class="logo" src="<%= logo_data_uri %>" alt="plaat.fm">
+<% end -%>
+      <h1><%= heading %></h1>
+      <p><%= message %></p>
+      <button type="button" class="close-button" onclick="window.close()">Close this window</button>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+import { createPapirusIcon } from "../createPapirusIcon";
+
+export default createPapirusIcon("network-server-symbolic", 24, [
+  ["Path",{"d":"M 6,4 C 5.446,4 5,4.446 5,5 V 8 H 19 V 5 C 19,4.446 18.554,4 18,4 Z m 6,1 h 1 v 2 h -1 z m 2,0 h 1 v 2 h -1 z m 2,0 h 1 V 7 H 16 Z M 5,9 v 4 H 19 V 9 Z m 7,1 h 1 v 2 h -1 z m 2,0 h 1 v 2 h -1 z m 2,0 h 1 v 2 H 16 Z M 5,14 v 3 c 0,0.554 0.446,1 1,1 h 5 v 2 h 2 v -2 h 5 c 0.554,0 1,-0.446 1,-1 v -3 z m 7,1 h 1 v 2 h -1 z m 2,0 h 1 v 2 h -1 z m 2,0 h 1 v 2 h -1 z","fill":"currentColor"}],
+]);

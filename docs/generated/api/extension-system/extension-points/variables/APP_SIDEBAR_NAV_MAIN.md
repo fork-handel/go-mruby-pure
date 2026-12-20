@@ -1,0 +1,9 @@
+[plaat-fm](../../../README.md) / [extension-system/extension-points](../README.md) / APP\_SIDEBAR\_NAV\_MAIN
+
+# Variable: APP\_SIDEBAR\_NAV\_MAIN
+
+```ts
+const APP_SIDEBAR_NAV_MAIN: "app.sidebar-nav.main" = "app.sidebar-nav.main";
+```
+
+Defined in: [extension-system/extension-points.ts:80](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L80)

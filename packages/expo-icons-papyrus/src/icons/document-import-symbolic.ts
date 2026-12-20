@@ -1,0 +1,5 @@
+import { createPapirusIcon } from "../createPapirusIcon";
+
+export default createPapirusIcon("document-import-symbolic", 24, [
+  ["G",{"transform":"translate(4,4)"},[["Path",{"d":"M 3,1 C 3,1 2,1 2,2 V 11 14 C 2,15 3,15 3,15 H 13 C 13,15 14,15 14,14 V 10 H 12 V 13 H 4 V 3 H 12 V 6 H 14 V 2 C 14,1 13,1 13,1 Z M 11,5 6.5,8 11,11 V 9 H 15 V 7 H 11 Z","fill":"currentColor"}]]],
+]);

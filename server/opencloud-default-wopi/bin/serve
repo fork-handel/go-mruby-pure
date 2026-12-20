@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+
+# RUBY_FIBER_VM_STACK_SIZE, RUBY_FIBER_MACHINE_STACK_SIZE: set here, before the VM starts,
+# because they cannot be changed from inside it.
+#
+# ratalada-contrib 4's router is ONE SINATRA APP PER ROUTE FILE, chained as middleware
+# (Router::FileBased::SinatraAdapter#mount_files), so a request that does not match early walks
+# the whole chain -- and every hop is a full Sinatra::Base#call with its rack-protection and
+# session middleware on top of it. Ruby's defaults (128K VM, 256K machine) run out part way
+# down a tree this size, and what comes back is SystemStackError ("stack level too deep") on
+# the deeper routes rather than a 404.
+#
+# This app's tree is small enough not to need it today. It is here anyway because the failure
+# it prevents does not name the stack, and finding that out a second time is expensive.
+export RUBY_FIBER_VM_STACK_SIZE="${RUBY_FIBER_VM_STACK_SIZE:-2097152}"
+export RUBY_FIBER_MACHINE_STACK_SIZE="${RUBY_FIBER_MACHINE_STACK_SIZE:-16777216}"
+
+bin/bundle exec ruby server.rb

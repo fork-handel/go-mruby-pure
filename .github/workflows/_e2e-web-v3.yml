@@ -1,0 +1,183 @@
+name: _e2e-web-v3
+
+# E2E for the web lane with the cucumber suite in test/e2e: one job and one browser. It runs the commands
+# the local stack runs (test/e2e/web/ecosystem.config.cjs): bin/dev-server for the server, bin/dev-metro,
+# a browser with CDP on 9222 open at https://localhost:18000 (bin/dev-browser), then `pnpm run test:e2e:web`.
+# test/e2e/web/api.ts drives that browser through chrome-devtools-mcp (E2E_CDP_URL).
+#
+# bin/dev-browser itself needs a Wayland session, so the runner's Chrome runs headless with the same flags.
+# There is no app build: the server's proxy (server/docker/proxy.yaml) serves the app from Metro on 8081.
+
+on:
+  workflow_call:
+    inputs:
+      lane:
+        description: "e2e-web"
+        type: string
+        default: "e2e-web"
+      status_context:
+        description: "The lane's commit status, which E2E Tests posts"
+        type: string
+        required: true
+      commit_sha:
+        description: "The commit under test, a full 40-character SHA"
+        type: string
+        required: true
+      pr_number:
+        description: "The pull request the commit belongs to; empty for none"
+        type: string
+        default: ""
+      fork:
+        description: "The commit under test is from a fork. It loads local actions from this workflow's commit and saves no caches."
+        type: boolean
+        default: false
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  E2E_PLATFORM: web
+  E2E_CDP_URL: http://127.0.0.1:9222
+
+jobs:
+  run:
+    name: run-${{ inputs.lane }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ inputs.commit_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      # This run's commit, not the commit under test. A fork run loads every local action, nested ones too, from it.
+      - name: ci/trusted-actions
+        if: inputs.fork == true
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          path: .trusted-actions
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: ci/use-trusted-actions
+        if: inputs.fork == true
+        run: |
+          set -euo pipefail
+          if [ -L .github ]; then rm .github; fi
+          rm -rf .github/actions
+          mkdir -p .github
+          cp -R .trusted-actions/.github/actions .github/actions
+          rm -rf .trusted-actions
+
+      # Installs Nix (bin/dev-metro) and the pnpm workspace (cucumber-js, tsx).
+      - name: ci/prepare-node-deps
+        uses: ./.github/actions/prepare-node-deps
+        with:
+          save-cache: ${{ inputs.fork != true }}
+
+      # The opencloud image builds from source (Go) and ran the runner out of disk ("no space left on device"):
+      # drop preinstalled toolchains these lanes never use first.
+      - name: ci/free-disk
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/share/powershell \
+            /usr/local/share/chromium /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/PyPy \
+            /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/go /opt/microsoft /opt/az /usr/lib/jvm/temurin-8* /usr/local/lib/android
+          docker system prune -af >/dev/null
+          df -h /
+
+      # The server the features sign in to (https://localhost:18000) and seed (test/e2e/cucumber/support.ts,
+      # http://127.0.0.1:9200). Its proxy serves the web app from Metro.
+      - name: ci/dev-server
+        # docker-compose.e2e.yaml runs the released opencloud image instead of building it from source.
+        run: docker compose -f server/docker-compose.yaml -f server/docker-compose.e2e.yaml up -d --build
+
+      - name: Restore Metro cache
+        id: metro-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/metro-tmp/metro-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-metro-web-${{ hashFiles('pnpm-lock.yaml', 'babel.config.js', 'metro.config.js', 'patches/**') }}-${{ hashFiles('index.js', 'src/**') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-metro-web-${{ hashFiles('pnpm-lock.yaml', 'babel.config.js', 'metro.config.js', 'patches/**') }}-
+
+      # bin/dev-metro, in the background as PM2 runs it locally.
+      - name: Start Metro
+        timeout-minutes: 25
+        env:
+          TMPDIR: ${{ runner.temp }}/metro-tmp
+          NODE_ENV: development
+        run: |
+          set -euo pipefail
+          mkdir -p "$TMPDIR"
+          nohup bin/dev-metro > "$RUNNER_TEMP/metro.log" 2>&1 &
+          until curl -fsS http://localhost:8081/status | grep -q packager-status:running; do sleep 5; done
+
+      # opencloud's proxy answers /health by way of Metro (server/docker/proxy.yaml), so the server only reads as
+      # healthy once Metro is up.
+      - name: ci/wait-for-server
+        timeout-minutes: 15
+        run: |
+          until curl -fsS http://127.0.0.1:9200/health >/dev/null; do sleep 5; done
+
+      # The app bundle is compiled on first request. Warm it here so the browser and
+      # cucumber don't race a cold compile (minutes on a runner) and find a blank page.
+      - name: Warm the web bundle
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          # The shell is served through the proxy, which may still be settling right after
+          # Metro comes up: retry until it actually carries the bundle script.
+          until bundle=$(curl -skL https://localhost:18000 | grep -o 'src="/index.bundle[^"]*"' | cut -d'"' -f2) && [ -n "$bundle" ]; do sleep 5; done
+          until curl -fsS "http://localhost:8081$bundle" -o /dev/null; do sleep 5; done
+
+      - name: Save Metro cache
+        if: inputs.fork != true && steps.metro-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/metro-tmp/metro-cache
+          key: ${{ steps.metro-cache.outputs.cache-primary-key }}
+
+      # bin/dev-browser's flags, headless instead of --ozone-platform=wayland.
+      - name: Start browser
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          nohup google-chrome \
+            --headless=new \
+            --remote-debugging-port=9222 \
+            --ignore-certificate-errors \
+            --test-type \
+            --no-first-run \
+            --no-default-browser-check \
+            --user-data-dir="$RUNNER_TEMP/browser-profile" \
+            --window-size=1920,1080 \
+            https://localhost:18000 > "$RUNNER_TEMP/browser.log" 2>&1 &
+          until curl -fsS "$E2E_CDP_URL/json/version" >/dev/null; do sleep 2; done
+
+      - name: ci/test-e2e-web
+        timeout-minutes: 45
+        run: pnpm run test:e2e:web
+
+      - name: ci/collect-logs
+        if: always()
+        run: |
+          mkdir -p e2e-logs
+          cp "$RUNNER_TEMP/metro.log" "$RUNNER_TEMP/browser.log" e2e-logs/ 2>/dev/null || true
+          docker compose -f server/docker-compose.yaml logs --no-color > e2e-logs/server.log 2>&1 || true
+
+      - name: ci/upload-logs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-logs-${{ inputs.lane }}-${{ github.run_attempt }}
+          path: e2e-logs
+          if-no-files-found: ignore
+          retention-days: 14

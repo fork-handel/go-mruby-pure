@@ -1,0 +1,327 @@
+name: _e2e-android-v3
+
+# E2E for the Android lane with the cucumber suite in test/e2e: one job and one emulator. It runs the commands
+# the local stack runs (test/e2e/android/ecosystem.config.cjs): bin/dev-server for the server, the agent-device
+# boot of bin/dev-android, bin/dev-metro, then `pnpm run test:e2e:android:test`. Cucumber's BeforeAll
+# (test/e2e/cucumber/agent-device.ts) installs android/app/build/outputs/apk/debug/app-debug.apk with
+# agent-device and opens it.
+#
+# simulator.nix's agent-device brings adb (nixpkgs android-tools) but not the emulator, the system image or an
+# AVD: those still come from the runner's SDK, so the SDK steps stay and the AVD is created here, where
+# e2e/create_android_emulator.sh used to.
+#
+# v2's Test System IO dispatch, e2e-test-stack servers and Detox androidTest APK are gone.
+
+on:
+  workflow_call:
+    inputs:
+      lane:
+        description: "e2e-android"
+        type: string
+        required: true
+      status_context:
+        description: "The lane's commit status, which E2E Tests posts"
+        type: string
+        required: true
+      commit_sha:
+        description: "The commit under test, a full 40-character SHA"
+        type: string
+        required: true
+      pr_number:
+        description: "The pull request the commit belongs to; empty for none"
+        type: string
+        default: ""
+      artifact_run_id:
+        description: "Run ID of the workflow that uploaded android-build-files-*"
+        type: string
+        default: ""
+      fork:
+        description: "The commit under test is from a fork. It loads local actions from this workflow's commit and saves no caches."
+        type: boolean
+        default: false
+      android_avd_name:
+        description: "AVD name, ANDROID_AVD in test/e2e/android/api.ts"
+        type: string
+        default: "Pixel_Tablet_API_35"
+      android_api_level:
+        description: "Android API level"
+        type: string
+        default: "35"
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  E2E_PLATFORM: android
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  ANDROID_AVD: ${{ inputs.android_avd_name }}
+  API_LEVEL: ${{ inputs.android_api_level }}
+  ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id || github.run_id }}
+
+jobs:
+  run:
+    name: run-${{ inputs.lane }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ inputs.commit_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      # This run's commit, not the commit under test. A fork run loads every local action, nested ones too, from it.
+      - name: ci/trusted-actions
+        if: inputs.fork == true
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          path: .trusted-actions
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: ci/use-trusted-actions
+        if: inputs.fork == true
+        run: |
+          set -euo pipefail
+          if [ -L .github ]; then rm .github; fi
+          rm -rf .github/actions
+          mkdir -p .github
+          cp -R .trusted-actions/.github/actions .github/actions
+          rm -rf .trusted-actions
+
+      # Installs Nix (bin/dev-metro, agent-device) and the pnpm workspace (cucumber-js, tsx).
+      - name: ci/prepare-node-deps
+        uses: ./.github/actions/prepare-node-deps
+        with:
+          save-cache: ${{ inputs.fork != true }}
+
+      - name: Install Dependencies
+        timeout-minutes: 6
+        run: |
+          APT_OPTS=(-o Acquire::Retries=3 -o Acquire::http::Timeout=15 -o DPkg::Lock::Timeout=120)
+          PACKAGES=(libpulse0 xvfb)
+          sudo apt-get "${APT_OPTS[@]}" install -y "${PACKAGES[@]}" || {
+            sudo apt-get "${APT_OPTS[@]}" update
+            sudo apt-get "${APT_OPTS[@]}" install -y "${PACKAGES[@]}"
+          }
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Download E2E Android build from parent workflow
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: android-build-files-${{ env.ARTIFACT_RUN_ID }}
+          repository: ${{ github.repository }}
+          run-id: ${{ env.ARTIFACT_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: android/app/build
+
+      - name: Verify E2E Android app from parent build
+        run: |
+          APP_APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APP_APK" ]; then
+            echo "::error::Missing $APP_APK from android-build-files-${ARTIFACT_RUN_ID}"
+            find android/app/build -name '*.apk' 2>/dev/null || true
+            exit 1
+          fi
+          ls -lh "$APP_APK"
+
+      - name: Set up Android SDK
+        run: |
+          PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH
+          echo "PATH=$PATH" >> "$GITHUB_ENV"
+
+      - name: Start Xvfb
+        run: |
+          Xvfb :99 -screen 0 1920x1080x24 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+      - name: Accept Android licenses
+        run: |
+          mkdir -p ~/.android
+          { yes || true; } | sdkmanager --licenses > sdk_licenses_output.txt || true
+          if grep -q "All SDK package licenses accepted" sdk_licenses_output.txt; then
+            echo "All licenses accepted."
+          else
+            cat sdk_licenses_output.txt
+            exit 1
+          fi
+
+      # A fork run restores caches and never saves them, so its files never reach the branch's shared cache.
+      - name: Cache Android SDK components
+        id: android-sdk-cache
+        if: inputs.fork != true
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .android-sdk-cache
+          key: android-sdk-${{ inputs.android_api_level }}-google-apis-x86_64-v2
+
+      - name: Restore Android SDK components
+        id: android-sdk-restore
+        if: inputs.fork == true
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .android-sdk-cache
+          key: android-sdk-${{ inputs.android_api_level }}-google-apis-x86_64-v2
+
+      - name: Apply cached Android SDK components
+        if: steps.android-sdk-cache.outputs.cache-hit == 'true' || steps.android-sdk-restore.outputs.cache-hit == 'true'
+        run: |
+          for component in platform-tools emulator; do
+            if [ -d ".android-sdk-cache/${component}" ]; then
+              rm -rf "${ANDROID_HOME:?}/${component}"
+              cp -a ".android-sdk-cache/${component}" "${ANDROID_HOME}/"
+            fi
+          done
+          if [ -d ".android-sdk-cache/platforms/android-${API_LEVEL}" ]; then
+            rm -rf "${ANDROID_HOME}/platforms/android-${API_LEVEL}"
+            mkdir -p "${ANDROID_HOME}/platforms"
+            cp -a ".android-sdk-cache/platforms/android-${API_LEVEL}" "${ANDROID_HOME}/platforms/"
+          fi
+          if [ -d ".android-sdk-cache/system-images/android-${API_LEVEL}" ]; then
+            rm -rf "${ANDROID_HOME}/system-images/android-${API_LEVEL}"
+            mkdir -p "${ANDROID_HOME}/system-images"
+            cp -a ".android-sdk-cache/system-images/android-${API_LEVEL}" "${ANDROID_HOME}/system-images/"
+          fi
+
+      - name: Install Android SDK components
+        if: steps.android-sdk-cache.outputs.cache-hit != 'true' && steps.android-sdk-restore.outputs.cache-hit != 'true'
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+        run: |
+          if ! [[ "$API_LEVEL" =~ ^[0-9]+$ ]]; then
+            echo "Invalid android_api_level: $API_LEVEL"
+            exit 1
+          fi
+          # Under pipefail, `yes` exits 141 (SIGPIPE) once sdkmanager closes stdin.
+          for attempt in 1 2 3; do
+            echo "SDK install attempt $attempt..."
+            if { yes || true; } | sdkmanager --install "platform-tools" "emulator" "platforms;android-${API_LEVEL}" "system-images;android-${API_LEVEL};google_apis;x86_64"; then
+              break
+            fi
+            if [ "$attempt" = "3" ]; then
+              echo "SDK install failed after 3 attempts"
+              exit 1
+            fi
+            sleep 10
+          done
+          mkdir -p .android-sdk-cache/platforms .android-sdk-cache/system-images
+          cp -a "${ANDROID_HOME}/platform-tools" .android-sdk-cache/
+          cp -a "${ANDROID_HOME}/emulator" .android-sdk-cache/
+          cp -a "${ANDROID_HOME}/platforms/android-${API_LEVEL}" .android-sdk-cache/platforms/
+          cp -a "${ANDROID_HOME}/system-images/android-${API_LEVEL}" .android-sdk-cache/system-images/
+
+      # agent-device boots an existing AVD by name and does not create one.
+      - name: Create AVD
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+        run: |
+          set -euo pipefail
+          if emulator -list-avds | grep -qx "$ANDROID_AVD"; then
+            echo "AVD $ANDROID_AVD exists"
+            exit 0
+          fi
+          echo no | avdmanager create avd --force \
+            --name "$ANDROID_AVD" \
+            --package "system-images;android-${API_LEVEL};google_apis;x86_64" \
+            --device pixel_tablet
+          emulator -list-avds
+
+      # The opencloud image builds from source (Go) and ran the runner out of disk ("no space left on device"):
+      # drop preinstalled toolchains these lanes never use first.
+      - name: ci/free-disk
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/share/powershell \
+            /usr/local/share/chromium /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/PyPy \
+            /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/go /opt/microsoft /opt/az /usr/lib/jvm/temurin-8*
+          docker system prune -af >/dev/null
+          df -h /
+
+      # The server the features sign in to (https://localhost:18000) and seed (test/e2e/cucumber/support.ts,
+      # http://127.0.0.1:9200).
+      - name: ci/dev-server
+        # docker-compose.e2e.yaml runs the released opencloud image instead of building it from source.
+        run: docker compose -f server/docker-compose.yaml -f server/docker-compose.e2e.yaml up -d --build
+
+      # bin/dev-android without its `tail -f`: boot under the agent-device daemon, which Cucumber's BeforeAll reuses.
+      - name: Boot Android emulator
+        timeout-minutes: 20
+        run: nix run github:n-at-han-k/simulator.nix#android -- boot --headless --device "$ANDROID_AVD"
+
+      # The emulator's localhost is itself: the app's server URL (https://localhost:18000) and the Debug build's
+      # Metro (localhost:8081) are the runner's.
+      - name: ci/adb-reverse
+        run: |
+          set -euo pipefail
+          adb wait-for-device
+          adb reverse tcp:18000 tcp:18000
+          adb reverse tcp:8081 tcp:8081
+
+      - name: Restore Metro cache
+        id: metro-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/metro-tmp/metro-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-metro-${{ hashFiles('pnpm-lock.yaml', 'babel.config.js', 'metro.config.js', 'patches/**') }}-${{ hashFiles('index.js', 'src/**') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-metro-${{ hashFiles('pnpm-lock.yaml', 'babel.config.js', 'metro.config.js', 'patches/**') }}-
+
+      # bin/dev-metro, in the background as PM2 runs it locally. The debug APK loads its bundle from it.
+      - name: Start Metro
+        timeout-minutes: 25
+        env:
+          TMPDIR: ${{ runner.temp }}/metro-tmp
+          NODE_ENV: development
+        run: |
+          set -euo pipefail
+          mkdir -p "$TMPDIR"
+          nohup bin/dev-metro > "$RUNNER_TEMP/metro.log" 2>&1 &
+          until curl -fsS http://localhost:8081/status | grep -q packager-status:running; do sleep 5; done
+
+      # opencloud's proxy answers /health by way of Metro (server/docker/proxy.yaml), so the server only reads as
+      # healthy once Metro is up.
+      - name: ci/wait-for-server
+        timeout-minutes: 15
+        run: |
+          until curl -fsS http://127.0.0.1:9200/health >/dev/null; do sleep 5; done
+
+      - name: Save Metro cache
+        if: inputs.fork != true && steps.metro-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/metro-tmp/metro-cache
+          key: ${{ steps.metro-cache.outputs.cache-primary-key }}
+
+      - name: ci/test-e2e-android
+        timeout-minutes: 60
+        run: pnpm run test:e2e:android:test
+
+      - name: ci/collect-logs
+        if: always()
+        run: |
+          mkdir -p e2e-logs
+          cp "$RUNNER_TEMP/metro.log" e2e-logs/ 2>/dev/null || true
+          docker compose -f server/docker-compose.yaml logs --no-color > e2e-logs/server.log 2>&1 || true
+          adb logcat -d > e2e-logs/logcat.txt 2>/dev/null || true
+
+      - name: ci/upload-logs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-logs-${{ inputs.lane }}-${{ github.run_attempt }}
+          path: e2e-logs
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,112 @@
+import type {Permission, ShareRole} from "@/api/rest/types";
+import ExpirationDateIndicator from "@/extensions/files/components/sidebar/shared/ExpirationDateIndicator";
+import RoleDropdown from "@/extensions/files/components/sidebar/collaborators/RoleDropdown";
+import EditDropdown from "@/extensions/files/components/sidebar/collaborators/EditDropdown";
+import AdwActionRow from "@/components/adw/AdwActionRow";
+import AdwAvatar from "@/components/adw/AdwAvatar";
+import GtkBox from "@/components/adw/GtkBox";
+import GtkImage from "@/components/adw/GtkImage";
+import GtkLabel from "@/components/adw/GtkLabel";
+import {useServerUrl} from "@/context/server";
+import {getUserPhotoSource} from "@/api/useWebdavSource";
+
+/**
+ * web-app-files/src/components/SideBar/Shares/Collaborators/ListItem.vue: one
+ * row for a user or group share. Dropped versus web: the external-user
+ * contextual helper and the "shared via parent" indicator — Permission
+ * carries neither a shareType/remote flag nor indirect/ancestor info.
+ */
+export default function CollaboratorListItem({
+  permission,
+  roles,
+  modifiable = false,
+  removable = false,
+  isSpaceShare = false,
+  isCurrentUser = false,
+  isLocked = false,
+  onRoleChange,
+  onExpirationChange,
+  onRemove,
+}: {
+  permission: Permission;
+  roles: ShareRole[];
+  modifiable?: boolean;
+  removable?: boolean;
+  isSpaceShare?: boolean;
+  isCurrentUser?: boolean;
+  /** ListItem.vue's `isLocked`: a locked resource's shares cannot be edited. */
+  isLocked?: boolean;
+  onRoleChange?: (role: ShareRole) => void;
+  onExpirationChange?: (expirationDateTime: string | null) => void;
+  onRemove?: () => void;
+}) {
+  const serverUrl = useServerUrl();
+  const grantee = permission.grantedToV2?.user ?? permission.grantedToV2?.group;
+  const isGroup = !!permission.grantedToV2?.group;
+  const displayName = grantee?.displayName ?? "Unknown";
+  const selectedRoleId = permission.roles?.[0];
+  const editable = modifiable && !isLocked;
+
+  // ListItem.vue's `accessDetails`.
+  const accessDetails = [
+    "Name",
+    displayName,
+    "Type",
+    isGroup ? "Group" : "User",
+    "Access expires",
+    permission.expirationDateTime
+      ? new Date(permission.expirationDateTime).toLocaleDateString()
+      : "no",
+    ...(permission.createdDateTime
+      ? ["Shared on", new Date(permission.createdDateTime).toLocaleDateString()]
+      : []),
+    ...(isSpaceShare
+      ? []
+      : ["Invited by", permission.invitation?.invitedBy?.user?.displayName ?? ""]),
+  ];
+
+  return (
+    <AdwActionRow
+      title={isCurrentUser ? `${displayName} (me)` : displayName}
+      prefix={
+        isGroup ? (
+          <GtkBox className="size-9 items-center justify-center">
+            <GtkImage name="users" className="" />
+          </GtkBox>
+        ) : (
+          <AdwAvatar
+            name={displayName}
+            size={36}
+            source={grantee?.id && serverUrl ? getUserPhotoSource(serverUrl, grantee.id) : undefined}
+          />
+        )
+      }
+      subtitle={
+        editable ? undefined : roles.find((r) => r.id === selectedRoleId)?.displayName ?? ""
+      }
+      suffix={
+        <GtkBox className="flex-row items-center gap-1">
+          {editable ? (
+            <RoleDropdown
+              roles={roles}
+              selectedRoleId={selectedRoleId}
+              onChange={(role) => onRoleChange?.(role)}
+            />
+          ) : null}
+          {permission.expirationDateTime ? (
+            <ExpirationDateIndicator expirationDateTime={permission.expirationDateTime} />
+          ) : null}
+          <EditDropdown
+            expirationDateTime={permission.expirationDateTime}
+            canEdit={editable}
+            canRemove={removable && !isLocked}
+            accessDetails={accessDetails}
+            removeLabel={isSpaceShare ? "Remove member" : "Remove share"}
+            onExpirationChange={(date) => onExpirationChange?.(date)}
+            onRemove={() => onRemove?.()}
+          />
+        </GtkBox>
+      }
+    />
+  );
+}

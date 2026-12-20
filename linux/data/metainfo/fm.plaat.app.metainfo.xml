@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>fm.plaat.app</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>plaat.fm</name>
+  <summary>Empower your business</summary>
+  <developer id="fm.plaat">
+    <name>Nathan Kidd</name>
+  </developer>
+  <launchable type="desktop-id">fm.plaat.app.desktop</launchable>
+  <description>
+    <p>
+      plaat.fm is a desktop client for OpenCloud. It keeps the accounts you sign
+      into, puts each one in the file manager's sidebar, and opens their files in
+      tabs.
+    </p>
+  </description>
+  <url type="homepage">https://plaat.fm</url>
+  <categories>
+    <category>Network</category>
+    <category>FileTransfer</category>
+  </categories>
+  <!-- Every OARS attribute defaults to "none". The self-closing element is the
+       Flathub shorthand for an all-clean rating. -->
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-11-20"/>
+  </releases>
+</component>

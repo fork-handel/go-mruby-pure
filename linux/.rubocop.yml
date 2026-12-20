@@ -1,0 +1,175 @@
+# .rubocop.yml
+plugins:
+  - rubocop-nathank
+  - rubocop-i18n
+  - rubocop-disable_syntax
+
+require:
+  - ./cops/plaat_fm/align_case_when_then
+  - ./cops/plaat_fm/align_consecutive_call_arguments
+  - ./cops/nathank/comment_structure
+  - ./cops/plaat_fm/prefer_tap_for_local_setup
+  - ./cops/plaat_fm/memoize_widget_ivars
+  - ./cops/plaat_fm/memoize_method_spacing
+  - ./cops/plaat_fm/memoize_method_alignment
+  - ./cops/plaat_fm/remove_redundant_attr_reader
+  - ./cops/plaat_fm/hoist_consumer_from_tap
+  - ./cops/plaat_fm/require_gettext_ui_strings
+  - ./cops/plaat_fm/shortcut_test_coverage
+  - ./cops/plaat_fm/application_action_shape
+  - ./cops/plaat_fm/no_direct_glib_log
+  - ./cops/plaat_fm/no_defined
+
+AllCops:
+  TargetRubyVersion: 3.4
+  Exclude:
+    - 'refs/**/*'
+    - 'data/**/*'
+    - 'bin/**/*'
+
+Layout/AccessModifierIndentation:
+  Enabled: true
+  EnforcedStyle: indent
+
+Layout/IndentationConsistency:
+  Enabled: true
+  EnforcedStyle: indented_internal_methods
+
+Layout/IndentationWidth:
+  Enabled: true
+  Width: 2
+
+PlaatFm/AlignCaseWhenThen:
+  Description: "Aligns `then` in single-line `when` clauses within a `case`."
+  Enabled: true
+
+PlaatFm/AlignConsecutiveCallArguments:
+  Description: "Aligns arguments of consecutive identical function calls."
+  Enabled: true
+
+PlaatFm/PreferTapForLocalSetup:
+  Description: "Converts local variable assignment followed by setup calls into a tap block."
+  Enabled: true
+
+PlaatFm/MemoizeWidgetIvars:
+  Description: "Converts widget constructor ivar assignments in initialize to memoized methods."
+  Enabled: true
+
+PlaatFm/MemoizeMethodSpacing:
+  Description: "Removes blank lines after single-line memoized methods in consecutive memoized method groups."
+  Enabled: true
+
+PlaatFm/MemoizeMethodAlignment:
+  Description: "Aligns '=', and '||=' in adjacent memoized method definitions."
+  Enabled: true
+
+PlaatFm/RemoveRedundantAttrReader:
+  Description: "Removes attr_reader/attr_writer/attr_accessor entries redefined by an explicit method in the same scope."
+  Enabled: true
+
+PlaatFm/HoistConsumerFromTap:
+  Description: "Hoists a consumer call of the tap block parameter to wrap the tap expression."
+  Enabled: true
+
+Nathank/CommentStructure:
+  Description: "Local override of the gem's comment structure cop."
+  Enabled: true
+
+PlaatFm/RequireGettextUiStrings:
+  Description: "Wrap UI string literals assigned/passed to GTK widgets in gettext (_())."
+  Enabled: true
+  Include:
+    - 'lib/**/*.rb'
+    - 'exe/*'
+
+PlaatFm/ShortcutTestCoverage:
+  Description: "Ensure keyboard shortcuts registered with set_accels_for_action have UI shortcut test coverage."
+  Enabled: true
+  Include:
+    - 'lib/**/*.rb'
+
+PlaatFm/NoDirectGlibLog:
+  Description: "Use Log instead of direct logging/output methods (GLib::Log, puts, warn, p, etc.)."
+  Enabled: true
+  Include:
+    - 'lib/**/*.rb'
+    - 'exe/*'
+    - 'test/**/*.rb'
+
+PlaatFm/NoDefined:
+  Description: "Bans use of `defined?` and any method ending with `defined?`."
+  Enabled: true
+
+Layout/ClassStructure:
+  Enabled: true
+  ExpectedOrder:
+    - module_inclusion
+    - constants
+    - public_attribute_macros
+    - public_delegate
+    - macros
+    - public_class_methods
+    - initializer
+    - public_methods
+    - protected_attribute_macros
+    - protected_methods
+    - private_attribute_macros
+    - private_delegate
+    - private_methods
+  Categories:
+    module_inclusion:
+      - include
+      - prepend
+      - extend
+    public_attribute_macros:
+      - attr_reader
+      - attr_writer
+      - attr_accessor
+    macros:
+      - type_register
+      - install_property
+      - gtk_accessor
+      - signal_connect
+      - set_accels_for_action
+      - add_action
+      - bind_property
+      - add_setter
+    public_delegate:
+      - delegate
+    protected_attribute_macros:
+      - attr_reader
+      - attr_writer
+      - attr_accessor
+    private_attribute_macros:
+      - attr_reader
+      - attr_writer
+      - attr_accessor
+    private_delegate:
+      - delegate
+
+PlaatFm/ApplicationActionShape:
+  # Must an Adwaita::Application subclass declare an Actions module? When it has
+  # one it must match the DSL pattern in cops/application_action_shape.rb either way.
+  RequireActionsExist: true
+
+I18n/GetText:
+  Enabled: true
+
+I18n/GetText/DecorateString:
+  Enabled: false
+
+I18n/GetText/DecorateFunctionMessage:
+  Enabled: true
+
+I18n/GetText/DecorateStringFormattingUsingInterpolation:
+  Enabled: true
+
+I18n/GetText/DecorateStringFormattingUsingPercent:
+  Enabled: true
+
+I18n/RailsI18n:
+  Enabled: false
+
+Style/DisableSyntax:
+  DisableSyntax:
+    - ternary

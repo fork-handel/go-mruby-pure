@@ -1,0 +1,20 @@
+# List of source files containing translatable strings.
+# Please keep this file sorted alphabetically.
+lib/glib/object.rb
+lib/http.rb
+lib/plaat_fm/shared/auth_machine.rb
+lib/plaat_fm/shared/certificate_manager.rb
+lib/plaat_fm/shared/cloud_provider.rb
+lib/plaat_fm/shared/configuration.rb
+lib/plaat_fm/shared/g_accessor.rb
+lib/plaat_fm/shared/g_state_machine.rb
+lib/plaat_fm/ui/application.rb
+lib/plaat_fm/ui/certificate_warning_dialog.rb
+lib/plaat_fm/ui/logged_in/01_main_page.rb
+lib/plaat_fm/ui/logged_in/02_content_page.rb
+lib/plaat_fm/ui/logged_in/sidebar.rb
+lib/plaat_fm/ui/logged_out/01_chooser_page.rb
+lib/plaat_fm/ui/logged_out/02_server_page.rb
+lib/plaat_fm/ui/logged_out/03_auth_page.rb
+lib/plaat_fm/ui/logged_out/04_success_page.rb
+lib/plaat_fm/ui/window.rb

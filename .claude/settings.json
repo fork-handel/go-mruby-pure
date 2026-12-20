@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && input=$(cat); f=$(printf '%s' \"$input\" | python3 -c 'import json,sys; ti=json.load(sys.stdin).get(\"tool_input\",{}); print(ti.get(\"file_path\") or ti.get(\"path\") or \"\")' 2>/dev/null); if [ -n \"$f\" ]; then ./node_modules/.bin/biome format --write \"$f\" >/dev/null 2>&1 || true; fi"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"${CLAUDE_PROJECT_DIR:-.}\" && if [ -f \"SUCCESS_CRITERIA\" ]; then { echo 'Do not insult the user by stopping unless the success criteria is complete:' >&2; cat \"SUCCESS_CRITERIA\" >&2; exit 2; }; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

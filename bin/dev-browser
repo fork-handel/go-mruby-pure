@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+nix_bin="${NIX_BIN:-$(command -v nix || echo /run/current-system/sw/bin/nix)}"
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-wayland-0}"
+export BROWSER_PROFILE="${PLAAT_BROWSER_PROFILE:-$root/.browser-profile}"
+
+exec "$nix_bin" run github:n-at-han-k/browser.nix#browser -- \
+    --ozone-platform=wayland \
+    --remote-debugging-port=9222 \
+    --ignore-certificate-errors \
+    --test-type \
+    --no-first-run \
+    --no-default-browser-check \
+    https://localhost:18000

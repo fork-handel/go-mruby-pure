@@ -1,0 +1,21 @@
+import {useExtensionPoint, APP_RUNTIME_SNACKBARS} from '@/extension-system/extension-points';
+import GtkBox from '@/components/adw/GtkBox';
+
+/**
+ * Fixed bar for extension-contributed runtime snackbars. Transient app
+ * messages/toasts are not rendered here: ToastHost floats them over the
+ * content instead.
+ */
+export default function MessageBar() {
+    const {customComponent: contributed} = useExtensionPoint(APP_RUNTIME_SNACKBARS);
+
+    if (!contributed.length) return null;
+
+    return (
+        <GtkBox className='gap-2 p-2'>
+            {contributed.map(({id, render: Render}) => (
+                <Render key={id} />
+            ))}
+        </GtkBox>
+    );
+}

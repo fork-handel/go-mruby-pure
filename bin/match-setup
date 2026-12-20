@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Rebuild the match repo from the EAS credentials under a new MATCH_PASSWORD,
+# then create the appstore profiles and update the GitHub secret.
+set -euo pipefail
+
+EAS_APP=@n-at-han-k/plaat-fm
+GH_REPO=plaat-fm/app
+FASTLANE_DIR=$(cd "$(dirname "$0")/../fastlane" && pwd)
+
+read -rp "Match repo name (in plaat-fm): " name
+read -rsp 'New MATCH_PASSWORD: ' pw; echo
+read -rsp 'Again: ' pw2; echo
+[ -n "$name" ] && [ -n "$pw" ] && [ "$pw" = "$pw2" ] || { echo "name or passwords empty, or passwords differ" >&2; exit 1; }
+MATCH_REPO=https://github.com/plaat-fm/$name.git
+export MATCH_PASSWORD=$pw MATCH_GIT_URL=$MATCH_REPO
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+chmod 700 "$work"
+
+if ! gh repo view "plaat-fm/$name" >/dev/null 2>&1; then
+  echo "==> creating plaat-fm/$name with a CI deploy key"
+  gh repo create "plaat-fm/$name" --private --description "fastlane match certificates" >/dev/null
+  ssh-keygen -q -t ed25519 -N '' -C "$GH_REPO match deploy key" -f "$work/deploy"
+  gh repo deploy-key add "$work/deploy.pub" -R "plaat-fm/$name" -t "$GH_REPO CI" >/dev/null
+  gh secret set PRIVATE_DEPLOY_KEY -R "$GH_REPO" < "$work/deploy"
+fi
+printf 'git@github.com:plaat-fm/%s.git' "$name" | gh secret set MATCH_GIT_URL -R "$GH_REPO"
+
+echo "==> fetching ad-hoc credentials from EAS"
+python3 -I - "$EAS_APP" "$work" <<'PY'
+import base64, json, os, sys, urllib.request
+app, out = sys.argv[1], sys.argv[2]
+secret = json.load(open(os.path.expanduser('~/.expo/state.json')))['auth']['sessionSecret']
+query = '''query($n:String!){ app { byFullName(fullName:$n){
+  ownerAccount {
+    appStoreConnectApiKeysPaginated(first:1){ edges { node { keyIdentifier issuerIdentifier keyP8 } } }
+    googleServiceAccountKeysPaginated(first:1){ edges { node { keyJson } } } }
+  androidAppCredentials { androidAppBuildCredentialsList { isDefault
+    androidKeystore { keystore keystorePassword keyAlias keyPassword } } }
+  iosAppCredentials {
+  appleTeam { appleTeamIdentifier }
+  appleAppIdentifier { bundleIdentifier }
+  iosAppBuildCredentialsList { iosDistributionType
+    distributionCertificate { developerPortalIdentifier certificateP12 certificatePassword }
+    provisioningProfile { provisioningProfile } } } } } }'''
+req = urllib.request.Request('https://api.expo.dev/graphql',
+    data=json.dumps({'query': query, 'variables': {'n': app}}).encode(),
+    headers={'Content-Type': 'application/json', 'expo-session': secret, 'User-Agent': 'eas-cli'})
+res = json.load(urllib.request.urlopen(req, timeout=60))
+if 'errors' in res:
+    sys.exit(json.dumps(res['errors']))
+app = res['data']['app']['byFullName']
+for e in app['ownerAccount']['appStoreConnectApiKeysPaginated']['edges']:
+    k = e['node']
+    open(f'{out}/asc.p8', 'w').write(k['keyP8'])
+    open(f'{out}/asc_id', 'w').write(k['keyIdentifier'])
+    open(f'{out}/asc_issuer', 'w').write(k['issuerIdentifier'])
+    print('    App Store Connect API key', k['keyIdentifier'])
+for e in app['ownerAccount']['googleServiceAccountKeysPaginated']['edges']:
+    open(f'{out}/play.json', 'w').write(e['node']['keyJson'])
+    print('    Google service account key')
+for a in app['androidAppCredentials']:
+    for b in a['androidAppBuildCredentialsList']:
+        if b['isDefault']:
+            k = b['androidKeystore']
+            open(f'{out}/release.jks.b64', 'w').write(k['keystore'])
+            for f in ('keystorePassword', 'keyAlias', 'keyPassword'):
+                open(f'{out}/{f}', 'w').write(k[f])
+            print('    android keystore', k['keyAlias'])
+cert = None
+for c in app['iosAppCredentials']:
+    bid = c['appleAppIdentifier']['bundleIdentifier']
+    for b in c['iosAppBuildCredentialsList']:
+        if b['iosDistributionType'] != 'AD_HOC':
+            continue
+        cert = b['distributionCertificate']
+        team = c['appleTeam']['appleTeamIdentifier']
+        open(f'{out}/{bid}.mobileprovision', 'wb').write(base64.b64decode(b['provisioningProfile']['provisioningProfile']))
+        print('   ', bid)
+open(f'{out}/team_id', 'w').write(team)
+open(f'{out}/cert_id', 'w').write(cert['developerPortalIdentifier'])
+open(f'{out}/eas.p12', 'wb').write(base64.b64decode(cert['certificateP12']))
+open(f'{out}/eas.pass', 'w').write(cert['certificatePassword'])
+PY
+
+asc_p8=$work/asc.p8 asc_id=$(cat "$work/asc_id") asc_issuer=$(cat "$work/asc_issuer")
+
+cert_id=$(cat "$work/cert_id")
+openssl pkcs12 -legacy -in "$work/eas.p12" -passin "file:$work/eas.pass" -nodes -out "$work/all.pem"
+openssl x509 -in "$work/all.pem" -outform der -out "$work/$cert_id.cer"
+openssl pkcs12 -legacy -export -in "$work/all.pem" -passout pass: -out "$work/$cert_id.p12"
+
+echo "==> emptying $MATCH_REPO"
+git clone -q "$MATCH_REPO" "$work/repo"
+git -C "$work/repo" rm -rq --ignore-unmatch .
+git -C "$work/repo" commit -q --allow-empty -m "reset for new MATCH_PASSWORD"
+git -C "$work/repo" push -q origin HEAD
+
+cd "$FASTLANE_DIR"
+fl() { nix shell nixpkgs#ruby_3_4 -c bash -c 'bundle config set --local path vendor/bundle >/dev/null && bundle install --quiet && bundle exec fastlane "$@"' _ "$@"; }
+
+echo "==> importing ad-hoc certificate and profiles"
+app_identifiers=
+for profile in "$work"/*.mobileprovision; do
+  bid=${profile##*/}
+  bid=${bid%.mobileprovision}
+  app_identifiers="${app_identifiers:+$app_identifiers,}$bid"
+  fl match import --type adhoc --readonly false --skip_certificate_matching true \
+    --import_certificate_file_path "$work/$cert_id.cer" --import_certificate_private_key_file_path "$work/$cert_id.p12" --import_provisioning_profile_file_path "$profile"
+done
+
+python3 -I -c 'import json,sys; json.dump({"key_id":sys.argv[1],"issuer_id":sys.argv[2],"key":open(sys.argv[3]).read(),"in_house":False}, open(sys.argv[4],"w"))' \
+  "$asc_id" "$asc_issuer" "$asc_p8" "$work/asc.json"
+
+echo "==> creating appstore profiles"
+fl match appstore --readonly false --api_key_path "$work/asc.json" --app_identifier "$app_identifiers"
+
+echo "==> setting MATCH_PASSWORD on $GH_REPO"
+printf '%s' "$MATCH_PASSWORD" | gh secret set MATCH_PASSWORD -R "$GH_REPO"
+echo "==> setting iOS secrets on $GH_REPO"
+gh secret set FASTLANE_TEAM_ID -R "$GH_REPO" -b "$(cat "$work/team_id")"
+gh secret set IOS_API_KEY_ID -R "$GH_REPO" -b "$asc_id"
+gh secret set IOS_API_ISSUER_ID -R "$GH_REPO" -b "$asc_issuer"
+awk 'NR>1{printf "\\n"} {printf "%s", $0}' "$asc_p8" | gh secret set IOS_API_KEY -R "$GH_REPO"
+
+echo "==> setting android keystore secrets on $GH_REPO"
+gh secret set STORE_FILE -R "$GH_REPO" < "$work/release.jks.b64"
+gh secret set STORE_ALIAS -R "$GH_REPO" < "$work/keyAlias"
+gh secret set STORE_PASSWORD -R "$GH_REPO" < "$work/keystorePassword"
+gh secret set STORE_KEY_PASSWORD -R "$GH_REPO" < "$work/keyPassword"
+
+echo "==> setting SUPPLY_JSON_KEY_DATA on $GH_REPO"
+gh secret set SUPPLY_JSON_KEY_DATA -R "$GH_REPO" < "$work/play.json"
+
+echo "done"

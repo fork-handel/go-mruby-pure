@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export RALPH_AGENT="${RALPH_AGENT:-opencode}"
+export RALPH_MODEL="${RALPH_MODEL:-opencode/iceman-free}"
+
+exec nix run github:n-at-han-k/ralph.nix -- "$@"

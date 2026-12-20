@@ -1,0 +1,139 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Regenerates a distribution's gem lock: our gem dependencies resolved against the ruby that distribution ships, not the one nix ships.
+#
+# The .deb takes ruby from Debian and nothing else from it, so the set is resolved here rather than reused from gemset.nix, which bundix wrote for ruby 4.0.
+#
+# Hashes come from nix-prefetch-url, which also leaves each gem in the store, so the build that follows downloads none of it again.
+#
+#   nix develop --command bin/distro-gems debian
+#
+#   nix develop --command bin/distro-gems fedora
+
+require "json"
+require "open3"
+require "tmpdir"
+
+require_relative "../core_ext/kernel"
+
+ROOT = File.expand_path("..", __dir__)
+
+# A distribution's ruby and nixpkgs' are different patches of the same series, which share one ABI directory, so a set resolved here installs there.
+TARGETS = {
+  "debian" => { ruby: "ruby_3_3", directory: "debian" },
+  "fedora" => { ruby: "ruby_3_4", directory: "fedora" }
+}.freeze
+
+PLATFORM = "x86_64-linux"
+
+target = TARGETS.fetch(ARGV.first) do
+  warn "usage: bin/distro-gems #{TARGETS.keys.join("|")}"
+  exit 1
+end
+
+RUBY = target.fetch(:ruby)
+OUT = File.join(ROOT, "data", target.fetch(:directory), "gems.lock.json")
+
+def run(*command, dir: ROOT, env: {})
+  stdout, stderr, status = Open3.capture3(env, *command, chdir: dir)
+  unless status.success?
+    raise _("%{command}: %{stderr}") % { command: command.join(" "), stderr: stderr }
+  end
+
+  stdout
+end
+
+def hex(base32)
+  run("nix", "hash", "convert", "--to", "base16", "--hash-algo", "sha256", base32).strip
+end
+
+def prefetch(url)
+  hex(run("nix-prefetch-url", "--type", "sha256", url).lines.last.strip)
+end
+
+lock = Dir.mktmpdir("deb-gems") do |dir|
+  # Dropping the group before resolving, because filtering afterwards leaves rubocop's dependency tree behind: parser, ast and the rest are reached through gems the app itself wants.
+  gemfile = File.read(File.join(ROOT, "Gemfile")).sub(/^group :test do\n.*?^end\n/m, "")
+  File.write(File.join(dir, "Gemfile"), gemfile)
+
+  warn "resolving against #{RUBY} for #{PLATFORM}"
+
+  # The devshell points BUNDLE_GEMFILE at the checkout and freezes the lock, so bundler is given its own home here rather than the one already set up.
+  run("nix", "shell", "nixpkgs##{RUBY}", "nixpkgs#bundler", "--command",
+      "bundle", "lock", "--add-platform", PLATFORM,
+      dir: dir,
+      env: {
+        "HOME" => dir,
+        "BUNDLE_GEMFILE" => File.join(dir, "Gemfile"),
+        "BUNDLE_APP_CONFIG" => File.join(dir, ".bundle"),
+        "BUNDLE_FROZEN" => "false",
+        "GEM_HOME" => File.join(dir, "gems"),
+        "PATH" => ENV.fetch("PATH")
+      })
+
+  File.read(File.join(dir, "Gemfile.lock"))
+end
+
+# The lock lists "  name (version)" under GEM specs, and one line per published platform for a precompiled gem, so everything after the first hyphen is the platform.
+#
+# A gem's own dependencies follow it indented one level further, which is the graph the install order is sorted from.
+section = lock[/^GEM$.*?^\s*$/m].to_s
+specs = []
+dependencies = {}
+
+section.each_line do |line|
+  if (match = line.match(/^    (\S+) \(([^)]+)\)$/))
+    version, platform = match[2].split("-", 2)
+    specs << { "name" => match[1], "version" => version, "platform" => platform }
+    dependencies[match[1]] = []
+  elsif (match = line.match(/^      (\S+)/)) && !specs.empty?
+    dependencies[specs.last.fetch("name")] << match[1]
+  end
+end
+
+# A precompiled gem publishes a build per platform and the lock carries them all; only this one belongs in a .deb for amd64.
+gems = specs
+  .group_by { |spec| spec.fetch("name") }
+  .values
+  .map do |variants|
+    variants.find { |spec| spec["platform"] == PLATFORM } ||
+      variants.find { |spec| spec["platform"].nil? } ||
+      raise(_("%{name} publishes no build for %{platform}") %
+        { name: variants.first.fetch("name"), platform: PLATFORM })
+  end
+  .map { |spec| spec.compact }
+
+# Installed in this order rather than alphabetically: every ruby-gnome extconf requires mkmf-gnome from glib2 and calls add_depend_package for the gems it builds against, so a gem has to be installed before anything that depends on it.
+ordered = []
+visit = lambda do |name, seen|
+  if ordered.include?(name) || !dependencies.key?(name)
+    next
+  end
+
+  if seen.include?(name)
+    raise _("circular gem dependency at %{name}") % { name: name }
+  end
+
+  dependencies.fetch(name).each { |dependency| visit.call(dependency, seen + [name]) }
+  ordered << name
+end
+dependencies.each_key { |name| visit.call(name, []) }
+
+gems = gems.sort_by { |spec| ordered.index(spec.fetch("name")) || ordered.length }
+
+gems.each do |gem|
+  file = [gem.fetch("name"), gem.fetch("version"), gem["platform"]].compact.join("-")
+  gem["file"]   = "#{file}.gem"
+  gem["sha256"] = prefetch("https://rubygems.org/downloads/#{gem["file"]}")
+end
+
+ruby_version = run("nix", "eval", "--raw", "nixpkgs##{RUBY}.version").strip
+
+File.write(OUT, JSON.pretty_generate({
+  "resolved_with" => "#{RUBY} #{ruby_version}",
+  "platform" => PLATFORM,
+  "gems" => gems
+}) + "\n")
+
+warn "wrote #{OUT} (#{gems.length} gems)"

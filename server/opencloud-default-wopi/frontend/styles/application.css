@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@source "../../app";
+
+/* The modeler's own stylesheets, in the order client/src/styles/_modeling.less loads them. */
+@import "camunda-bpmn-js/dist/assets/diagram-js.css";
+@import "camunda-bpmn-js/dist/assets/bpmn-js.css";
+@import "camunda-bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css";
+@import "camunda-bpmn-js/dist/assets/diagram-js-minimap.css";
+@import "camunda-bpmn-js/dist/assets/properties-panel.css";
+@import "camunda-bpmn-js/dist/assets/element-templates.css";
+@import "camunda-bpmn-js/dist/assets/color-picker.css";
+@import "camunda-dmn-js/dist/assets/dmn-font/css/dmn-embedded.css";
+@import "camunda-dmn-js/dist/assets/dmn-js-decision-table-controls.css";
+@import "camunda-dmn-js/dist/assets/dmn-js-decision-table.css";
+@import "camunda-dmn-js/dist/assets/dmn-js-drd.css";
+@import "camunda-dmn-js/dist/assets/dmn-js-literal-expression.css";
+@import "camunda-dmn-js/dist/assets/dmn-js-boxed-expression-controls.css";
+@import "camunda-dmn-js/dist/assets/dmn-js-boxed-expression.css";
+@import "camunda-dmn-js/dist/assets/dmn-js-shared.css";
+@import "@bpmn-io/form-js/dist/assets/form-js.css";
+@import "@bpmn-io/form-js/dist/assets/form-js-editor.css";
+@import "@bpmn-io/form-js/dist/assets/form-js-editor-base.css";
+@import "@bpmn-io/form-js/dist/assets/properties-panel.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans: 'Inter Variable', sans-serif;
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-warning: var(--warning);
+    --color-success: var(--success);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+}
+
+:root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: var(--color-red-800);
+    --success: var(--color-emerald-500);
+    --warning: var(--color-yellow-500);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --radius: 0.625rem;
+}
+
+.dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: var(--color-red-600);
+    --success: var(--color-emerald-500);
+    --warning: var(--color-yellow-500);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html,
+  body,
+  #app {
+    @apply h-full font-sans;
+  }
+}
+
+/* diagram-js and form-js size themselves from their container, so every ancestor between the
+   frame and the canvas has to have a height of its own or the canvas collapses to nothing. */
+.modeler-canvas,
+.modeler-canvas > div {
+  height: 100%;
+}

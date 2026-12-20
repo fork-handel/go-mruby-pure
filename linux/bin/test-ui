@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if ! command -v xvfb-run > /dev/null; then
+  echo "!! xvfb-run is not on PATH, and GTK UI tests need it for an isolated X11 display."
+  echo "!! It is available in the project's nix develop shell."
+  exit 1
+fi
+
+export PLAAT_FM_UI_TEST=1
+export PLAAT_FM_UI_HARNESS=1
+
+# Run under Xvfb and force X11-only GTK so tests do not reach the user's
+# Wayland compositor session. Per-test isolation in fixtures/gtk_ui.rb also
+# replaces XDG_RUNTIME_DIR with one that has no wayland sockets.
+exec env -u DISPLAY -u WAYLAND_DISPLAY -u AT_SPI_BUS_ADDRESS \
+  GDK_BACKEND=x11 GTK_A11Y=none NO_AT_BRIDGE=1 \
+  xvfb-run -a bundle exec sus test/ui "$@"

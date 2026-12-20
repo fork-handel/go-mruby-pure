@@ -1,0 +1,48 @@
+{
+  "_comment": "Single source of truth for E2E build fingerprints and the label-manager impact filter. Fingerprint consumers hash these git paths; the label manager converts them to globs (dir/ \u2192 dir/**) and unions triggerExtra. Edit here only \u2014 do not duplicate lists elsewhere.",
+  "fingerprintShared": [
+    "src/",
+    "modules/",
+    "packages/",
+    "plugins/",
+    "patches/",
+    "assets/",
+    "hack/",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.json",
+    "babel.config.js",
+    "metro.config.js",
+    "index.js",
+    "app.json",
+    ".nvmrc",
+    "flake.nix",
+    "flake.lock",
+    ".github/actions/prepare-mobile-build/",
+    ".github/actions/prepare-node-deps/"
+  ],
+  "fingerprintByPlatform": {
+    "ios": [
+      "ios/",
+      "test/e2e/ios/build.sh",
+      "Gemfile",
+      "Gemfile.lock",
+      ".github/actions/prepare-ios-build/"
+    ],
+    "android-e2e": [
+      "android/",
+      "test/e2e/android/build.sh",
+      ".github/actions/prepare-android-build/"
+    ]
+  },
+  "triggerExtra": [
+    "test/e2e/**",
+    "tsconfig.e2e.json",
+    "bin/dev-*",
+    "server/**",
+    ".github/workflows/e2e-*.yml",
+    ".github/workflows/_e2e-*.yml",
+    ".github/actions/compute-e2e-build-fingerprint/**"
+  ]
+}

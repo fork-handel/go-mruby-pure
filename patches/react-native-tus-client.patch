@@ -1,0 +1,218 @@
+diff --git a/RNTusClient.podspec b/RNTusClient.podspec
+index b85528700eea9cb3657a498190d06a058c0366e8..59d001c6d1671f04d4da2df4ff6246ebf0fb6aa6 100644
+--- a/RNTusClient.podspec
++++ b/RNTusClient.podspec
+@@ -9,11 +9,16 @@ Pod::Spec.new do |s|
+   s.license      = package["license"]
+   s.homepage     = 'https://github.com/vinzscam/react-native-tus-client'
+   s.author       = { "Vincenzo Scamporlino" => "vincenzo@scamporlino.it" }
+-  s.source       = { :git => "https://github.com/vinzscam/react-native-tus-client", :tag => 'v#{s.version}'}
++  s.source       = { :git => "https://github.com/vinzscam/react-native-tus-client", :tag => "v#{s.version}" }
+   s.source_files = 'ios/*.{h,m}'
+ 
+-  s.ios.deployment_target = '8.0'
++  # React Native's own floor; react_native_post_install raises every pod to
++  # at least this, so anything lower here is only a trap for Xcode.
++  s.ios.deployment_target = '15.1'
+ 
+   s.dependency 'React-Core'
+-  s.dependency 'TUSKit'
++  # Pinned: TUSKit 2.x dropped the Objective-C API (TUSSession,
++  # TUSResumableUpload, TUSFileUploadStore) that ios/RNTusClient.m is written
++  # against, and 3.x is Swift-only. 1.4.2 is the last Objective-C release.
++  s.dependency 'TUSKit', '1.4.2'
+ end
+diff --git a/android/build.gradle b/android/build.gradle
+index 509d7c675b094294d88041b16151b2a46ad49923..15d129344a51d4f633a561c189cb8b065cc3a242 100644
+--- a/android/build.gradle
++++ b/android/build.gradle
+@@ -2,40 +2,30 @@ def safeExtGet(prop, fallback) {
+     rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+ }
+ 
+-buildscript {
+-    repositories {
+-        jcenter()
+-    }
+-
+-    dependencies {
+-        classpath 'com.android.tools.build:gradle:1.3.1'
+-    }
+-}
+-
+ apply plugin: 'com.android.library'
+ 
+ android {
+-    compileSdkVersion safeExtGet('compileSdkVersion', 23)
+-    buildToolsVersion safeExtGet('buildToolsVersion', '23.0.1')
++    namespace 'com.vinzscam.rntusclient'
++    compileSdkVersion safeExtGet('compileSdkVersion', 37)
+ 
+     defaultConfig {
+-        minSdkVersion safeExtGet('minSdkVersion', 16)
+-        targetSdkVersion safeExtGet('targetSdkVersion', 22)
+-        versionCode 1
+-        versionName "1.0"
++        minSdkVersion safeExtGet('minSdkVersion', 24)
++        targetSdkVersion safeExtGet('targetSdkVersion', 36)
+     }
++
++    compileOptions {
++        sourceCompatibility JavaVersion.VERSION_17
++        targetCompatibility JavaVersion.VERSION_17
++    }
++
+     lintOptions {
+         abortOnError false
+     }
+ }
+ 
+-repositories {
+-    mavenCentral()
+-}
+-
+ dependencies {
+-    compile 'com.facebook.react:react-native:+'
+-    compile group: 'org.jetbrains', name: 'annotations', version: '13.0'
+-    implementation 'io.tus.java.client:tus-java-client:0.4.2'
+-    implementation 'io.tus.android.client:tus-android-client:0.1.9'
++    implementation 'com.facebook.react:react-native:+'
++    // 0.1.9 only ever existed on jcenter and 404s on Maven Central.
++    implementation 'io.tus.java.client:tus-java-client:0.5.1'
++    implementation 'io.tus.android.client:tus-android-client:0.1.12'
+ }
+diff --git a/android/src/main/AndroidManifest.xml b/android/src/main/AndroidManifest.xml
+index db79b4e1e040560ece8ba66e15213359061bcb3d..a2f47b6057db70071e9080281db29d78ac165e66 100644
+--- a/android/src/main/AndroidManifest.xml
++++ b/android/src/main/AndroidManifest.xml
+@@ -1,6 +1,2 @@
+-
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-          package="com.vinzscam.rntusclient">
+-
++<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+ </manifest>
+-  
+\ No newline at end of file
+diff --git a/android/src/main/java/com/vinzscam/rntusclient/RNTusClientModule.java b/android/src/main/java/com/vinzscam/rntusclient/RNTusClientModule.java
+index b047dd7d20109558141d1a6ea9e7f515e7cb266d..bd5144598a0f4ec1edc7c9a75243f5c8d14762de 100644
+--- a/android/src/main/java/com/vinzscam/rntusclient/RNTusClientModule.java
++++ b/android/src/main/java/com/vinzscam/rntusclient/RNTusClientModule.java
+@@ -40,6 +40,11 @@ public class RNTusClientModule extends ReactContextBaseJavaModule {
+   private final String ON_SUCCESS = "onSuccess";
+   private final String ON_PROGRESS = "onProgress";
+ 
++  /** What the module sent before the size was configurable. */
++  private static final int DEFAULT_PAYLOAD_SIZE = 10 * 1024 * 1024;
++  /** Read buffer, and so the interval progress is reported at. */
++  private static final int READ_CHUNK_SIZE = 1024 * 1024;
++
+   private final ReactApplicationContext reactContext;
+   private Map<String, TusRunnable> executorsMap;
+   private ExecutorService pool;
+@@ -76,7 +81,10 @@ public class RNTusClientModule extends ReactContextBaseJavaModule {
+     try {
+       upload = new TusUpload(file);
+       String uploadId = UUID.randomUUID().toString();
+-      TusRunnable executor = new TusRunnable(fileUrl, uploadId, endpoint, metadata, headers);
++      int payloadSize = options.hasKey("chunkSize")
++        ? (int) options.getDouble("chunkSize")
++        : DEFAULT_PAYLOAD_SIZE;
++      TusRunnable executor = new TusRunnable(fileUrl, uploadId, endpoint, metadata, headers, payloadSize);
+       this.executorsMap.put(uploadId, executor);
+       callback.invoke(uploadId);
+     } catch(FileNotFoundException | MalformedURLException e) {
+@@ -115,13 +123,16 @@ public class RNTusClientModule extends ReactContextBaseJavaModule {
+     private TusClient client;
+     private boolean shouldFinish;
+     private boolean isRunning;
++    private int payloadSize;
+ 
+     public TusRunnable(String fileUrl,
+                        String uploadId,
+                        String endpoint,
+                        Map<String, String> metadata,
+-                       Map<String, String>headers
++                       Map<String, String>headers,
++                       int payloadSize
+     ) throws FileNotFoundException, MalformedURLException {
++      this.payloadSize = payloadSize;
+       this.uploadId = uploadId;
+       client = new TusClient();
+       client.setUploadCreationURL(new URL(endpoint));
+@@ -138,8 +149,8 @@ public class RNTusClientModule extends ReactContextBaseJavaModule {
+ 
+     protected void makeAttempt() throws ProtocolException, IOException {
+       uploader = client.resumeOrCreateUpload(upload);
+-      uploader.setChunkSize(1024);
+-      uploader.setRequestPayloadSize(10 * 1024 * 1024);
++      uploader.setChunkSize(Math.min(READ_CHUNK_SIZE, payloadSize));
++      uploader.setRequestPayloadSize(payloadSize);
+ 
+       do {
+         long totalBytes = upload.getSize();
+diff --git a/ios/RNTusClient.m b/ios/RNTusClient.m
+index 67a5a3f04033044bfbeffe4b917856b9b8c06db4..a6b6f5fdb730772ac14fddf671765680fdf1b4fd 100644
+--- a/ios/RNTusClient.m
++++ b/ios/RNTusClient.m
+@@ -82,6 +82,13 @@ RCT_EXPORT_METHOD(createUpload:(NSString *)fileUrl
+     ];
+     TUSResumableUpload *upload = [session createUploadFromFile:url retry:3 headers:headers metadata:metadata];
+ 
++    // Without this TUSKit PATCHes the whole remaining file in one request,
++    // which a server that announces a maximum chunk size rejects.
++    NSNumber *chunkSize = options[@"chunkSize"];
++    if (chunkSize != nil) {
++        [upload setChunkSize:[chunkSize longLongValue]];
++    }
++
+     [self.endpoints setObject:endpoint forKey: upload.uploadId];
+ 
+     __weak TUSResumableUpload *_upload = upload;
+@@ -96,7 +103,10 @@ RCT_EXPORT_METHOD(createUpload:(NSString *)fileUrl
+     };
+ 
+     upload.failureBlock = ^(NSError * _Nonnull error) {
+-        [weakSelf sendEventWithName:ON_ERROR body:@{ @"uploadId": _upload.uploadId, @"error": error }];
++        [weakSelf sendEventWithName:ON_ERROR body:@{
++            @"uploadId": _upload.uploadId,
++            @"error": error.localizedDescription ?: error.description
++        }];
+     };
+ 
+     upload.progressBlock = ^(int64_t bytesWritten, int64_t bytesTotal) {
+diff --git a/src/index.d.ts b/src/index.d.ts
+index edebe773f23993bba48829e9be04acedb4d100b5..2adaae968c3303f74e8c363ab9b55005609e7ae7 100644
+--- a/src/index.d.ts
++++ b/src/index.d.ts
+@@ -12,6 +12,13 @@ interface Options {
+      */
+     metadata?: object;
+ 
++    /**
++     * Bytes per PATCH request. Servers announce a limit (OpenCloud:
++     * `files.tus_support.max_chunk_size`) and reject anything larger; without
++     * it the whole remaining file goes in one request.
++     */
++    chunkSize?: number;
++
+     /**
+      * A function called once an error appears.
+      * @param error and Error instance
+diff --git a/src/index.js b/src/index.js
+index d66eccf59b584bc054dcaaad3c442f50540e57e2..db5cd86aa2f5a0b47d7194fe6abd6a206b38f83f 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -75,8 +75,11 @@ class Upload {
+ 
+     createUpload() {
+         return new Promise((resolve, reject) => {
+-            const { metadata, headers, endpoint } = this.options;
++            const { metadata, headers, endpoint, chunkSize } = this.options;
+             const settings = { metadata, headers, endpoint };
++            if (chunkSize) {
++                settings.chunkSize = chunkSize;
++            }
+             RNTusClient.createUpload(this.file, settings, (uploadId, errorMessage) => {
+                 this.uploadId = uploadId;
+                 if (uploadId == null) {

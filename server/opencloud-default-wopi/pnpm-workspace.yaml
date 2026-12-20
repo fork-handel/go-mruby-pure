@@ -1,0 +1,11 @@
+# pnpm 11 fails an install outright when a dependency has a build script it was not told
+# whether to run (ERR_PNPM_IGNORED_BUILDS), so every one of them has to be named. None of these
+# is ours: they arrive under the modeler bundles, and nothing here invokes any of them.
+allowBuilds:
+  # Sass build scripts for a design system the modeler's dependencies pull in but never use.
+  '@carbon/grid': false
+  '@carbon/layout': false
+  # form-js renders with preact, not inferno; this comes in behind it.
+  inferno: false
+  # Ships the esbuild CLI; the build runs vite's own rolldown instead.
+  esbuild: false

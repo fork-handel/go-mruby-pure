@@ -1,0 +1,53 @@
+# frozen_string_literal: true
+
+require "fileutils"
+require "tmpdir"
+
+VENDOR_WEB_TARBALL = File.expand_path("vendor/plaat-fm-web-gtk.tar.xz", __dir__)
+ROOT_FLAKE = File.expand_path("..", __dir__)
+
+namespace :web do
+  desc "Rebuild vendor/plaat-fm-web-gtk.tar.xz from the root flake's GTK web output"
+  task :vendor do
+    out = `nix build #{ROOT_FLAKE}#web-gtk --no-link --print-out-paths`.strip
+    unless $?.success? && !out.empty?
+      abort("nix build failed")
+    end
+
+    Dir.mktmpdir("plaat-fm-web-gtk") do |dir|
+      stage = File.join(dir, "web")
+      FileUtils.mkdir_p(stage)
+      system("cp", "-a", "#{out}/.", stage) || abort("copy failed")
+      FileUtils.chmod_R("u+w", stage)
+
+      FileUtils.mkdir_p(File.dirname(VENDOR_WEB_TARBALL))
+      system("tar", "-cJf", VENDOR_WEB_TARBALL, "-C", stage, ".") || abort("tar failed")
+    end
+
+    puts VENDOR_WEB_TARBALL
+  end
+end
+
+namespace :home do
+  desc "Commit all changes, bump the home-manager plaat-fm lock, and reswitch-home"
+  task :reswitch, [:message] do |_task, args|
+    message = args[:message] || "quick reswitch-home"
+
+    Dir.chdir(ROOT_FLAKE) do
+      system("git", "add", "-A") || abort("git add failed")
+      if system("git", "diff", "--cached", "--quiet")
+        puts "No changes to commit"
+      else
+        system("git", "commit", "-m", message) || abort("git commit failed")
+        system("git", "push") || abort("git push failed")
+      end
+    end
+
+    hm = File.expand_path("~/.config/home-manager")
+    Dir.chdir(hm) do
+      system("nix", "flake", "lock", "--update-input", "plaat-fm") || abort("flake lock failed")
+    end
+
+    system("reswitch-home") || abort("reswitch-home failed")
+  end
+end

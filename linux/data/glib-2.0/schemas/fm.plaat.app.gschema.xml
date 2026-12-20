@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<schemalist>
+  <schema id='fm.plaat.app' path='/fm/plaat/app/'>
+    <key name='run-in-background' type='b'>
+      <default>false</default>
+      <summary>Run in background</summary>
+      <description>Keep running in the background when windows are closed.</description>
+    </key>
+    <key name='server-url' type='s'>
+      <default>&apos;&apos;</default>
+      <summary>Server URL</summary>
+      <description>Last used OpenCloud server URL.</description>
+    </key>
+    <key name='username' type='s'>
+      <default>&apos;&apos;</default>
+      <summary>Username</summary>
+      <description>Authenticated account username.</description>
+    </key>
+    <key name='maximized' type='b'>
+      <default>false</default>
+      <summary>Whether the window should be maximized</summary>
+      <description>Whether the window should be maximized by default.</description>
+    </key>
+    <key name='initial-size' type='(ii)'>
+      <default>(800, 600)</default>
+      <summary>Initial size of the window</summary>
+      <description>A tuple containing the initial width and height of the app window.</description>
+    </key>
+    <key name='trusted-certificates-path' type='s'>
+      <default>&apos;&apos;</default>
+      <summary>Trusted certificates path</summary>
+      <description>
+        Path to a certificate file, or to a directory of certificate files,
+        trusted in addition to the system trust store. Each certificate is
+        trusted for the hosts it names.
+      </description>
+    </key>
+  </schema>
+</schemalist>

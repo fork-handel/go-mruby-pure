@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+desc "clone"
+task :clone do
+  sh "git clone --depth 1 --branch v8.1.0 https://github.com/opencloud-eu/opencloud.git upstream"
+end
+
+desc "build"
+task :build do
+  sh "cp -a overlay/. upstream/"
+  cd "../" do
+    sh "docker compose build opencloud"
+  end
+end

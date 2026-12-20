@@ -1,0 +1,75 @@
+# The Operaton modeler, as a WOPI client.
+#
+# Not one of the /_apps iframe apps, and not reached the way they are. A WOPI client is only
+# ever opened through an action URL its own discovery document advertised, which OpenCloud's
+# collaboration service fetches and turns into the `/app/list` plaat-fm reads. So there is no
+# app token here and no AppToken middleware: the credential is the access_token the host POSTs
+# to an action URL, which the container verifies by using it against the host's own WOPI
+# endpoints.
+#
+# Its own compose project rather than a second service in opencloud-apps.yaml: the two share no
+# secret, no middleware stack and no bundle, and rolling one must not touch the other.
+services:
+  opencloud-wopi:
+    build: /etc/docker/build/opencloud-default-wopi
+    restart: unless-stopped
+    environment:
+      # Where this client is mounted. The prefix every route is served under, the prefix on
+      # every url in the discovery document, and the prefix traefik routes on -- all three have
+      # to agree, which is why MOUNT exists at all.
+      MODELER_MOUNT: "/_modeler"
+
+      # The base URL every `urlsrc` is built from. Behind a proxy the request's own host is
+      # 127.0.0.1 on the bridge, and a urlsrc built from that is one no browser can open --
+      # the host would hand it to the user verbatim.
+      WOPI_ORIGIN: "https://cloud.kremlin.email/_modeler"
+
+      # The collaboration service reads only net-zones whose name contains "external"
+      # (services/collaboration/pkg/helpers/discovery.go), so an https-only deployment that
+      # advertised the internal zone alone would publish a document it then finds empty.
+      WOPI_ZONES: "external-https"
+
+      # The proof key of [MS-WOPI] 3.1.5.1.1.2.2.5, mounted by opencloud-wopi-env.service
+      # rather than generated per boot: the collaboration service caches our discovery document
+      # for 12h (COLLABORATION_APP_PROOF_DURATION) and verifies every call we make against the
+      # public half it found there, so a key that changed on restart would fail every one.
+      WOPI_PROOF_KEY: "/run/opencloud-wopi-env/proof_key.pem"
+
+      OTEL_SERVICE_NAME: "opencloud-wopi"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otelcol:4318"
+    volumes:
+      # The key itself, read-only. Not an environment variable: a private key in the
+      # environment is readable from anything that can list the process.
+      - /run/opencloud-wopi-env:/run/opencloud-wopi-env:ro
+    extra_hosts:
+      # The WOPI callbacks go to cloud.kremlin.email, which would otherwise leave the bridge
+      # and hairpin back through NAT.
+      - "cloud.kremlin.email:host-gateway"
+      # localhost in a container is the container: the collector's docker listener is on
+      # docker0, which host-gateway resolves to.
+      - "otelcol:host-gateway"
+    # ruby:slim carries no curl or wget, so the check is ruby itself.
+    healthcheck:
+      test:
+        - CMD
+        - ruby
+        - -rnet/http
+        - -e
+        - "exit Net::HTTP.get_response(URI('http://127.0.0.1:9009/_modeler/healthz')).is_a?(Net::HTTPSuccess) ? 0 : 1"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    # One router: every route, the discovery document and the vite bundle all sit under the
+    # mount, so the prefix is the whole rule.
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.wopi-modeler.rule=PathPrefix(`/_modeler`)
+      - traefik.http.routers.wopi-modeler.entrypoints=web
+      - traefik.http.services.wopi-modeler.loadbalancer.server.port=9009
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true

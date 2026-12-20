@@ -1,0 +1,839 @@
+diff --git a/Database/index.d.ts b/Database/index.d.ts
+index e6eefec31f5934f1faa93df8752e537b66b93f41..d3a7dc01b5470a46c4f693003505adba4362f3fe 100644
+--- a/Database/index.d.ts
++++ b/Database/index.d.ts
+@@ -93,6 +93,8 @@ export default class Database {
+   // has a significant performance impact so should only be enabled when debugging.
+   experimentalIsVerbose: boolean
+ 
++  unsafeVacuum(): Promise<void>
++  
+   _ensureInWriter(diagnosticMethodName: string): void
+ 
+   // (experimental) puts Database in a broken state
+diff --git a/Database/index.js b/Database/index.js
+index 9139dd4ba0ebd0900abc93c7308d2ca48abf6fed..aec45b571d645d61328888d80fed4d95a2947454 100644
+--- a/Database/index.js
++++ b/Database/index.js
+@@ -92,7 +92,9 @@ var Database = exports.default = /*#__PURE__*/function () {
+         var preparedState = record._preparedState;
+         if (!preparedState) {
+           (0, _common.invariant)('disposable' !== record._raw._status, "Cannot batch a disposable record");
+-          throw new Error("Cannot batch a record that doesn't have a prepared create/update/delete");
++          // throw new Error("Cannot batch a record that doesn't have a prepared create/update/delete");
++          console.debug('Trying to batch a record with no prepared state on table', record.constructor.table);
++          return;
+         }
+         var raw = record._raw;
+         var {
+@@ -123,6 +125,9 @@ var Database = exports.default = /*#__PURE__*/function () {
+           // subsequent changes to the record don't trip up the invariant
+           // TODO: What if this fails?
+           record._preparedState = null;
++          if ('update' === preparedState) {
++            record.__original = null;
++          }
+         }
+         if (!changeNotifications[table]) {
+           changeNotifications[table] = [];
+@@ -399,6 +404,57 @@ var Database = exports.default = /*#__PURE__*/function () {
+     }.bind(this));
+   }
+ 
++  _proto.unsafeVacuum = function () {
++    return new Promise(function ($return, $error) {
++      var $Try_3_Finally = function ($Try_3_Exit) {
++        return function ($Try_3_Value) {
++          try {
++            // this._isBeingReset = false;
++            return $Try_3_Exit && $Try_3_Exit.call(this, $Try_3_Value);
++          } catch ($boundEx) {
++            return $error($boundEx);
++          }
++        }.bind(this);
++      }.bind(this);
++      var adapter, ErrorAdapter;
++      var $Try_3_Post = function () {
++        try {
++          return $return();
++        } catch ($boundEx) {
++          return $error($boundEx);
++        }
++      };
++      var $Try_3_Catch = function ($exception_4) {
++        try {
++          throw $exception_4;
++        } catch ($boundEx) {
++          return $Try_3_Finally($error)($boundEx);
++        }
++      };
++      try {
++        // Kill ability to call adapter methods during reset (to catch bugs if someone does this)
++        ({
++          adapter: adapter
++        } = this);
++        ErrorAdapter = require('../adapters/error').default;
++        this.adapter = new ErrorAdapter();
++        // Vacuum the database
++        return Promise.resolve(adapter.unsafeVacuum()).then(function () {
++          try {
++            // Restore working Database
++            this._resetCount += 1;
++            this.adapter = adapter;
++            return $Try_3_Finally($Try_3_Post)();
++          } catch ($boundEx) {
++            return $Try_3_Catch($boundEx);
++          }
++        }.bind(this), $Try_3_Catch);
++      } catch ($exception_4) {
++        $Try_3_Catch($exception_4)
++      }
++    }.bind(this));
++  };
++
+   // (experimental) if true, Models will print to console diagnostic information on every
+   // prepareCreate/Update/Delete call, as well as on commit (Database.batch() call). Note that this
+   // has a significant performance impact so should only be enabled when debugging.
+diff --git a/Model/index.d.ts b/Model/index.d.ts
+index 96114eccce9f1ffe894fed781d8fc8e9dc9005a4..258bb924e9090ea547abbc6edac3946835587d21 100644
+--- a/Model/index.d.ts
++++ b/Model/index.d.ts
+@@ -61,6 +61,8 @@ export default class Model {
+   // database.batch()
+   prepareUpdate(recordUpdater?: (_: this) => void): this
+ 
++  cancelPrepareUpdate(): void
++  
+   prepareMarkAsDeleted(): this
+ 
+   prepareDestroyPermanently(): this
+diff --git a/Model/index.js b/Model/index.js
+index a5b681550444d5cfc9c6cb22e564127068470cb0..18a21d814e116e3f079327cda240406288264976 100644
+--- a/Model/index.js
++++ b/Model/index.js
+@@ -101,7 +101,18 @@ var Model = exports.default = /*#__PURE__*/function () {
+    */;
+   _proto.prepareUpdate = function (recordUpdater = _noop.default) {
+     var _this = this;
+-    (0, _invariant.default)(!this._preparedState, "Cannot update a record with pending changes (".concat(this.__debugName, ")"));
++    // (0, _invariant.default)(!this._preparedState, "Cannot update a record with pending changes (".concat(this.__debugName, ")"));
++    if ('deleted' === this._raw._status) {
++      console.debug("Updating a deleted record in table " + _this.table);
++      return this;
++    }
++
++    if (this._preparedState) {
++      console.debug("Updating a record with pending changes in table " + _this.table)
++    } else {
++      this.__original = Object.assign({}, this._raw);
++    }
++
+     this.__ensureNotDisposable("Model.prepareUpdate()");
+     this._isEditing = true;
+ 
+@@ -147,6 +158,20 @@ var Model = exports.default = /*#__PURE__*/function () {
+     }.bind(this));
+   }
+ 
++  _proto.cancelPrepareUpdate = function () {
++    var _this = this;
++    if ('test' !== process.env.NODE_ENV && 'undefined' !== typeof process && process) {
++      (0, _invariant.default)('update' === _this._preparedState, "Cannot cancel an update on a model that has not been prepared in table " + _this.table);
++    }
++
++    this.__changes = null;
++    this._preparedState = null;
++    if (this.__original) {
++      this._raw = this.__original;
++    }
++    this.__original = undefined;
++  }
++
+   /**
+    * Prepares record to be marked as deleted
+    *
+@@ -196,7 +221,10 @@ var Model = exports.default = /*#__PURE__*/function () {
+    * @see {Database#batch}
+    */;
+   _proto.prepareDestroyPermanently = function () {
+-    (0, _invariant.default)(!this._preparedState, "Cannot destroy permanently record with pending changes (".concat(this.__debugName, ")"));
++    // (0, _invariant.default)(!this._preparedState, "Cannot destroy permanently record with pending changes (".concat(this.__debugName, ")"));
++    if (this._preparedState) {
++      console.debug("Deleting a record with pending changes in table " + this.table);
++    }
+     this.__ensureNotDisposable("Model.prepareDestroyPermanently()");
+     this._raw._status = 'deleted';
+     this._preparedState = 'destroyPermanently';
+diff --git a/adapters/compat.d.ts b/adapters/compat.d.ts
+index 51879c75780634aaaa1282464e29a7c326d2e6ec..435ad72efaf57c816f14b2b09a3979aeea2c0f48 100644
+--- a/adapters/compat.d.ts
++++ b/adapters/compat.d.ts
+@@ -44,6 +44,8 @@ export default class DatabaseAdapterCompat {
+ 
+   unsafeResetDatabase(): Promise<void>
+ 
++  unsafeVacuum(): Promise<void>
++
+   unsafeExecute(work: UnsafeExecuteOperations): Promise<void>
+ 
+   getLocal(key: string): Promise<string | undefined>
+diff --git a/adapters/compat.js b/adapters/compat.js
+index 138bc91d4e5a7a4bac1ca397b327cb89f038e4ec..82c6311a300021f289ea184c856e53fc1672e766 100644
+--- a/adapters/compat.js
++++ b/adapters/compat.js
+@@ -76,6 +76,12 @@ var DatabaseAdapterCompat = exports.default = /*#__PURE__*/function () {
+       return _this11.underlyingAdapter.unsafeResetDatabase(callback);
+     });
+   };
++  _proto.unsafeVacuum = function () {
++    var _this16 = this;
++    return (0, _Result.toPromise)(function (callback) {
++      return _this16.underlyingAdapter.unsafeVacuum(callback);
++    });
++  };
+   _proto.unsafeExecute = function (work) {
+     var _this12 = this;
+     return (0, _Result.toPromise)(function (callback) {
+diff --git a/adapters/error.js b/adapters/error.js
+index 83b5754dbf99100ac47163e681ca50da5c1b5d90..f023e148a1c2c489157d35e06f4bf208afa243fd 100644
+--- a/adapters/error.js
++++ b/adapters/error.js
+@@ -13,7 +13,7 @@ var throwError = function (name) {
+ var ErrorAdapter = exports.default = /*#__PURE__*/function () {
+   function ErrorAdapter() {
+     var _this = this;
+-    ['find', 'query', 'queryIds', 'count', 'batch', 'getDeletedRecords', 'destroyDeletedRecords', 'unsafeResetDatabase', 'getLocal', 'setLocal', 'removeLocal', 'testClone'].forEach(function (name) {
++    ['find', 'query', 'queryIds', 'count', 'batch', 'getDeletedRecords', 'destroyDeletedRecords', 'unsafeResetDatabase', 'unsafeVacuum', 'getLocal', 'setLocal', 'removeLocal', 'testClone'].forEach(function (name) {
+       // $FlowFixMe
+       _this[name] = function () {
+         return throwError(name);
+diff --git a/adapters/lokijs/common.d.ts b/adapters/lokijs/common.d.ts
+index f8d179f0468bdf2279b3c758902c3e31a1ac12db..4b39cf9962d80287e5e933704c3f4ad8b257aa83 100644
+--- a/adapters/lokijs/common.d.ts
++++ b/adapters/lokijs/common.d.ts
+@@ -13,6 +13,7 @@ export type WorkerExecutorType =
+   | 'batch'
+   | 'getDeletedRecords'
+   | 'unsafeResetDatabase'
++  | 'unsafeVacuum'
+   | 'unsafeExecute'
+   | 'getLocal'
+   | 'setLocal'
+diff --git a/adapters/lokijs/index.d.ts b/adapters/lokijs/index.d.ts
+index e09fb142f908715b3dc8e3efdbbb7617215f0491..51d42d9117180ad3cdd4423a4e9aff53a65358da 100644
+--- a/adapters/lokijs/index.d.ts
++++ b/adapters/lokijs/index.d.ts
+@@ -114,6 +114,8 @@ export default class LokiJSAdapter implements DatabaseAdapter {
+ 
+   unsafeResetDatabase(callback: ResultCallback<void>): void
+ 
++  unsafeVacuum(callback: ResultCallback<void>): void
++
+   unsafeExecute(operations: UnsafeExecuteOperations, callback: ResultCallback<void>): void
+ 
+   getLocal(key: string, callback: ResultCallback<string | undefined>): void
+diff --git a/adapters/lokijs/index.js b/adapters/lokijs/index.js
+index 08916f66968767001f04ef74680d358e79a56ddb..672fc2911c0222e1b3f3b28fca5720f471a755d5 100644
+--- a/adapters/lokijs/index.js
++++ b/adapters/lokijs/index.js
+@@ -105,6 +105,9 @@ var LokiJSAdapter = exports.default = /*#__PURE__*/function () {
+   _proto.unsafeResetDatabase = function (callback) {
+     this._dispatcher.call('unsafeResetDatabase', [], callback);
+   };
++  _proto.unsafeVacuum = function (callback) {
++    this._dispatcher.call('unsafeVacuum', [], callback);
++  };
+   _proto.unsafeExecute = function (operations, callback) {
+     this._dispatcher.call('unsafeExecute', [operations], callback);
+   };
+diff --git a/adapters/lokijs/worker/DatabaseBridge.js b/adapters/lokijs/worker/DatabaseBridge.js
+index e7acc55df54a3d64324c6707464a55528268a590..afc44d0ddec427f16463b67f592db9c5709801e4 100644
+--- a/adapters/lokijs/worker/DatabaseBridge.js
++++ b/adapters/lokijs/worker/DatabaseBridge.js
+@@ -33,7 +33,7 @@ var DatabaseBridge = exports.default = /*#__PURE__*/function () {
+         type: type,
+         payload: payload
+       } = action;
+-      if ('setUp' === type || 'unsafeResetDatabase' === type) {
++      if ('setUp' === type || 'unsafeResetDatabase' === type || 'unsafeVacuum' === type) {
+         this.processActionAsync(action);
+       } else {
+         var response = this._driverAction(type).apply(void 0, (0, _toConsumableArray2.default)(payload));
+diff --git a/adapters/lokijs/worker/DatabaseDriver.js b/adapters/lokijs/worker/DatabaseDriver.js
+index 85626c46f93681a9df6cf4b41283224618935411..e448e9b90206fb2ff0ddeedd8f6eb29f7c587b76 100644
+--- a/adapters/lokijs/worker/DatabaseDriver.js
++++ b/adapters/lokijs/worker/DatabaseDriver.js
+@@ -216,6 +216,12 @@ var DatabaseDriver = exports.default = /*#__PURE__*/function () {
+     }.bind(this));
+   }
+ 
++  _proto.unsafeVacuum = function () {
++    return new Promise(function ($return, $error) {
++      return Promise.resolve(0);
++    }.bind(this));
++  };
++
+   // *** LocalStorage ***
+   ;
+   _proto.getLocal = function (key) {
+diff --git a/adapters/sqlite/index.d.ts b/adapters/sqlite/index.d.ts
+index 88c43a02438310651abebe7c4813fee1d5caae6d..cef823251a3bc7faa6010732345b548701029483 100644
+--- a/adapters/sqlite/index.d.ts
++++ b/adapters/sqlite/index.d.ts
+@@ -85,6 +85,8 @@ export default class SQLiteAdapter implements DatabaseAdapter {
+ 
+   unsafeResetDatabase(callback: ResultCallback<void>): void
+ 
++  unsafeVacuum(callback: ResultCallback<void>): void
++
+   unsafeExecute(operations: UnsafeExecuteOperations, callback: ResultCallback<void>): void
+ 
+   getLocal(key: string, callback: ResultCallback<string | undefined>): void
+diff --git a/adapters/sqlite/index.js b/adapters/sqlite/index.js
+index 0af2b6cbae3191dbe94788e8c16b4935d97b437f..193d7e98cb5c532154be06438646da0b3c8f5bd1 100644
+--- a/adapters/sqlite/index.js
++++ b/adapters/sqlite/index.js
+@@ -237,6 +237,14 @@ var SQLiteAdapter = exports.default = /*#__PURE__*/function () {
+       callback(result);
+     });
+   };
++  _proto.unsafeVacuum = function (callback) {
++    this._dispatcher.call('unsafeVacuum', [], function (result) {
++      if (result.value) {
++        _common.logger.log('[SQLite] Database is now vacuumed');
++      }
++      callback(result);
++    });
++  };
+   _proto.unsafeExecute = function (operations, callback) {
+     if ('production' !== process.env.NODE_ENV) {
+       (0, _common.invariant)(operations && 'object' === typeof operations && 1 === Object.keys(operations).length && (Array.isArray(operations.sqls) || 'string' === typeof operations.sqlString), "unsafeExecute expects an { sqls: [ [sql, [args..]], ... ] } or { sqlString: 'foo; bar' } object");
+diff --git a/adapters/sqlite/sqlite-node/DatabaseBridge.js b/adapters/sqlite/sqlite-node/DatabaseBridge.js
+index 896e027856ac429a39c2518ccff3943df81a8c0b..ce4866d109e0d59ade6d6b84ce9753ea1580bfd1 100644
+--- a/adapters/sqlite/sqlite-node/DatabaseBridge.js
++++ b/adapters/sqlite/sqlite-node/DatabaseBridge.js
+@@ -113,6 +113,14 @@ var DatabaseBridge = /*#__PURE__*/function () {
+       });
+     });
+   };
++  _proto.unsafeVacuum = function (tag, schema, schemaVersion, resolve, reject) {
++    this.withDriver(tag, resolve, reject, 'unsafeVacuum', function (driver) {
++      return driver.unsafeVacuum({
++        version: schemaVersion,
++        sql: schema
++      });
++    }
++  };
+   _proto.getLocal = function (tag, key, resolve, reject) {
+     this.withDriver(tag, resolve, reject, 'getLocal', function (driver) {
+       return driver.getLocal(key);
+diff --git a/adapters/sqlite/sqlite-node/DatabaseDriver.js b/adapters/sqlite/sqlite-node/DatabaseDriver.js
+index 40f7af66eef4a09c8a4354a5cf214463d349a1e4..97033b0f32ee2e2df8856021b44b0c8ec3728e83 100644
+--- a/adapters/sqlite/sqlite-node/DatabaseDriver.js
++++ b/adapters/sqlite/sqlite-node/DatabaseDriver.js
+@@ -198,6 +198,10 @@ var DatabaseDriver = /*#__PURE__*/function () {
+       _this5.database.userVersion = schema.version;
+     });
+   };
++  _proto.unsafeVacuum = function () {
++    var _this5 = this;
++    this.database.unsafeVacuum();
++  };
+   _proto.migrate = function (migrations) {
+     var _this6 = this;
+     var databaseVersion = this.database.userVersion;
+diff --git a/adapters/sqlite/type.d.ts b/adapters/sqlite/type.d.ts
+index 5d1a32111d966e2b3b0db6539ba73176ac8f2966..bb7a19566218c0f5a187bc402792d0b2b76df655 100644
+--- a/adapters/sqlite/type.d.ts
++++ b/adapters/sqlite/type.d.ts
+@@ -45,6 +45,7 @@ export type SqliteDispatcherMethod =
+   | 'unsafeLoadFromSync'
+   | 'provideSyncJson'
+   | 'unsafeResetDatabase'
++  | 'unsafeVacuum'
+   | 'getLocal'
+   | 'unsafeExecuteMultiple'
+ 
+diff --git a/adapters/type.d.ts b/adapters/type.d.ts
+index 3a73e7164e09233fc1484a833b1397caa82516dc..0e9395d43ffe4c05411034d17f395e441260081e 100644
+--- a/adapters/type.d.ts
++++ b/adapters/type.d.ts
+@@ -67,6 +67,9 @@ export interface DatabaseAdapter {
+   // Destroys the whole database, its schema, indexes, everything.
+   unsafeResetDatabase(callback: ResultCallback<void>): void
+ 
++  // Vacuum the whole database.
++  unsafeVacuum(callback: ResultCallback<void>): void
++  
+   // Performs work on the underlying database - see concrete DatabaseAdapter implementation for more details
+   unsafeExecute(work: UnsafeExecuteOperations, callback: ResultCallback<void>): void
+ 
+diff --git a/native/android/build.gradle b/native/android/build.gradle
+index a45cfe0b6735e699ebc19cb0a3b255260011ffdf..3d63cf3260678e9fde6e49ffd745435c50f1407e 100644
+--- a/native/android/build.gradle
++++ b/native/android/build.gradle
+@@ -26,6 +26,12 @@ android {
+ 
+     namespace "com.nozbe.watermelondb"
+ 
++    // AGP 9 no longer generates BuildConfig for library modules by default;
++    // WMDatabaseBridge/WMDatabaseDriver reference BuildConfig.DEBUG.
++    buildFeatures {
++        buildConfig true
++    }
++
+     defaultConfig {
+         minSdkVersion getExtOrIntegerDefault('minSdkVersion')
+         targetSdkVersion getExtOrIntegerDefault('targetSdkVersion')
+diff --git a/native/android/src/main/java/com/nozbe/watermelondb/WMDatabase.java b/native/android/src/main/java/com/nozbe/watermelondb/WMDatabase.java
+index 2f170e0ce2f1442b55b2d9bc623079033e66d908..1aaba0e431bd540811c40147525ee7b7b7da3de9 100644
+--- a/native/android/src/main/java/com/nozbe/watermelondb/WMDatabase.java
++++ b/native/android/src/main/java/com/nozbe/watermelondb/WMDatabase.java
+@@ -11,6 +11,8 @@ import java.util.Arrays;
+ import java.util.HashMap;
+ import java.util.Map;
+ 
++import kotlin.text.StringsKt;
++
+ public class WMDatabase {
+     private final SQLiteDatabase db;
+ 
+@@ -47,6 +49,22 @@ public class WMDatabase {
+         if (name.equals(":memory:") || name.contains("mode=memory")) {
+             context.getCacheDir().delete();
+             path = new File(context.getCacheDir(), name).getPath();
++        } else if (name.contains("/") || name.contains("file")) {
++            // Extracts the database name from the path
++            String dbName = StringsKt.substringAfterLast(name, "/", "");
++
++            // Extracts the real path where the *.db file will be created
++            String truePath = StringsKt.substringAfterLast(name, "file://", "");
++            truePath = StringsKt.substringBeforeLast(truePath, "/", "");
++
++            // Creates the directory
++            if (!truePath.contains("databases")) {
++                File fileObj = new File(truePath, "databases");
++                fileObj.mkdir();
++                path = new File("" + truePath + "/databases", dbName).getPath();
++            } else {
++                path = new File(truePath, dbName).getPath();
++            }
+         } else {
+             // On some systems there is some kind of lock on `/databases` folder ¯\_(ツ)_/¯
+             path = context.getDatabasePath("" + name + ".db").getPath().replace("/databases", "");
+@@ -172,7 +190,11 @@ public class WMDatabase {
+         });
+     }
+ 
+-    interface TransactionFunction {
++    public void unsafeVacuum() {
++        execute("vacuum");
++    }
++
++    public interface TransactionFunction {
+         void applyTransactionFunction();
+     }
+ 
+diff --git a/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseBridge.java b/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseBridge.java
+index 4f13512531132652507a312b7a9071763dd5e599..7fa03f89b46c8e5e214fbbe5ced290cea4c630f5 100644
+--- a/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseBridge.java
++++ b/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseBridge.java
+@@ -122,6 +122,14 @@ public class WMDatabaseBridge extends ReactContextBaseJavaModule {
+         }, "unsafeResetDatabase");
+     }
+ 
++    @ReactMethod
++    public void unsafeVacuum(int tag, Promise promise) {
++        withDriver(tag, promise, (driver) -> {
++            driver.unsafeVacuum();
++            return null;
++        }, "unsafeVacuum");
++    }
++
+     @ReactMethod
+     public void getLocal(int tag, String key, Promise promise) {
+         withDriver(tag, promise, (driver) -> driver.getLocal(key), "getLocal");
+diff --git a/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseDriver.java b/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseDriver.java
+index 153483006264681f0fd5521d17b710adcc4bcce7..c8c434b1df8434f5f00ee60e4add0b3a2523d32a 100644
+--- a/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseDriver.java
++++ b/native/android/src/main/java/com/nozbe/watermelondb/WMDatabaseDriver.java
+@@ -230,6 +230,13 @@ public class WMDatabaseDriver {
+         });
+     }
+ 
++    public void unsafeVacuum() {
++        if (log != null) {
++            log.info("Unsafe database vacuum");
++        }
++        database.unsafeVacuum();
++    }
++
+     private static class SchemaCompatibility {
+         static class Compatible extends SchemaCompatibility {
+         }
+diff --git a/native/android-jsi/src/main/cpp/CMakeLists.txt b/native/android-jsi/src/main/cpp/CMakeLists.txt
+index fd62092c59f4d9fcd62d5ca7f8807ade14e0e976..ca12b6f95f00dd0ccd0be79596940f5efd0cf85c 100755
+--- a/native/android-jsi/src/main/cpp/CMakeLists.txt
++++ b/native/android-jsi/src/main/cpp/CMakeLists.txt
+@@ -29,6 +29,19 @@ else()
+         set(NODE_MODULES_PATH_RN ../../../../../../../)
+ endif()
+ 
++# pnpm symlinks this package into .pnpm, so `../` arithmetic from the real
++# source dir lands in the .pnpm entry's node_modules (which has the @nozbe
++# siblings but no react-native), not the project node_modules. Walk up from
++# the realpath and use the first ancestor that has the RN headers.
++get_filename_component(_wmSearchDir "${CMAKE_CURRENT_SOURCE_DIR}" REALPATH)
++foreach(_wmLevel RANGE 12)
++        get_filename_component(_wmSearchDir "${_wmSearchDir}/.." ABSOLUTE)
++        if(EXISTS "${_wmSearchDir}/react-native/ReactCommon/jsi/jsi/jsi.h")
++                set(NODE_MODULES_PATH_RN "${_wmSearchDir}")
++                break()
++        endif()
++endforeach()
++
+ # -------------------------------------------------
+ # Header search paths
+ # FIXME: <simdjson/simdjson.h> should work…
+diff --git a/native/android-jsi/src/main/java/com/nozbe/watermelondb/jsi/JSIInstaller.java b/native/android-jsi/src/main/java/com/nozbe/watermelondb/jsi/JSIInstaller.java
+index 055cede2f20cd6a75ffb79d156e35396c1438c91..fb7ca33847aa9ad1349b10b35d4e27575e843479 100755
+--- a/native/android-jsi/src/main/java/com/nozbe/watermelondb/jsi/JSIInstaller.java
++++ b/native/android-jsi/src/main/java/com/nozbe/watermelondb/jsi/JSIInstaller.java
+@@ -1,8 +1,8 @@
+ package com.nozbe.watermelondb.jsi;
+ 
+ import android.content.Context;
+-class JSIInstaller {
+-    static void install(Context context, long javaScriptContextHolder) {
++public class JSIInstaller {
++    public static void install(Context context, long javaScriptContextHolder) {
+         JSIInstaller.context = context;
+         new JSIInstaller().installBinding(javaScriptContextHolder);
+ 
+diff --git a/native/ios/WatermelonDB/JSIInstaller.h b/native/ios/WatermelonDB/JSIInstaller.h
+index c1b7efb0fb33d56bf7a2f1b3a5f16644ad855e9b..bba32265d88a29dd477ed49177feffa97f2aa5c7 100644
+--- a/native/ios/WatermelonDB/JSIInstaller.h
++++ b/native/ios/WatermelonDB/JSIInstaller.h
+@@ -7,7 +7,7 @@ extern "C"
+ {
+ #endif
+ 
+-void installWatermelonJSI(RCTCxxBridge *bridge);
++void installWatermelonJSI(RCTBridge *bridge);
+ void watermelondbProvideSyncJson(int id, NSData *json, NSError **errorPtr);
+ 
+ #ifdef __cplusplus
+diff --git a/native/ios/WatermelonDB/JSIInstaller.mm b/native/ios/WatermelonDB/JSIInstaller.mm
+index d508249731957ede36f5e4ad33b030c7fb221b23..15fe851c8c49425a32daa66ef991ca271040c3c7 100644
+--- a/native/ios/WatermelonDB/JSIInstaller.mm
++++ b/native/ios/WatermelonDB/JSIInstaller.mm
+@@ -1,12 +1,16 @@
+ #import "JSIInstaller.h"
+ #import "Database.h"
+ 
+-extern "C" void installWatermelonJSI(RCTCxxBridge *bridge) {
+-    if (bridge.runtime == nullptr) {
++@interface RCTBridge (WatermelonRuntime)
++- (void *)runtime;
++@end
++
++extern "C" void installWatermelonJSI(RCTBridge *bridge) {
++    if ([bridge runtime] == nullptr) {
+         return;
+     }
+ 
+-    jsi::Runtime *runtime = (jsi::Runtime*) bridge.runtime;
++    jsi::Runtime *runtime = (jsi::Runtime*) [bridge runtime];
+     assert(runtime != nullptr);
+     watermelondb::Database::install(runtime);
+ }
+diff --git a/native/ios/WatermelonDB/objc/WMDatabase.h b/native/ios/WatermelonDB/objc/WMDatabase.h
+index f199fdca73da006eab55c2edd6c962c347f614bf..01ba3b71b477c982c869fa1c702b934c6234551e 100644
+--- a/native/ios/WatermelonDB/objc/WMDatabase.h
++++ b/native/ios/WatermelonDB/objc/WMDatabase.h
+@@ -23,6 +23,7 @@ NS_ASSUME_NONNULL_BEGIN
+ 
+ - (BOOL) inTransaction:(BOOL (^)(NSError**))transactionBlock error:(NSError**)errorPtr;
+ - (BOOL) unsafeDestroyEverything:(NSError**)errorPtr;
++- (BOOL) unsafeVacuum:(NSError**)errorPtr;
+ 
+ @end
+ 
+diff --git a/native/ios/WatermelonDB/objc/WMDatabase.m b/native/ios/WatermelonDB/objc/WMDatabase.m
+index 04fc2e50575cfaa429f9011c100d1d8d9e77e7b4..f141aea81de12f4c7f24b5229568501f7f4d7138 100644
+--- a/native/ios/WatermelonDB/objc/WMDatabase.m
++++ b/native/ios/WatermelonDB/objc/WMDatabase.m
+@@ -125,6 +125,15 @@
+     }
+ }
+ 
++- (BOOL) unsafeVacuum:(NSError**)errorPtr
++{
++    if (![self executeStatements:@"vacuum" error:errorPtr]) {
++        return NO;
++    }
++
++    return YES;
++}
++
+ - (BOOL) unsafeDestroyEverything:(NSError**)errorPtr
+ {
+     // NOTE: Deleting files by default because it seems simpler, more reliable
+diff --git a/native/ios/WatermelonDB/objc/WMDatabaseBridge.m b/native/ios/WatermelonDB/objc/WMDatabaseBridge.m
+index 8a3ab356bf57cad3e994ae7f660387bf2c3a9d16..3696b60dbc465ed411ce9b2fc7459c4f1d2210a4 100644
+--- a/native/ios/WatermelonDB/objc/WMDatabaseBridge.m
++++ b/native/ios/WatermelonDB/objc/WMDatabaseBridge.m
+@@ -183,6 +183,16 @@ BRIDGE_METHOD(unsafeResetDatabase,
+     })
+ }
+ 
++RCT_EXPORT_METHOD(unsafeVacuum:(nonnull NSNumber *)tag
++                  resolve:(RCTPromiseResolveBlock)resolve
++                  reject:(RCTPromiseRejectBlock)reject
++) {
++    WITH_DRIVER({
++        [driver unsafeVacuum:errorPtr];
++        return @YES;
++    })
++}
++
+ BRIDGE_METHOD(getLocal,
+     key:(nonnull NSString *)key
+ )
+@@ -196,7 +206,7 @@ BRIDGE_METHOD(getLocal,
+ 
+ RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(initializeJSI)
+ {
+-    __block RCTCxxBridge *bridge = (RCTCxxBridge *) _bridge;
++    __block RCTBridge *bridge = _bridge;
+     dispatch_sync([self methodQueue], ^{
+         installWatermelonJSI(bridge);
+     });
+diff --git a/native/ios/WatermelonDB/objc/WMDatabaseDriver.h b/native/ios/WatermelonDB/objc/WMDatabaseDriver.h
+index 0224cc32bb106b50df7e5e2bd7fd1a9988947e7d..085a10c0726c6a5e8a5a52049501023d4c4ceb6f 100644
+--- a/native/ios/WatermelonDB/objc/WMDatabaseDriver.h
++++ b/native/ios/WatermelonDB/objc/WMDatabaseDriver.h
+@@ -34,6 +34,7 @@ typedef NS_ENUM(NSInteger, WMDatabaseCompatibility) {
+ - (BOOL) batch:(NSArray<NSArray *> *)operations error:(NSError **)errorPtr;
+ - (NSString *) getLocal:(NSString *)key error:(NSError **)errorPtr;
+ - (BOOL) unsafeResetDatabaseWithSchema:(NSString *)sql schemaVersion:(long)version error:(NSError **)errorPtr;
++- (BOOL) unsafeVacuum:(NSError **)errorPtr;
+ 
+ @end
+ 
+diff --git a/native/shared/Database.cpp b/native/shared/Database.cpp
+index 8a4e9b42150e880ee74791557ad9723fdfb9478d..7715b87b59fa6952a4f351930e14584041fbe87a 100644
+--- a/native/shared/Database.cpp
++++ b/native/shared/Database.cpp
+@@ -102,6 +102,10 @@ void Database::unsafeResetDatabase(jsi::String &schema, int schemaVersion) {
+     }
+ }
+ 
++void Database::unsafeVacuum() {
++    executeMultiple("vacuum");
++}
++
+ void Database::migrate(jsi::String &migrationSql, int fromVersion, int toVersion) {
+     auto &rt = getRt();
+     const std::lock_guard<std::mutex> lock(mutex_);
+diff --git a/native/shared/Database.h b/native/shared/Database.h
+index f0073c59b29d33b87105c753914709736621b70b..028031b4bc17bcd0b2e4f807853efadf7562c5a5 100644
+--- a/native/shared/Database.h
++++ b/native/shared/Database.h
+@@ -40,6 +40,7 @@ public:
+     void batchJSON(jsi::String &&operationsJson);
+     jsi::Value unsafeLoadFromSync(int jsonId, jsi::Object &schema, std::string preamble, std::string postamble);
+     void unsafeResetDatabase(jsi::String &schema, int schemaVersion);
++    void unsafeVacuum();
+     jsi::Value getLocal(jsi::String &key);
+     void executeMultiple(std::string sql);
+ 
+diff --git a/native/shared/DatabaseBridge.cpp b/native/shared/DatabaseBridge.cpp
+index ef0f23bcc01ea7ecb61a15ddadcc907456e3e683..d1a6742f08ab8a51d1260f51b9b418481d3c9a1d 100644
+--- a/native/shared/DatabaseBridge.cpp
++++ b/native/shared/DatabaseBridge.cpp
+@@ -75,7 +75,17 @@ void Database::install(jsi::Runtime *runtime) {
+                 databaseToDestroy->destroy();
+             }
+         });
+-
++        createMethod(rt, adapter, "unsafeVacuum", 0, [database](jsi::Runtime &rt, const jsi::Value *args) {
++            assert(database->initialized_);
++            try {
++                database->unsafeVacuum();
++                return jsi::Value::undefined();
++            } catch (const std::exception &ex) {
++                consoleError("Failed to vacuum database correctly - " + std::string(ex.what()));
++                // Partially reset database is likely corrupted, so it's probably less bad to crash
++                std::abort();
++            }
++        });
+         createMethod(rt, adapter, "initialize", 2, [database](jsi::Runtime &rt, const jsi::Value *args) {
+             jsi::String dbName = args[0].getString(rt);
+             int expectedVersion = (int)args[1].getNumber();
+diff --git a/native/shared/Sqlite.cpp b/native/shared/Sqlite.cpp
+index e08153b64d734e4e391142b94c873e13bfce58b3..2fca0756cadf186377dc7c536864550fec438072 100644
+--- a/native/shared/Sqlite.cpp
++++ b/native/shared/Sqlite.cpp
+@@ -72,6 +72,10 @@ void SqliteDb::destroy() {
+     consoleLog("Database closed.");
+ }
+ 
++void SqliteDb::markAsDestroyed() {
++    isDestroyed_ = true;
++}
++
+ SqliteDb::~SqliteDb() {
+     destroy();
+ }
+diff --git a/native/shared/Sqlite.h b/native/shared/Sqlite.h
+index 4fe52f18d7235d73dd4326ba1e4516d295109858..a4a99da74c045b261e7910d623e81fd1b93c2087 100644
+--- a/native/shared/Sqlite.h
++++ b/native/shared/Sqlite.h
+@@ -11,6 +11,7 @@ public:
+     SqliteDb(std::string path);
+     ~SqliteDb();
+     void destroy();
++    void markAsDestroyed();
+ 
+     sqlite3 *sqlite;
+ 
+diff --git a/src/Database/index.js b/src/Database/index.js
+index 6175192e5a6aeae15d08bb8a5e07e7f601744bac..3333e7c263effdb0a9524790e1215181a68b27ad 100644
+--- a/src/Database/index.js
++++ b/src/Database/index.js
+@@ -380,6 +380,22 @@ export default class Database {
+     }
+   }
+ 
++  async unsafeVacuum(): Promise<void> {
++  try {
++    // Kill ability to call adapter methods during reset (to catch bugs if someone does this)
++    const { adapter } = this
++    const ErrorAdapter = require('../adapters/error').default
++    this.adapter = (new ErrorAdapter(): any)
++    // Vacuum the database
++    await adapter.unsafeVacuum()
++    // Restore working Database
++    this._resetCount += 1
++    this.adapter = adapter
++  } finally {
++    this._isBeingReset = false
++  }
++}
++
+   // (experimental) if true, Models will print to console diagnostic information on every
+   // prepareCreate/Update/Delete call, as well as on commit (Database.batch() call). Note that this
+   // has a significant performance impact so should only be enabled when debugging.
+diff --git a/src/adapters/compat.js b/src/adapters/compat.js
+index c5175c01004f836fb9ea1f0691674ca820105125..c8c0c179f8db2d3d9b12697bf7a25f22c7e55b7f 100644
+--- a/src/adapters/compat.js
++++ b/src/adapters/compat.js
+@@ -81,6 +81,10 @@ export default class DatabaseAdapterCompat {
+     return toPromise((callback) => this.underlyingAdapter.unsafeResetDatabase(callback))
+   }
+ 
++  unsafeVacuum(): Promise<void> {
++    return toPromise((callback) => this.underlyingAdapter.unsafeVacuum(callback))
++  }
++
+   unsafeExecute(work: UnsafeExecuteOperations): Promise<void> {
+     return toPromise((callback) => this.underlyingAdapter.unsafeExecute(work, callback))
+   }
+diff --git a/src/adapters/error.js b/src/adapters/error.js
+index 9f1e8476a648e95c239450fe31d419ac5fa4e6e4..cdd3af45ff2e1b06bbd078c91831f2efe75f78d3 100644
+--- a/src/adapters/error.js
++++ b/src/adapters/error.js
+@@ -19,6 +19,7 @@ export default class ErrorAdapter {
+       'getDeletedRecords',
+       'destroyDeletedRecords',
+       'unsafeResetDatabase',
++      'unsafeVacuum',
+       'getLocal',
+       'setLocal',
+       'removeLocal',
+diff --git a/src/adapters/sqlite/index.js b/src/adapters/sqlite/index.js
+index 72a5af9f55d3da3acff3e163f33dda5323a998d4..d7871d9183df43c5ad73f2542174d322c4133f29 100644
+--- a/src/adapters/sqlite/index.js
++++ b/src/adapters/sqlite/index.js
+@@ -339,6 +339,19 @@ export default class SQLiteAdapter implements DatabaseAdapter {
+     )
+   }
+ 
++  unsafeVacuum(callback: ResultCallback<
++    this._dispatcher.call(
++      'unsafeVacuum',
++      [],
++      (result) => {
++        if (result.value) {
++          logger.log('[SQLite] Database 
++        }
++        callback(result)
++      },
++      )
++  }
++
+   unsafeExecute(operations: UnsafeExecuteOperations, callback: ResultCallback<void>): void {
+     if (process.env.NODE_ENV !== 'production') {
+       invariant(
+diff --git a/src/adapters/sqlite/sqlite-node/DatabaseBridge.js b/src/adapters/sqlite/sqlite-node/DatabaseBridge.js
+index 480ff4d28ab9b5c3e3dfc25b78c331328bdd44ed..ee3935b3899b3bd564409c25b3ac216dcd766aad 100644
+--- a/src/adapters/sqlite/sqlite-node/DatabaseBridge.js
++++ b/src/adapters/sqlite/sqlite-node/DatabaseBridge.js
+@@ -160,6 +160,16 @@ class DatabaseBridge {
+     )
+   }
+ 
++  unsafeVacuum(
++    tag: number,
++    resolve: (any) => void,
++    reject: (string) => void,
++  ): void {
++    this.withDriver(tag, resolve, reject, 'unsafeVacuum', (driver) =>
++      driver.unsafeVacuum(),
++    )
++  }
++
+   getLocal(tag: number, key: string, resolve: (any) => void, reject: (string) => void): void {
+     this.withDriver(tag, resolve, reject, 'getLocal', (driver) => driver.getLocal(key))
+   }
+diff --git a/src/adapters/sqlite/sqlite-node/DatabaseDriver.js b/src/adapters/sqlite/sqlite-node/DatabaseDriver.js
+index fc1351aaaa03666f90fa6fd3f46583cbbe9aa073..5cb7e6883694dba7a3c29954b7364af9187b4fe9 100644
+--- a/src/adapters/sqlite/sqlite-node/DatabaseDriver.js
++++ b/src/adapters/sqlite/sqlite-node/DatabaseDriver.js
+@@ -222,6 +222,10 @@ class DatabaseDriver {
+     })
+   }
+ 
++  unsafeVacuum(): void {
++    this.database.unsafeVacuum();
++  }
++
+   migrate(migrations: Migrations): void {
+     const databaseVersion = this.database.userVersion
+ 
+diff --git a/src/adapters/sqlite/type.js b/src/adapters/sqlite/type.js
+index 63c955fa0f65cab1b8f31a0d5fcc2b6251d73d90..4e2f43e071d8b62f6cab204f6519223c332e95dc 100644
+--- a/src/adapters/sqlite/type.js
++++ b/src/adapters/sqlite/type.js
+@@ -81,6 +81,7 @@ export type SqliteDispatcherMethod =
+   | 'unsafeLoadFromSync'
+   | 'provideSyncJson'
+   | 'unsafeResetDatabase'
++  | 'unsafeVacuum'
+   | 'getLocal'
+   | 'unsafeExecuteMultiple'
+ 
+diff --git a/src/adapters/type.js b/src/adapters/type.js
+index 8929541034a0974e996f4b59d8feb9594ded3ecb..b9a4174ca4d6df400986a85089612082eb89364b 100644
+--- a/src/adapters/type.js
++++ b/src/adapters/type.js
+@@ -68,6 +68,8 @@ export interface DatabaseAdapter {
+   // Destroys the whole database, its schema, indexes, everything.
+   unsafeResetDatabase(callback: ResultCallback<void>): void;
+ 
++  unsafeVacuum(callback: ResultCallback<void>): void;
++  
+   // Performs work on the underlying database - see concrete DatabaseAdapter implementation for more details
+   unsafeExecute(work: UnsafeExecuteOperations, callback: ResultCallback<void>): void;
+ 

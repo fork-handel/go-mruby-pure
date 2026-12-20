@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+# The spec suite. Nothing here touches a network or a real WOPI host: spec/sessions_spec.rb
+# fakes the host, because every case in it is about what this client does with an answer.
+exec bin/bundle exec rspec "$@"

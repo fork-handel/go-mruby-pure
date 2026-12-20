@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+DOMAIN="fm.plaat.app"
+POT="$ROOT/po/${DOMAIN}.pot"
+POTFILES="$ROOT/po/POTFILES.in"
+LINGUAS="$ROOT/po/LINGUAS"
+
+if ! command -v xgettext >/dev/null 2>&1; then
+  echo "xgettext not found (install gettext)."
+  exit 1
+fi
+
+mkdir -p "$ROOT/locale"
+
+# Extract
+mapfile -t files < <(grep -vE '^\s*#|^\s*$' "$POTFILES")
+if [ ${#files[@]} -eq 0 ]; then
+  echo "No files listed in po/POTFILES.in"
+  exit 1
+fi
+
+xgettext --language=Ruby --keyword=_ --keyword=N_ --from-code=UTF-8 \
+  --package-name="$DOMAIN" --output="$POT" "${files[@]}"
+
+echo "Wrote $POT"
+
+# Update/compile per language
+if [ -f "$LINGUAS" ]; then
+  while IFS= read -r lang || [ -n "$lang" ]; do
+    lang="${lang%%#*}"
+    lang="$(echo "$lang" | tr -d '[:space:]')"
+    [ -z "$lang" ] && continue
+    PO="$ROOT/po/${lang}.po"
+    MO_DIR="$ROOT/locale/${lang}/LC_MESSAGES"
+    mkdir -p "$MO_DIR"
+    MO="$MO_DIR/${DOMAIN}.mo"
+    if [ -f "$PO" ]; then
+      if command -v msgmerge >/dev/null 2>&1; then
+        msgmerge --update "$PO" "$POT"
+      fi
+    else
+      echo "Note: $PO does not exist yet. Create it with: msginit -i $POT -l $lang -o $PO"
+    fi
+    if command -v msgfmt >/dev/null 2>&1 && [ -f "$PO" ]; then
+      msgfmt "$PO" -o "$MO"
+      echo "Compiled $MO"
+    fi
+  done < "$LINGUAS"
+fi
+
+echo "Done. For dev runs, set PLAAT_FM_LOCALEDIR=$ROOT/locale (or run from repo so auto-detect works)."

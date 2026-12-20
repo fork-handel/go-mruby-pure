@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+nix_bin="${NIX_BIN:-$(command -v nix || echo /run/current-system/sw/bin/nix)}"
+export EXPO_UNSTABLE_MCP_SERVER="${EXPO_UNSTABLE_MCP_SERVER-1}"
+
+exec "$nix_bin" develop "$root" --command pnpm start

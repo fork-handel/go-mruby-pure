@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build the iOS dev client on EAS and put it on the tethered iPad.
+#
+# A dev client loads the bundle from metro rather than carrying its own, so
+# once it is installed a JS change needs `npx expo start --dev-client` and a
+# reload, not another build.
+#
+# On failure the error is dug out of the build log, because EAS itself only
+# says "Unknown error. See logs of the ... phase". Orbit is handed the finished
+# build over its local http api -- the same thing the build page's button talks
+# to; a browser is no use here, chrome ignores an unknown scheme on the command
+# line and xdg-open just starts a second Orbit.
+
+cd "$(dirname "$0")/.."
+
+state="$HOME/.expo/state.json"
+if [ -z "${EXPO_TOKEN:-}" ] && ! grep -q '"sessionSecret"' "$state" 2>/dev/null; then
+  echo "Not logged in to Expo. Run 'npx eas-cli login'." >&2
+  exit 1
+fi
+
+echo "==> building"
+id=$(npx eas-cli build --platform ios --profile development-device \
+       --non-interactive --no-wait --json 2>/dev/null \
+     | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')
+echo "    https://expo.dev/accounts/n-at-han-k/projects/plaat-fm/builds/$id"
+
+while :; do
+  sleep 20
+  view=$(npx eas-cli build:view "$id" --json 2>/dev/null)
+  status=$(printf '%s' "$view" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')
+  case "$status" in
+    FINISHED|ERRORED|CANCELED) break ;;
+    *) printf '.' ;;
+  esac
+done
+echo
+
+if [ "$status" != FINISHED ]; then
+  echo "==> $status" >&2
+  secret=$(python3 -c "import json;print(json.load(open('$state'))['auth']['sessionSecret'])")
+  query=$(python3 -c "
+import json
+print(json.dumps({'query':'query(\$id: ID!){ builds { byId(buildId:\$id) { logFiles } } }',
+                  'variables':{'id':'$id'}}))")
+  curl -s -X POST https://api.expo.dev/graphql --max-time 60 \
+    -H 'Content-Type: application/json' -H "expo-session: $secret" -d "$query" \
+  | python3 -c 'import json,sys; [print(u) for u in json.load(sys.stdin)["data"]["builds"]["byId"]["logFiles"]]' \
+  | while read -r log; do curl -sL --compressed "$log" --max-time 120; done \
+  | python3 -c '
+import json, re, sys
+seen = set()
+for line in sys.stdin:
+    phase, msg = "", line.strip()
+    try:                                  # worker log is ndjson, xcodebuild is text
+        row = json.loads(msg)
+        if isinstance(row, dict):
+            phase, msg = row.get("phase", ""), str(row.get("msg", ""))
+    except ValueError:
+        pass
+    if not re.search(r"error:|Unable to resolve|^Error\b|failed with exit code", msg):
+        continue
+    msg = re.sub(r"\x1b\[[0-9;]*m", "", msg)
+    if msg[:160] in seen:
+        continue
+    seen.add(msg[:160])
+    print(f"[{phase}] {msg[:600]}" if phase else msg[:600])
+'
+  exit 1
+fi
+
+url=$(printf '%s' "$view" | python3 -c 'import json,sys; print(json.load(sys.stdin)["artifacts"]["applicationArchiveUrl"])')
+echo "==> finished: $url"
+
+port=
+for p in 35783 47909 44171 50799; do
+  if curl -sf -m 2 -H 'Origin: https://expo.dev' "http://localhost:$p/orbit/status" >/dev/null; then
+    port=$p
+    break
+  fi
+done
+[ -n "$port" ] || { echo "==> Orbit is not running" >&2; exit 1; }
+
+# Both the cached download and the .app it is extracted to live under here;
+# bounded at one build rather than every .ipa ever installed.
+rm -rf "${TMPDIR:-/tmp}/$(id -un)/expo-orbit-nodejs"
+
+target=$(python3 -c '
+import sys, urllib.parse
+print(urllib.parse.quote("https://download/?url=" + urllib.parse.quote(sys.argv[1], safe=""), safe=""))' "$url")
+curl -sf -m 10 -H 'Origin: https://expo.dev' \
+  "http://localhost:$port/orbit/open?url=$target" >/dev/null
+echo "==> handed to Orbit"

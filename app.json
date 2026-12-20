@@ -1,0 +1,225 @@
+{
+  "expo": {
+    "name": "plaat.fm",
+    "slug": "plaat-fm",
+    "scheme": "acme",
+    "userInterfaceStyle": "automatic",
+    "orientation": "default",
+    "web": {
+      "output": "single",
+      "favicon": "./assets/brand/favicon-32.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/apple-touch-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#1e1e20"
+        }
+      ],
+      "expo-status-bar",
+      "@bacons/apple-targets",
+      "@config-plugins/react-native-blob-util",
+      "@config-plugins/react-native-pdf",
+      "expo-video",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow plaat.fm to access your photos so you can upload them.",
+          "savePhotosPermission": "Allow plaat.fm to save files you download to your photo library."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow plaat.fm to access your photos so you can upload them."
+        }
+      ],
+      "@react-native-vector-icons/lucide",
+      [
+        "react-native-google-cast",
+        {
+          "androidPlayServicesCastFrameworkVersion": "22.1.0"
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-web-browser",
+      "./plugins/withMinimalWindowing",
+      "./plugins/withNetworkClientSessionAttributes",
+      "./plugins/withWatermelonDBJSI",
+      "./plugins/withDetoxAndroid",
+      "expo-asset",
+      [
+        "expo-quick-actions",
+        {
+          "iosActions": [
+            {
+              "id": "personal",
+              "title": "Personal",
+              "icon": "symbol:folder",
+              "params": {
+                "href": "/files/spaces/personal"
+              }
+            },
+            {
+              "id": "favorites",
+              "title": "Favorites",
+              "icon": "symbol:star",
+              "params": {
+                "href": "/files/favorites"
+              }
+            },
+            {
+              "id": "shares",
+              "title": "Shares",
+              "icon": "symbol:person.2",
+              "params": {
+                "href": "/files/shares"
+              }
+            },
+            {
+              "id": "spaces",
+              "title": "Spaces",
+              "icon": "symbol:square.grid.2x2",
+              "params": {
+                "href": "/files/spaces/projects"
+              }
+            }
+          ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "18.0"
+          }
+        }
+      ],
+      "expo-system-ui",
+      [
+        "apple-health",
+        {
+          "healthSharePermission": "Allow plaat.fm to read your health data.",
+          "healthUpdatePermission": "Allow plaat.fm to save health data."
+        }
+      ],
+      "expo-audio",
+      "expo-image",
+      "react-native-permissions",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/lucide-icons.ttf"
+          ]
+        }
+      ]
+    ],
+    "ios": {
+      "bundleIdentifier": "fm.plaat.app",
+      "supportsTablet": true,
+      "appleTeamId": "A79KWU5V46",
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.fm.plaat.app"
+        ],
+        "keychain-access-groups": [
+          "$(AppIdentifierPrefix)fm.plaat.shared"
+        ]
+      },
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow plaat.fm to use the camera for video calls in Element and Rooms.",
+        "NSMicrophoneUsageDescription": "Allow plaat.fm to use the microphone for calls in Element and Rooms.",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": false,
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocalNetworkUsageDescription": "Allow plaat.fm to connect to the local Expo development server.",
+        "NSBonjourServices": [
+          "_expo._tcp"
+        ]
+      }
+    },
+    "experiments": {
+      "tsconfigPaths": true
+    },
+    "android": {
+      "package": "fm.plaat.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.DOWNLOAD_WITHOUT_NOTIFICATION",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/icon-1024.png",
+        "backgroundColor": "#1e1e20"
+      }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "bundleIdentifier": "fm.plaat.app.share",
+                  "targetName": "shareextension",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.fm.plaat.app"
+                    ],
+                    "keychain-access-groups": [
+                      "$(AppIdentifierPrefix)fm.plaat.shared"
+                    ]
+                  }
+                },
+                {
+                  "bundleIdentifier": "fm.plaat.app.file-provider",
+                  "targetName": "fileprovider",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.fm.plaat.app"
+                    ],
+                    "keychain-access-groups": [
+                      "$(AppIdentifierPrefix)fm.plaat.shared"
+                    ]
+                  }
+                },
+                {
+                  "bundleIdentifier": "fm.plaat.app.action",
+                  "targetName": "actionextension",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.fm.plaat.app"
+                    ],
+                    "keychain-access-groups": [
+                      "$(AppIdentifierPrefix)fm.plaat.shared"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "f1e4e6ea-b410-43b7-97a8-cc9d975de7ad"
+      }
+    },
+    "owner": "n-at-han-k",
+    "icon": "./assets/brand/icon-1024.png"
+  }
+}

@@ -1,0 +1,176 @@
+# OpenCloud proxy route table.
+#
+# The proxy is the only service that talks to the outside world and it does all
+# of the routing itself, including the front end: the built-in `default` policy
+# starts with `{endpoint: /, service: eu.opencloud.web.web}` (see
+# services/proxy/pkg/config/defaults/defaultconfig.go in the upstream checkout).
+# That is why `PathPrefix(/)` in docker-compose.yaml can send everything here and
+# still have the API work.
+#
+# Routes can only be defined in this file, never through environment variables
+# (services/proxy/README.md: "these can only be defined in the yaml file"). The
+# proxy picks it up as $OC_CONFIG_DIR/proxy.yaml
+# (pkg/config/helpers.go -> BindSourcesToStructs("proxy", cfg)).
+#
+# Why `policies` and not `additional_policies`: additional routes are appended to
+# the defaults (mergePolicies in .../config/defaults/defaultconfig.go) and the
+# router never prefix-matches "/" -- it only uses the FIRST prefix route of a
+# policy as the last-resort fallback
+# (services/proxy/pkg/router/router.go: rewriters[policy][prefix][method][0]).
+# An appended `endpoint: /` route is therefore dead code, so overwriting the
+# front end route means restating the table.
+#
+# Everything below is upstream's default policy for the checkout the image is
+# built from (v8.1.0), with two changes:
+#   * `/` goes to our own front end instead of eu.opencloud.web.web
+#   * `/config.json` is routed to the web service explicitly, because upstream
+#     relied on the `/` route for it
+# Keep it in sync when ./opencloud/upstream is re-cloned.
+policies:
+  - name: default
+    routes:
+      # Our front end. This has to stay the first prefix route of the policy: it
+      # is the fallback for every path no other route claims, and the router
+      # only ever looks at index 0 for that.
+      #
+      # unprotected: the browser has no token when it asks for the bundle.
+      # skip_x_access_token: do not hand the user's reva token to the dev server.
+      - endpoint: /
+        backend: http://localhost:8081
+        unprotected: true
+        skip_x_access_token: true
+
+      # The web service still runs, but only for what our front end asks it for;
+      # every other path it used to answer (the OpenCloud Web UI itself) now falls
+      # through to `/` above.
+      #   /config.json -> src/store/web_config_store.ts, src/utils/oidc/client_config.web.ts
+      # /announcement and /branding/logo are deliberately not routed: the app no
+      # longer has an announcement banner (src/api/rest/announcement.ts is gone).
+      - endpoint: /config.json
+        service: eu.opencloud.web.web
+        unprotected: true
+
+      # The Yjs relay (the `yjs` service). `unprotected` is not an oversight: a
+      # browser cannot set headers on a WebSocket handshake, so the bearer token
+      # rides in the URL and the relay validates it against /graph/v1.0/me.
+      - endpoint: /yjs
+        # Host networking (docker-compose.yaml): service names do not resolve,
+        # and the relay listens on the host's 1234.
+        backend: http://localhost:1234
+        unprotected: true
+
+      - endpoint: /.well-known/ocm
+        service: eu.opencloud.web.ocm
+        unprotected: true
+      - endpoint: /.well-known/webfinger
+        service: eu.opencloud.web.webfinger
+        unprotected: true
+      - endpoint: /.well-known/openid-configuration
+        service: eu.opencloud.web.idp
+        unprotected: true
+      - endpoint: /konnect/
+        service: eu.opencloud.web.idp
+        unprotected: true
+      - endpoint: /signin/
+        service: eu.opencloud.web.idp
+        unprotected: true
+
+      - endpoint: /archiver
+        service: eu.opencloud.web.frontend
+
+      # reroute oc10 notifications endpoints to userlog / sse
+      - endpoint: /ocs/v2.php/apps/notifications/api/v1/notifications/sse
+        service: eu.opencloud.sse.sse
+      - endpoint: /ocs/v2.php/apps/notifications/api/v1/notifications
+        service: eu.opencloud.web.userlog
+      # only `user/signing-key` is left in opencloud-ocs
+      - type: regex
+        endpoint: /ocs/v[12].php/cloud/user/signing-key
+        service: eu.opencloud.web.ocs
+      - type: regex
+        endpoint: /ocs/v[12].php/config
+        service: eu.opencloud.web.frontend
+        unprotected: true
+
+      # OCM WAYF public endpoints
+      - endpoint: /sciencemesh/federations
+        service: eu.opencloud.web.ocm
+        unprotected: true
+      - endpoint: /sciencemesh/discover
+        service: eu.opencloud.web.ocm
+        unprotected: true
+      # General sciencemesh endpoints
+      - endpoint: /sciencemesh/
+        service: eu.opencloud.web.ocm
+      - endpoint: /ocm/
+        service: eu.opencloud.web.ocm
+
+      - endpoint: /ocs/
+        service: eu.opencloud.web.frontend
+
+      # previews and REPORT (search) go to webdav, everything else to frontend
+      - type: query
+        endpoint: /remote.php/?preview=1
+        service: eu.opencloud.web.webdav
+      - type: regex
+        method: REPORT
+        endpoint: (/remote.php)?/(web)?dav
+        service: eu.opencloud.web.webdav
+      - type: query
+        endpoint: /dav/?preview=1
+        service: eu.opencloud.web.webdav
+      - type: query
+        endpoint: /webdav/?preview=1
+        service: eu.opencloud.web.webdav
+      # HLS playback, which the ./opencloud/overlay adds to webdav.
+      - type: query
+        endpoint: /dav/?hls=
+        service: eu.opencloud.web.webdav
+      - type: query
+        endpoint: /remote.php/?hls=
+        service: eu.opencloud.web.webdav
+      - type: query
+        endpoint: /webdav/?hls=
+        service: eu.opencloud.web.webdav
+      - endpoint: /remote.php/
+        service: eu.opencloud.web.frontend
+      - endpoint: /dav/
+        service: eu.opencloud.web.frontend
+      - endpoint: /webdav/
+        service: eu.opencloud.web.frontend
+
+      - endpoint: /status
+        service: eu.opencloud.web.frontend
+        unprotected: true
+      - endpoint: /status.php
+        service: eu.opencloud.web.frontend
+        unprotected: true
+      - endpoint: /index.php/
+        service: eu.opencloud.web.frontend
+      - endpoint: /apps/
+        service: eu.opencloud.web.frontend
+      - endpoint: /app/list
+        service: eu.opencloud.web.frontend
+        unprotected: true
+      # /app or /apps? frontend only handles /apps
+      - endpoint: /app/
+        service: eu.opencloud.web.frontend
+
+      - endpoint: /graph/v1beta1/extensions/org.libregraph/activities
+        service: eu.opencloud.web.activitylog
+      - endpoint: /graph/v1.0/invitations
+        service: eu.opencloud.web.invitations
+      - endpoint: /graph/
+        service: eu.opencloud.web.graph
+
+      - endpoint: /api/v0/settings
+        service: eu.opencloud.web.settings
+      - endpoint: /auth-app/tokens
+        service: eu.opencloud.web.auth-app
+
+      - endpoint: /wopi
+        service: eu.opencloud.web.collaboration
+        unprotected: true
+        skip_x_access_token: true
+      - endpoint: /collaboration
+        service: eu.opencloud.web.collaboration

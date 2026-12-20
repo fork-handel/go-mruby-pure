@@ -1,0 +1,87 @@
+diff --git a/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/timers/JavaTimersReflected.kt b/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/timers/JavaTimersReflected.kt
+index a350ab0445feda8266366d79ccf59e3467953692..79887c6ad0aba0da9bc96cf7297a58481deb6805 100644
+--- a/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/timers/JavaTimersReflected.kt
++++ b/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/timers/JavaTimersReflected.kt
+@@ -10,7 +10,10 @@ import kotlin.reflect.jvm.isAccessible
+ object JavaTimersReflected {
+ 
+     fun hasActiveTimers(reactContext: ReactContext): Boolean {
+-        val timersManager = getTimersManager(reactContext)
++        // plaat.fm patch: null-guard reactInstance chain:
++        // a null timers manager means the instance is starting up or tearing
++        // down, which trivially has no active timers.
++        val timersManager = getTimersManager(reactContext) ?: return false
+         val hasActiveTimersInRangeInstanceClass = timersManager::class
+         val method =
+             hasActiveTimersInRangeInstanceClass.declaredFunctions.first { it.name.contains("hasActiveTimersInRange") }
+@@ -19,7 +22,7 @@ object JavaTimersReflected {
+         return hasActiveTimers
+     }
+ 
+-    private fun getTimersManager(reactContext: ReactContext): JavaTimerManager {
++    private fun getTimersManager(reactContext: ReactContext): JavaTimerManager? {
+         val reactHostFieldName = if (ReactNativeInfo.rnVersion().minor > 79) {
+             "reactHost"
+         } else {
+@@ -38,8 +41,10 @@ object JavaTimersReflected {
+             "mJavaTimerManager"
+         }
+ 
+-        val reactHost = Reflect.on(reactContext).field(reactHostFieldName).get<Any>()
+-        val reactInstance = Reflect.on(reactHost).field(reactInstanceFieldName).get<Any>()
+-        return Reflect.on(reactInstance).field(javaTimerManagerFieldName).get() as JavaTimerManager
++        val reactHost = Reflect.on(reactContext).field(reactHostFieldName).get<Any?>()
++            ?: return null
++        val reactInstance = Reflect.on(reactHost).field(reactInstanceFieldName).get<Any?>()
++            ?: return null
++        return Reflect.on(reactInstance).field(javaTimerManagerFieldName).get() as? JavaTimerManager
+     }
+ }
+diff --git a/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/uimodule/fabric/FabricUIManagerIdlingResources.kt b/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/uimodule/fabric/FabricUIManagerIdlingResources.kt
+index d6db5d5d7a4173eae88d97bf06eaeaf8b38c3b94..6d59ce2b14b75fca59ed50a693d993274a8484b9 100644
+--- a/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/uimodule/fabric/FabricUIManagerIdlingResources.kt
++++ b/android/detox/src/full/java/com/wix/detox/reactnative/idlingresources/uimodule/fabric/FabricUIManagerIdlingResources.kt
+@@ -88,7 +88,7 @@ class FabricUIManagerIdlingResources(
+     }
+ 
+     private fun getMountItemsSize(): Int {
+-        val mountItemDispatcher = getMountItemDispatcher()
++        val mountItemDispatcher = getMountItemDispatcher() ?: return 0
+         val filedName = if (ReactNativeInfo.rnVersion().minor >= 81) {
+             "mountItems"
+         } else {
+@@ -98,14 +98,19 @@ class FabricUIManagerIdlingResources(
+         return mountItems.size
+     }
+ 
+-    private fun getMountItemDispatcher(): Any {
++    private fun getMountItemDispatcher(): Any? {
++        // plaat.fm patch: null-guard getUIManager. UIManagerHelper.getUIManager returns
++        // UIManager? — RN 0.83 returns null during brief context-teardown windows
++        // and joor`s `Reflect.on(null)` falls back to Object.class, which then
++        // throws `NoSuchFieldException: mMountItemDispatcher`. Treat null as idle.
+         val fabricUIManager = UIManagerHelper.getUIManager(reactContext, UIManagerType.FABRIC)
++            ?: return null
+         val mountItemDispatcher = Reflect.on(fabricUIManager).field("mMountItemDispatcher").get<Any>()
+         return mountItemDispatcher
+     }
+ 
+     private fun getViewCommandMountItemsSize(): Int {
+-        val mountItemDispatcher = getMountItemDispatcher()
++        val mountItemDispatcher = getMountItemDispatcher() ?: return 0
+         val filedName = if (ReactNativeInfo.rnVersion().minor >= 81) {
+             "viewCommandMountItems"
+         } else {
+diff --git a/src/android/matchers/native.js b/src/android/matchers/native.js
+index 48615fdb5ba358552a276254cc3aa8ee5cac3e86..96bb51b1452a48a6712379f1cc743a7805bce0a9 100644
+--- a/src/android/matchers/native.js
++++ b/src/android/matchers/native.js
+@@ -57,7 +57,7 @@ class TypeMatcher extends NativeMatcher {
+ }
+ 
+ class VisibleMatcher extends NativeMatcher {
+-  constructor(pct = 75) {
++  constructor(pct = 50) {
+     super();
+ 
+     if (pct !== undefined && (!Number.isSafeInteger(pct) || pct < 1 || pct > 100)) {

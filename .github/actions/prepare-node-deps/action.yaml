@@ -1,0 +1,84 @@
+name: deps
+description: Common deps for mobile repo
+
+inputs:
+  save-cache:
+    description: "'false' skips the pnpm cache, which setup-node cannot restore without saving"
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: cachix/install-nix-action@v31
+
+    - name: ci/build-expo-icons-papyrus
+      shell: bash
+      run: |
+        echo "::group::build-expo-icons-papyrus"
+        # Through this flake, not the input flake directly: flake.nix gives the
+        # package a case-insensitive-filesystem-safe source hash on Darwin.
+        nix build .#expo-icons-papyrus -o result-icons
+        mkdir -p vendor
+        cp -rL result-icons vendor/expo-icons-papyrus
+        chmod -R u+w vendor/expo-icons-papyrus
+        echo "::endgroup::"
+
+    - uses: pnpm/action-setup@v4
+
+    # Without a configured store, `pnpm store path` (which setup-node caches) answers
+    # $PNPM_HOME/store/v11, a directory `pnpm install` never creates, and setup-node's
+    # post-job save fails with "Path(s) specified in the action for caching do(es) not
+    # exist" on every cache miss. One store dir, set globally, for both.
+    - name: ci/pnpm-store-dir
+      shell: bash
+      run: pnpm config set store-dir "$HOME/.pnpm-store"
+
+    - name: ci/setup-node
+      uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+      with:
+        node-version-file: ".nvmrc"
+        cache: ${{ inputs.save-cache != 'false' && 'pnpm' || '' }}
+        package-manager-cache: ${{ inputs.save-cache != 'false' }}
+        cache-dependency-path: pnpm-lock.yaml
+
+    - name: ci/install-pnpm-dependencies
+      shell: bash
+      env:
+        NODE_ENV: development
+      run: |
+        echo "::group::install-pnpm-dependencies"
+        pnpm install --frozen-lockfile
+        echo "::endgroup::"
+
+    - name: ci/patch-npm-dependencies
+      shell: bash
+      run: |
+        echo "::group::patch-npm-dependencies"
+        npx patch-package
+        echo "::endgroup::"
+
+    - name: ci/generate-assets
+      shell: bash
+      run: |
+        echo "::group::generate-assets"
+        node ./hack/excalidraw-assets.mjs
+        echo "::endgroup::"
+
+    # android/ does not exist until expo prebuild; the expo-font plugin in
+    # app.json embeds assets/fonts/lucide-icons.ttf into both native projects.
+    - name: ci/import-lucide-icon
+      shell: bash
+      env:
+        LUCIDE_ICONS: "node_modules/@plaat-fm/lucide-icons/font/lucide-icons.ttf"
+      run: |
+        echo "::group::import-lucide-icon"
+        cp "$LUCIDE_ICONS" "assets/fonts/"
+        echo "::endgroup::"
+
+    - name: ci/generate-lucide-glyph-map
+      shell: bash
+      run: |
+        echo "::group::generate-lucide-glyph-map"
+        node hack/generate-lucide-glyph-map.mjs
+        echo "::endgroup::"

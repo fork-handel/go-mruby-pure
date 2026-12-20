@@ -1,0 +1,4 @@
+upstream/*
+!upstream/dist/
+!upstream/dist/binaries/
+!upstream/dist/binaries/opencloud-linux-*

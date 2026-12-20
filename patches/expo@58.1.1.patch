@@ -1,0 +1,216 @@
+diff --git a/build/dom/webview-wrapper.js b/build/dom/webview-wrapper.js
+index 02f713b7592c68e3cb6db2013b2aee0600a602a8..02e28c9a3a7f7cf139e9cd7dcd816a36df5e2f79 100644
+--- a/build/dom/webview-wrapper.js
++++ b/build/dom/webview-wrapper.js
+@@ -49,7 +49,17 @@ const RawWebView = /*#__PURE__*/ React.forwardRef((props, ref)=>{
+     const [containerStyle, setContainerStyle] = React.useState(null);
+     const { debugZeroHeightStyle, debugOnLayout } = useDebugZeroHeight(dom);
+     const emit = React.useCallback((detail)=>{
+-        webviewRef.current?.injectJavaScript(getInjectEventScript(detail));
++        // expo/expo#50679. The $$props effect below re-emits on every render,
++        // because smartActions is a fresh object each time -- including the
++        // render while the screen is unmounting. injectJavaScript is an async
++        // view function, so a detached view rejects with ViewNotFound and
++        // nothing handles it: "Unable to find the 'DomWebView' view with tag".
++        const sent = webviewRef.current?.injectJavaScript(getInjectEventScript(detail));
++        if (sent && typeof sent.catch === 'function') {
++            sent.catch((error)=>{
++                if (!String(error?.message ?? error).includes('view with tag')) throw error;
++            });
++        }
+     }, [
+         webviewRef
+     ]);
+diff --git a/build/environment/DevLoadingView.web.js b/build/environment/DevLoadingView.web.js
+index cbd2aab0b714fb993d8da7394d4bb4d55e2c1c02..aa3864b1f0f0e109e7918556959a3e6c22ba76e7 100644
+--- a/build/environment/DevLoadingView.web.js
++++ b/build/environment/DevLoadingView.web.js
+@@ -1,24 +1,10 @@
+-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
++import { jsx as _jsx, Fragment as _Fragment } from "react/jsx-runtime";
+ import { useEffect, useMemo, useRef, useState } from 'react';
+ import * as emitter from '../devLoadingViewEmitter';
+ const MIN_DURATION = 400;
+ const ANIMATION_DURATION = 150;
+-export default function DevLoadingView() {
+-    const show = useFastRefresh();
+-    const timer = useRef(null);
+-    const toast = useMemo(()=>/*#__PURE__*/ _jsx("svg", {
+-            xmlns: "http://www.w3.org/2000/svg",
+-            viewBox: "0 0 48 48",
+-            width: 24,
+-            height: 24,
+-            children: /*#__PURE__*/ _jsx("path", {
+-                fill: "#ECEDEE",
+-                d: "M36.764 1.716a1.477 1.477 0 0 0-2.325-.268L11.721 24.609c-1.464 1.493-.438 4.064 1.623 4.064h4.484a1 1 0 0 1 .889 1.46l-7.54 14.591a1.588 1.588 0 0 0 .059 1.56 1.477 1.477 0 0 0 2.325.268l22.718-23.161c1.464-1.493.438-4.064-1.623-4.064H28.53l8.295-16.051a1.588 1.588 0 0 0-.06-1.56Z"
+-            })
+-        }), []);
+-    const style = useMemo(()=>/*#__PURE__*/ _jsx("style", {
+-            dangerouslySetInnerHTML: {
+-                __html: `
++const STYLE_ID = "__expo_fast_refresh_style";
++const STYLE_CSS = `
+ .__expo_fast_refresh {  
+   position: fixed;
+   pointer-events: none;
+@@ -37,22 +23,38 @@ export default function DevLoadingView() {
+ }
+ 
+ .__expo_fast_refresh_show { opacity: 1; filter: blur(0); transform: scale(1); }
+-`
+-            }
++`;
++function ensureStyle() {
++    if (typeof document === "undefined") return;
++    if (document.getElementById(STYLE_ID)) return;
++    const style = document.createElement("style");
++    style.id = STYLE_ID;
++    style.textContent = STYLE_CSS;
++    (document.head || document.documentElement).appendChild(style);
++}
++export default function DevLoadingView() {
++    const show = useFastRefresh();
++    const timer = useRef(null);
++    const toast = useMemo(()=>/*#__PURE__*/ _jsx("svg", {
++            xmlns: "http://www.w3.org/2000/svg",
++            viewBox: "0 0 48 48",
++            width: 24,
++            height: 24,
++            children: /*#__PURE__*/ _jsx("path", {
++                fill: "#ECEDEE",
++                d: "M36.764 1.716a1.477 1.477 0 0 0-2.325-.268L11.721 24.609c-1.464 1.493-.438 4.064 1.623 4.064h4.484a1 1 0 0 1 .889 1.46l-7.54 14.591a1.588 1.588 0 0 0 .059 1.56 1.477 1.477 0 0 0 2.325.268l22.718-23.161c1.464-1.493.438-4.064-1.623-4.064H28.53l8.295-16.051a1.588 1.588 0 0 0-.06-1.56Z"
++            })
+         }), []);
++    useEffect(()=>{
++        ensureStyle();
++    }, []);
+     const [isAnimating, setIsAnimating] = useState(false);
+     const [animationClass, setAnimationClass] = useState('');
+-    const refreshIndicator = useMemo(()=>/*#__PURE__*/ _jsxs(_Fragment, {
+-            children: [
+-                style,
+-                /*#__PURE__*/ _jsx("div", {
+-                    className: '__expo_fast_refresh ' + animationClass,
+-                    children: toast
+-                })
+-            ]
++    const refreshIndicator = useMemo(()=>/*#__PURE__*/ _jsx("div", {
++            className: '__expo_fast_refresh ' + animationClass,
++            children: toast
+         }), [
+         animationClass,
+-        style,
+         toast
+     ]);
+     useEffect(()=>{
+diff --git a/src/dom/webview-wrapper.tsx b/src/dom/webview-wrapper.tsx
+index c9d79a41e43da2e7e5f668bf0e2ab665bdbf5182..dafc298877afa5fa2fd1b931759e6d6054e1c609 100644
+--- a/src/dom/webview-wrapper.tsx
++++ b/src/dom/webview-wrapper.tsx
+@@ -81,7 +81,14 @@ const RawWebView = React.forwardRef<object, Props>((props, ref) => {
+ 
+   const emit = React.useCallback(
+     (detail: BridgeMessage<any>) => {
+-      webviewRef.current?.injectJavaScript(getInjectEventScript(detail));
++      // expo/expo#50679. See the built copy for the full note: the $$props
++      // effect re-emits on every render, and a detached view rejects.
++      const sent: unknown = webviewRef.current?.injectJavaScript(getInjectEventScript(detail));
++      if (sent instanceof Promise) {
++        sent.catch((error) => {
++          if (!String(error?.message ?? error).includes('view with tag')) throw error;
++        });
++      }
+     },
+     [webviewRef]
+   );
+diff --git a/src/environment/DevLoadingView.web.tsx b/src/environment/DevLoadingView.web.tsx
+index 2adac682900ff8b26988f9b272990db143ef10d1..4abb64f1fdcec43d9a8d1afd048dbd6318e420e1 100644
+--- a/src/environment/DevLoadingView.web.tsx
++++ b/src/environment/DevLoadingView.web.tsx
+@@ -4,28 +4,8 @@ import * as emitter from '../devLoadingViewEmitter';
+ 
+ const MIN_DURATION = 400;
+ const ANIMATION_DURATION = 150;
+-
+-export default function DevLoadingView() {
+-  const show = useFastRefresh();
+-
+-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+-
+-  const toast = useMemo(
+-    () => (
+-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width={24} height={24}>
+-        <path
+-          fill="#ECEDEE"
+-          d="M36.764 1.716a1.477 1.477 0 0 0-2.325-.268L11.721 24.609c-1.464 1.493-.438 4.064 1.623 4.064h4.484a1 1 0 0 1 .889 1.46l-7.54 14.591a1.588 1.588 0 0 0 .059 1.56 1.477 1.477 0 0 0 2.325.268l22.718-23.161c1.464-1.493.438-4.064-1.623-4.064H28.53l8.295-16.051a1.588 1.588 0 0 0-.06-1.56Z"
+-        />
+-      </svg>
+-    ),
+-    []
+-  );
+-  const style = useMemo(
+-    () => (
+-      <style
+-        dangerouslySetInnerHTML={{
+-          __html: `
++const STYLE_ID = '__expo_fast_refresh_style';
++const STYLE_CSS = `
+ .__expo_fast_refresh {  
+   position: fixed;
+   pointer-events: none;
+@@ -44,25 +24,44 @@ export default function DevLoadingView() {
+ }
+ 
+ .__expo_fast_refresh_show { opacity: 1; filter: blur(0); transform: scale(1); }
+-`,
+-        }}
+-      />
++`;
++
++function ensureStyle() {
++  if (typeof document === 'undefined') return;
++  if (document.getElementById(STYLE_ID)) return;
++  const style = document.createElement('style');
++  style.id = STYLE_ID;
++  style.textContent = STYLE_CSS;
++  (document.head || document.documentElement).appendChild(style);
++}
++
++export default function DevLoadingView() {
++  const show = useFastRefresh();
++
++  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
++
++  const toast = useMemo(
++    () => (
++      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width={24} height={24}>
++        <path
++          fill="#ECEDEE"
++          d="M36.764 1.716a1.477 1.477 0 0 0-2.325-.268L11.721 24.609c-1.464 1.493-.438 4.064 1.623 4.064h4.484a1 1 0 0 1 .889 1.46l-7.54 14.591a1.588 1.588 0 0 0 .059 1.56 1.477 1.477 0 0 0 2.325.268l22.718-23.161c1.464-1.493.438-4.064-1.623-4.064H28.53l8.295-16.051a1.588 1.588 0 0 0-.06-1.56Z"
++        />
++      </svg>
+     ),
+     []
+   );
+ 
++  useEffect(() => {
++    ensureStyle();
++  }, []);
++
+   const [isAnimating, setIsAnimating] = useState(false);
+   const [animationClass, setAnimationClass] = useState('');
+ 
+   const refreshIndicator = useMemo(
+-    () => (
+-      <>
+-        {style}
+-
+-        <div className={'__expo_fast_refresh ' + animationClass}>{toast}</div>
+-      </>
+-    ),
+-    [animationClass, style, toast]
++    () => <div className={'__expo_fast_refresh ' + animationClass}>{toast}</div>,
++    [animationClass, toast]
+   );
+ 
+   useEffect(() => {

@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+#
+# Run anything in this app with the credentials the deployed units get.
+#
+#   bin/run ruby cronjobs/config/rufus.rb
+#   bin/run cosmo -C cronjobs/config/cosmo.yml
+#   bin/run ruby server.rb
+#
+# WHY THIS EXISTS: the Matrix device needs its secrets, and the only place they
+# existed together was inside the systemd units in
+# clan/shared/nathan/cronjobs.nix. Running a job by hand meant assembling them
+# one at a time -- and getting one wrong is not a visible failure. A bad
+# MATRIX_ENCRYPTION_KEY does not raise; it just quietly fails to decrypt
+# anything the device has ever stored.
+#
+# ONE MATRIX SECRET NOW, NOT FOUR. The MAS client credentials are gone: Matrix::Session
+# builds an Async::Matrix::Credentials on the OAuth issuer that the login flow
+# REGISTERED ITSELF WITH (Homeserver.begin_authorization does dynamic client
+# registration, as a public client -- token_endpoint_auth_method "none"), so
+# there is no client secret to hold and nothing to refresh by hand.
+# MATRIX_PICKLE_SECRET is gone too: Matrix::Crypto derives the pickle key from
+# MATRIX_ENCRYPTION_KEY, so the device has one secret rather than two that have
+# to agree.
+#
+# CLAN VARS ARE THE SOURCE OF TRUTH, exactly as they are for the units. This
+# reads the same vars the units mount, so a secret can never be right in one
+# place and stale in the other -- which is the whole failure mode a second copy
+# in .env would reintroduce.
+#
+# NOT bundle exec. The devshell puts the gems on GEM_PATH, and the deployed
+# units call `ruby` and `cosmo` directly, so this matches them rather than
+# inventing a third way to start the app.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [ $# -eq 0 ]; then
+  cat >&2 <<'USAGE'
+usage: bin/run <command> [args...]      e.g. bin/run ruby cronjobs/config/rufus.rb
+       bin/run <script.rb> [args...]    runs it with config/boot.rb already loaded
+       bin/run -e '<ruby>'              the same, for a one-liner
+USAGE
+  exit 64
+fi
+
+case "$1" in
+  *.rb | -e)
+    set -- ruby -I "$ROOT" -r "$ROOT/config/boot.rb" "$@"
+    ;;
+esac
+
+CLAN_DIR="${CLAN_DIR:-$HOME/infra/clan}"
+MACHINE="${CLAN_MACHINE:-$(hostname -s)}"
+
+# One `nix develop` for all of them: starting that shell costs a second or two
+# and doing it per secret is most of this script's runtime.
+secrets="$(
+  cd "$CLAN_DIR" && nix develop --no-pure-eval --command bash -c '
+    for var in "$@"; do
+      printf "%s\t" "$var"
+      clan vars get "'"$MACHINE"'" "$var"
+      printf "\n"
+    done
+  ' _ \
+    matrix-device/encryption-key \
+    postgres/env
+)"
+
+get() { printf '%s' "$secrets" | awk -F'\t' -v k="$1" '$1 == k { print $2 }'; }
+
+export MATRIX_ENCRYPTION_KEY="$(get matrix-device/encryption-key)"
+
+# Built here rather than stored, the same line the cosmo unit builds: the var
+# is an env FILE (POSTGRES_PASSWORD=...), not a URL.
+pg_password="$(get postgres/env | sed -n 's/^POSTGRES_PASSWORD=//p')"
+export DATABASE_URL="${DATABASE_URL:-postgres://postgres:${pg_password}@127.0.0.1:5432/postgres}"
+
+# Not secrets, so they are literals here and plain `environment` in the unit.
+# NO MAS_URL OR MATRIX_HOMESERVER_URL: the homeserver is whatever the login
+# flow was pointed at and lives on the credential row, and the issuer comes
+# back from that homeserver's own OAuth metadata.
+export NATS_URL="${NATS_URL:-nats://127.0.0.1:4222}"
+
+# FAIL LOUDLY AND BEFORE THE APP STARTS. An empty secret here surfaces much
+# later as "nothing decrypts" or a 401, neither of which points back at this.
+for required in MATRIX_ENCRYPTION_KEY; do
+  if [ -z "${!required}" ]; then
+    echo "bin/run: $required is empty -- is it set? \`clan vars list $MACHINE\`" >&2
+    exit 1
+  fi
+done
+
+exec nix develop --no-pure-eval "$CLAN_DIR#opencloud-default-apps" --command "$@"

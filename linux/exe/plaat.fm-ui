@@ -1,0 +1,21 @@
+#!/usr/bin/env ruby
+
+require "gettext"
+
+Process.setproctitle("plaat.fm")
+if File.exist?("/proc/self/comm")
+  File.write("/proc/self/comm", "plaat.fm"[0,15])
+end
+
+domain = "fm.plaat.app"
+localedir = ENV["PLAAT_FM_LOCALEDIR"]
+unless localedir
+  candidate = File.expand_path("../../locale", __FILE__)
+  localedir = File.directory?(candidate) ? candidate : nil
+end
+GetText.bindtextdomain(domain, localedir)
+GetText.textdomain(domain)
+
+require_relative "../lib/plaat_fm/ui"
+
+exit(PlaatFm::Ui::Application.new.run([$0, *ARGV]))

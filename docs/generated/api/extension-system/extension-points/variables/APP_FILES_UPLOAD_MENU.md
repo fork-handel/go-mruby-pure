@@ -1,0 +1,9 @@
+[plaat-fm](../../../README.md) / [extension-system/extension-points](../README.md) / APP\_FILES\_UPLOAD\_MENU
+
+# Variable: APP\_FILES\_UPLOAD\_MENU
+
+```ts
+const APP_FILES_UPLOAD_MENU: "app.files.upload-menu" = "app.files.upload-menu";
+```
+
+Defined in: [extension-system/extension-points.ts:82](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L82)

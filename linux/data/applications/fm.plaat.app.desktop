@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=plaat.fm
+Comment=Empower your business
+Exec=plaat.fm %u
+Icon=fm.plaat.app
+Terminal=false
+Categories=Network;FileTransfer;
+MimeType=x-scheme-handler/plaat.fm;
+StartupNotify=true
+DBusActivatable=true
+Implements=org.freedesktop.CloudProviders
+
+# The collector reads this group straight out of the desktop file, and flatpak
+# exports share/applications but not share/cloud-providers, so this is the only
+# declaration that survives a sandbox.
+[org.freedesktop.CloudProviders]
+BusName=fm.plaat.CloudProviders
+ObjectPath=/fm/plaat/CloudProviders

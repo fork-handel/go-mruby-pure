@@ -1,0 +1,8 @@
+#!/usr/bin/env ruby
+
+require "logger"
+require_relative "../config/boot"
+
+ActiveRecord::Migration.verbose = true
+ActiveRecord::Base.logger = Logger.new($stdout)
+ActiveRecord::Base.connection_pool.migration_context.migrate

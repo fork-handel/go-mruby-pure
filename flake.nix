@@ -1,0 +1,157 @@
+{
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/a391f95d4557d685fd8e5dc0d4b1f9271aa2f342";
+
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-parts.inputs.nixpkgs-lib.follows = "nixpkgs";
+
+    nix2flatpak.url = "github:neobrain/nix2flatpak";
+
+    expo-icons-papyrus = {
+      url = "github:n-at-han-k/expo-icons-papyrus";
+      inputs.nixpkgs-unstable.follows = "nixpkgs-unstable";
+    };
+
+    git-hooks.url = "github:cachix/git-hooks.nix";
+
+    plaat-fm-linux = {
+      url = "path:./linux";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+  };
+
+  outputs =
+    inputs@{ flake-parts, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "x86_64-darwin"
+        "aarch64-darwin"
+      ];
+
+      # ./server is its own flake (server/flake.nix); it owns the opencloud
+      # ./server is its own flake (server/flake.nix); it owns the opencloud
+      # devShells and packages.
+
+      perSystem =
+        { config, system, ... }:
+        let
+          pkgs = inputs.nixpkgs-unstable.legacyPackages.${system};
+          expoIcons =
+            let
+              package = inputs.expo-icons-papyrus.packages.${system}.expo-icons-papyrus;
+              # The Papirus tarball holds files whose names differ only by case
+              # (abdownloadmanager.svg / ABDownloadManager.svg). macOS's
+              # case-insensitive filesystem merges those pairs when the archive is
+              # unpacked, so the tree hashes differently than on Linux and the hash
+              # pinned upstream (a case-sensitive filesystem) never matches there.
+              # None of the icons in icons.json collide, so the generated icons are
+              # the same, but the fixed-output derivation needs the merged hash.
+              darwinPapirusHash = "sha256-cH1RhlHiNqul5tnW7gdTZESOa6VkkxSrhM0LOdgP4t8=";
+            in
+            if !pkgs.stdenv.hostPlatform.isDarwin then
+              package
+            else
+              package.overrideAttrs (old: {
+                papirus = old.papirus.overrideAttrs (_: {
+                  outputHash = darwinPapirusHash;
+                  hash = darwinPapirusHash;
+                });
+              });
+          plaat-fm-web = pkgs.callPackage ./nix/package/plaat-fm-web { expo-icons-papyrus = expoIcons; };
+          web-container = pkgs.callPackage ./web-container.nix { dist = plaat-fm-web; };
+          linuxPackages = inputs.plaat-fm-linux.packages.${system} or { };
+        in
+        {
+          packages = {
+            inherit plaat-fm-web web-container;
+            expo-icons-papyrus = expoIcons;
+            web-gtk = plaat-fm-web.override { gtk = true; };
+          } // linuxPackages;
+
+          # Run the hooks with `nix fmt`.
+          formatter = config.checks.pre-commit-check.formatter;
+
+          # Run the hooks in a sandbox with `nix flake check`.
+          # Read-only filesystem and no internet access.
+          checks.pre-commit-check = inputs.git-hooks.lib.${system}.run {
+            src = ./.;
+            hooks = {
+              biome.enable = true;
+              # Files outside biome.json's includes (e.g. test/) are skipped, not an error.
+              biome.settings.flags = "--no-errors-on-unmatched";
+
+              docs = {
+                enable = true;
+                name = "docs";
+                entry = "pnpm run docs";
+                pass_filenames = false;
+              };
+            };
+          };
+
+          # Enter a development shell with `nix develop`.
+          # The hooks will be installed automatically.
+          # Or run pre-commit manually with `nix develop -c pre-commit run --all-files`
+          # The repo-root devShell. nodejs/pnpm/expo-icons come from
+          # nixpkgs-unstable because package.json's packageManager field names
+          # that pnpm build.
+          devShells.default =
+            let
+              inherit (config.checks.pre-commit-check) enabledPackages;
+              hooks = config.checks.pre-commit-check.config;
+            in
+            pkgs.mkShell {
+            buildInputs = enabledPackages;
+            packages = [
+              pkgs.nodejs
+              pkgs.pnpm
+              pkgs.pm2
+              expoIcons
+              pkgs.librsvg
+              pkgs.imagemagick
+              pkgs.fontconfig
+              pkgs.tbls
+            ];
+
+            # git-hooks.nix's own shellHook installs into git's effective hooks
+            # dir, which is a global core.hooksPath when one is set. Install
+            # into this repo's .git/hooks instead; a global hook that delegates
+            # to .git/hooks then runs it.
+            shellHook = ''
+              ln -sfn ${hooks.configFile} .pre-commit-config.yaml
+              ${hooks.package}/bin/prek install \
+                --git-dir "$(git rev-parse --path-format=absolute --git-common-dir)" \
+                -c .pre-commit-config.yaml -t pre-commit >/dev/null
+
+              export E2E_PLATFORM="''${E2E_PLATFORM:-web}"
+              export EXPO_UNSTABLE_MCP_SERVER="''${EXPO_UNSTABLE_MCP_SERVER-1}"
+              export PM2_HOME="$PWD/.pm2"
+              unset name
+
+              if [ ! -d node_modules ]; then
+                echo "node_modules not found — running 'pnpm install'..."
+                pnpm install
+              fi
+
+              echo
+              echo "  pm2 start ecosystem.config.cjs"
+              echo "                        run metro, dev browser and Pepperoni"
+              echo "  pm2 logs              their logs"
+              echo "  pnpm lint             eslint (kremlin/extension-graph checks docs/generated)"
+              echo "  npx tsc --noEmit      typecheck"
+              echo "  pnpm run docs         regenerate docs/generated"
+              echo "  pnpm exec tsx hack/database-schema-visual.ts && tbls doc --rm-dist"
+              echo "                        regenerate docs/database schema visual"
+              echo "  pnpm remove-comments [<path-name>, ...]"
+              echo "                        remove JS/TS comments in place"
+              echo "  hack/brand-icons.sh"
+              echo "                        re-render every icon from assets/brand/src"
+              echo
+            '';
+          };
+        };
+    };
+}

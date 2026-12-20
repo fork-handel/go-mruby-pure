@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=plaat.fm
+Comment=Empower your business
+Exec=plaat.fm --gapplication-service
+Icon=fm.plaat.app
+Terminal=false
+Categories=Network;FileTransfer;
+StartupNotify=true
+NoDisplay=true

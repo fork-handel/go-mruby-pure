@@ -1,0 +1,28 @@
+// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
+// See LICENSE.txt for license information.
+
+import {OperationType} from '@/constants/database';
+import {transformDriveRecord} from '@/database/operator/server_data_operator/transformers/drive';
+import {createTestConnection} from '@/database/operator/utils/create_test_connection';
+import TestHelper from '@test/test_helper';
+
+describe('*** DRIVE Prepare Records Test ***', () => {
+    it('=> transformDriveRecord: should return an array of type DriveModel', async () => {
+        expect.assertions(3);
+
+        const database = await createTestConnection({databaseName: 'drive_prepare_records', setActive: true});
+        expect(database).toBeTruthy();
+
+        const preparedRecords = await transformDriveRecord({
+            action: OperationType.CREATE,
+            database: database!,
+            value: {
+                record: undefined,
+                raw: TestHelper.fakeDrive({id: 'drive-id-1', name: 'My Drive', driveType: 'personal'}),
+            },
+        });
+
+        expect(preparedRecords).toBeTruthy();
+        expect(preparedRecords!.collection.table).toBe('Drive');
+    });
+});

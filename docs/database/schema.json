@@ -1,0 +1,2003 @@
+{
+  "name": "plaat.fm",
+  "desc": "WatermelonDB local databases (app + server), compiled from src/database/schema",
+  "tables": [
+    {
+      "name": "Info",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "build_number",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "REAL",
+          "nullable": false
+        },
+        {
+          "name": "version_number",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_Info_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Info",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Info",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Info_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Info",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Info\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"build_number\" TEXT NOT NULL, \"created_at\" REAL NOT NULL, \"version_number\" TEXT NOT NULL)"
+    },
+    {
+      "name": "Global",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_Global_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Global",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Global",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Global_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Global",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Global\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"value\" TEXT NOT NULL)"
+    },
+    {
+      "name": "Servers",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "db_path",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "url",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_active_at",
+          "type": "REAL",
+          "nullable": false
+        },
+        {
+          "name": "identifier",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "persistence_flag",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Servers_identifier",
+          "def": "CREATE INDEX \"Servers_identifier\" ON \"Servers\" (\"identifier\")",
+          "table": "Servers",
+          "columns": [
+            "identifier"
+          ]
+        },
+        {
+          "name": "Servers_last_active_at",
+          "def": "CREATE INDEX \"Servers_last_active_at\" ON \"Servers\" (\"last_active_at\")",
+          "table": "Servers",
+          "columns": [
+            "last_active_at"
+          ]
+        },
+        {
+          "name": "Servers_url",
+          "def": "CREATE INDEX \"Servers_url\" ON \"Servers\" (\"url\")",
+          "table": "Servers",
+          "columns": [
+            "url"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Servers_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Servers",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Servers",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Servers_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Servers",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Servers\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"db_path\" TEXT NOT NULL, \"display_name\" TEXT NOT NULL, \"url\" TEXT NOT NULL, \"last_active_at\" REAL NOT NULL, \"identifier\" TEXT NOT NULL, \"persistence_flag\" TEXT NOT NULL)"
+    },
+    {
+      "name": "System",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_System_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "System",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "System",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_System_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "System",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"System\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"value\" TEXT NOT NULL)"
+    },
+    {
+      "name": "Config",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "sqlite_autoindex_Config_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Config",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Config",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Config_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Config",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Config\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"value\" TEXT NOT NULL)"
+    },
+    {
+      "name": "User",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "remote_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "given_name",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "surname",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "mail",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "on_premises_sam_account_name",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "user_type",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "account_enabled",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "preferred_language",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "app_role_assignments",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "roles",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "drives",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "drive",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "identities",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "member_of",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "password_profile",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "sign_in_activity",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "User_on_premises_sam_account_name",
+          "def": "CREATE INDEX \"User_on_premises_sam_account_name\" ON \"User\" (\"on_premises_sam_account_name\")",
+          "table": "User",
+          "columns": [
+            "on_premises_sam_account_name"
+          ]
+        },
+        {
+          "name": "User_mail",
+          "def": "CREATE INDEX \"User_mail\" ON \"User\" (\"mail\")",
+          "table": "User",
+          "columns": [
+            "mail"
+          ]
+        },
+        {
+          "name": "User_remote_id",
+          "def": "CREATE INDEX \"User_remote_id\" ON \"User\" (\"remote_id\")",
+          "table": "User",
+          "columns": [
+            "remote_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_User_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "User",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "User",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_User_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "User",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"User\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"remote_id\" TEXT NOT NULL, \"display_name\" TEXT NOT NULL, \"given_name\" TEXT, \"surname\" TEXT, \"mail\" TEXT, \"on_premises_sam_account_name\" TEXT, \"user_type\" TEXT, \"account_enabled\" BOOLEAN, \"preferred_language\" TEXT, \"app_role_assignments\" TEXT, \"roles\" TEXT, \"drives\" TEXT, \"drive\" TEXT, \"identities\" TEXT, \"member_of\" TEXT, \"password_profile\" TEXT, \"sign_in_activity\" TEXT, \"raw_json\" TEXT NOT NULL, \"last_fetched_at\" REAL NOT NULL)"
+    },
+    {
+      "name": "Drive",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "drive_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "drive_type",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "drive_alias",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "web_url",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "etag",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "created_date_time",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "last_modified_date_time",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "created_by",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "last_modified_by",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "owner",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "owner_id",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "owner_display_name",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "quota_total",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "quota_used",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "quota_remaining",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "quota_state",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "quota_deleted",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "root_id",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "root_web_dav_url",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "root_deleted_state",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "parent_reference",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "items",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "special",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "has_trashed_items",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "content_type",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Drive_owner_id",
+          "def": "CREATE INDEX \"Drive_owner_id\" ON \"Drive\" (\"owner_id\")",
+          "table": "Drive",
+          "columns": [
+            "owner_id"
+          ]
+        },
+        {
+          "name": "Drive_drive_alias",
+          "def": "CREATE INDEX \"Drive_drive_alias\" ON \"Drive\" (\"drive_alias\")",
+          "table": "Drive",
+          "columns": [
+            "drive_alias"
+          ]
+        },
+        {
+          "name": "Drive_drive_type",
+          "def": "CREATE INDEX \"Drive_drive_type\" ON \"Drive\" (\"drive_type\")",
+          "table": "Drive",
+          "columns": [
+            "drive_type"
+          ]
+        },
+        {
+          "name": "Drive_drive_id",
+          "def": "CREATE INDEX \"Drive_drive_id\" ON \"Drive\" (\"drive_id\")",
+          "table": "Drive",
+          "columns": [
+            "drive_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Drive_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Drive",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Drive",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 0)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (owner_id) REFERENCES User (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "Drive",
+          "referenced_table": "User",
+          "columns": [
+            "owner_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Drive_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Drive",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Drive\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"drive_id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"description\" TEXT, \"drive_type\" TEXT NOT NULL, \"drive_alias\" TEXT, \"web_url\" TEXT, \"etag\" TEXT, \"created_date_time\" REAL, \"last_modified_date_time\" REAL, \"created_by\" TEXT, \"last_modified_by\" TEXT, \"owner\" TEXT, \"owner_id\" TEXT, \"owner_display_name\" TEXT, \"quota_total\" REAL, \"quota_used\" REAL, \"quota_remaining\" REAL, \"quota_state\" TEXT, \"quota_deleted\" REAL, \"root_id\" TEXT, \"root_web_dav_url\" TEXT, \"root_deleted_state\" TEXT, \"parent_reference\" TEXT, \"items\" TEXT, \"special\" TEXT, \"has_trashed_items\" BOOLEAN, \"content_type\" TEXT, \"raw_json\" TEXT NOT NULL, \"last_fetched_at\" REAL NOT NULL, FOREIGN KEY (\"owner_id\") REFERENCES \"User\" (\"id\"))"
+    },
+    {
+      "name": "Resource",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "remote_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "drive_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "parent_remote_id",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "parent_path",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "parent_reference",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "path",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "etag",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "ctag",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "size",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "web_dav_url",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "web_url",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "download_url",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "mime_type",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "is_folder",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "name": "created_date_time",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "last_modified_date_time",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "created_by",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "last_modified_by",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "deleted_state",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "deleted",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "hidden",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "me_following",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "tags",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "share_types",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "permissions_actions",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "remote_item",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "file",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "folder",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "image",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "photo",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "audio",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "video",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "location",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "root",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "special_folder",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "lock_info",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "motion_photo",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "live_photo",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "client_synchronize",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "pending_operations",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "file_system_info",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "trash",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "thumbnails",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "permissions",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "children",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "is_favorite",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Resource_is_favorite",
+          "def": "CREATE INDEX \"Resource_is_favorite\" ON \"Resource\" (\"is_favorite\")",
+          "table": "Resource",
+          "columns": [
+            "is_favorite"
+          ]
+        },
+        {
+          "name": "Resource_deleted_state",
+          "def": "CREATE INDEX \"Resource_deleted_state\" ON \"Resource\" (\"deleted_state\")",
+          "table": "Resource",
+          "columns": [
+            "deleted_state"
+          ]
+        },
+        {
+          "name": "Resource_is_folder",
+          "def": "CREATE INDEX \"Resource_is_folder\" ON \"Resource\" (\"is_folder\")",
+          "table": "Resource",
+          "columns": [
+            "is_folder"
+          ]
+        },
+        {
+          "name": "Resource_path",
+          "def": "CREATE INDEX \"Resource_path\" ON \"Resource\" (\"path\")",
+          "table": "Resource",
+          "columns": [
+            "path"
+          ]
+        },
+        {
+          "name": "Resource_parent_remote_id",
+          "def": "CREATE INDEX \"Resource_parent_remote_id\" ON \"Resource\" (\"parent_remote_id\")",
+          "table": "Resource",
+          "columns": [
+            "parent_remote_id"
+          ]
+        },
+        {
+          "name": "Resource_drive_id",
+          "def": "CREATE INDEX \"Resource_drive_id\" ON \"Resource\" (\"drive_id\")",
+          "table": "Resource",
+          "columns": [
+            "drive_id"
+          ]
+        },
+        {
+          "name": "Resource_remote_id",
+          "def": "CREATE INDEX \"Resource_remote_id\" ON \"Resource\" (\"remote_id\")",
+          "table": "Resource",
+          "columns": [
+            "remote_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Resource_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Resource",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Resource",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 0)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (drive_id) REFERENCES Drive (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "Resource",
+          "referenced_table": "Drive",
+          "columns": [
+            "drive_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Resource_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Resource",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Resource\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"remote_id\" TEXT NOT NULL, \"drive_id\" TEXT NOT NULL, \"parent_remote_id\" TEXT, \"parent_path\" TEXT, \"parent_reference\" TEXT, \"path\" TEXT NOT NULL, \"name\" TEXT, \"description\" TEXT, \"etag\" TEXT, \"ctag\" TEXT, \"size\" REAL, \"web_dav_url\" TEXT, \"web_url\" TEXT, \"content\" TEXT, \"download_url\" TEXT, \"mime_type\" TEXT, \"is_folder\" BOOLEAN NOT NULL, \"created_date_time\" REAL, \"last_modified_date_time\" REAL, \"created_by\" TEXT, \"last_modified_by\" TEXT, \"deleted_state\" TEXT, \"deleted\" TEXT, \"hidden\" BOOLEAN, \"me_following\" BOOLEAN, \"tags\" TEXT, \"share_types\" TEXT, \"permissions_actions\" TEXT, \"remote_item\" TEXT, \"file\" TEXT, \"folder\" TEXT, \"image\" TEXT, \"photo\" TEXT, \"audio\" TEXT, \"video\" TEXT, \"location\" TEXT, \"root\" TEXT, \"special_folder\" TEXT, \"lock_info\" TEXT, \"motion_photo\" TEXT, \"live_photo\" TEXT, \"client_synchronize\" BOOLEAN, \"pending_operations\" TEXT, \"file_system_info\" TEXT, \"trash\" TEXT, \"thumbnails\" TEXT, \"permissions\" TEXT, \"children\" TEXT, \"is_favorite\" BOOLEAN, \"raw_json\" TEXT NOT NULL, \"last_fetched_at\" REAL NOT NULL, FOREIGN KEY (\"drive_id\") REFERENCES \"Drive\" (\"id\"))"
+    },
+    {
+      "name": "Share",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "remote_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "resource_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "drive_id",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "roles",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "granted_to_v2",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "granted_to_identities",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "link",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "invitation",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "expiration_date_time",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "created_date_time",
+          "type": "REAL",
+          "nullable": true
+        },
+        {
+          "name": "has_password",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "name": "libre_graph_permissions_actions",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Share_drive_id",
+          "def": "CREATE INDEX \"Share_drive_id\" ON \"Share\" (\"drive_id\")",
+          "table": "Share",
+          "columns": [
+            "drive_id"
+          ]
+        },
+        {
+          "name": "Share_resource_id",
+          "def": "CREATE INDEX \"Share_resource_id\" ON \"Share\" (\"resource_id\")",
+          "table": "Share",
+          "columns": [
+            "resource_id"
+          ]
+        },
+        {
+          "name": "Share_remote_id",
+          "def": "CREATE INDEX \"Share_remote_id\" ON \"Share\" (\"remote_id\")",
+          "table": "Share",
+          "columns": [
+            "remote_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Share_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Share",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Share",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 0)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (resource_id) REFERENCES Resource (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "Share",
+          "referenced_table": "Resource",
+          "columns": [
+            "resource_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 1)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (drive_id) REFERENCES Drive (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "Share",
+          "referenced_table": "Drive",
+          "columns": [
+            "drive_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Share_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Share",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Share\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"remote_id\" TEXT NOT NULL, \"resource_id\" TEXT NOT NULL, \"drive_id\" TEXT, \"roles\" TEXT, \"granted_to_v2\" TEXT, \"granted_to_identities\" TEXT, \"link\" TEXT, \"invitation\" TEXT, \"expiration_date_time\" REAL, \"created_date_time\" REAL, \"has_password\" BOOLEAN, \"libre_graph_permissions_actions\" TEXT, \"raw_json\" TEXT NOT NULL, \"last_fetched_at\" REAL NOT NULL, FOREIGN KEY (\"drive_id\") REFERENCES \"Drive\" (\"id\"), FOREIGN KEY (\"resource_id\") REFERENCES \"Resource\" (\"id\"))"
+    },
+    {
+      "name": "Tag",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "tag",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Tag_tag",
+          "def": "CREATE INDEX \"Tag_tag\" ON \"Tag\" (\"tag\")",
+          "table": "Tag",
+          "columns": [
+            "tag"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Tag_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Tag",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Tag",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Tag_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Tag",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Tag\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"tag\" TEXT NOT NULL, \"raw_json\" TEXT, \"last_fetched_at\" REAL)"
+    },
+    {
+      "name": "ResourceTag",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "resource_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "tag",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "ResourceTag_tag",
+          "def": "CREATE INDEX \"ResourceTag_tag\" ON \"ResourceTag\" (\"tag\")",
+          "table": "ResourceTag",
+          "columns": [
+            "tag"
+          ]
+        },
+        {
+          "name": "ResourceTag_resource_id",
+          "def": "CREATE INDEX \"ResourceTag_resource_id\" ON \"ResourceTag\" (\"resource_id\")",
+          "table": "ResourceTag",
+          "columns": [
+            "resource_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_ResourceTag_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "ResourceTag",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "ResourceTag",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 0)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (tag) REFERENCES Tag (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "ResourceTag",
+          "referenced_table": "Tag",
+          "columns": [
+            "tag"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 1)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (resource_id) REFERENCES Resource (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "ResourceTag",
+          "referenced_table": "Resource",
+          "columns": [
+            "resource_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_ResourceTag_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "ResourceTag",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"ResourceTag\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"resource_id\" TEXT NOT NULL, \"tag\" TEXT NOT NULL, FOREIGN KEY (\"resource_id\") REFERENCES \"Resource\" (\"id\"), FOREIGN KEY (\"tag\") REFERENCES \"Tag\" (\"id\"))"
+    },
+    {
+      "name": "Activity",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "activity_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "times",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "template",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Activity_activity_id",
+          "def": "CREATE INDEX \"Activity_activity_id\" ON \"Activity\" (\"activity_id\")",
+          "table": "Activity",
+          "columns": [
+            "activity_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Activity_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Activity",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Activity",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Activity_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Activity",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Activity\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"activity_id\" TEXT NOT NULL, \"times\" TEXT, \"template\" TEXT, \"raw_json\" TEXT NOT NULL, \"last_fetched_at\" REAL NOT NULL)"
+    },
+    {
+      "name": "Group",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "remote_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "group_types",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "members",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "members_odata_bind",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Group_remote_id",
+          "def": "CREATE INDEX \"Group_remote_id\" ON \"Group\" (\"remote_id\")",
+          "table": "Group",
+          "columns": [
+            "remote_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Group_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Group",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Group",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Group_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Group",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Group\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"remote_id\" TEXT NOT NULL, \"display_name\" TEXT, \"description\" TEXT, \"group_types\" TEXT, \"members\" TEXT, \"members_odata_bind\" TEXT, \"raw_json\" TEXT NOT NULL, \"last_fetched_at\" REAL NOT NULL)"
+    },
+    {
+      "name": "GroupMembership",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "group_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "role",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "GroupMembership_user_id",
+          "def": "CREATE INDEX \"GroupMembership_user_id\" ON \"GroupMembership\" (\"user_id\")",
+          "table": "GroupMembership",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "GroupMembership_group_id",
+          "def": "CREATE INDEX \"GroupMembership_group_id\" ON \"GroupMembership\" (\"group_id\")",
+          "table": "GroupMembership",
+          "columns": [
+            "group_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_GroupMembership_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "GroupMembership",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "GroupMembership",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 0)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (user_id) REFERENCES User (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "GroupMembership",
+          "referenced_table": "User",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 1)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (group_id) REFERENCES Group (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "GroupMembership",
+          "referenced_table": "Group",
+          "columns": [
+            "group_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_GroupMembership_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "GroupMembership",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"GroupMembership\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"group_id\" TEXT NOT NULL, \"user_id\" TEXT NOT NULL, \"role\" TEXT, \"raw_json\" TEXT, \"last_fetched_at\" REAL, FOREIGN KEY (\"group_id\") REFERENCES \"Group\" (\"id\"), FOREIGN KEY (\"user_id\") REFERENCES \"User\" (\"id\"))"
+    },
+    {
+      "name": "Application",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "application_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "app_roles",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "raw_json",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "last_fetched_at",
+          "type": "REAL",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Application_application_id",
+          "def": "CREATE INDEX \"Application_application_id\" ON \"Application\" (\"application_id\")",
+          "table": "Application",
+          "columns": [
+            "application_id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Application_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Application",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Application",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Application_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Application",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Application\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"application_id\" TEXT NOT NULL, \"display_name\" TEXT, \"app_roles\" TEXT, \"raw_json\" TEXT NOT NULL, \"last_fetched_at\" REAL)"
+    },
+    {
+      "name": "Preference",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "user_id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Preference_user_id",
+          "def": "CREATE INDEX \"Preference_user_id\" ON \"Preference\" (\"user_id\")",
+          "table": "Preference",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "Preference_category",
+          "def": "CREATE INDEX \"Preference_category\" ON \"Preference\" (\"category\")",
+          "table": "Preference",
+          "columns": [
+            "category"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Preference_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Preference",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Preference",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "- (Foreign key ID: 0)",
+          "type": "FOREIGN KEY",
+          "def": "FOREIGN KEY (user_id) REFERENCES User (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE",
+          "table": "Preference",
+          "referenced_table": "User",
+          "columns": [
+            "user_id"
+          ],
+          "referenced_columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Preference_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Preference",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Preference\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"category\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"user_id\" TEXT NOT NULL, \"value\" TEXT NOT NULL, FOREIGN KEY (\"user_id\") REFERENCES \"User\" (\"id\"))"
+    },
+    {
+      "name": "Role",
+      "type": "table",
+      "columns": [
+        {
+          "name": "id",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "name": "permissions",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "Role_name",
+          "def": "CREATE INDEX \"Role_name\" ON \"Role\" (\"name\")",
+          "table": "Role",
+          "columns": [
+            "name"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Role_1",
+          "def": "PRIMARY KEY (id)",
+          "table": "Role",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "name": "id",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Role",
+          "columns": [
+            "id"
+          ]
+        },
+        {
+          "name": "sqlite_autoindex_Role_1",
+          "type": "PRIMARY KEY",
+          "def": "PRIMARY KEY (id)",
+          "table": "Role",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "def": "CREATE TABLE \"Role\" (\"id\" TEXT PRIMARY KEY NOT NULL, \"name\" TEXT NOT NULL, \"permissions\" TEXT NOT NULL)"
+    }
+  ],
+  "relations": [
+    {
+      "table": "Drive",
+      "columns": [
+        "owner_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "User",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "FOREIGN KEY (owner_id) REFERENCES User (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "Resource",
+      "columns": [
+        "drive_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "Drive",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (drive_id) REFERENCES Drive (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "Share",
+      "columns": [
+        "resource_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "Resource",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (resource_id) REFERENCES Resource (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "Share",
+      "columns": [
+        "drive_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "Drive",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "zero_or_one",
+      "def": "FOREIGN KEY (drive_id) REFERENCES Drive (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "ResourceTag",
+      "columns": [
+        "tag"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "Tag",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (tag) REFERENCES Tag (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "ResourceTag",
+      "columns": [
+        "resource_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "Resource",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (resource_id) REFERENCES Resource (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "GroupMembership",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "User",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (user_id) REFERENCES User (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "GroupMembership",
+      "columns": [
+        "group_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "Group",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (group_id) REFERENCES Group (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    },
+    {
+      "table": "Preference",
+      "columns": [
+        "user_id"
+      ],
+      "cardinality": "zero_or_more",
+      "parent_table": "User",
+      "parent_columns": [
+        "id"
+      ],
+      "parent_cardinality": "exactly_one",
+      "def": "FOREIGN KEY (user_id) REFERENCES User (id) ON UPDATE NO ACTION ON DELETE NO ACTION MATCH NONE"
+    }
+  ],
+  "driver": {
+    "name": "sqlite",
+    "database_version": "3.53.4"
+  }
+}

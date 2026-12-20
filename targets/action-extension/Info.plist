@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>NSExtension</key>
+    <dict>
+      <key>NSExtensionPointIdentifier</key>
+      <string>com.apple.ui-services</string>
+      <key>NSExtensionPrincipalClass</key>
+      <string>$(PRODUCT_MODULE_NAME).ActionNavigationController</string>
+      <key>NSExtensionAttributes</key>
+      <dict>
+        <!-- "Open in OpenCloud" on a file already in Files.app or another
+             app - files and images, same dictionary-rule shape as the Share
+             Extension's Info.plist. No web URL / text here since actions
+             operate on an existing file, not arbitrary shared content. -->
+        <key>NSExtensionActivationRule</key>
+        <dict>
+          <key>NSExtensionActivationDictionaryVersion</key>
+          <integer>2</integer>
+          <key>NSExtensionActivationSupportsFileWithMaxCount</key>
+          <integer>1</integer>
+          <key>NSExtensionActivationSupportsImageWithMaxCount</key>
+          <integer>1</integer>
+        </dict>
+      </dict>
+    </dict>
+  </dict>
+</plist>

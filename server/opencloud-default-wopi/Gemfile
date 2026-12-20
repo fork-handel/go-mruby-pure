@@ -1,0 +1,39 @@
+source "https://rubygems.org"
+
+gem "ratalada", "~> 4.1"
+gem "ratalada-contrib"
+gem "ratalada-sinatra"
+gem "inertia_rails", "~> 3.22.0"
+gem "vite_ruby", "~> 3.10.5"
+
+# lib/wopi/proof.rb requires base64 directly to build the X-WOPI-Proof blob. It stopped being
+# a default gem in Ruby 3.4 and is only a bundled one, so bundler will not load it unless it is
+# named here -- a transitive pull through activesupport is not something to rely on.
+gem "base64"
+
+gem "async-http"
+gem "protocol-rack"
+
+# lib/wopi's bodies are dry-structs and its contracts dry-schemas: a body you built is checked
+# on construction, one someone else sent is checked against the spec's own field names.
+gem "dry-struct"
+gem "dry-schema"
+gem "dry-types"
+
+gem "opentelemetry-sdk"
+gem "opentelemetry-exporter-otlp"
+gem "opentelemetry-metrics-sdk"
+gem "opentelemetry-exporter-otlp-metrics"
+gem "process-metrics"
+gem "memory-leak"
+gem "traces"
+gem "traces-backend-open_telemetry"
+
+group :test, :development do
+  gem "rubocop"
+  gem "rubocop-socketry"
+  gem "rspec"
+  gem "rack-test"
+
+  gem "decode"
+end

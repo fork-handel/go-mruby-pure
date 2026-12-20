@@ -1,0 +1,9 @@
+[plaat-fm](../../../README.md) / [extension-system/extension-points](../README.md) / APP\_RUNTIME\_PRIMARY\_ACTION
+
+# Variable: APP\_RUNTIME\_PRIMARY\_ACTION
+
+```ts
+const APP_RUNTIME_PRIMARY_ACTION: "app.runtime.primary-action" = "app.runtime.primary-action";
+```
+
+Defined in: [extension-system/extension-points.ts:65](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L65)

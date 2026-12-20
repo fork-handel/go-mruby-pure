@@ -1,0 +1,9 @@
+[plaat-fm](../../../README.md) / [extension-system/extension-points](../README.md) / GLOBAL\_FILES\_CONTEXT\_ACTIONS
+
+# Variable: GLOBAL\_FILES\_CONTEXT\_ACTIONS
+
+```ts
+const GLOBAL_FILES_CONTEXT_ACTIONS: "global.files.context-actions" = "global.files.context-actions";
+```
+
+Defined in: [extension-system/extension-points.ts:86](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L86)

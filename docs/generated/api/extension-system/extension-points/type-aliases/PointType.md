@@ -1,0 +1,19 @@
+[plaat-fm](../../../README.md) / [extension-system/extension-points](../README.md) / PointType
+
+# Type Alias: PointType\<I\>
+
+```ts
+type PointType<I> = Extract<typeof POINTS[number], {
+  id: I;
+}>["extensionType"];
+```
+
+Defined in: [extension-system/extension-points.ts:57](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L57)
+
+What a point with this id takes.
+
+## Type Parameters
+
+### I
+
+`I` *extends* [`PointId`](PointId.md)

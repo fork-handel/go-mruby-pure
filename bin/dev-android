@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+nix_bin="${NIX_BIN:-$(command -v nix || echo /run/current-system/sw/bin/nix)}"
+avd="${ANDROID_AVD:-Pixel_Tablet_API_35}"
+agent_device=("$nix_bin" run github:n-at-han-k/simulator.nix#android --)
+
+case "${1:-start}" in
+    start)
+        shift
+        # Boot the emulator (detached, owned by the agent-device
+        # daemon), then stay in the foreground so PM2 has a process
+        # to supervise. A plain standalone run blocks here until
+        # interrupted; the emulator keeps running either way.
+        "${agent_device[@]}" boot --headless --device "$avd" "$@"
+        exec tail -f /dev/null
+        ;;
+    stop)
+        shift
+        if [[ "${1:-all}" == "all" ]]; then
+            # Shutdown every booted emulator the daemon can see.
+            serials="$("${agent_device[@]}" devices --json 2>/dev/null | grep -o 'emulator-[0-9]*' | sort -u || true)"
+            if [[ -z "$serials" ]]; then
+                echo "no booted Android emulators found" >&2
+                exit 0
+            fi
+            for serial in $serials; do
+                "${agent_device[@]}" shutdown --serial "$serial"
+            done
+        else
+            serial="$1"
+            # Accept a bare console port (5554) too.
+            [[ "$serial" =~ ^[0-9]+$ ]] && serial="emulator-$serial"
+            exec "${agent_device[@]}" shutdown --serial "$serial"
+        fi
+        ;;
+    *)
+        echo "usage: $0 start|stop [serial|port|all]" >&2
+        exit 64
+        ;;
+esac

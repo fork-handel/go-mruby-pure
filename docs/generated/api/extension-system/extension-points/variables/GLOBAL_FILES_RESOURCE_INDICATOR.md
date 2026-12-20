@@ -1,0 +1,9 @@
+[plaat-fm](../../../README.md) / [extension-system/extension-points](../README.md) / GLOBAL\_FILES\_RESOURCE\_INDICATOR
+
+# Variable: GLOBAL\_FILES\_RESOURCE\_INDICATOR
+
+```ts
+const GLOBAL_FILES_RESOURCE_INDICATOR: "global.files.resource-indicator" = "global.files.resource-indicator";
+```
+
+Defined in: [extension-system/extension-points.ts:104](https://github.com/plaat-fm/app/blob/main/src/extension-system/extension-points.ts#L104)

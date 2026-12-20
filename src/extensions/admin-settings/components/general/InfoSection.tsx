@@ -1,0 +1,35 @@
+import AdwActionRow from "@/components/adw/AdwActionRow";
+import AdwPreferencesGroup from "@/components/adw/AdwPreferencesGroup";
+import VersionCheck from "@/components/VersionCheck";
+import { canCheckForUpdates } from "@/store/capabilities_store";
+import GtkBox from "@/components/adw/GtkBox";
+import GtkLabel from "@/components/adw/GtkLabel";
+import { cn } from "@/lib/cn";
+
+/**
+ * components/General/InfoSection.vue: what this server is. A logo beside a
+ * two-item definition list is a web page's idea of it -- in Adwaita the
+ * server's facts are rows of a group, like every other fact in the app.
+ */
+export default function InfoSection({ edition, version, serverUrl }: { edition?: string; version: string; serverUrl: string }) {
+  return (
+    <AdwPreferencesGroup title="About this server">
+      {edition ? (
+        <AdwActionRow
+          title="Edition"
+          suffix={<GtkLabel className={cn("")}>{edition}</GtkLabel>}
+        />
+      ) : null}
+
+      <AdwActionRow
+        title="Version"
+        suffix={
+          <GtkBox className={cn("flex-row items-center gap-2")}>
+            <GtkLabel className={cn("")}>{version}</GtkLabel>
+            <VersionCheck enabled={canCheckForUpdates(serverUrl)} loading={false} updateAvailable={false} />
+          </GtkBox>
+        }
+      />
+    </AdwPreferencesGroup>
+  );
+}

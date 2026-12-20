@@ -1,0 +1,57 @@
+services:
+  opencloud-apps:
+    build: /etc/docker/build/opencloud-default-apps
+    restart: unless-stopped
+    environment:
+      # No BASE_PATH: server.rb mounts every app/(name) under /_apps/<name>,
+      # so one container serves them all off one bundle.
+      CARDDAV_URL: "https://cloud.kremlin.email/dav.php/"
+      CALDAV_URL: "https://cloud.kremlin.email/dav.php/"
+      OTEL_SERVICE_NAME: "opencloud-apps"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otelcol:4318"
+    # MATRIX_ENCRYPTION_KEY, APP_TOKEN_SECRET and DAV_SECRET, written by
+    # opencloud-apps-env.service.
+    env_file: /run/opencloud-apps-env/env
+    # The upstream and baikal are both reached by this name, which would
+    # otherwise leave the bridge and hairpin back through NAT.
+    extra_hosts:
+      - "cloud.kremlin.email:host-gateway"
+      # localhost in a container is the container: the collector's docker
+      # listener is on docker0, which host-gateway resolves to.
+      - "otelcol:host-gateway"
+    # ruby:slim carries no curl or wget, so the check is ruby itself.
+    healthcheck:
+      test:
+        - CMD
+        - ruby
+        - -rnet/http
+        - -e
+        - "exit Net::HTTP.get_response(URI('http://127.0.0.1:9008/_apps/tasks/healthz')).is_a?(Net::HTTPSuccess) ? 0 : 1"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    # One service, a router per app: traefik matches the path, the container
+    # picks the group. The bundle is under /_apps/tasks/vite, which apps-tasks
+    # already covers, so it needs no router of its own.
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.apps-tasks.rule=PathPrefix(`/_apps/tasks`)
+      - traefik.http.routers.apps-tasks.entrypoints=web
+      - traefik.http.routers.apps-matrix.rule=PathPrefix(`/_apps/matrix`)
+      - traefik.http.routers.apps-matrix.entrypoints=web
+      - traefik.http.routers.apps-operaton.rule=PathPrefix(`/_apps/operaton`)
+      - traefik.http.routers.apps-operaton.entrypoints=web
+      - traefik.http.routers.apps-contacts.rule=PathPrefix(`/_apps/contacts`)
+      - traefik.http.routers.apps-contacts.entrypoints=web
+      - traefik.http.routers.apps-calendar.rule=PathPrefix(`/_apps/calendar`)
+      - traefik.http.routers.apps-calendar.entrypoints=web
+      - traefik.http.routers.apps-mail.rule=PathPrefix(`/_apps/mail`)
+      - traefik.http.routers.apps-mail.entrypoints=web
+      - traefik.http.services.apps.loadbalancer.server.port=9008
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true

@@ -1,0 +1,114 @@
+// Copied from web-pkg/src/editor/types.ts. The imports differ, and
+// `actionGroups` is dropped with the Vue toolbar it belongs to.
+import type {Ref} from '@/lib/editor/reactive';
+
+/** A box that may also be read through a getter, as upstream's is. */
+export type MaybeRefOrGetter<T> = T | Ref<T> | (() => T);
+/** Upstream distinguishes shallow refs; here the distinction has no meaning. */
+export type ShallowRef<T> = Ref<T>;
+import type {Range} from '@tiptap/core';
+import type {Resource} from '@/api/rest/webdav';
+import type {Editor} from '@tiptap/core';
+import type * as Y from 'yjs';
+import type {Awareness} from 'y-protocols/awareness';
+import type {YjsStatus} from '@/lib/yjs';
+
+export type ContentType = 'plain-text' | 'markdown' | 'html' | 'tiptap-json';
+
+/**
+ * Default Y.XmlFragment field name. Shared by `useTextEditor` and the
+ * Yjs adapter, which must bind to the same field.
+ */
+export const DEFAULT_YDOC_FRAGMENT = 'default';
+
+export interface MentionItem {
+    id: string;
+    label: string;
+}
+
+export interface TextEditorMentionsOptions {
+    getItems: (query: string) => MentionItem[] | Promise<MentionItem[]>;
+    onSelect: (item: MentionItem) => void;
+    highlightLabels?: string[];
+}
+
+export interface TextEditorOptions {
+    contentType: ContentType;
+    modelValue?: string;
+    currentResource?: Ref<Resource | null>;
+    /**
+     * Accepts a ref or getter, not just a snapshot: a Yjs session can
+     * flip the editor read-only mid-edit, and the ProseMirror view has to
+     * follow.
+     */
+    readonly?: MaybeRefOrGetter<boolean>;
+    slashCommands?: boolean;
+    placeholder?: string;
+    /** Accessible name for the editor's role="textbox" element (aria-label). */
+    ariaLabel?: string;
+    /**
+     * Action ids to exclude from the toolbar and slash commands (e.g. 'image-upload'),
+     * including nested dropdown children.
+     */
+    excludeActions?: string[];
+    mentions?: TextEditorMentionsOptions;
+    onUpdate?: (content: string) => void;
+    /**
+     * When set, the editor binds its ProseMirror state to this Y.Doc via the
+     * `@tiptap/extension-collaboration` extension. Initial content is taken
+     * from the Y.Doc state (populated by the host's hydration path) instead
+     * of from `modelValue`.
+     */
+    ydoc?: Y.Doc;
+    /**
+     * Y.XmlFragment field name inside the Y.Doc. Must match the field the
+     * Yjs adapter binds to. Defaults to {@link DEFAULT_YDOC_FRAGMENT}.
+     */
+    ydocFragment?: string;
+    /**
+     * Awareness instance from the same room as `ydoc`. When set, the editor
+     * renders remote peer cursors via `yCursorPlugin`. Ignored when `ydoc`
+     * is not also set.
+     */
+    awareness?: Awareness;
+    /** Current transport status of the hosting Yjs session, if any. */
+    yjsStatus?: MaybeRefOrGetter<YjsStatus | null>;
+    /** The drive the open file lives on; see TextEditorState.driveId. */
+    driveId?: string;
+}
+
+export interface TextEditorLinkPanelRequest {
+    range: Range;
+    href: string;
+    text: string;
+}
+
+export interface TextEditorState {
+    sourceMode: Ref<boolean>;
+    linkPanel: Ref<TextEditorLinkPanelRequest | null>;
+    editorZoom: Ref<number>;
+    currentResource?: Ref<Resource | null>;
+    /**
+     * The drive the open file lives on. Upstream derives it from the resource
+     * via `useGetMatchingSpace`; here every webdav call takes a driveId, so the
+     * screen states it.
+     */
+    driveId?: string;
+}
+
+export interface TextEditorInstance {
+    state: TextEditorState;
+    editor: ShallowRef<Editor | null>;
+    contentType: Ref<ContentType>;
+    /** Derived from the caller's `readonly` option; follows it while mounted. */
+    readonly: Ref<boolean>;
+    /** Current transport status of the hosting Yjs session, if any. */
+    yjsStatus: Ref<YjsStatus | null>;
+    getContent(): string;
+    setContent(value: string): void;
+    isEmpty: Ref<boolean>;
+    isFocused: Ref<boolean>;
+    focus(): void;
+    blur(): void;
+    destroy(): void;
+}

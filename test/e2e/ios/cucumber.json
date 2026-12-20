@@ -1,0 +1,18 @@
+{
+    "default": {
+        "paths": ["../cucumber/features/**/*.feature"],
+        "requireModule": ["tsx/cjs"],
+        "require": ["api.ts", "../cucumber/steps/**/*.ts"],
+        "failFast": true,
+        "forceExit": true,
+        "tags": "@tablet and not @desktop and not @skip"
+    },
+    "phone": {
+        "paths": ["../cucumber/features/**/*.feature"],
+        "requireModule": ["tsx/cjs"],
+        "require": ["api.ts", "../cucumber/steps/**/*.ts"],
+        "failFast": true,
+        "forceExit": true,
+        "tags": "@phone and not @desktop and not @skip"
+    }
+}

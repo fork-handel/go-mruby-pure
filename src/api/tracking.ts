@@ -1,0 +1,146 @@
+import {inject, trace} from '@/lib/traces';
+
+import * as ClientConstants from '@/api/constants';
+import ClientError from '@/api/error';
+import {setServerCredentials} from '@/init/credentials';
+import {cleanUrlForLogging} from '@/utils/url';
+
+import type {APIClientInterface, ClientResponse} from '@/client/network_client';
+import type {ClientHeaders, ClientOptions, RequestOptions} from '@/api/client_types';
+
+const tracePath = (url: string) => {
+    try {
+        return cleanUrlForLogging('', new URL(url, 'http://x').pathname);
+    } catch {
+        return cleanUrlForLogging('', url);
+    }
+};
+
+export default class ClientTracking {
+    apiClient: APIClientInterface;
+    csrfToken = '';
+    requestHeaders: {[x: string]: string} = {};
+    serverVersion = '';
+    urlVersion = '';
+    enableLogging = false;
+
+    constructor(apiClient: APIClientInterface) {
+        this.apiClient = apiClient;
+    }
+
+    setClientCredentials(bearerToken: string) {
+        if (bearerToken) {
+            this.requestHeaders[ClientConstants.HEADER_AUTH] = `${ClientConstants.HEADER_BEARER} ${bearerToken}`;
+        }
+
+        if (bearerToken) {
+            setServerCredentials(this.apiClient.baseUrl, bearerToken).catch((e) => {
+                console.warn('ClientTracking.setClientCredentials: persist failed', e);
+            });
+        }
+    }
+
+    clearClientCredentials() {
+        delete this.requestHeaders[ClientConstants.HEADER_AUTH];
+    }
+
+    setCSRFToken(csrfToken: string) {
+        this.csrfToken = csrfToken;
+    }
+
+    getBaseRoute() {
+        return this.apiClient.baseUrl || '';
+    }
+
+    getRequestHeaders(requestMethod: string) {
+        const headers: ClientHeaders = {...this.requestHeaders};
+        headers[ClientConstants.HEADER_ACCEPT] = 'application/json';
+
+        // Without this OpenCloud answers a 401 with `WWW-Authenticate: Basic`, and
+        // the browser opens its own login dialog. NetworkManager sets it for the
+        // network client; the raw transports (DAV, SSE, sources, uploads) only get
+        // the headers built here.
+        headers[ClientConstants.HEADER_REQUESTED_WITH] = 'XMLHttpRequest';
+        if (this.csrfToken && requestMethod.toLowerCase() !== 'get') {
+            headers[ClientConstants.HEADER_X_CSRF_TOKEN] = this.csrfToken;
+        }
+        return headers;
+    }
+
+    buildRequestOptions(options: ClientOptions): RequestOptions {
+        const requestOptions: RequestOptions = {
+            body: options.body,
+            headers: inject(this.getRequestHeaders(options.method?.toLowerCase() || 'get') as Record<string, string>),
+        };
+        if (options.noRetry) {
+            requestOptions.retryPolicyConfiguration = {retryLimit: 0};
+        }
+        if (options.timeoutInterval) {
+            requestOptions.timeoutInterval = options.timeoutInterval;
+        }
+        if (options.headers) {
+            requestOptions.headers = {...requestOptions.headers, ...options.headers};
+        }
+        return requestOptions;
+    }
+
+    private requestFor(method: string) {
+        switch (method) {
+            case 'get':
+                return this.apiClient.get;
+            case 'put':
+                return this.apiClient.put;
+            case 'post':
+                return this.apiClient.post;
+            case 'patch':
+                return this.apiClient.patch;
+            case 'delete':
+                return this.apiClient.delete;
+            case 'head':
+                return this.apiClient.head;
+            default:
+                return undefined;
+        }
+    }
+
+    async doFetchWithTracking(url: string, options: ClientOptions, returnDataOnly = true) {
+        const method = (options.method || 'get').toLowerCase();
+        const requestOptions = this.buildRequestOptions(options);
+
+        return trace(
+            `http.${method.toUpperCase()}`,
+            {'http.method': method.toUpperCase(), 'url.path': tracePath(url)},
+            async (span) => {
+                const request = this.requestFor(method);
+                if (!request) {
+                    throw new ClientError(this.apiClient.baseUrl, {
+                        message: 'Invalid request method',
+                        url,
+                    });
+                }
+
+                const response: ClientResponse = await request.call(this.apiClient, url, requestOptions);
+                span.set('http.status_code', response.code);
+
+                const headers: ClientHeaders = response.headers || {};
+                const bearerToken =
+                    headers[ClientConstants.HEADER_TOKEN] || headers[ClientConstants.HEADER_TOKEN.toLowerCase()];
+                if (bearerToken) {
+                    this.setClientCredentials(bearerToken);
+                }
+
+                if (response.ok) {
+                    return returnDataOnly ? response.data : response;
+                }
+
+                throw new ClientError(this.apiClient.baseUrl, {
+                    message: (response.data?.message as string) || `Response with status code ${response.code}`,
+                    server_error_id: response.data?.id as string,
+                    status_code: response.code,
+                    url,
+                    headers,
+                });
+            },
+        );
+    }
+}

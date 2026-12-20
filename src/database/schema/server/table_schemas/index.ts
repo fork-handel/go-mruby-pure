@@ -1,0 +1,14 @@
+export {default as SystemSchema} from '@/database/schema/server/table_schemas/system';
+export {default as ConfigSchema} from '@/database/schema/server/table_schemas/config';
+export {default as UserSchema} from '@/database/schema/server/table_schemas/user';
+export {default as DriveSchema} from '@/database/schema/server/table_schemas/drive';
+export {default as ResourceSchema} from '@/database/schema/server/table_schemas/resource';
+export {default as ShareSchema} from '@/database/schema/server/table_schemas/share';
+export {default as TagSchema} from '@/database/schema/server/table_schemas/tag';
+export {default as ResourceTagSchema} from '@/database/schema/server/table_schemas/resource_tag';
+export {default as ActivitySchema} from '@/database/schema/server/table_schemas/activity';
+export {default as GroupSchema} from '@/database/schema/server/table_schemas/group';
+export {default as GroupMembershipSchema} from '@/database/schema/server/table_schemas/group_membership';
+export {default as ApplicationSchema} from '@/database/schema/server/table_schemas/application';
+export {default as PreferenceSchema} from '@/database/schema/server/table_schemas/preference';
+export {default as RoleSchema} from '@/database/schema/server/table_schemas/role';

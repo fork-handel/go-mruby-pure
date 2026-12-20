@@ -1,0 +1,88 @@
+id: fm.plaat.app
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: plaat.fm
+
+# org.gnome.Platform/49 already carries gtk4, libadwaita, libsoup-3.0,
+# libsecret, libgcr, webkitgtk and girepository; data/flatpak/gnome-platform-49.sonames
+# is the full list, and anything in it must not get a module here.
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # oo7 keeps the account tokens and the trusted certificates in the keyring.
+  - --talk-name=org.freedesktop.secrets
+  # The file manager's collector talks to the provider this app exports.
+  - --own-name=fm.plaat.app.*
+
+modules:
+  - name: ruby
+    buildsystem: autotools
+    config-opts:
+      - --disable-install-doc
+      - --disable-install-rdoc
+      - --enable-shared
+    sources:
+      - type: archive
+        url: https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.6.tar.gz
+        sha256: 837d299e8f7ddf2be31a229a7a7e019d354979825117989acb3b32b1a9be262a
+    cleanup:
+      - /share/man
+
+  - name: librest
+    buildsystem: meson
+    config-opts:
+      - -Dexamples=false
+      - -Dgtk_doc=false
+      - -Dtests=false
+    sources:
+      - type: archive
+        url: https://download.gnome.org/sources/librest/0.10/librest-0.10.2.tar.xz
+        sha256: 7b6cb912bb3a22cfa7dcf005925dcb62883024db0c09099486e7d6851185c9b8
+
+  - name: libcloudproviders
+    buildsystem: meson
+    config-opts:
+      - -Denable-gtk-doc=false
+      - -Dvapigen=false
+    sources:
+      - type: archive
+        url: https://download.gnome.org/sources/libcloudproviders/0.4/libcloudproviders-0.4.0.tar.xz
+        sha256: 247b228d1027b2683868e7d7080d38693a457e908aadd0c119d52de59a398064
+
+  - gems.yml
+
+  - name: plaat-fm
+    buildsystem: simple
+    build-commands:
+      # The C extension ruby-gnome does not expose: the callback dispatch
+      # thread and the verify_chain vfunc the pinned certificates need.
+      - cd ext && ruby extconf.rb && make && install -Dm755 callback_dispatch.so /app/lib/plaat-fm/callback_dispatch.so
+
+      # The application itself.
+      - mkdir -p /app/lib/plaat-fm
+      - cp -r lib exe core_ext data /app/lib/plaat-fm/
+
+      - install -Dm644 data/applications/fm.plaat.app.desktop /app/share/applications/fm.plaat.app.desktop
+      - install -Dm644 data/applications/plaat-fm-autostart.desktop /app/share/applications/plaat-fm-autostart.desktop
+      - install -Dm644 data/metainfo/fm.plaat.app.metainfo.xml /app/share/metainfo/fm.plaat.app.metainfo.xml
+      - install -Dm644 data/fm.plaat.app.png /app/share/icons/hicolor/512x512/apps/fm.plaat.app.png
+      - install -Dm644 data/dbus-1/services/fm.plaat.app.service /app/share/dbus-1/services/fm.plaat.app.service
+
+      # Configuration generates this schema from its own setting declarations,
+      # and GSettings caches its schema source on first use, so a process cannot
+      # compile a schema and then read it. It is installed, not generated at run time.
+      - install -Dm644 data/glib-2.0/schemas/fm.plaat.app.gschema.xml /app/share/glib-2.0/schemas/fm.plaat.app.gschema.xml
+      - glib-compile-schemas /app/share/glib-2.0/schemas
+
+      - install -Dm755 data/flatpak/launcher.sh /app/bin/plaat.fm
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - .git
+          - result
+          - tmp

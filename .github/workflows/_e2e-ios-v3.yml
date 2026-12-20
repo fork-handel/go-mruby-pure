@@ -1,0 +1,202 @@
+name: _e2e-ios-v3
+
+# E2E for one iOS lane with the cucumber suite in test/e2e: one job and one simulator. It runs the commands
+# the local stack runs (test/e2e/ios/ecosystem.config.cjs): bin/dev-server for the server, the agent-device
+# boot of bin/dev-ios, bin/dev-metro, then `pnpm run test:e2e:ios:test`. Cucumber's BeforeAll
+# (test/e2e/cucumber/agent-device.ts) installs ios/build/Build/Products/Debug-iphonesimulator/plaatfm.app
+# with agent-device and opens it.
+#
+# v2's Test System IO dispatch, e2e-test-stack servers, Detox framework cache and applesimutils are gone.
+
+on:
+  workflow_call:
+    inputs:
+      lane:
+        description: "e2e-ios or e2e-ipad"
+        type: string
+        required: true
+      status_context:
+        description: "The lane's commit status, which E2E Tests posts"
+        type: string
+        required: true
+      commit_sha:
+        description: "The commit under test, a full 40-character SHA"
+        type: string
+        required: true
+      pr_number:
+        description: "The pull request the commit belongs to; empty for none"
+        type: string
+        default: ""
+      artifact_run_id:
+        description: "Run ID of the workflow that uploaded ios-build-simulator-*"
+        type: string
+        default: ""
+      fork:
+        description: "The commit under test is from a fork. It loads local actions from this workflow's commit and saves no caches."
+        type: boolean
+        default: false
+      ios_device_name:
+        description: "Simulator name, IOS_SIMULATOR in test/e2e/ios/api.ts"
+        type: string
+        default: "iPad Pro 13-inch (M5)"
+      cucumber_profile:
+        description: "test/e2e/ios/cucumber.json profile: default (tablet layout) or phone (@phone scenarios)"
+        type: string
+        default: "default"
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  E2E_PLATFORM: ios
+  IOS_SIMULATOR: ${{ inputs.ios_device_name }}
+  ARTIFACT_RUN_ID: ${{ inputs.artifact_run_id || github.run_id }}
+
+jobs:
+  run:
+    name: run-${{ inputs.lane }}
+    # Intel: GitHub's Apple-silicon macOS runners cannot run the Linux VM Docker needs, and bin/dev-server is docker
+    # compose. Xcode 27 is only on Apple silicon, so _e2e-build-v3.yml builds the x86_64 simulator app there and this
+    # job only runs it, on the image's iOS 26 simulators.
+    runs-on: macos-26-intel
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ inputs.commit_sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      # This run's commit, not the commit under test. A fork run loads every local action, nested ones too, from it.
+      - name: ci/trusted-actions
+        if: inputs.fork == true
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          path: .trusted-actions
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: ci/use-trusted-actions
+        if: inputs.fork == true
+        run: |
+          set -euo pipefail
+          if [ -L .github ]; then rm .github; fi
+          rm -rf .github/actions
+          mkdir -p .github
+          cp -R .trusted-actions/.github/actions .github/actions
+          rm -rf .trusted-actions
+
+      # Installs Nix (bin/dev-metro, agent-device) and the pnpm workspace (cucumber-js, tsx).
+      - name: ci/prepare-node-deps
+        uses: ./.github/actions/prepare-node-deps
+        with:
+          save-cache: ${{ inputs.fork != true }}
+
+      - name: Download iOS Simulator Build
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ios-build-simulator-${{ env.ARTIFACT_RUN_ID }}
+          run-id: ${{ env.ARTIFACT_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: mobile-artifacts
+
+      - name: Unzip iOS Simulator Build
+        run: |
+          set -euo pipefail
+          dest=ios/build/Build/Products/Debug-iphonesimulator
+          mkdir -p "$dest"
+          ditto -x -k mobile-artifacts/plaatfm-simulator.app.zip "$dest"
+          rm -rf mobile-artifacts
+          [ -d "$dest/plaatfm.app" ] || { echo "::error::Missing $dest/plaatfm.app"; exit 1; }
+
+      # Docker in a Colima (QEMU) VM. Lima forwards the VM's listening ports to the runner's localhost, so the
+      # compose services' network_mode: host ports are the runner's, as they are on Linux.
+      - name: ci/docker
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          brew install docker docker-compose colima qemu
+          mkdir -p ~/.docker/cli-plugins
+          ln -sfn "$(brew --prefix)/opt/docker-compose/bin/docker-compose" ~/.docker/cli-plugins/docker-compose
+          colima start --vm-type qemu --cpu 3 --memory 8 --disk 60
+          docker info
+          docker compose version
+
+      # The server the features sign in to (https://localhost:18000) and seed (test/e2e/cucumber/support.ts,
+      # http://127.0.0.1:9200).
+      - name: ci/dev-server
+        timeout-minutes: 45
+        # docker-compose.e2e.yaml runs the released opencloud image instead of building it from source.
+        run: docker compose -f server/docker-compose.yaml -f server/docker-compose.e2e.yaml up -d --build
+
+      # bin/dev-ios without its `tail -f`: boot under the agent-device daemon, which Cucumber's BeforeAll reuses.
+      - name: Boot iOS Simulator
+        timeout-minutes: 20
+        run: nix run github:n-at-han-k/simulator.nix#ios -- boot --device "$IOS_SIMULATOR"
+
+      # Metro keeps its transform cache in os.tmpdir()/metro-cache. On macOS os.tmpdir() is a per-user $TMPDIR under
+      # /var/folders, so Start Metro sets TMPDIR to the path restore and save share. Entries are keyed by file content,
+      # so a cache from older app sources still serves every unchanged file.
+      - name: Restore Metro cache
+        id: metro-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/metro-tmp/metro-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-metro-${{ hashFiles('pnpm-lock.yaml', 'babel.config.js', 'metro.config.js', 'patches/**') }}-${{ hashFiles('index.js', 'src/**') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-metro-${{ hashFiles('pnpm-lock.yaml', 'babel.config.js', 'metro.config.js', 'patches/**') }}-
+
+      # bin/dev-metro, in the background as PM2 runs it locally. The Debug build loads its bundle from it.
+      - name: Start Metro
+        timeout-minutes: 25
+        env:
+          TMPDIR: ${{ runner.temp }}/metro-tmp
+          NODE_ENV: development
+        run: |
+          set -euo pipefail
+          mkdir -p "$TMPDIR"
+          nohup bin/dev-metro > "$RUNNER_TEMP/metro.log" 2>&1 &
+          until curl -fsS http://localhost:8081/status | grep -q packager-status:running; do sleep 5; done
+
+      # opencloud's proxy answers /health by way of Metro (server/docker/proxy.yaml), so the server only reads as
+      # healthy once Metro is up.
+      - name: ci/wait-for-server
+        timeout-minutes: 15
+        run: |
+          until curl -fsS http://127.0.0.1:9200/health >/dev/null; do sleep 5; done
+
+      - name: Save Metro cache
+        if: inputs.fork != true && steps.metro-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: ${{ runner.temp }}/metro-tmp/metro-cache
+          key: ${{ steps.metro-cache.outputs.cache-primary-key }}
+
+      - name: ci/test-e2e-ios
+        timeout-minutes: 60
+        run: pnpm run test:e2e:ios:test --profile "$CUCUMBER_PROFILE"
+        env:
+          CUCUMBER_PROFILE: ${{ inputs.cucumber_profile }}
+
+      - name: ci/collect-logs
+        if: always()
+        run: |
+          mkdir -p e2e-logs
+          cp "$RUNNER_TEMP/metro.log" e2e-logs/ 2>/dev/null || true
+          docker compose -f server/docker-compose.yaml logs --no-color > e2e-logs/server.log 2>&1 || true
+
+      - name: ci/upload-logs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-logs-${{ inputs.lane }}-${{ github.run_attempt }}
+          path: e2e-logs
+          if-no-files-found: ignore
+          retention-days: 14

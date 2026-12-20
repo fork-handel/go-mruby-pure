@@ -1,0 +1,32 @@
+# THE REGISTRATION, as Synapse reads it and as lib/matrix/appservice.rb answers with.
+#
+# NO TOKENS HERE: as_token and hs_token are clan vars, merged in at load by
+# Appservice.default from MATRIX_APPSERVICE_AS_TOKEN and MATRIX_APPSERVICE_HS_TOKEN.
+#
+# `url` is where the homeserver PUTs transactions; it appends /_matrix/app/v1/... itself.
+# It must reach this container WITHOUT passing oauth2-proxy, which answers a homeserver
+# with a login page rather than with the service.
+id: opencloud-tasks
+url: http://kubevirt-01.kremlin.email:9008
+sender_localpart: _tasks_bot
+
+# Exclusive and anchored at both ends, so nothing else may take a user under this prefix.
+namespaces:
+  users:
+    - exclusive: true
+      regex: '@_tasks_.*:kremlin\.email'
+  aliases: []
+  rooms: []
+
+# One service speaking for many rooms would otherwise spend one bucket on all of them.
+rate_limited: false
+
+# MSC4190: the service creates its own device (PUT /devices/{deviceId}) rather than
+# logging in, which it cannot do because MAS owns authentication. A device is what holds
+# the Olm account, so without this there is nothing to encrypt a room key to.
+io.element.msc4190: true
+
+# MSC2409: puts to-device messages on the transaction the homeserver already pushes, which
+# is the only way a room key reaches a service. Without it every encrypted event stays
+# ciphertext. The homeserver needs msc2409_to_device_messages_enabled as well.
+receive_ephemeral: true

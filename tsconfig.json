@@ -1,0 +1,54 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": [
+      "DOM",
+      "ESNext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "strict": true,
+    "experimentalDecorators": true,
+    "jsx": "react-jsx",
+    "types": [
+      "react-native",
+      "jest",
+      "node"
+    ],
+    "module": "preserve",
+    "moduleDetection": "force",
+    "moduleResolution": "bundler",
+    "customConditions": [
+      "react-native"
+    ],
+    "moduleSuffixes": [
+      ".web",
+      ""
+    ],
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@test/*": [
+        "./test/*"
+      ],
+      "@/*": [
+        "./src/*"
+      ],
+      "@modules/*": [
+        "./modules/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "modules"
+  ],
+  "exclude": [
+    "**/*.native.ts",
+    "**/*.native.tsx"
+  ],
+  "extends": "expo/tsconfig.base"
+}

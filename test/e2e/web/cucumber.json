@@ -1,0 +1,10 @@
+{
+    "default": {
+        "paths": ["../cucumber/features/**/*.feature"],
+        "requireModule": ["tsx/cjs"],
+        "require": ["api.ts", "../cucumber/steps/**/*.ts"],
+        "failFast": true,
+        "forceExit": true,
+        "tags": "not @skip"
+    }
+}

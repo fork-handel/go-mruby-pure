@@ -1,0 +1,19 @@
+diff --git a/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift b/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift
+index 8836204c9e81315422b745061df1bae443a15c35cfc867553b80c944e66cfc70..fbd433f7a0aea4d430bbf6f25952a4a17b7b7a9438b88b27d012ea7408d42a7c 100644
+--- a/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift
++++ b/apple/Sources/ExpoModulesJSI/Runtime/Values/JavaScriptObject.swift
+@@ -940,10 +940,12 @@ private func withEncodedValue(
+       expo.destroyValues(slot, 1)
+     }
+     // The runtime can't be deallocated during a call on its JavaScript thread, so it's borrowed without
+-    // a retain.
++    // a retain. Swift 6.2 (Xcode 26) rejects sending the `nonisolated(unsafe)` slot into the isolated
++    // closure, so it crosses as `UncheckedSendable`, as the host function callbacks do.
++    let sendableSlot = UncheckedSendable(slot)
+     try runtime._withUnsafeGuaranteedRef { runtime in
+       try JavaScriptActor.assumeIsolated {
+-        try encode(JavaScriptValue.Slot(slot), runtime)
++        try encode(JavaScriptValue.Slot(sendableSlot.value), runtime)
+       }
+     }
+     body(slot.pointee)

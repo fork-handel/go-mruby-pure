@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["test/e2e/cucumber", "test/e2e/web", "test/e2e/android", "test/e2e/ios"],
+  "exclude": []
+}

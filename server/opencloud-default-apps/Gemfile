@@ -1,0 +1,46 @@
+source "https://rubygems.org"
+
+gem "ratalada", "~> 4.1"
+gem "ratalada-contrib"
+gem "ratalada-sinatra"
+gem "inertia_rails", "~> 3.22.0"
+gem "vite_ruby", "~> 3.10.5"
+
+gem "activerecord", "~> 8.0"
+gem "pg"
+
+gem "async-http"
+gem "async-rest"
+gem "protocol-rack"
+
+gem "async-vikunja"
+
+# lib/carddav decodes and builds the cards it reads from and writes to baikal, and reads the multistatus a REPORT answers with. rexml is a bundled gem, so bundler will not load it unless it is named here.
+gem "vcard"
+gem "rexml"
+
+# lib/caldav reads and builds the events it gets from baikal.
+gem "icalendar"
+
+gem "async-matrix", "~> 4.0", ">= 4.0"
+gem "async-matrix-bridge", "~> 3.0"
+
+gem "opentelemetry-sdk"
+gem "opentelemetry-exporter-otlp"
+gem "opentelemetry-metrics-sdk"
+gem "opentelemetry-exporter-otlp-metrics"
+gem "process-metrics"
+gem "memory-leak"
+gem "traces"
+gem "traces-backend-open_telemetry"
+
+group :test, :development do
+  gem "rubocop"
+  gem "rubocop-socketry"
+  gem "rspec"
+  gem "capybara"
+  gem "cuprite"
+  gem "rack-test"
+
+  gem "decode"
+end

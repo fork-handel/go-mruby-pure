@@ -1,0 +1,117 @@
+diff --git a/android/src/newarch/java/com/EmmModule.kt b/android/src/newarch/java/com/EmmModule.kt
+index eff42e96e1b76553a6b720c4a95522a978b51654..eef4c14566ea0d93a1e8160ad244d692e11c8d40 100644
+--- a/android/src/newarch/java/com/EmmModule.kt
++++ b/android/src/newarch/java/com/EmmModule.kt
+@@ -37,12 +37,12 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
+   override fun getName(): String = EmmModuleImpl.NAME
+ 
+   override fun onHostResume() {
+-    implementation.handleHostResume(currentActivity, restrictionsReceiver)
++    implementation.handleHostResume(getCurrentActivity(), restrictionsReceiver)
+   }
+ 
+   override fun onHostPause() {
+     try {
+-      currentActivity?.unregisterReceiver(restrictionsReceiver)
++      getCurrentActivity()?.unregisterReceiver(restrictionsReceiver)
+     } catch (e: IllegalArgumentException) {
+       // Just ignore this cause the receiver wasn't registered for this activity
+     }
+@@ -56,7 +56,7 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
+       return
+     }
+ 
+-    if (currentActivity == null) {
++    if (getCurrentActivity() == null) {
+       promise?.reject(E_ACTIVITY_DOES_NOT_EXIST, "Activity does not exist")
+       return
+     }
+@@ -67,7 +67,7 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
+     }
+ 
+     authPromise = promise
+-    implementation.authenticate(currentActivity, options, promise)
++    implementation.authenticate(getCurrentActivity(), options, promise)
+     authPromise = null
+   }
+ 
+@@ -76,17 +76,17 @@ class EmmModule(reactContext: ReactApplicationContext) : NativeEmmSpec(reactCont
+   }
+ 
+   override fun setBlurScreen(enabled: Boolean) {
+-    implementation.setBlurScreen(currentActivity, enabled)
++    implementation.setBlurScreen(getCurrentActivity(), enabled)
+   }
+ 
+   override fun exitApp() {
+-    implementation.exitApp(currentActivity)
++    implementation.exitApp(getCurrentActivity())
+   }
+ 
+   override fun getManagedConfig(): WritableMap = implementation.getManagedConfig()
+ 
+   override fun openSecuritySettings() {
+-    implementation.openSecuritySettings(currentActivity)
++    implementation.openSecuritySettings(getCurrentActivity())
+   }
+ 
+   override fun setAppGroupId(identifier: String?) {
+diff --git a/android/src/oldarch/java/com/EmmModule.kt b/android/src/oldarch/java/com/EmmModule.kt
+index 1f9d2bf38a827b84ccf822ec30acb6331fa69ee4..0bca95fb4dccf7cdddcd13563fd530b39a0e9bb7 100644
+--- a/android/src/oldarch/java/com/EmmModule.kt
++++ b/android/src/oldarch/java/com/EmmModule.kt
+@@ -39,12 +39,12 @@ class EmmModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMod
+   override fun getName(): String = EmmModuleImpl.NAME
+ 
+   override fun onHostResume() {
+-    implementation.handleHostResume(currentActivity, restrictionsReceiver)
++    implementation.handleHostResume(getCurrentActivity(), restrictionsReceiver)
+   }
+ 
+   override fun onHostPause() {
+     try {
+-      currentActivity?.unregisterReceiver(restrictionsReceiver)
++      getCurrentActivity()?.unregisterReceiver(restrictionsReceiver)
+     } catch (e: IllegalArgumentException) {
+       // Just ignore this cause the receiver wasn't registered for this activity
+     }
+@@ -59,13 +59,13 @@ class EmmModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMod
+       return
+     }
+ 
+-    if (currentActivity == null) {
++    if (getCurrentActivity() == null) {
+       promise.reject(E_ACTIVITY_DOES_NOT_EXIST, "Activity does not exist")
+       return
+     }
+ 
+     authPromise = promise
+-    implementation.authenticate(currentActivity, map, promise)
++    implementation.authenticate(getCurrentActivity(), map, promise)
+     authPromise = null
+   }
+ 
+@@ -76,12 +76,12 @@ class EmmModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMod
+ 
+   @ReactMethod
+   fun setBlurScreen(enabled: Boolean) {
+-    implementation.setBlurScreen(currentActivity, enabled)
++    implementation.setBlurScreen(getCurrentActivity(), enabled)
+   }
+ 
+   @ReactMethod
+   fun exitApp() {
+-    implementation.exitApp(currentActivity)
++    implementation.exitApp(getCurrentActivity())
+   }
+ 
+   @ReactMethod(isBlockingSynchronousMethod = true)
+@@ -89,7 +89,7 @@ class EmmModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaMod
+ 
+   @ReactMethod
+   fun openSecuritySettings() {
+-    implementation.openSecuritySettings(currentActivity)
++    implementation.openSecuritySettings(getCurrentActivity())
+   }
+ 
+   @ReactMethod

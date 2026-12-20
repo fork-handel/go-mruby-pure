@@ -1,0 +1,607 @@
+---
+# Mobile E2E by hand, on e2e-test-stack servers, for any of the three lanes. Run it from main or a
+# release-<major>.<minor> branch, the refs the e2e-test-stack CI role trusts, with the commit to test.
+#
+#   setup    validates the inputs, names each lane's batch and posts each lane's pending status
+#   build-*  the app builds the chosen lanes need, always built, when the run is not handed one;
+#            build-statuses posts each one's status (e2e-test/ios-simulator-build,
+#            e2e-test/android-debug-build) and uploads its
+#            e2e-build-manifest
+#   restore-lookup, restore-download  with build_fingerprint: look the cached build up in the shared build cache and
+#            download it, each by calling _e2e-stack-cache.yml, the one workflow that holds AWS credentials (the
+#            cache role trusts only it, on main and release-<major>.<minor>). Neither fails the run: a lookup that finds
+#            nothing or a download that fails ends in the fallback below.
+#   restore-build  checks the fingerprint against the commit, then unpacks the archive in a job with no credentials,
+#            with the cache action's unpack mode, which checks every member against builds-manifest.json and refuses
+#            a link, and uploads the lanes' artifact. With build_run_id the lanes download that run's artifact instead.
+#   restore-status  posts the restored build's success, or when the lookup, the download or the restore failed
+#            dispatches E2E Tests - App Build for the build instead, which starts the lanes again. It never sees the
+#            archive.
+#   lanes    each runs the test/e2e cucumber suite in one job, with the server (bin/dev-server) on its own runner:
+#              e2e-ios        _e2e-ios-v3.yml
+#              e2e-ipad       _e2e-ios-v3.yml
+#              e2e-android    _e2e-android-v3.yml
+#              e2e-web        _e2e-web-v3.yml      (no app build)
+#   results  posts each lane's status
+#
+# One run at a time per pull request and lane set, or per ref and lane set when pr_number is empty (main, or one release
+# branch). A newer run cancels the one in progress. It does not wait for it. With vars.E2E_TEST_BUILD_DISPATCH, E2E Tests
+# Dispatch starts one run per build (the build's lanes, with build_run_id or build_fingerprint), so the iOS and Android
+# runs of a commit do not cancel each other, and it cancels a pull request's runs for older commits itself.
+#
+# Each chosen lane's result is posted as e2e-test/e2e-<ios|android>-<device>: e2e-ios
+# e2e-test/e2e-ios-iphone-17-pro, e2e-ipad e2e-test/e2e-ios-ipad-pro-13-inch-m5 and e2e-android
+# e2e-test/e2e-android-pixel-8-api-35. setup derives each from the lane's device, which it also passes to the
+# lane, so a device change renames the status. e2e-web posts e2e-test/e2e-web. None is a required e2e-test/* context.
+name: e2e-ci
+run-name: "e2e-ci · ${{ inputs.pr_number != '' && format('PR #{0}', inputs.pr_number) || github.ref_name }} · ${{ inputs.commit_sha }} · ${{ inputs.lanes }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: "The commit to test, a full 40-character SHA"
+        required: true
+        type: string
+      pr_number:
+        description: "The pull request the commit belongs to, if any: its cache scope and batch type"
+        required: false
+        type: string
+        default: ""
+      lanes:
+        description: "Comma-separated lanes: e2e-ios, e2e-ipad, e2e-android, e2e-web"
+        required: false
+        type: string
+        default: "e2e-ios,e2e-ipad,e2e-android"
+      e2e_test_stack_account:
+        required: false
+        type: choice
+        options: ["prod", "dev"]
+        default: "prod"
+      e2e_test_stack_channel:
+        description: "The control plane channel"
+        required: false
+        type: choice
+        options: ["v1", "edge"]
+        default: "v1"
+      e2e_test_stack_server:
+        description: "The server under test: the master build, the latest stable release or the newest ESR"
+        required: false
+        type: choice
+        options: ["master", "latest", "esr"]
+        default: "master"
+      e2e_test_stack_server_image:
+        description: "A server image tag that replaces e2e_test_stack_server, from mattermost/ or mattermostdevelopment/ mattermost-enterprise-edition or mattermost-enterprise-fips-edition, e.g. mattermost/mattermost-enterprise-edition:10.11.3"
+        required: false
+        type: string
+        default: ""
+      build_run_id:
+        description: "Use this E2E Tests - App Build run's app instead of building; its lanes must share one build"
+        required: false
+        type: string
+        default: ""
+      build_fingerprint:
+        description: "Restore this cached build instead of building; its lanes must share one build"
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+# Per pull request, or per ref when pr_number is empty, and lane set. The ref- prefix keeps a branch name from matching a
+# pr- group. A newer run cancels the one in progress.
+concurrency:
+  group: e2e-test-${{ inputs.pr_number != '' && format('pr-{0}', inputs.pr_number) || format('ref-{0}', github.ref_name) }}-${{ inputs.lanes }}
+  cancel-in-progress: true
+
+jobs:
+  check-ref:
+    name: Check ref
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: e2e-tests/check-ref
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$REF" = refs/heads/main ] || [[ "$REF" =~ ^refs/heads/release-[0-9]+\.[0-9]+$ ]]; then
+            echo "Running from ${REF}"
+            exit 0
+          fi
+          echo "::error::E2E Tests runs only from main or a release-<major>.<minor> branch, the refs the e2e-test-stack CI role trusts; this run is from ${REF}. Run it from main and give the commit to test as commit_sha."
+          exit 1
+
+  setup:
+    name: Setup
+    needs: check-ref
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    uses: ./.github/workflows/_e2e-setup.yml
+    with:
+      commit_sha: ${{ inputs.commit_sha }}
+      pr_number: ${{ inputs.pr_number }}
+      lanes: ${{ inputs.lanes }}
+      account: ${{ inputs.e2e_test_stack_account }}
+      channel: ${{ inputs.e2e_test_stack_channel }}
+      server: ${{ inputs.e2e_test_stack_server }}
+      server_image: ${{ inputs.e2e_test_stack_server_image }}
+      build_run_id: ${{ inputs.build_run_id }}
+      build_fingerprint: ${{ inputs.build_fingerprint }}
+
+  build-ios:
+    name: Build iOS simulator app
+    needs: setup
+    if: needs.setup.outputs.build-ios == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_e2e-build-v3.yml
+    with:
+      target: ios
+      commit_sha: ${{ needs.setup.outputs.commit-sha }}
+      fork: ${{ needs.setup.outputs.fork == 'true' }}
+
+  build-android-e2e:
+    name: Build Android E2E APKs
+    needs: setup
+    if: needs.setup.outputs.build-android-e2e == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_e2e-build-v3.yml
+    with:
+      target: android-e2e
+      commit_sha: ${{ needs.setup.outputs.commit-sha }}
+      fork: ${{ needs.setup.outputs.fork == 'true' }}
+
+  # A cached build the dispatcher found. The lookup is made again here, with this run's own scope, so the key, ETag and
+  # size are the object's now; a build that expired or is no longer in this run's scope is a miss, and the build is
+  # made instead (restore-status).
+  restore-lookup:
+    name: Look up cached build
+    needs: setup
+    if: needs.setup.outputs.build-source == 'cache'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/_e2e-stack-cache.yml
+    with:
+      mode: lookup
+      account: ${{ needs.setup.outputs.account }}
+      build: ${{ needs.setup.outputs.build-name }}
+      fingerprint: ${{ inputs.build_fingerprint }}
+      sha: ${{ needs.setup.outputs.commit-sha }}
+      pr: ${{ inputs.pr_number }}
+
+  restore-download:
+    name: Download cached build
+    needs: [setup, restore-lookup]
+    if: needs.restore-lookup.outputs.outcome == 'success' && needs.restore-lookup.outputs.hit == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/_e2e-stack-cache.yml
+    with:
+      mode: download
+      account: ${{ needs.setup.outputs.account }}
+      build: ${{ needs.setup.outputs.build-name }}
+      fingerprint: ${{ inputs.build_fingerprint }}
+      artifact: build-cache-archive-${{ github.run_id }}
+      key: ${{ needs.restore-lookup.outputs.key }}
+      etag: ${{ needs.restore-lookup.outputs.etag }}
+      size: ${{ needs.restore-lookup.outputs.size }}
+
+  # The archive is data, written by a build of the commit under test for a pull request scope. This job holds no id-token
+  # and no AWS credentials, so unpack cannot call AWS even by mistake: it recomputes the fingerprint from a blobless
+  # fetch and refuses one that does not match, unpacks the archive into runner.temp, outside the checkout (unpack
+  # checks every member against builds-manifest.json), and after that only pinned upload actions run. The job's token
+  # is read-only; restore-status, which never sees the archive, posts the result.
+  restore-build:
+    name: Restore cached build
+    needs: [setup, restore-download]
+    if: needs.restore-download.result == 'success' && needs.restore-download.outputs.outcome == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ needs.setup.outputs.build-target }}
+    steps:
+      - name: e2e-tests/checkout-actions
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/actions/e2e-test-dispatch
+
+      - name: e2e-tests/setup-node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+
+      - name: e2e-tests/fingerprint
+        id: fingerprint
+        uses: ./.github/actions/e2e-test-dispatch/fingerprint
+        with:
+          sha: ${{ needs.setup.outputs.commit-sha }}
+          target: ${{ needs.setup.outputs.build-target }}
+
+      - name: e2e-tests/check-fingerprint
+        env:
+          WANT: ${{ inputs.build_fingerprint }}
+          GOT: ${{ steps.fingerprint.outputs.fingerprint }}
+        run: |
+          if [ -z "$GOT" ] || [ "$GOT" != "$WANT" ]; then
+            echo "::error::build_fingerprint ${WANT} is not the ${TARGET} fingerprint of this commit (${GOT:-none})"
+            exit 1
+          fi
+
+      - name: e2e-tests/download-archive
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: build-cache-archive-${{ github.run_id }}
+          path: ${{ runner.temp }}/cache-archive
+
+      # The last step that handles the archive: it unpacks nothing into the checkout, and no later step runs from it.
+      - name: e2e-tests/unpack
+        # The toolkit PR's commit, until it is merged: then pin the merge commit on main.
+        uses: mattermost/mattermost-test-automation-toolkit/actions/e2e-test-stack/cache@657a976efdbc2b238660c59dac27df49e8f85d8f # e2e-test-stack-cache-action
+        with:
+          mode: unpack
+          caller-key: mobile
+          build: ${{ needs.setup.outputs.build-name }}
+          manifest: ${{ github.workspace }}/.github/actions/e2e-test-dispatch/builds-manifest.json
+          archive-path: ${{ runner.temp }}/cache-archive/archive.tar.gz
+          dest: ${{ runner.temp }}/e2e-build
+
+      - name: Upload iOS Simulator Build
+        if: env.TARGET == 'ios'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ios-build-simulator-${{ github.run_id }}
+          path: ${{ runner.temp }}/e2e-build/plaatfm-simulator-*.app.zip
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+      - name: Upload Android Build
+        if: env.TARGET == 'android-e2e'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: android-build-files-${{ github.run_id }}
+          # The leading ** keeps outputs/apk/... in the artifact, the layout the lanes download.
+          path: |
+            ${{ runner.temp }}/e2e-build/android/app/build/**/outputs/apk/debug/app-debug.apk
+            ${{ runner.temp }}/e2e-build/android/app/build/**/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  # The restore's result, from a job that checks out only this workflow's actions and never downloads the archive:
+  # success and the build manifest once the artifact is uploaded. When the lookup found nothing, or any of the lookup,
+  # download and restore failed, it dispatches E2E Tests - App Build for the build instead (restore-fallback), whose
+  # finalize starts the lanes again, so a cache-only route is never retried. A cancelled restore posts nothing.
+  restore-status:
+    name: Restore status
+    needs: [setup, restore-lookup, restore-download, restore-build]
+    # !cancelled(): always() would otherwise keep this job, and its fallback dispatch, eligible during cancellation.
+    if: >-
+      always() && !cancelled() && needs.setup.result == 'success' && needs.setup.outputs.build-source == 'cache' &&
+      needs.restore-lookup.result != 'cancelled' && needs.restore-download.result != 'cancelled' &&
+      needs.restore-build.result != 'cancelled'
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+      statuses: write
+    outputs:
+      rebuilding: ${{ steps.fallback.outputs.rebuilding }}
+    steps:
+      - name: e2e-tests/checkout-actions
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/actions/e2e-test-dispatch
+
+      - name: e2e-tests/setup-node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+
+      - name: e2e-tests/manifest
+        if: needs.restore-build.result == 'success'
+        uses: ./.github/actions/e2e-test-dispatch/finalize
+        with:
+          mode: restore
+          target: ${{ needs.setup.outputs.build-target }}
+          result: success
+          sha: ${{ needs.setup.outputs.commit-sha }}
+          pr: ${{ inputs.pr_number }}
+          fork: ${{ needs.setup.outputs.fork }}
+          fingerprint: ${{ inputs.build_fingerprint }}
+          cache-hit: "true"
+          cache-scope: ${{ needs.restore-lookup.outputs.scope }}
+          manifest: ${{ github.workspace }}/e2e-build-manifest.json
+
+      # A record of the build, not something the lanes read.
+      - name: e2e-tests/upload-manifest
+        if: needs.restore-build.result == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-build-manifest-${{ needs.setup.outputs.build-target }}-${{ github.run_id }}
+          path: e2e-build-manifest.json
+          # A record of the build, absent when the build did not run.
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 14
+
+      - name: e2e-tests/restore-fallback
+        id: fallback
+        if: needs.restore-build.result != 'success' && !cancelled()
+        uses: ./.github/actions/e2e-test-dispatch/restore-fallback
+        with:
+          sha: ${{ needs.setup.outputs.commit-sha }}
+          pr: ${{ inputs.pr_number }}
+          target: ${{ needs.setup.outputs.build-target }}
+          lanes: ${{ join(fromJSON(needs.setup.outputs.lanes), ',') }}
+          account: ${{ inputs.e2e_test_stack_account }}
+          channel: ${{ inputs.e2e_test_stack_channel }}
+          server: ${{ inputs.e2e_test_stack_server }}
+          server-image: ${{ inputs.e2e_test_stack_server_image }}
+
+  # One e2e-test/*-build status per build this run made, whichever lanes share it, and its manifest. Reads only
+  # the run's jobs and the build outputs, never the built files.
+  build-statuses:
+    name: Build statuses
+    needs: [setup, build-ios, build-android-e2e]
+    if: always() && needs.setup.result == 'success' && needs.setup.outputs.build-source == 'inline'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      statuses: write
+    steps:
+      - name: e2e-tests/checkout-action
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/actions/e2e-test-dispatch
+
+      - name: e2e-tests/setup-node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+
+      - name: e2e-tests/ios-simulator-build
+        if: needs.setup.outputs.build-ios == 'true'
+        uses: ./.github/actions/e2e-test-dispatch/finalize
+        with:
+          mode: inline
+          target: ios
+          result: ${{ needs.build-ios.result }}
+          job-prefix: Build iOS simulator app
+          sha: ${{ needs.setup.outputs.commit-sha }}
+          pr: ${{ inputs.pr_number }}
+          fork: ${{ needs.setup.outputs.fork }}
+          fingerprint: ${{ needs.build-ios.outputs.fingerprint }}
+          manifest: ${{ github.workspace }}/manifests/ios/e2e-build-manifest.json
+
+      - name: e2e-tests/android-debug-build
+        if: needs.setup.outputs.build-android-e2e == 'true'
+        uses: ./.github/actions/e2e-test-dispatch/finalize
+        with:
+          mode: inline
+          target: android-e2e
+          result: ${{ needs.build-android-e2e.result }}
+          job-prefix: Build Android E2E APKs
+          sha: ${{ needs.setup.outputs.commit-sha }}
+          pr: ${{ inputs.pr_number }}
+          fork: ${{ needs.setup.outputs.fork }}
+          fingerprint: ${{ needs.build-android-e2e.outputs.fingerprint }}
+          manifest: ${{ github.workspace }}/manifests/android-e2e/e2e-build-manifest.json
+
+      - name: e2e-tests/upload-ios-manifest
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-build-manifest-ios-${{ github.run_id }}
+          path: manifests/ios/e2e-build-manifest.json
+          # A record of the build, absent when the build did not run.
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 14
+
+      - name: e2e-tests/upload-e2e-android-manifest
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: e2e-build-manifest-android-e2e-${{ github.run_id }}
+          path: manifests/android-e2e/e2e-build-manifest.json
+          # A record of the build, absent when the build did not run.
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 14
+
+  # The lanes post no commit status: results posts each lane's, linking this run. They get no AWS keys and no secrets.
+  e2e-ios:
+    name: E2E iOS
+    needs: [setup, build-ios, restore-build]
+    if: >-
+      !cancelled() && needs.setup.result == 'success' &&
+      (needs.build-ios.result == 'success' || needs.setup.outputs.build-source == 'run' ||
+        (needs.setup.outputs.build-source == 'cache' && needs.restore-build.result == 'success')) &&
+      contains(fromJSON(needs.setup.outputs.lanes), 'e2e-ios')
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/_e2e-ios-v3.yml
+    with:
+      lane: e2e-ios
+      status_context: ${{ fromJSON(needs.setup.outputs.contexts)['e2e-ios'] }}
+      ios_device_name: ${{ fromJSON(needs.setup.outputs.devices)['e2e-ios'].ios_device_name }}
+      cucumber_profile: phone
+      commit_sha: ${{ needs.setup.outputs.commit-sha }}
+      pr_number: ${{ inputs.pr_number }}
+      artifact_run_id: ${{ needs.setup.outputs.artifact-run-id }}
+      fork: ${{ needs.setup.outputs.fork == 'true' }}
+
+  # The iPad device and E2E configuration of _e2e-run.yml's run-ios-ipad-tests.
+  # Its specs are the *.ipad.e2e.ts files under products/channels.
+  e2e-ipad:
+    name: E2E iPad
+    needs: [setup, build-ios, restore-build]
+    if: >-
+      !cancelled() && needs.setup.result == 'success' &&
+      (needs.build-ios.result == 'success' || needs.setup.outputs.build-source == 'run' ||
+        (needs.setup.outputs.build-source == 'cache' && needs.restore-build.result == 'success')) &&
+      contains(fromJSON(needs.setup.outputs.lanes), 'e2e-ipad')
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/_e2e-ios-v3.yml
+    with:
+      lane: e2e-ipad
+      status_context: ${{ fromJSON(needs.setup.outputs.contexts)['e2e-ipad'] }}
+      commit_sha: ${{ needs.setup.outputs.commit-sha }}
+      pr_number: ${{ inputs.pr_number }}
+      artifact_run_id: ${{ needs.setup.outputs.artifact-run-id }}
+      ios_device_name: ${{ fromJSON(needs.setup.outputs.devices)['e2e-ipad'].ios_device_name }}
+      fork: ${{ needs.setup.outputs.fork == 'true' }}
+
+  e2e-android:
+    name: E2E Android
+    needs: [setup, build-android-e2e, restore-build]
+    if: >-
+      !cancelled() && needs.setup.result == 'success' &&
+      (needs.build-android-e2e.result == 'success' || needs.setup.outputs.build-source == 'run' ||
+        (needs.setup.outputs.build-source == 'cache' && needs.restore-build.result == 'success')) &&
+      contains(fromJSON(needs.setup.outputs.lanes), 'e2e-android')
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/_e2e-android-v3.yml
+    with:
+      lane: e2e-android
+      status_context: ${{ fromJSON(needs.setup.outputs.contexts)['e2e-android'] }}
+      android_avd_name: ${{ fromJSON(needs.setup.outputs.devices)['e2e-android'].android_avd_name }}
+      android_api_level: ${{ fromJSON(needs.setup.outputs.devices)['e2e-android'].android_api_level }}
+      commit_sha: ${{ needs.setup.outputs.commit-sha }}
+      pr_number: ${{ inputs.pr_number }}
+      artifact_run_id: ${{ needs.setup.outputs.artifact-run-id }}
+      fork: ${{ needs.setup.outputs.fork == 'true' }}
+
+  # No app build: the server's proxy serves the app from Metro.
+  e2e-web:
+    name: E2E Web
+    needs: setup
+    if: needs.setup.result == 'success' && contains(fromJSON(needs.setup.outputs.lanes), 'e2e-web')
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_e2e-web-v3.yml
+    with:
+      lane: e2e-web
+      status_context: ${{ fromJSON(needs.setup.outputs.contexts)['e2e-web'] }}
+      commit_sha: ${{ needs.setup.outputs.commit-sha }}
+      pr_number: ${{ inputs.pr_number }}
+      fork: ${{ needs.setup.outputs.fork == 'true' }}
+
+  results:
+    name: Results
+    needs:
+      - setup
+      - build-ios
+      - build-android-e2e
+      - restore-build
+      - restore-status
+      - e2e-ios
+      - e2e-ipad
+      - e2e-android
+      - e2e-web
+    if: always() && needs.setup.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      statuses: write
+    steps:
+      - name: e2e-tests/statuses
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANES: ${{ needs.setup.outputs.lanes }}
+          RESULTS: >-
+            {"e2e-ios": "${{ needs.e2e-ios.result }}", "e2e-ipad": "${{ needs.e2e-ipad.result }}",
+            "e2e-android": "${{ needs.e2e-android.result }}", "e2e-web": "${{ needs.e2e-web.result }}"}
+          COMMIT_SHA: ${{ needs.setup.outputs.commit-sha }}
+          REPO: ${{ github.repository }}
+          TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SOURCE: ${{ needs.setup.outputs.build-source }}
+          RESTORE: ${{ needs.restore-build.result }}
+          REBUILDING: ${{ needs.restore-status.outputs.rebuilding }}
+          BUILDS: >-
+            {"ios": "${{ needs.build-ios.result }}", "android-e2e": "${{ needs.build-android-e2e.result }}"}
+          CONTEXTS: ${{ needs.setup.outputs.contexts }}
+          BUILD_CONTEXTS: ${{ needs.setup.outputs.builds }}
+        run: |
+          set -euo pipefail
+          for lane in $(jq -r '.[]' <<< "$LANES"); do
+            result=$(jq -r --arg l "$lane" '.[$l]' <<< "$RESULTS")
+            lane_context=$(jq -er --arg l "$lane" '.[$l]' <<< "$CONTEXTS")
+            # e2e-web has no build.
+            if [ "$lane" = e2e-web ]; then
+              context=""
+              built=success
+            else
+              case "$lane" in
+                e2e-android) build=android-e2e ;;
+                *) build=ios ;;
+              esac
+              context=$(jq -er --arg b "$build" '.[$b].context' <<< "$BUILD_CONTEXTS")
+              built=$(jq -r --arg b "$build" '.[$b]' <<< "$BUILDS")
+            fi
+            # restore-fallback started the build instead and set this lane "waiting for" it; its finalize starts the
+            # lane again.
+            if [ "$SOURCE" = cache ] && [ "$RESTORE" != success ] && [ "$REBUILDING" = true ] && [ "$result" = skipped ]; then
+              echo "${lane_context}: left waiting for ${context}, rebuilt after the cached build could not be restored"
+              continue
+            fi
+            # A lane its build stopped reads as the build's, not the tests'.
+            not_run="did not run"
+            if [ "$SOURCE" = inline ] && [ "$built" = failure ]; then
+              not_run="not run: ${context} failed"
+            elif [ "$SOURCE" = inline ] && [ "$built" = cancelled ]; then
+              not_run="not run: ${context} was cancelled"
+            elif [ "$SOURCE" = cache ] && [ "$RESTORE" != success ]; then
+              not_run="not run: the cached ${context} could not be restored"
+            fi
+            case "$result" in
+              success)
+                state=success
+                description="E2E (${lane}): passed"
+                ;;
+              failure)
+                state=failure
+                description="E2E (${lane}): failed"
+                ;;
+              cancelled)
+                state=error
+                description="E2E (${lane}): cancelled"
+                ;;
+              *)
+                state=error
+                description="E2E (${lane}): ${not_run}"
+                ;;
+            esac
+            target="$TARGET_URL"
+            gh api --method POST "repos/${REPO}/statuses/${COMMIT_SHA}" \
+              -f state="$state" \
+              -f context="$lane_context" \
+              -f description="$description" \
+              -f target_url="$target" > /dev/null
+            echo "${lane_context}: ${state}"
+          done

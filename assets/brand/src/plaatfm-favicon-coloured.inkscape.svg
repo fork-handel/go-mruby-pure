@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="500"
+   height="500"
+   viewBox="0 0 132.29166 132.29167"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="plaatfm-favicon-coloured.inkscape.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <!-- hack/brand-icons.sh reads pagecolor from here for the square. -->
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#14191d"
+     inkscape:document-units="mm"
+     inkscape:current-layer="layer1"
+     inkscape:export-bgcolor="#14191dff" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <!-- One 'a', sized to the square's height and centred so it bleeds off
+         both sides. It used to read "aa" positioned off to the left and
+         cropped by a clip path, which only showed one glyph while the font
+         matched exactly; any substitution slid the second one into view. -->
+    <text
+       xml:space="preserve"
+       id="text1"
+       x="-66.4426"
+       y="128.2692"
+       style="font-size:251.5517px;font-family:Syne;-inkscape-font-specification:'Syne, Extra';font-weight:normal;fill:#c84117;fill-opacity:1"><tspan
+         sodipodi:role="line"
+         id="tspan1"
+         x="-66.4426"
+         y="128.2692">a</tspan></text>
+  </g>
+</svg>

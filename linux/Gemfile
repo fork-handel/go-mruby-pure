@@ -1,0 +1,39 @@
+source "https://rubygems.org"
+
+gem "glib2"
+gem "gio2"
+gem "gtk4"
+gem "adwaita"
+gem "webkit-gtk"
+gem "soup3"
+gem "librest"
+gem "libcloudproviders"
+gem "gcr-rb"
+
+gem "oo7-rb", "1.0.1"
+
+gem "ruby-dbus"
+gem "docile"
+gem "extralite-bundle"
+
+gem "webrick"
+gem "mcp"
+gem "rack"
+
+gem "base64"
+gem "cgi"
+
+gem "gettext"
+
+gem "traces"
+gem "console"
+gem "rake"
+
+group :test do
+  gem "sus"
+  gem "rubocop"
+  gem "rubocop-i18n"
+  gem "rubocop-nathank", "~> 2"
+  gem "rubocop-disable_syntax"
+  gem "syntax_tree"
+end
