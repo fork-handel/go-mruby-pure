@@ -14,9 +14,9 @@ description: Debug plaat.fm's e2e (cucumber) tests with the Pepperoni and chrome
 
 ## Platform
 
-`E2E_PLATFORM` selects `web` (default, set in `flake.nix`), `android`, or `ios`. Each platform has its own Cucumber config, `test/e2e/<platform>/cucumber.json`, which loads that platform's `api.ts` interface plus the shared features/steps. Pepperoni opens `test/e2e/<E2E_PLATFORM>`. Change the default in `flake.nix` or override with `E2E_PLATFORM=android ./bin/dev`; restart the stack after changing it.
+`E2E_PLATFORM` selects `web` (default, set in `flake.nix`), `android`, or `ios`. Each platform has its own Cucumber config, `test/e2e/<platform>/cucumber.json`, which loads that platform's `api.ts` interface plus the shared features/steps. Pepperoni opens `test/e2e/<E2E_PLATFORM>`. Change the default in `flake.nix` or override with `E2E_PLATFORM=android ./bin/dev-e2e-web`; restart the stack after changing it.
 
-- `web`: `./bin/dev` starts the dev browser.
+- `web`: `./bin/dev-e2e-web` starts the dev browser.
 - `android`: `test/e2e/android/device.sh start|stop`, `test/e2e/android/build.sh [debug|release]` (device lifecycle uses `simulator.nix`).
 - `ios`: `test/e2e/ios/device.sh start|stop`, `test/e2e/ios/build.sh [debug|release]` (device lifecycle uses `simulator.nix`).
 
@@ -24,7 +24,7 @@ description: Debug plaat.fm's e2e (cucumber) tests with the Pepperoni and chrome
 
 ```sh
 ./bin/dev-server    # server stack in docker compose
-./bin/dev           # pnpm install + PM2: metro, browser, pepperoni
+./bin/dev-e2e-web   # pnpm install + PM2: metro, browser, pepperoni
 ```
 
 PM2 uses the project-local `./.pm2`:

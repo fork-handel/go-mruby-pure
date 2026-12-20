@@ -16,7 +16,7 @@ Only these two MCP calls are allowed. Do NOT:
 - load the e2e-testing skill
 - inspect the browser, server, logs, files, feature files, or step definitions
 - edit anything
-- run any shell command, except: if the Pepperoni MCP is unreachable, run `./bin/dev` once and wait for `127.0.0.1:8788`, then make the two calls.
+- run any shell command, except: if the Pepperoni MCP is unreachable, run `./bin/dev-e2e-web` once and wait for `127.0.0.1:8788`, then make the two calls.
 
 Report using only those two responses:
 

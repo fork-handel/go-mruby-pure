@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Just the Expo dev server (on 8081, which the OpenCloud proxy routes `/` to).
+# The e2e stack (metro, browser, pepperoni under PM2) is bin/dev-e2e-web.
 root="$(cd "$(dirname "$0")/.." && pwd)"
-exec "$root/bin/dev-e2e-web" "$@"
+exec "$root/bin/dev-metro" "$@"
