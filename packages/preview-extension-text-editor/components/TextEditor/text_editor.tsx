@@ -7,7 +7,6 @@ import {
 } from "react";
 import type {Ref} from 'react';
 import { Dimensions, useColorScheme, View } from "react-native";
-import type { Resource } from "@/api/rest/webdav";
 import AdwToolbarView from "@plaatfm/ui/AdwToolbarView";
 import GtkActionBar from "@plaatfm/ui/GtkActionBar";
 import GtkBox from "@plaatfm/ui/GtkBox";
@@ -17,11 +16,13 @@ import EditorToolbar from "@plaatfm/preview-extension-text-editor/components/Edi
 import MarkdownEditorDom from "@plaatfm/preview-extension-text-editor/components/MarkdownEditorDom";
 import { debug } from "@plaatfm/ui/debug";
 import type { EditorDomHandle } from "@plaatfm/preview-extension-text-editor/components/MarkdownEditorDom";
-import type { ActionGroupDescriptor } from "@/lib/editor/bridges";
+import type { ActionGroupDescriptor } from "@plaatfm/extension-system/types";
 import { useBridgeState, useBridgeStateStore } from "@/lib/bridge/useBridgeState";
 import {extensionOf} from '@/store/apps_store';
-import type { ContentType } from "@/lib/editor/types";
+import type { ContentType } from "@plaatfm/extension-system/types";
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import type {Resource} from '@plaatfm/extension-system/types';
+
 
 export type TextEditorHandle = { save: () => Promise<void>; getContent: () => string };
 

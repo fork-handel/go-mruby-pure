@@ -1,10 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
 import type {RefObject} from 'react';
-import type {Resource} from '@/api/rest/webdav';
 import {getHlsSource} from '@/api/useWebdavSource';
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import {useVideoSource} from '@/queries/useFileSource';
 import type {VideoStream, VideoViewHandle} from './useVideoStream.types';
+import type {Resource} from '@plaatfm/extension-system/types';
+
 
 // One HEAD probe per file, cached on the same key as the old react-query query.
 const manifestCache = new Map<string, boolean>();

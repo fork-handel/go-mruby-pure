@@ -9,11 +9,8 @@ import {
   useState,
 } from 'react';
 
-import type {Space} from '@/api/domain';
-import type {Resource} from '@/api/rest/webdav';
 import AppWrapper from '@/components/logged_in/shell/AppWrapper';
 import ViewerDetails from '@/components/logged_in/shell/ViewerDetails';
-import type ResourceModel from '@/database/models/server/resource';
 import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import TextEditorComponent, {type TextEditorHandle} from '@plaatfm/preview-extension-text-editor/components/TextEditor';
 import useDidMount from '@/hooks/useDidMount';
@@ -23,6 +20,9 @@ import {resourceModelToResource} from '@/utils/resources';
 
 import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
+import type {Resource} from '@plaatfm/extension-system/types';
+import type {Space} from '@plaatfm/extension-system/types';
+
 
 export default function TextEditorView({driveId, driveAlias, path, resource, onClose: shellClose, setChrome}: PreviewViewProps) {
     const { request } = useExtensionBus();

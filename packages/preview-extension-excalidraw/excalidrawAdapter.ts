@@ -4,7 +4,7 @@
 import * as Y from 'yjs'
 import { yjsToExcalidraw } from 'y-excalidraw'
 import { generateKeyBetween } from 'fractional-indexing'
-import type { YjsAdapter } from '@/lib/yjs/types'
+import type { YjsAdapter } from '@plaatfm/extension-system/types';
 // Excalidraw does not export these paths from a build this bundler can
 // reach, so the document's own shapes stand in for them.
 type ExcalidrawElement = Record<string, unknown>

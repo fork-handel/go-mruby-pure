@@ -1,5 +1,5 @@
 import type { OpenedExternalPreview } from "@plaatfm/extension-system/external-preview/api/openExternalPreview";
-import type { Resource } from "@/api/rest/webdav";
+import type {Resource} from "@plaatfm/extension-system/types";
 
 export type ExternalPreviewProps = {
   appName?: string;

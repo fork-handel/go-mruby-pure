@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import AdwSpinner from "@plaatfm/ui/AdwSpinner";
 import Pdf from "react-native-pdf";
-import type { Resource } from "@/api/rest/webdav";
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import { getSource } from "@/api/useWebdavSource";
 import GtkBox from "@plaatfm/ui/GtkBox";
 import GtkImage from "@plaatfm/ui/GtkImage";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import GtkButton from "@plaatfm/ui/GtkButton";
+import type {Resource} from "@plaatfm/extension-system/types";
+
 
 /**
  * The native half of the PDF viewer (Metro loads `PdfViewer.web.tsx` instead

@@ -86,6 +86,7 @@ export const GLOBAL_FILES_BATCH_ACTIONS                       = "global.files.ba
 export const GLOBAL_SPACES_BATCH_ACTIONS                      = "global.spaces.batch-actions";
 export const GLOBAL_SPACES_SIDEBAR_ACTIONS                    = "global.spaces.sidebar-actions";
 export const GLOBAL_SPACES_CREATE_ACTIONS                     = "global.spaces.create-actions";
+export const APP_FILES_WHITESPACE_CONTEXT_ACTIONS             = "app.files.whitespace-context-actions";
 export const APP_FILES_SHARED_WITH_ME_BATCH_ACTIONS           = "app.files.shared-with-me.batch-actions";
 export const APP_FILES_TRASH_BATCH_ACTIONS                    = "app.files.trash-batch-actions";
 export const APP_FILES_TRASH_TOOLBAR_ACTIONS                  = "app.files.trash-toolbar-actions";
@@ -144,6 +145,7 @@ export const POINTS = [
   { id: GLOBAL_SPACES_BATCH_ACTIONS,                       extensionType: "menuItem"   ,            multiple: true },
   { id: GLOBAL_SPACES_SIDEBAR_ACTIONS,                     extensionType: "menuItem"   ,            multiple: true },
   { id: GLOBAL_SPACES_CREATE_ACTIONS,                      extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_FILES_WHITESPACE_CONTEXT_ACTIONS,              extensionType: "menuItem"   ,            multiple: true },
   { id: APP_FILES_SHARED_WITH_ME_BATCH_ACTIONS,            extensionType: "menuItem"   ,            multiple: true },
   { id: APP_FILES_TRASH_BATCH_ACTIONS,                     extensionType: "menuItem"   ,            multiple: true },
   { id: APP_FILES_TRASH_TOOLBAR_ACTIONS,                   extensionType: "menuItem"   ,            multiple: true },

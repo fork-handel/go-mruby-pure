@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import type { Resource } from "@/api/rest/webdav";
 import {
   DEFAULT_DRAWIO_THEME,
   DEFAULT_DRAWIO_URL,
   drawioIframeSource,
 } from "@plaatfm/preview-extension-draw-io/components/drawio";
 import GtkBox from "@plaatfm/ui/GtkBox";
+import type {Resource} from "@plaatfm/extension-system/types";
+
 
 export type DrawioEditorProps = {
   resource: Resource;

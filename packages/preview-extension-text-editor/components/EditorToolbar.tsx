@@ -9,7 +9,7 @@ import GtkToggleButton from "@plaatfm/ui/GtkToggleButton";
 import { useAnchor } from "@plaatfm/ui/Popover";
 import { cn } from "@plaatfm/ui/cn";
 import { ICON_FOR } from "@/lib/editor/components/editorIcons";
-import type { ActionDescriptor, ActionGroupDescriptor } from "@/lib/editor/bridges";
+import type { ActionDescriptor, ActionGroupDescriptor } from "@plaatfm/extension-system/types";
 
 /**
  * The formatting bar, as the design board draws it: AdwToolbarView's second

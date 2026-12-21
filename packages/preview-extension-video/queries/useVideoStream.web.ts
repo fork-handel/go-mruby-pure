@@ -1,11 +1,12 @@
 import Hls from 'hls.js';
 import {useEffect, useMemo, useRef, useState, type RefObject} from 'react';
-import type {Resource} from '@/api/rest/webdav';
 import {getHlsSource} from '@/api/useWebdavSource';
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import {useVideoSource} from '@/queries/useFileSource';
 import type {VideoStream, VideoViewHandle} from './useVideoStream.types';
 import {resumeFor} from './videoResume';
+import type {Resource} from '@plaatfm/extension-system/types';
+
 
 /**
  * The web half (native gets `useVideoStream.ts`): drives playback with hls.js

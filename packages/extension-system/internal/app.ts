@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { PreviewViewProps } from "@plaatfm/extension-system";
-import type {ApplicationInformation, AppConfig} from '@/store/apps_store';
+import type {ApplicationInformation, AppConfig} from '@plaatfm/extension-system/types';
 import type { Extension } from "@plaatfm/extension-system/extension-types";
 
 /**

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Resource } from "@/api/rest/webdav";
+import type {Resource} from "@plaatfm/extension-system/types";
 
 /**
  * Types shared between the preview shell (in src/) and the preview

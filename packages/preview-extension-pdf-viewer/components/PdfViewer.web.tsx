@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import AdwSpinner from "@plaatfm/ui/AdwSpinner";
-import type { Resource } from "@/api/rest/webdav";
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import { getSource } from "@/api/useWebdavSource";
 import { useFileObjectUrl } from "@/queries/useFileSource";
 import GtkBox from "@plaatfm/ui/GtkBox";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import GtkButton from "@plaatfm/ui/GtkButton";
+import type {Resource} from "@plaatfm/extension-system/types";
+
 
 export default function PdfViewer({
   driveId,

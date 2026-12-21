@@ -6,7 +6,6 @@ import {
 } from "react";
 import { Dimensions, View } from "react-native";
 import { useColorScheme } from "react-native";
-import type { Resource } from "@/api/rest/webdav";
 import AdwToolbarView from "@plaatfm/ui/AdwToolbarView";
 import GtkActionBar from "@plaatfm/ui/GtkActionBar";
 import GtkBox from "@plaatfm/ui/GtkBox";
@@ -15,6 +14,8 @@ import { cn } from "@plaatfm/ui/cn";
 import ExcalidrawCanvas from "@plaatfm/preview-extension-excalidraw/components/ExcalidrawCanvas";
 import { debug } from "@plaatfm/ui/debug";
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import type {Resource} from "@plaatfm/extension-system/types";
+
 
 export type ExcalidrawEditorProps = {
   resource: Resource;

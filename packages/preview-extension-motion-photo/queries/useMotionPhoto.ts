@@ -1,9 +1,10 @@
 import {useCallback, useEffect, useState} from 'react';
 import {canPlayMotionPhoto} from '@/api/rest/motionPhoto';
-import type {Resource} from '@/api/rest/webdav';
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import NetworkManager from '@/managers/network_manager';
 import {revokeVideoBytesUri, videoBytesUri} from '@/queries/videoBytesUri';
+import type {Resource} from '@plaatfm/extension-system/types';
+
 
 export {
     isLivePhoto,

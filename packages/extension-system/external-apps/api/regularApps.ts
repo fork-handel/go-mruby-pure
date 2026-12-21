@@ -1,5 +1,5 @@
 import NetworkManager from "@/managers/network_manager";
-import type {ApplicationInformation} from '@/store/apps_store';
+import type {ApplicationInformation} from '@plaatfm/extension-system/types';
 import type {RegularApp} from '@plaatfm/extension-system/external-apps/regularApps_store';
 
 /** opencloud-api-next's own list, behind OpenCloud's proxy like the rest of it. */

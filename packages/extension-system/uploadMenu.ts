@@ -1,6 +1,9 @@
-import { creatableClaims, newFileMenuTitle } from "@/actions/newFile";
+import { creatableClaims } from "@/store/apps_store";
 import { FILES_UPLOAD_ACTION_PREFIX } from "@/constants";
-import { APP_FILES_UPLOAD_MENU } from "@plaatfm/extension-system/extension-points";
+import {
+  APP_FILES_UPLOAD_MENU,
+  APP_FILES_WHITESPACE_CONTEXT_ACTIONS,
+} from "@plaatfm/extension-system/extension-points";
 import { registerExtension, type Extension } from "@plaatfm/extension-system/extension-types";
 
 /**
@@ -13,7 +16,7 @@ export function registerUploadMenu() {
     {
       id: `${FILES_UPLOAD_ACTION_PREFIX}create-new-folder`,
       type: "menuItem",
-      extensionPointIds: [APP_FILES_UPLOAD_MENU],
+      extensionPointIds: [APP_FILES_UPLOAD_MENU, APP_FILES_WHITESPACE_CONTEXT_ACTIONS],
       action: "file.navigate",
       args: ["/files/new-folder", {driveId: "{driveId}", path: "{path}"}],
       label: "Folder",
@@ -28,7 +31,7 @@ export function registerUploadMenu() {
         extensionPointIds: [APP_FILES_UPLOAD_MENU],
         action: "file.navigate",
         args: ["/files/new-file", {driveId: "{driveId}", path: "{path}", extension: claim.extension, driveAlias: "{drive.alias}"}],
-        label: newFileMenuTitle(claim),
+        label: claim.newFileMenu?.menuTitle() ?? claim.extension ?? "New file",
         icon: "plus",
         priority: 2,
         isEnabled: {

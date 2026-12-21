@@ -6,13 +6,10 @@ import {useCallback, useEffect, useState} from 'react';
 import {useWindowDimensions} from 'react-native';
 import {useColorScheme} from 'react-native';
 
-import type {Space} from '@/api/domain';
-import type {Resource} from '@/api/rest/webdav';
 import AdwOverlaySplitView from '@plaatfm/ui/AdwOverlaySplitView';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import AppWrapper from '@/components/logged_in/shell/AppWrapper';
 import ViewerDetails from '@/components/logged_in/shell/ViewerDetails';
-import type ResourceModel from '@/database/models/server/resource';
 import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import ChapterList from '@plaatfm/preview-extension-epub-reader/components/ChapterList';
 import ReaderProgressBar from '@plaatfm/preview-extension-epub-reader/components/ReaderProgressBar';
@@ -27,6 +24,9 @@ import {resourceModelToResource} from '@/utils/resources';
 
 import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
+import type {Resource} from '@plaatfm/extension-system/types';
+import type {Space} from '@plaatfm/extension-system/types';
+
 
 const CONTENTS_BREAKPOINT = 900;
 
