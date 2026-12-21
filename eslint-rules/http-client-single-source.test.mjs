@@ -10,7 +10,7 @@ ruleTester.run("http-client-single-source", rule, {
       code: `const response = await this.apiClient.get(url, requestOptions);`,
     },
     {
-      filename: "src/actions/remote/sciencemesh.ts",
+      filename: "src/commands/remote/sciencemesh.ts",
       code: `import NetworkManager from '@/managers/network_manager';\nconst client = NetworkManager.getClient(serverUrl);`,
     },
     {
@@ -23,7 +23,7 @@ ruleTester.run("http-client-single-source", rule, {
     },
     {
       filename: "src/components/logged_in/ocm/ConnectionsPanel.tsx",
-      code: `import {listConnections} from '@/actions/remote/sciencemesh';`,
+      code: `import {listConnections} from '@/commands/remote/sciencemesh';`,
     },
     {
       filename: "src/api/base.ts",

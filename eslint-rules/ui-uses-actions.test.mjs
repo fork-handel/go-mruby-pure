@@ -7,7 +7,7 @@ ruleTester.run("ui-uses-actions", rule, {
   valid: [
     {
       filename: "src/components/logged-out/ChooserView.tsx",
-      code: `import {logout} from '@/actions/remote/session';`,
+      code: `import {logout} from '@/commands/remote/session';`,
     },
     {
       filename: "src/app/(logged_in)/_layout.tsx",
@@ -22,7 +22,7 @@ ruleTester.run("ui-uses-actions", rule, {
       code: `import type {ServersModel} from '@database/models/app';`,
     },
     {
-      filename: "src/actions/app/server.ts",
+      filename: "src/commands/app/server.ts",
       code: `import DatabaseManager from '@database/manager';`,
     },
     {

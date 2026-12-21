@@ -6,7 +6,7 @@ const ruleTester = createRuleTester();
 ruleTester.run("actions-catch-logs-errors", rule, {
   valid: [
     {
-      filename: "src/actions/remote/drive.ts",
+      filename: "src/commands/remote/drive.ts",
       code: `
         export const fetchDrives = async () => {
             try { await thing(); } catch (error) {
@@ -17,7 +17,7 @@ ruleTester.run("actions-catch-logs-errors", rule, {
       `,
     },
     {
-      filename: "src/actions/local/system.ts",
+      filename: "src/commands/local/system.ts",
       code: `
         export const setCurrentUserId = async () => {
             try { await thing(); } catch (error) {
@@ -27,7 +27,7 @@ ruleTester.run("actions-catch-logs-errors", rule, {
         };
       `,
     },
-    // Outside src/actions/ the rule does not apply.
+    // Outside src/commands/ the rule does not apply.
     {
       filename: "src/queries/servers/drive.ts",
       code: `
@@ -38,7 +38,7 @@ ruleTester.run("actions-catch-logs-errors", rule, {
     },
     // Test files are exempt (their catches are assertions, not boundaries).
     {
-      filename: "src/actions/remote/drive.test.ts",
+      filename: "src/commands/remote/drive.test.ts",
       code: `
         export const helper = async () => {
             try { await thing(); } catch { return null; }
@@ -50,7 +50,7 @@ ruleTester.run("actions-catch-logs-errors", rule, {
   invalid: [
     // Remote catch that swallows without logging.
     {
-      filename: "src/actions/remote/drive.ts",
+      filename: "src/commands/remote/drive.ts",
       code: `
         export const fetchDrives = async () => {
             try { await thing(); } catch (error) {
@@ -62,7 +62,7 @@ ruleTester.run("actions-catch-logs-errors", rule, {
     },
     // Remote catch logging the raw error instead of unwrapping it.
     {
-      filename: "src/actions/remote/drive.ts",
+      filename: "src/commands/remote/drive.ts",
       code: `
         export const fetchDrives = async () => {
             try { await thing(); } catch (error) {
@@ -75,7 +75,7 @@ ruleTester.run("actions-catch-logs-errors", rule, {
     },
     // Remote catch with the local form (logError, no unwrap).
     {
-      filename: "src/actions/remote/drive.ts",
+      filename: "src/commands/remote/drive.ts",
       code: `
         export const fetchDrives = async () => {
             try { await thing(); } catch (error) {
@@ -88,7 +88,7 @@ ruleTester.run("actions-catch-logs-errors", rule, {
     },
     // Local catch that doesn't log the caught error.
     {
-      filename: "src/actions/local/system.ts",
+      filename: "src/commands/local/system.ts",
       code: `
         export const setCurrentUserId = async () => {
             try { await thing(); } catch (error) {

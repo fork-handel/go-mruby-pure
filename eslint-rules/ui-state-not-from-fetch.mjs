@@ -24,7 +24,7 @@
 
 const UI_FILE =
   /^src\/(?:app|components|hooks|context)\/|^src\/extensions\/[^/]+\/(?:components|routes|screens)\/|^src\/extension-system\/.*\/(?:components|routes)\//;
-const REMOTE_ACTIONS = /^@\/?actions\//;
+const REMOTE_ACTIONS = /^@\/?commands\//;
 
 /** Remote fetch actions that sync a collection/record to the database, by their synced result property. `null` = every property except `error`. */
 const FETCH_SYNC_PROPS = {

@@ -1,11 +1,11 @@
 import { createRuleTester } from "./_test_setup.mjs";
 import rule from "./actions-tests-canonical-shape.mjs";
 
-// Fixture: src/actions/remote/activity.ts exports fetchActivities and talks to
+// Fixture: src/commands/remote/activity.ts exports fetchActivities and talks to
 // NetworkManager, so snippets against activity.test.ts resolve a real sibling.
 const ruleTester = createRuleTester();
 
-const filename = "src/actions/remote/activity.test.ts";
+const filename = "src/commands/remote/activity.test.ts";
 
 // Mattermost's remote pattern (app/actions/remote/channel.test.ts): a shared
 // module-scope mockClient wired by assignment in beforeAll against the real

@@ -187,7 +187,7 @@ export default {
   create(context) {
     const filename = String(context.filename ?? context.getFilename());
     const relative = filenameOf(context);
-    if (!relative.startsWith("src/actions/local/")) return {};
+    if (!relative.startsWith("src/commands/local/")) return {};
 
     const isTestFile = /\.(test|spec)\.[cm]?[jt]sx?$/.test(relative);
     const logical = path

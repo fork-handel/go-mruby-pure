@@ -38,9 +38,9 @@ export default {
       transportFetch:
         "`src/api/tracking.ts` must call `this.apiClient` instead of global `fetch`.",
       uiUsesClient:
-        "UI uses actions and queries, not `{{source}}` directly. Move this into an action (`@actions/...`) and call that.",
+        "UI uses actions and queries, not `{{source}}` directly. Move this into an action (`@/commands/...`) and call that.",
       uiConstructsClient:
-        "UI must not build an HTTP client. Move `NetworkManager.getClient` into an action (`@actions/...`).",
+        "UI must not build an HTTP client. Move `NetworkManager.getClient` into an action (`@/commands/...`).",
       directPackageImport:
         "Import the network-client surface from `@/client/network_client` (plaat.fm's wrapper), not from `@mattermost/react-native-network-client` directly. Only `src/client/network_client/` may name the package.",
     },

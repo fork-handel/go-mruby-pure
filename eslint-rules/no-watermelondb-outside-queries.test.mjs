@@ -21,7 +21,7 @@ ruleTester.run("no-watermelondb-outside-queries", rule, {
     },
     // Actions build queries around the doorway (allowed zone).
     {
-      filename: "src/actions/remote/resource.ts",
+      filename: "src/commands/remote/resource.ts",
       code: `import {Q} from '@nozbe/watermelondb';`,
     },
     // Type-only imports are erased: legal in UI.

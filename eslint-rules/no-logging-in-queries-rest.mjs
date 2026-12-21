@@ -33,7 +33,7 @@ export default {
     schema: [],
     messages: {
       banned:
-        "`{{name}}` belongs at the action boundary (src/actions/** catches log and unwrap there). Queries and REST propagate errors untouched — remove this import.",
+        "`{{name}}` belongs at the action boundary (src/commands/** catches log and unwrap there). Queries and REST propagate errors untouched — remove this import.",
     },
   },
 

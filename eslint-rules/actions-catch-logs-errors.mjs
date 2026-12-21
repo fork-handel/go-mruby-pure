@@ -1,4 +1,4 @@
-// Every catch in src/actions/ logs the error it caught, in the layer's form:
+// Every catch in src/commands/ logs the error it caught, in the layer's form:
 //
 //   remote:  logDebug('error on <fn>', getFullErrorMessage(error));
 //   local:   logError('Failed <fn>', error);
@@ -55,8 +55,8 @@ export default {
 
   create(context) {
     const relative = filenameOf(context);
-    if (!relative.includes("src/actions/") || /\.(test|spec)\.[cm]?[jt]sx?$/.test(relative)) return {};
-    const remote = relative.includes("src/actions/remote/");
+    if (!relative.includes("src/commands/") || /\.(test|spec)\.[cm]?[jt]sx?$/.test(relative)) return {};
+    const remote = relative.includes("src/commands/remote/");
 
     return {
       CatchClause(node) {

@@ -3,7 +3,7 @@
 // Mattermost's remote actions take `fetchOnly = false` by default: the
 // boundary callers (entry/login/reconnect, and screens firing sync triggers)
 // store to the database via prepare* + batchRecords and render observe*
-// results. `true` appears only *inside* `src/actions/remote/**`, where a
+// results. `true` appears only *inside* `src/commands/remote/**`, where a
 // parent action fetches transiently to decide and then stores the payload
 // itself in one batch — `retryInitialTeamAndChannel` fetching config/
 // preferences/teams with `true`, selecting the default team/channel, then
@@ -18,8 +18,8 @@
 // an observable. Move the lookup behind a semantic remote action (which may
 // pass `true` internally) and let the screen observe the synced rows.
 
-const ALLOWED_ZONE = /^src\/actions\/remote\//;
-const REMOTE_ACTIONS = /^@\/?actions\/remote\//;
+const ALLOWED_ZONE = /^src\/commands\/remote\//;
+const REMOTE_ACTIONS = /^@\/?commands\/remote\//;
 
 const filenameOf = (context) => {
   const raw = String(context.filename ?? context.getFilename()).replaceAll("\\", "/");
@@ -32,12 +32,12 @@ export default {
     type: "problem",
     docs: {
       description:
-        "fetchOnly=true (trailing literal true on a remote fetch* action) is confined to src/actions/remote/**, where a parent action fetches transiently and stores the payload itself (mattermost-mobile retryInitialTeamAndChannel/fetchRolesIfNeeded); screens sync with the default false and render observe* results",
+        "fetchOnly=true (trailing literal true on a remote fetch* action) is confined to src/commands/remote/**, where a parent action fetches transiently and stores the payload itself (mattermost-mobile retryInitialTeamAndChannel/fetchRolesIfNeeded); screens sync with the default false and render observe* results",
     },
     schema: [],
     messages: {
       fetchOnly:
-        "`{{name}}(…, true)` passes fetchOnly=true outside `src/actions/remote/`. Fetching without storing is action-layer composition in mattermost-mobile (the parent action decides, then prepare*/batchRecords stores it itself); at the screen boundary the sync default (false) applies and the view renders observe* over the database. Move this lookup into a semantic remote action.",
+        "`{{name}}(…, true)` passes fetchOnly=true outside `src/commands/remote/`. Fetching without storing is action-layer composition in mattermost-mobile (the parent action decides, then prepare*/batchRecords stores it itself); at the screen boundary the sync default (false) applies and the view renders observe* over the database. Move this lookup into a semantic remote action.",
     },
   },
 

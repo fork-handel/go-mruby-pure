@@ -13,7 +13,7 @@
 //
 //     src/queries/**   the doorway: builds every Query/Observable
 //     src/database/**  manager, operator, models, subscriptions
-//     src/actions/**   orchestrates reads/writes around the queries
+//     src/commands/**   orchestrates reads/writes around the queries
 //
 // Type-only imports (`import type {Database}`, inline `type` specifiers) are
 // erased at runtime and allowed everywhere. Subpaths are not this rule's
@@ -22,7 +22,7 @@
 // layer produces, and `@nozbe/watermelondb/Model`/`/Database` type subpaths
 // carry no query builder.
 
-const ALLOWED_ZONE = /^src\/(?:queries|database|actions)\//;
+const ALLOWED_ZONE = /^src\/(?:queries|database|commands)\//;
 const MAIN_ENTRY = "@nozbe/watermelondb";
 
 const filenameOf = (context) => {
@@ -36,7 +36,7 @@ export default {
     type: "problem",
     docs: {
       description:
-        "value imports of @nozbe/watermelondb (Q, Database) belong to src/queries, src/database and src/actions only — UI reads through the query layer (observe*/withObservables), never builds queries itself; type-only imports are allowed everywhere",
+        "value imports of @nozbe/watermelondb (Q, Database) belong to src/queries, src/database and src/commands only — UI reads through the query layer (observe*/withObservables), never builds queries itself; type-only imports are allowed everywhere",
     },
     schema: [],
     messages: {

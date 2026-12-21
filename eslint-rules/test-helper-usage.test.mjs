@@ -42,7 +42,7 @@ ruleTester.run("test-helper-usage", rule, {
     },
     {
       // Entity fixtures come from TestHelper; mockClient client mocks are exempt.
-      filename: "src/actions/remote/user.test.ts",
+      filename: "src/commands/remote/user.test.ts",
       code: `
         const fakeUser = TestHelper.fakeUser({id: 'u1'});
         const mockClient = {getUser: jest.fn()};
@@ -50,7 +50,7 @@ ruleTester.run("test-helper-usage", rule, {
     },
     {
       // jest.requireActual in a factory is the sanctioned way to extend the real module.
-      filename: "src/actions/local/user.test.ts",
+      filename: "src/commands/local/user.test.ts",
       code: `
         jest.mock('@/utils/general', () => ({...jest.requireActual('@/utils/general'), generateId: jest.fn()}));
       `,
@@ -99,7 +99,7 @@ ruleTester.run("test-helper-usage", rule, {
       errors: [{ messageId: "manualMockCallsIndex" }],
     },
     {
-      filename: "src/actions/remote/restore_server.test.ts",
+      filename: "src/commands/remote/restore_server.test.ts",
       code: `const fakeUser = {id: 'u1', email: 'u@example.com'};`,
       errors: [{ messageId: "handrolledFakeEntity", data: { name: "fakeUser" } }],
     },

@@ -14,8 +14,8 @@ ruleTester.run("queries-are-read-only", rule, {
       code: `import {getCurrentUserId} from '@/queries/servers/system';`,
     },
     {
-      filename: "src/actions/remote/drive.ts",
-      code: `import {fetchResourcesByPath} from '@/actions/remote/resource';`,
+      filename: "src/commands/remote/drive.ts",
+      code: `import {fetchResourcesByPath} from '@/commands/remote/resource';`,
     },
     {
       filename: "src/queries/app/servers.ts",
@@ -23,15 +23,15 @@ ruleTester.run("queries-are-read-only", rule, {
     },
     {
       filename: "src/queries/app/servers.test.ts",
-      code: `import {switchToServer} from '@/actions/app/server';`,
+      code: `import {switchToServer} from '@/commands/app/server';`,
     },
   ],
 
   invalid: [
     {
       filename: "src/queries/servers/drive.ts",
-      code: `import {fetchDrives} from '@/actions/remote/drive';`,
-      errors: [{ messageId: "readOnly", data: { source: "@/actions/remote/drive" } }],
+      code: `import {fetchDrives} from '@/commands/remote/drive';`,
+      errors: [{ messageId: "readOnly", data: { source: "@/commands/remote/drive" } }],
     },
     {
       filename: "src/queries/app/servers.ts",

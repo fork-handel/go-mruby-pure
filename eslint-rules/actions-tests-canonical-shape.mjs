@@ -234,7 +234,7 @@ export default {
   create(context) {
     const filename = String(context.filename ?? context.getFilename());
     const relative = filenameOf(context);
-    if (!relative.includes("src/actions/remote/") || !/\.(test|spec)\.[cm]?[jt]sx?$/.test(relative)) return {};
+    if (!relative.includes("src/commands/remote/") || !/\.(test|spec)\.[cm]?[jt]sx?$/.test(relative)) return {};
 
     const sibling = siblingExports(filename);
     if (!sibling?.names.length) return {};

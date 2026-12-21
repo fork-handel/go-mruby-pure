@@ -1,12 +1,12 @@
 import { createRuleTester } from "./_test_setup.mjs";
 import rule from "./local-actions-tests-canonical-shape.mjs";
 
-// Fixture: src/actions/local/system.ts exports setCurrentUserId,
+// Fixture: src/commands/local/system.ts exports setCurrentUserId,
 // setCurrentDriveId and storeConfig — all DatabaseManager-backed with
 // catches — so snippets against system.test.ts resolve a real sibling.
 const ruleTester = createRuleTester();
 
-const testFile = "src/actions/local/system.test.ts";
+const testFile = "src/commands/local/system.test.ts";
 
 const trio = (fn) => `
     describe('${fn}', () => {
@@ -51,7 +51,7 @@ ruleTester.run("local-actions-tests-canonical-shape", rule, {
     },
     // A local module whose sibling test exists passes the existence check.
     {
-      filename: "src/actions/local/system.ts",
+      filename: "src/commands/local/system.ts",
       code: `export async function setCurrentUserId() {}`,
     },
   ],
@@ -122,7 +122,7 @@ ruleTester.run("local-actions-tests-canonical-shape", rule, {
     // intentionally nonexistent in the tree so the case stays hermetic as
     // real modules (wipe.ts included) gain their test files.
     {
-      filename: "src/actions/local/wipeMissingTestFixture.ts",
+      filename: "src/commands/local/wipeMissingTestFixture.ts",
       code: `
         export const wipeServerDatabaseWithRetry = async (serverUrl: string) => {
           try {

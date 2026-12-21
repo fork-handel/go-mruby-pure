@@ -9,8 +9,8 @@
 // Reaching around them (e.g. `DatabaseManager.setActiveServerDatabase` from a
 // component) couples the view to persistence and skips whatever the action
 // does around the write (events, the shell bridge, rollback). Put the call in
-// `src/actions/...` and call that instead. mattermost-mobile keeps the same
-// split, e.g. its server list calls `switchToServer` from `@actions/app/server`
+// `src/commands/...` and call that instead. mattermost-mobile keeps the same
+// split, e.g. its server list calls `switchToServer` from `@/commands/app/server`
 // rather than the manager.
 //
 // `@database/components` is the composition root (providers/HOC), not a data
@@ -39,7 +39,7 @@ export default {
     schema: [],
     messages: {
       uiUsesActions:
-        "UI uses actions and queries, not `{{source}}` directly. Move this into an action (`@actions/...`) or a query (`@queries/...`) and call that.",
+        "UI uses actions and queries, not `{{source}}` directly. Move this into an action (`@/commands/...`) or a query (`@queries/...`) and call that.",
     },
   },
 

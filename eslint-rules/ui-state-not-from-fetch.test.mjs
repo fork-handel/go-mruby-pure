@@ -11,7 +11,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: route,
       code: `
-        import {fetchAllDrives} from '@/actions/remote/drive';
+        import {fetchAllDrives} from '@/commands/remote/drive';
         useDidMount(() => { void fetchAllDrives(serverUrl); });
         const [selectedIds, setSelectedIds] = useState([]);
         setSelectedIds(ids);
@@ -21,7 +21,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: route,
       code: `
-        import {fetchAllDrives} from '@/actions/remote/drive';
+        import {fetchAllDrives} from '@/commands/remote/drive';
         const [error, setError] = useState();
         const res = await fetchAllDrives(serverUrl);
         if ('error' in res && res.error) setError(res.error);
@@ -33,7 +33,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: "src/extensions/files/components/sidebar/FileShares.tsx",
       code: `
-        import {fetchPermissions} from '@/actions/remote/share';
+        import {fetchPermissions} from '@/commands/remote/share';
         const [roles, setRoles] = useState([]);
         const permRes = await fetchPermissions(serverUrl, driveId, itemId);
         const allowedRoles = 'roles' in permRes ? permRes.roles : undefined;
@@ -44,7 +44,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: "src/extensions/files/routes/files/spaces/projects.tsx",
       code: `
-        import {fetchDrives} from '@/actions/remote/drive';
+        import {fetchDrives} from '@/commands/remote/drive';
         const [error, setError] = useState();
         const result = await fetchDrives(serverUrl);
         setError('error' in result ? result.error : undefined);
@@ -54,7 +54,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: "src/extensions/files/components/sidebar/collaborators/invite/InviteCollaboratorForm.tsx",
       code: `
-        import {searchUsers} from '@/actions/remote/user';
+        import {searchUsers} from '@/commands/remote/user';
         const [users, setUsers] = useState([]);
         const {users: list} = await searchUsers(serverUrl, term);
         setUsers(list ?? []);
@@ -62,9 +62,9 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     },
     // Outside UI files the rule does not apply (action layer composes freely).
     {
-      filename: "src/actions/remote/retry.ts",
+      filename: "src/commands/remote/retry.ts",
       code: `
-        import {fetchMyTeams} from '@/actions/remote/team';
+        import {fetchMyTeams} from '@/commands/remote/team';
         const [teams, setTeams] = useState([]);
         const res = await fetchMyTeams(serverUrl, true);
         setTeams(res.teams);
@@ -77,7 +77,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: route,
       code: `
-        import {fetchAllDrives} from '@/actions/remote/drive';
+        import {fetchAllDrives} from '@/commands/remote/drive';
         const [spaceModels, setSpaceModels] = useState([]);
         const loadSpaces = async () => {
           const res = await fetchAllDrives(serverUrl);
@@ -90,7 +90,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: route,
       code: `
-        import {fetchPermissions} from '@/actions/remote/share';
+        import {fetchPermissions} from '@/commands/remote/share';
         const [permissions, setPermissions] = useState([]);
         const res = await fetchPermissions(serverUrl, single.id, undefined, true);
         if ('permissions' in res && res.permissions) setPermissions(res.permissions);
@@ -101,7 +101,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: "src/extensions/files/components/sidebar/links/FileLinks.tsx",
       code: `
-        import {fetchPermissions} from '@/actions/remote/share';
+        import {fetchPermissions} from '@/commands/remote/share';
         const [permissions, setPermissions] = useState([]);
         const {permissions: list} = await fetchPermissions(serverUrl, driveId, itemId);
         setPermissions(list);
@@ -112,7 +112,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: route,
       code: `
-        import {fetchRoleDefinitions} from '@/actions/remote/role';
+        import {fetchRoleDefinitions} from '@/commands/remote/role';
         const [roles, setRoles] = useState([]);
         Promise.all([loadSpaces(), fetchRoleDefinitions(serverUrl, true)]).then(([, rolesRes]) => {
           if (rolesRes && 'roleDefinitions' in rolesRes && rolesRes.roleDefinitions) setRoles(rolesRes.roleDefinitions);
@@ -124,7 +124,7 @@ ruleTester.run("ui-state-not-from-fetch", rule, {
     {
       filename: route,
       code: `
-        import {fetchRoleDefinitions} from '@/actions/remote/role';
+        import {fetchRoleDefinitions} from '@/commands/remote/role';
         const [roles, setRoles] = useState([]);
         const [rolesResult] = await Promise.all([fetchRoleDefinitions(serverUrl, true)]);
         setRoles(rolesResult.roleDefinitions ?? []);

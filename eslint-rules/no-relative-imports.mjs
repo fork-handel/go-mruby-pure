@@ -31,6 +31,7 @@ const isRelative = (value) => value === "." || value === ".." || /^\.\.?\//.test
 /** Long aliases and the `src/` directory each stood for. `@typings` is the odd one. */
 const LONG_ALIASES = {
   actions: "actions",
+  commands: "commands",
   client: "client",
   components: "components",
   constants: "constants",

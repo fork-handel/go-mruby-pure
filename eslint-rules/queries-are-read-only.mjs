@@ -8,6 +8,7 @@
 
 const FORBIDDEN = [
   /^@\/?actions(?:\/|$)/,
+  /^@\/?commands(?:\/|$)/,
   /^@\/?database\/operator(?:\/|$)/,
 ];
 

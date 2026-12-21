@@ -16,7 +16,7 @@ ruleTester.run("no-logging-in-queries-rest", rule, {
     },
     // The action boundary is exactly where logging belongs.
     {
-      filename: "src/actions/remote/drive.ts",
+      filename: "src/commands/remote/drive.ts",
       code: `
         import {logDebug} from '@/utils/log';
         import {getFullErrorMessage} from '@/utils/errors';

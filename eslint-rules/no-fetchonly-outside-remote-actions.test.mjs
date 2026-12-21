@@ -8,9 +8,9 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     // Inside the remote-actions layer: a parent action fetching transiently
     // to decide and store itself (mattermost retryInitialTeamAndChannel).
     {
-      filename: "src/actions/remote/retry.ts",
+      filename: "src/commands/remote/retry.ts",
       code: `
-        import {fetchMyPreferences} from '@/actions/remote/preference';
+        import {fetchMyPreferences} from '@/commands/remote/preference';
         await fetchMyPreferences(serverUrl, true);
       `,
     },
@@ -18,14 +18,14 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     {
       filename: "src/extensions/admin-settings/routes/admin-settings/spaces.tsx",
       code: `
-        import {fetchAllDrives} from '@/actions/remote/drive';
+        import {fetchAllDrives} from '@/commands/remote/drive';
         useDidMount(() => { void fetchAllDrives(serverUrl); });
       `,
     },
     {
       filename: "src/extensions/files/routes/files/shares/with-others.tsx",
       code: `
-        import {fetchSharedByMe} from '@/actions/remote/resource';
+        import {fetchSharedByMe} from '@/commands/remote/resource';
         await fetchSharedByMe(serverUrl, false);
       `,
     },
@@ -33,7 +33,7 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     {
       filename: "src/extensions/admin-settings/components/users/sidebar/EditPanel.tsx",
       code: `
-        import {fetchUserByUsername} from '@/actions/remote/user';
+        import {fetchUserByUsername} from '@/commands/remote/user';
         const {user: existing} = await fetchUserByUsername(serverUrl, name);
       `,
     },
@@ -41,15 +41,15 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     {
       filename: "src/extensions/files/components/Thing.tsx",
       code: `
-        import {deletePermission} from '@/actions/remote/share';
+        import {deletePermission} from '@/commands/remote/share';
         await deletePermission(serverUrl, driveId, itemId, permissionId, true);
       `,
     },
     // Tests assert the no-write mode directly.
     {
-      filename: "src/actions/remote/share.test.ts",
+      filename: "src/commands/remote/share.test.ts",
       code: `
-        import {fetchPermissions} from '@/actions/remote/share';
+        import {fetchPermissions} from '@/commands/remote/share';
         await fetchPermissions(serverUrl, 'd1', 'i1', true);
       `,
     },
@@ -68,7 +68,7 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     {
       filename: "src/extensions/admin-settings/routes/admin-settings/spaces.tsx",
       code: `
-        import {fetchPermissions} from '@/actions/remote/share';
+        import {fetchPermissions} from '@/commands/remote/share';
         const res = await fetchPermissions(serverUrl, single.id, undefined, true);
         if ('permissions' in res && res.permissions) setPermissions(res.permissions);
       `,
@@ -78,7 +78,7 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     {
       filename: "src/extensions/files/routes/files/shares/with-others.tsx",
       code: `
-        import {fetchRoleDefinitions} from '@/actions/remote/role';
+        import {fetchRoleDefinitions} from '@/commands/remote/role';
         const rolesResult = await fetchRoleDefinitions(serverUrl, true);
       `,
       errors: [{ messageId: "fetchOnly", data: { name: "fetchRoleDefinitions" } }],
@@ -88,7 +88,7 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     {
       filename: "src/app/(logged_in)/(dialog)/edit-group.tsx",
       code: `
-        import {fetchGroupById} from '@/actions/remote/group';
+        import {fetchGroupById} from '@/commands/remote/group';
         const {group: existing} = await fetchGroupById(serverUrl, name, true);
       `,
       errors: [{ messageId: "fetchOnly", data: { name: "fetchGroupById" } }],
@@ -97,8 +97,8 @@ ruleTester.run("no-fetchonly-outside-remote-actions", rule, {
     {
       filename: "src/extensions/files/components/sidebar/FileShares.tsx",
       code: `
-        import {fetchPermissions} from '@/actions/remote/share';
-        import {fetchRoleDefinitions} from '@/actions/remote/role';
+        import {fetchPermissions} from '@/commands/remote/share';
+        import {fetchRoleDefinitions} from '@/commands/remote/role';
         const [permRes, rolesRes] = await Promise.all([
           fetchPermissions(serverUrl, driveId, itemId, true),
           fetchRoleDefinitions(serverUrl, true),
