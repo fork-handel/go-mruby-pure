@@ -204,11 +204,14 @@ export const createDriveFromResources = async (
         if (toCopy.length === 1 && toCopy[0].type === 'folder') {
             toCopy = (await client.list(sourceDriveId, toCopy[0].path)).children;
         }
+        const {operator} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
         const created = await client.createDrive({name});
+        await operator.handleDrives({drives: [created as unknown as Record<string, any>], prepareRecordsOnly: false});
         const results = await Promise.allSettled(
             toCopy.map((r) => client.copyCrossDrive(sourceDriveId, r.path, created.id!, `/${r.name}`)),
         );
         const errors = results.filter((r) => r.status === 'rejected').map((r) => (r as PromiseRejectedResult).reason);
+        await fetchDrives(serverUrl);
         return {drive: created, errors};
     } catch (error) {
         logDebug('error on createDriveFromResources', getFullErrorMessage(error));
@@ -219,12 +222,17 @@ export const createDriveFromResources = async (
 export const duplicateDrive = async (serverUrl: string, source: Drive) => {
     try {
         const client = NetworkManager.getClient(serverUrl);
+        const {operator} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
         const projectSpaces = (await client.getDrives()).filter(isProjectDrive);
         const name = dedupeName(source.name ?? '', new Set(projectSpaces.map((s) => s.name)));
         const duplicated = await client.createDrive({
             name,
             description: source.description,
             quota: source.quota?.total !== undefined ? {total: source.quota.total} : undefined,
+        });
+        await operator.handleDrives({
+            drives: [duplicated as unknown as Record<string, any>],
+            prepareRecordsOnly: false,
         });
         const duplicatedId = duplicated.id;
         if (!duplicatedId) throw new Error('The server did not return the new space.');
@@ -257,6 +265,7 @@ export const duplicateDrive = async (serverUrl: string, source: Drive) => {
             }
             if (special.length) await client.updateDrive(duplicatedId, {special});
         }
+        await fetchDrives(serverUrl);
         return {drive: duplicated, name, errors};
     } catch (error) {
         logDebug('error on duplicateDrive', getFullErrorMessage(error));

@@ -3,6 +3,7 @@
 
 import DatabaseManager from '@/database/manager';
 import NetworkManager from '@/managers/network_manager';
+import {fetchSharedWithMe} from '@/commands/remote/resource';
 import {querySharesForDrive, querySharesForResource} from '@/queries/servers/share';
 import {getFullErrorMessage} from '@/utils/errors';
 import {logDebug} from '@/utils/log';
@@ -173,6 +174,7 @@ export const mountShare = async (serverUrl: string, driveId: string, name: strin
     try {
         const client = NetworkManager.getClient(serverUrl);
         const mounted = await client.mountShare(driveId, name, remoteItemId);
+        await fetchSharedWithMe(serverUrl);
         return {mounted};
     } catch (error) {
         logDebug('error on mountShare', getFullErrorMessage(error));
@@ -184,6 +186,7 @@ export const unmountShare = async (serverUrl: string, driveId: string, itemId: s
     try {
         const client = NetworkManager.getClient(serverUrl);
         await client.unmountShare(driveId, itemId);
+        await fetchSharedWithMe(serverUrl);
         return {itemId};
     } catch (error) {
         logDebug('error on unmountShare', getFullErrorMessage(error));
@@ -195,6 +198,7 @@ export const setShareHidden = async (serverUrl: string, driveId: string, itemId:
     try {
         const client = NetworkManager.getClient(serverUrl);
         const item = await client.setShareHidden(driveId, itemId, hidden);
+        await fetchSharedWithMe(serverUrl);
         return {item};
     } catch (error) {
         logDebug('error on setShareHidden', getFullErrorMessage(error));

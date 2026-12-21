@@ -368,6 +368,7 @@ export const copyResourceAcrossDrives = async (
     try {
         const client = NetworkManager.getClient(serverUrl);
         await client.copyCrossDrive(fromDriveId, from, toDriveId, to);
+        await fetchResourcesByPath(serverUrl, toDriveId, to.replace(/\/[^/]*$/, '') || '/');
         return {from, to};
     } catch (error) {
         logDebug('error on copyResourceAcrossDrives', getFullErrorMessage(error));
@@ -378,9 +379,15 @@ export const copyResourceAcrossDrives = async (
 export const deleteTrashedResource = async (serverUrl: string, driveId: string, resourceId: string) => {
     try {
         const client = NetworkManager.getClient(serverUrl);
+        const {database, operator} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
         await client.doFetch(client.getDavUrl(client.joinPath('spaces', 'trash-bin', driveId, resourceId)), {
             method: 'delete',
         } as any);
+        const resource = await getResourceById(database, resourceId);
+        if (resource) {
+            await operator.batchRecords(await prepareDeleteResource(resource), 'deleteTrashedResource');
+        }
+        await fetchTrash(serverUrl, driveId);
         return {resourceId};
     } catch (error) {
         logDebug('error on deleteTrashedResource', getFullErrorMessage(error));
