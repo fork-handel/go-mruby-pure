@@ -1,12 +1,10 @@
 import {BehaviorSubject} from 'rxjs';
 import type {ComponentType} from 'react';
-import type { FileAction } from "@/actions/types";
 import type { IconName } from "@plaatfm/ui/GtkImage";
 import type { Dispatch, Node } from "@plaatfm/extension-system/external-apps/nodes";
 import type { Rule } from "@plaatfm/extension-system/visibility";
 
 import { debug } from "@plaatfm/ui/debug";
-import { traceActions } from "@/lib/traces/provider/actions";
 
 export type ExtensionBase = {
   id: string;
@@ -34,6 +32,8 @@ export type AppMenuItemExtension = ExtensionBase & {
   href?: string;
   url?: string;
   onPress?: () => void;
+  /** The id of the action this entry carries out, e.g. "file.rename" (see src/init/actions.ts). */
+  action?: string;
 };
 
 /** Arbitrary UI injected into a slot. */
@@ -66,13 +66,6 @@ export type SidebarNavExtension = ExtensionBase & {
    * and for a deep link into the view.
    */
   onPress?: () => void;
-};
-
-/** A command, e.g. a context-menu entry. Hosts resolve these from the point
- *  rather than importing a catalogue -- see `useActionsAt`. */
-export type ActionExtension = ExtensionBase & {
-  type: "action";
-  action: FileAction;
 };
 
 /** A way of rendering a folder's contents. */
@@ -158,7 +151,6 @@ export type Extension =
   | AppMenuItemExtension
   | CustomComponentExtension
   | SidebarNavExtension
-  | ActionExtension
   | FolderViewExtension
   | SidebarPanelExtension
   | SearchExtension
@@ -198,7 +190,6 @@ export const extensionState = new BehaviorSubject<Extension[]>([]);
 /** Register extensions. Re-registering the same id replaces it, so this survives Fast Refresh. */
 export function registerExtension(...e: Extension[]) {
   const ids = new Set(e.map((x) => x.id));
-  traceActions(e);
   log("registerExtension", [...ids].join(","));
   extensionState.next([...extensionState.value.filter((x) => !ids.has(x.id)), ...e]);
   return () => {

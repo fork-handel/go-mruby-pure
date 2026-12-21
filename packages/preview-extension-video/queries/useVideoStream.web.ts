@@ -2,7 +2,7 @@ import Hls from 'hls.js';
 import {useEffect, useMemo, useRef, useState, type RefObject} from 'react';
 import type {Resource} from '@/api/rest/webdav';
 import {getHlsSource} from '@/api/useWebdavSource';
-import {extensionBus} from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import {useVideoSource} from '@/queries/useFileSource';
 import type {VideoStream, VideoViewHandle} from './useVideoStream.types';
 import {resumeFor} from './videoResume';
@@ -23,8 +23,9 @@ export function useVideoStream(
     resource: Pick<Resource, 'path' | 'etag' | 'downloadURL'> | undefined,
     viewRef: RefObject<VideoViewHandle | null>,
 ): VideoStream {
+    const { subscribe } = useExtensionBus();
     const [serverUrl, setServerUrl] = useState<string | undefined>(undefined);
-  useEffect(() => extensionBus.subscribe("server.changed", setServerUrl), []);
+  useEffect(() => subscribe("server.changed", setServerUrl), []);
     // Set when hls.js cannot play this file -- no manifest for it, or a codec it
     // cannot remux -- and the progressive source takes over.
     const [fellBack, setFellBack] = useState(false);

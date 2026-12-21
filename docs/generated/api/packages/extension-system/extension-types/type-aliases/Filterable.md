@@ -6,7 +6,7 @@
 type Filterable = object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:187](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L187)
+Defined in: [packages/extension-system/extension-types.ts:179](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L179)
 
 What a point filter reads, as a valtio snapshot hands it over: deeply readonly.
 
@@ -18,7 +18,7 @@ What a point filter reads, as a valtio snapshot hands it over: deeply readonly.
 readonly id: string;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:188](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L188)
+Defined in: [packages/extension-system/extension-types.ts:180](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L180)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [packages/extension-system/extension-types.ts:188](https://github.co
 readonly type: ExtensionType;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:189](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L189)
+Defined in: [packages/extension-system/extension-types.ts:181](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L181)
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: [packages/extension-system/extension-types.ts:189](https://github.co
 readonly extensionPointIds: readonly string[];
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:190](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L190)
+Defined in: [packages/extension-system/extension-types.ts:182](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L182)
 
 ***
 
@@ -48,4 +48,4 @@ Defined in: [packages/extension-system/extension-types.ts:190](https://github.co
 readonly optional isVisible?: Rule;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:191](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L191)
+Defined in: [packages/extension-system/extension-types.ts:183](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L183)

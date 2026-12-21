@@ -6,4 +6,4 @@
 const APP_HEADER_END: "app.header.end" = "app.header.end";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:79](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L79)
+Defined in: [packages/extension-system/extension-points.ts:77](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L77)

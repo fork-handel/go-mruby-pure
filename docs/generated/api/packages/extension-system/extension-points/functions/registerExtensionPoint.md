@@ -6,7 +6,7 @@
 function registerExtensionPoint(point): void;
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:170](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L170)
+Defined in: [packages/extension-system/extension-points.ts:168](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L168)
 
 Points are data: registering an id again replaces it.
 
@@ -20,7 +20,6 @@ Points are data: registering an id again replaces it.
   \| `"vault"`
   \| `"customComponent"`
   \| `"sidebarNav"`
-  \| `"action"`
   \| `"folderView"`
   \| `"sidebarPanel"`
   \| `"accountExtension"`

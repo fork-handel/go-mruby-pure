@@ -1,6 +1,6 @@
 import {forwardRef, useEffect, useState} from 'react';
 
-import {extensionBus} from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import useDidMount from '@/hooks/useDidMount';
 
 import TextEditor from '@plaatfm/preview-extension-text-editor/components/TextEditor/text_editor';
@@ -17,10 +17,11 @@ type Props = Omit<TextEditorProps, 'me' | 'innerRef'>;
  * observable imported from the app, and `user.me` refreshes it.
  */
 const Connected = forwardRef<TextEditorHandle, Props>(function ConnectedTextEditor(props, ref) {
+    const { subscribe, request } = useExtensionBus();
     const [me, setMe] = useState<{displayName?: string} | undefined>(undefined);
-    useEffect(() => extensionBus.subscribe("user.changed", setMe), []);
+    useEffect(() => subscribe("user.changed", setMe), []);
     useDidMount(() => {
-        void extensionBus.call("user.me", undefined);
+        void request("user.me", undefined);
     });
     return <TextEditor {...props} me={me} innerRef={ref}/>;
 });

@@ -21,7 +21,7 @@ import type { ActionGroupDescriptor } from "@/lib/editor/bridges";
 import { useBridgeState, useBridgeStateStore } from "@/lib/bridge/useBridgeState";
 import {extensionOf} from '@/store/apps_store';
 import type { ContentType } from "@/lib/editor/types";
-import { extensionBus } from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 
 export type TextEditorHandle = { save: () => Promise<void>; getContent: () => string };
 
@@ -76,18 +76,19 @@ function colorFor(name: string) {
 export default function TextEditor(
   { initialContent, resource, driveId, isReadOnly = false, onSave, onDirtyChange, me, innerRef }: Props,
 ) {
+  const { subscribe, request } = useExtensionBus();
   const [yjsServerUrl, setYjsServerUrl] = useState<string | undefined>(undefined);
   useEffect(
-    () => extensionBus.subscribe("webConfig.changed", (cfg) => setYjsServerUrl(cfg?.yjsServerUrl)),
+    () => subscribe("webConfig.changed", (cfg) => setYjsServerUrl(cfg?.yjsServerUrl)),
     [],
   );
   // Read the fresh token from keychain (not a React session snapshot) so a
   // rotated 5-minute token is picked up on mount/reconnect. See specs/02 R1.
   const [accessToken, setAccessToken] = useState<string | undefined>();
   useEffect(() => {
-    void extensionBus.call("session.credentials", undefined).then((res) => {
-      if (res.ok && res.value?.token) {
-        setAccessToken(res.value.token);
+    void request("session.credentials", undefined).then((res) => {
+      if (res?.token) {
+        setAccessToken(res.token);
       }
     });
   }, []);

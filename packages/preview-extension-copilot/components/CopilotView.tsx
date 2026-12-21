@@ -1,5 +1,5 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import { extensionBus } from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import {useLocalSearchParams} from 'expo-router';
 import {
@@ -25,6 +25,7 @@ import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
 
 export default function CopilotView({driveId, driveAlias, path, resource, onClose: shellClose, setChrome}: PreviewViewProps) {
+    const { request } = useExtensionBus();
     const [content, setContent] = useState<string | undefined>();
     const [contentLoading, setContentLoading] = useState(false);
     const [contentError, setContentError] = useState<unknown>();
@@ -36,9 +37,8 @@ export default function CopilotView({driveId, driveAlias, path, resource, onClos
         setContentLoading(true);
         setContentError(undefined);
         try {
-            const res = await extensionBus.call("file.readText", {driveId, path});
-            if (!res.ok) throw new Error(res.error.message);
-            setContent(res.value ?? '');
+            const res = await request("file.readText", {driveId, path});
+            setContent(res ?? '');
         } catch (e) {
             setContentError(e);
         } finally {
@@ -55,9 +55,8 @@ export default function CopilotView({driveId, driveAlias, path, resource, onClos
     const [dirty, setDirty] = useState(false);
 
     async function onSave(next: string) {
-        const res = await extensionBus.call("file.writeText", {driveId, path: path, content: next, mime: self?.mime ?? 'application/json', etag: self?.etag});
-        if (!res.ok) throw new Error(res.error.message);
-        await extensionBus.call("file.refresh", {driveId, path});
+        const res = await request("file.writeText", {driveId, path: path, content: next, mime: self?.mime ?? 'application/json', etag: self?.etag});
+        await request("file.refresh", {driveId, path});
         await loadContent();
     }
 
@@ -67,8 +66,8 @@ export default function CopilotView({driveId, driveAlias, path, resource, onClos
 
     async function requestClose() {
         if (!dirty) {close(); return;}
-        const choiceRes = await extensionBus.call("dialog.open", {screen: Screens.UNSAVED_CHANGES});
-        const choice = choiceRes.ok ? choiceRes.value : undefined;
+        const choiceRes = await request("dialog.open", {screen: Screens.UNSAVED_CHANGES});
+        const choice = choiceRes;
         if (choice === 'save') { await editorRef.current?.save(); close(); }
         else if (choice === 'discard') { close(); }
     }

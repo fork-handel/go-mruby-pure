@@ -18,7 +18,6 @@ import { registerOfficeExtensions } from "@/extensions/office";
 import { registerSearchProvider } from "@/extensions/searchProvider";
 import { registerSidebar } from "@/extensions/sidebar";
 import { registerSpaceExtensions } from "@/extensions/spaces";
-import { registerBusHandlers } from "@/extensions/busHandlers";
 
 /**
  * Runs each app's `setup()` and registers everything it declares. Upstream's
@@ -66,7 +65,6 @@ function loadApps(
  */
 export function loadExtensions() {
   const teardown = [
-    registerBusHandlers(),
     registerClosures(coreClosures),
     watchData(),
     watchContributions(),

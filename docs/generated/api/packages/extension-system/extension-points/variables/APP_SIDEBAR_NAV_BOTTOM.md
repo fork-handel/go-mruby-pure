@@ -6,4 +6,4 @@
 const APP_SIDEBAR_NAV_BOTTOM: "app.sidebar-nav.bottom" = "app.sidebar-nav.bottom";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:81](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L81)
+Defined in: [packages/extension-system/extension-points.ts:79](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L79)

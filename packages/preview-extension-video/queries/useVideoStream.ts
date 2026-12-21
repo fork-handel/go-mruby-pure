@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {RefObject} from 'react';
 import type {Resource} from '@/api/rest/webdav';
 import {getHlsSource} from '@/api/useWebdavSource';
-import {extensionBus} from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import {useVideoSource} from '@/queries/useFileSource';
 import type {VideoStream, VideoViewHandle} from './useVideoStream.types';
 
@@ -25,8 +25,9 @@ export function useVideoStream(
     resource: Pick<Resource, 'path' | 'etag' | 'downloadURL'> | undefined,
     _viewRef: RefObject<VideoViewHandle | null>,
 ): VideoStream {
+    const { subscribe } = useExtensionBus();
     const [serverUrl, setServerUrl] = useState<string | undefined>(undefined);
-  useEffect(() => extensionBus.subscribe("server.changed", setServerUrl), []);
+  useEffect(() => subscribe("server.changed", setServerUrl), []);
     const progressive = useVideoSource(driveId, resource);
     const manifest =
         serverUrl && driveId && resource?.path

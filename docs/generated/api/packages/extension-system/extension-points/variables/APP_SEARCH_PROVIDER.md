@@ -6,4 +6,4 @@
 const APP_SEARCH_PROVIDER: "app.search.provider" = "app.search.provider";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:110](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L110)
+Defined in: [packages/extension-system/extension-points.ts:108](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L108)

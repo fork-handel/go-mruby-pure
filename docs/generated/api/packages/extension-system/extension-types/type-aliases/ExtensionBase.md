@@ -6,7 +6,7 @@
 type ExtensionBase = object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:11](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L11)
+Defined in: [packages/extension-system/extension-types.ts:9](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L9)
 
 ## Properties
 
@@ -16,7 +16,7 @@ Defined in: [packages/extension-system/extension-types.ts:11](https://github.com
 id: string;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:12](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L12)
+Defined in: [packages/extension-system/extension-types.ts:10](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L10)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [packages/extension-system/extension-types.ts:12](https://github.com
 extensionPointIds: string[];
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:14](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L14)
+Defined in: [packages/extension-system/extension-types.ts:12](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L12)
 
 The points this extension fills. Every extension names at least one.
 
@@ -38,7 +38,7 @@ The points this extension fills. Every extension names at least one.
 optional isVisible?: Rule;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:16](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L16)
+Defined in: [packages/extension-system/extension-types.ts:14](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L14)
 
 When this extension applies. No rule means always.
 
@@ -50,7 +50,7 @@ When this extension applies. No rule means always.
 optional userPreference?: object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:18](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L18)
+Defined in: [packages/extension-system/extension-types.ts:16](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L16)
 
 Set when this extension is one of the choices for an extension point's `userPreference`.
 

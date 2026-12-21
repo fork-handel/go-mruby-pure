@@ -1,5 +1,5 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import { extensionBus } from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import {useLocalSearchParams} from 'expo-router';
 import {
@@ -25,6 +25,7 @@ import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
 
 export default function TextEditorView({driveId, driveAlias, path, resource, onClose: shellClose, setChrome}: PreviewViewProps) {
+    const { request } = useExtensionBus();
     const [content, setContent] = useState<string | undefined>();
     const [contentLoading, setContentLoading] = useState(false);
     const [contentError, setContentError] = useState<unknown>();
@@ -38,9 +39,8 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
         setContentLoading(true);
         setContentError(undefined);
         try {
-            const res = await extensionBus.call("file.readText", {driveId, path});
-            if (!res.ok) throw new Error(res.error.message);
-            setContent(res.value ?? '');
+            const res = await request("file.readText", {driveId, path});
+            setContent(res ?? '');
         } catch (e) {
             setContentError(e);
         } finally {
@@ -62,10 +62,9 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
     const [dirty, setDirty] = useState(false);
 
     async function onSave(next: string) {
-        const res = await extensionBus.call("file.writeText", {driveId, path: path, content: next, mime: self?.mime ?? 'text/plain', etag: self?.etag});
-        if (!res.ok) throw new Error(res.error.message);
+        const res = await request("file.writeText", {driveId, path: path, content: next, mime: self?.mime ?? 'text/plain', etag: self?.etag});
         // Re-fetch the resource so the DB (and etag) reflects the save.
-        await extensionBus.call("file.refresh", {driveId, path});
+        await request("file.refresh", {driveId, path});
         await loadContent();
     }
 
@@ -78,8 +77,8 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
             close();
             return;
         }
-        const choiceRes = await extensionBus.call("dialog.open", {screen: Screens.UNSAVED_CHANGES});
-        const choice = choiceRes.ok ? choiceRes.value : undefined;
+        const choiceRes = await request("dialog.open", {screen: Screens.UNSAVED_CHANGES});
+        const choice = choiceRes;
         if (choice === 'save') {
             await editorRef.current?.save();
             close();
@@ -92,16 +91,15 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
         if (!self) {
             return;
         }
-        const pickRes = await extensionBus.call("picker.saveAs", {driveId, path: path.replace(/\/[^/]*$/, '') || '/', defaultName: self.name});
-        const picked = pickRes.ok ? pickRes.value : undefined;
+        const pickRes = await request("picker.saveAs", {driveId, path: path.replace(/\/[^/]*$/, '') || '/', defaultName: self.name});
+        const picked = pickRes;
         if (!picked) {
             return;
         }
         const targetPath = `${picked.path}/${picked.fileName}`.replace(/\/+/g, '/');
-        const res = await extensionBus.call("file.writeText", {driveId, path: targetPath, content: editorRef.current?.getContent() ?? '', mime: self.mime ?? 'text/plain', overwrite: true});
-        if (!res.ok) throw new Error(res.error.message);
+        const res = await request("file.writeText", {driveId, path: targetPath, content: editorRef.current?.getContent() ?? '', mime: self.mime ?? 'text/plain', overwrite: true});
         if (driveAlias) {
-            void extensionBus.call("navigate.preview", {driveAlias, path: targetPath});
+            void request("navigate.preview", {driveAlias, path: targetPath});
         }
     }
 

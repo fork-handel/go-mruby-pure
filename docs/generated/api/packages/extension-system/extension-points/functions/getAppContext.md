@@ -6,7 +6,7 @@
 function getAppContext(serverUrl?): object;
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:198](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L198)
+Defined in: [packages/extension-system/extension-points.ts:195](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L195)
 
 ## Parameters
 

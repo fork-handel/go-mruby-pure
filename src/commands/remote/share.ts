@@ -168,3 +168,36 @@ export const setLinkPassword = async (
         return {error};
     }
 };
+
+export const mountShare = async (serverUrl: string, driveId: string, name: string, remoteItemId: string) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const mounted = await client.mountShare(driveId, name, remoteItemId);
+        return {mounted};
+    } catch (error) {
+        logDebug('error on mountShare', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+export const unmountShare = async (serverUrl: string, driveId: string, itemId: string) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        await client.unmountShare(driveId, itemId);
+        return {itemId};
+    } catch (error) {
+        logDebug('error on unmountShare', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+export const setShareHidden = async (serverUrl: string, driveId: string, itemId: string, hidden: boolean) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const item = await client.setShareHidden(driveId, itemId, hidden);
+        return {item};
+    } catch (error) {
+        logDebug('error on setShareHidden', getFullErrorMessage(error));
+        return {error};
+    }
+};

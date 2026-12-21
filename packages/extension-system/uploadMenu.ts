@@ -1,5 +1,4 @@
-import { uploadMenuActions } from "@/actions/newFile";
-import { createNewShortcutAction } from "@/actions/files";
+import { creatableClaims } from "@/actions/newFile";
 import { FILES_UPLOAD_ACTION_PREFIX } from "@/constants";
 import { APP_FILES_UPLOAD_MENU } from "@plaatfm/extension-system/extension-points";
 import { registerExtension, type Extension } from "@plaatfm/extension-system/extension-types";
@@ -11,13 +10,25 @@ import { registerExtension, type Extension } from "@plaatfm/extension-system/ext
  */
 export function registerUploadMenu() {
   return registerExtension(
-    ...uploadMenuActions(createNewShortcutAction).map(
-      (action): Extension => ({
-        id: `${FILES_UPLOAD_ACTION_PREFIX}${action.id}`,
-        type: "action",
+    {
+      id: `${FILES_UPLOAD_ACTION_PREFIX}create-new-folder`,
+      type: "appMenuItem",
+      extensionPointIds: [APP_FILES_UPLOAD_MENU],
+      action: "file.create-new-folder",
+    },
+    ...creatableClaims().map(
+      (claim): Extension => ({
+        id: `${FILES_UPLOAD_ACTION_PREFIX}create-new-file-${claim.extension}`,
+        type: "appMenuItem",
         extensionPointIds: [APP_FILES_UPLOAD_MENU],
-        action,
+        action: `file.create-new-file.${claim.extension}`,
       }),
     ),
+    {
+      id: `${FILES_UPLOAD_ACTION_PREFIX}create-new-shortcut`,
+      type: "appMenuItem",
+      extensionPointIds: [APP_FILES_UPLOAD_MENU],
+      action: "file.create-new-shortcut",
+    },
   );
 }

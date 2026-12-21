@@ -8,7 +8,6 @@
 - [AppMenuItemExtension](type-aliases/AppMenuItemExtension.md)
 - [CustomComponentExtension](type-aliases/CustomComponentExtension.md)
 - [SidebarNavExtension](type-aliases/SidebarNavExtension.md)
-- [ActionExtension](type-aliases/ActionExtension.md)
 - [FolderViewExtension](type-aliases/FolderViewExtension.md)
 - [SidebarPanelExtension](type-aliases/SidebarPanelExtension.md)
 - [SearchExtension](type-aliases/SearchExtension.md)

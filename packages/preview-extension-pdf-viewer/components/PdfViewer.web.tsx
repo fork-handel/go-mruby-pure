@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import AdwSpinner from "@plaatfm/ui/AdwSpinner";
 import type { Resource } from "@/api/rest/webdav";
-import { extensionBus } from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import { getSource } from "@/api/useWebdavSource";
 import { useFileObjectUrl } from "@/queries/useFileSource";
 import GtkBox from "@plaatfm/ui/GtkBox";
@@ -17,8 +17,9 @@ export default function PdfViewer({
   resource: Resource;
   onOpen?: (source: { uri: string; headers: Record<string, string> }) => void;
 }) {
+  const { subscribe } = useExtensionBus();
   const [serverUrl, setServerUrl] = useState<string | undefined>(undefined);
-  useEffect(() => extensionBus.subscribe("server.changed", setServerUrl), []);
+  useEffect(() => subscribe("server.changed", setServerUrl), []);
   const hostRef = useRef<HTMLElement | null>(null);
   const authed = serverUrl ? getSource(serverUrl, driveId, resource.path) : undefined;
   const objectUrl = useFileObjectUrl(authed);

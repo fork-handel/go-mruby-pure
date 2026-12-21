@@ -357,3 +357,33 @@ export const unfollowDriveItem = async (serverUrl: string, itemId: string) => {
         return {error};
     }
 };
+
+export const copyResourceAcrossDrives = async (
+    serverUrl: string,
+    fromDriveId: string,
+    from: string,
+    toDriveId: string,
+    to: string,
+) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        await client.copyCrossDrive(fromDriveId, from, toDriveId, to);
+        return {from, to};
+    } catch (error) {
+        logDebug('error on copyResourceAcrossDrives', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+export const deleteTrashedResource = async (serverUrl: string, driveId: string, resourceId: string) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        await client.doFetch(client.getDavUrl(client.joinPath('spaces', 'trash-bin', driveId, resourceId)), {
+            method: 'delete',
+        } as any);
+        return {resourceId};
+    } catch (error) {
+        logDebug('error on deleteTrashedResource', getFullErrorMessage(error));
+        return {error};
+    }
+};

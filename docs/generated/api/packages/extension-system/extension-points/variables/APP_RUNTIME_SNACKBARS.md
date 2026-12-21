@@ -6,4 +6,4 @@
 const APP_RUNTIME_SNACKBARS: "app.runtime.snackbars" = "app.runtime.snackbars";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:64](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L64)
+Defined in: [packages/extension-system/extension-points.ts:62](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L62)

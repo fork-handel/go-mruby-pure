@@ -6,7 +6,7 @@
 type ResourceIndicatorExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:123](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L123)
+Defined in: [packages/extension-system/extension-types.ts:116](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L116)
 
 A badge on a resource row.
 

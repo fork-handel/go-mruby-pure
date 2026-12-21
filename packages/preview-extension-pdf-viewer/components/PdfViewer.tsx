@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import AdwSpinner from "@plaatfm/ui/AdwSpinner";
 import Pdf from "react-native-pdf";
 import type { Resource } from "@/api/rest/webdav";
-import { extensionBus } from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import { getSource } from "@/api/useWebdavSource";
 import GtkBox from "@plaatfm/ui/GtkBox";
 import GtkImage from "@plaatfm/ui/GtkImage";
@@ -30,8 +30,9 @@ export default function PdfViewer({
   resource: Resource;
   onOpen?: (source: { uri: string; headers: Record<string, string> }) => void;
 }) {
+  const { subscribe } = useExtensionBus();
   const [serverUrl, setServerUrl] = useState<string | undefined>(undefined);
-  useEffect(() => extensionBus.subscribe("server.changed", setServerUrl), []);
+  useEffect(() => subscribe("server.changed", setServerUrl), []);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const authed = serverUrl ? getSource(serverUrl, driveId, resource.path) : undefined;

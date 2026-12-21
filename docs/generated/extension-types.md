@@ -29,7 +29,7 @@ The (id, extensionType) pair a component exposes as a slot.
 
 A menu entry in the applications menu.
 
-3 registered, at 1 points.
+53 registered, at 14 points.
 
 | field | type | required | notes |
 |---|---|---|---|
@@ -41,6 +41,7 @@ A menu entry in the applications menu.
 | `href` | `string` |  | — |
 | `url` | `string` |  | — |
 | `onPress` | `() => void` |  | — |
+| `action` | `string` |  | The id of the action this entry carries out, e.g. "file.rename" (see src/init/actions.ts). |
 
 ## `customComponent`
 
@@ -68,16 +69,6 @@ An entry in an app's sidebar navigation.
 | `activeFor` | `string[]` |  | Extra path prefixes that also mark this item active. |
 | `priority` | `number` |  | — |
 | `onPress` | `() => void` |  | A regular app's entry carries its own press: RegularApp binds it to that app's activate(), so the app switches its view and the host does not route (which would reload the frame). `href` stays for active state and for a deep link into the view. |
-
-## `action`
-
-A command, e.g. a context-menu entry. Hosts resolve these from the point rather than importing a catalogue -- see `useActionsAt`.
-
-50 registered, at 13 points.
-
-| field | type | required | notes |
-|---|---|---|---|
-| `action` | `FileAction` | yes | — |
 
 ## `folderView`
 

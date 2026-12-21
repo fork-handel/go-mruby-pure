@@ -9,7 +9,6 @@ function getExtensionPoints(options?): ExtensionPoint<
   | "vault"
   | "customComponent"
   | "sidebarNav"
-  | "action"
   | "folderView"
   | "sidebarPanel"
   | "accountExtension"
@@ -17,7 +16,7 @@ function getExtensionPoints(options?): ExtensionPoint<
   | "copilotTool">[];
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:175](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L175)
+Defined in: [packages/extension-system/extension-points.ts:173](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L173)
 
 web's `getExtensionPoints`: the live list, which account/apps.tsx needs to enumerate preferences.
 
@@ -32,7 +31,6 @@ web's `getExtensionPoints`: the live list, which account/apps.tsx needs to enume
   \| `"vault"`
   \| `"customComponent"`
   \| `"sidebarNav"`
-  \| `"action"`
   \| `"folderView"`
   \| `"sidebarPanel"`
   \| `"accountExtension"`
@@ -47,7 +45,6 @@ web's `getExtensionPoints`: the live list, which account/apps.tsx needs to enume
   \| `"vault"`
   \| `"customComponent"`
   \| `"sidebarNav"`
-  \| `"action"`
   \| `"folderView"`
   \| `"sidebarPanel"`
   \| `"accountExtension"`

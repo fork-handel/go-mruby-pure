@@ -5,7 +5,6 @@ import {evaluate} from "@plaatfm/extension-system/visibility";
 import {getAbilitiesState, getAbilitiesSubject} from "@/store/abilities_store";
 import {observeRoute, getNavigation} from "@/store/route_store";
 import {subject as vaultSubject, getVaultRoot, isVaultUnlocked} from "@/store/vault_store";
-import type {FileAction} from "@/actions/types";
 import type {
   AccountExtension,
   AppMenuItemExtension,
@@ -29,7 +28,6 @@ import {debug} from "@plaatfm/ui/debug";
  * payload, the host gets the payload; where it is the payload, it gets itself.
  */
 type Payloads = {
-  action: FileAction;
   folderView: FolderViewExtension["folderView"];
   sidebarPanel: SidebarPanelExtension["panel"];
   search: SearchExtension["searchProvider"];
@@ -131,15 +129,15 @@ export const POINTS = [
   { id: APP_HEADER_END,                                    extensionType: "customComponent",   multiple: true },
   { id: APP_SIDEBAR_NAV_MAIN,                              extensionType: "customComponent",   multiple: true },
   { id: APP_SIDEBAR_NAV_BOTTOM,                            extensionType: "customComponent",   multiple: true },
-  { id: APP_FILES_UPLOAD_MENU,                             extensionType: "action",            multiple: true },
-  { id: APP_FILES_QUICK_ACTIONS,                           extensionType: "action",            multiple: true },
-  { id: APP_FILES_TRASH_QUICK_ACTIONS,                     extensionType: "action",            multiple: true },
-  { id: GLOBAL_FILES_BATCH_ACTIONS,                        extensionType: "action",            multiple: true },
-  { id: GLOBAL_FILES_CONTEXT_ACTIONS,                      extensionType: "action",            multiple: true },
-  { id: GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,              extensionType: "action" },
-  { id: GLOBAL_FILES_RESOURCE_TABLE_ACTIONS,               extensionType: "action",            multiple: true },
+  { id: APP_FILES_UPLOAD_MENU,                             extensionType: "appMenuItem",            multiple: true },
+  { id: APP_FILES_QUICK_ACTIONS,                           extensionType: "appMenuItem",            multiple: true },
+  { id: APP_FILES_TRASH_QUICK_ACTIONS,                     extensionType: "appMenuItem",            multiple: true },
+  { id: GLOBAL_FILES_BATCH_ACTIONS,                        extensionType: "appMenuItem",            multiple: true },
+  { id: GLOBAL_FILES_CONTEXT_ACTIONS,                      extensionType: "appMenuItem",            multiple: true },
+  { id: GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,              extensionType: "appMenuItem" },
+  { id: GLOBAL_FILES_RESOURCE_TABLE_ACTIONS,               extensionType: "appMenuItem",            multiple: true },
   { id: GLOBAL_FILES_SIDEBAR,                              extensionType: "sidebarPanel",      multiple: true },
-  { id: APP_FILES_SIDEBAR_ACTIONS,                         extensionType: "action",            multiple: true },
+  { id: APP_FILES_SIDEBAR_ACTIONS,                         extensionType: "appMenuItem",            multiple: true },
   { id: APP_FILES_FOLDER_VIEWS_FOLDER,                     extensionType: "folderView",                         userPreference: { label: "Default folder view", description: "Choose which view opens folders in by default" } },
   { id: APP_FILES_FOLDER_VIEWS_FAVORITES,                  extensionType: "folderView" },
   { id: APP_FILES_FOLDER_VIEWS_PROJECT_SPACES,             extensionType: "folderView" },
@@ -154,11 +152,11 @@ export const POINTS = [
   { id: APP_FILES_SIDEBAR_SHARES_PANEL_SHARED_WITH_BOTTOM, extensionType: "customComponent",   multiple: true },
   { id: APP_FILES_SIDEBAR_SPACE_DETAILS_TABLE,             extensionType: "customComponent",   multiple: true },
   { id: GLOBAL_FILES_RESOURCE_INDICATOR,                   extensionType: "resourceIndicator", multiple: true },
-  { id: APP_ADMIN_SETTINGS_SPACES_CREATE,                  extensionType: "action" },
-  { id: APP_ADMIN_SETTINGS_SPACES_CONTEXT_ACTIONS,         extensionType: "action",            multiple: true },
-  { id: APP_ADMIN_SETTINGS_SPACES_SIDEBAR_ACTIONS,         extensionType: "action",            multiple: true },
-  { id: APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS,           extensionType: "action",            multiple: true },
-  { id: APP_PREVIEW_TOOLBAR_ACTIONS,                       extensionType: "action",            multiple: true },
+  { id: APP_ADMIN_SETTINGS_SPACES_CREATE,                  extensionType: "appMenuItem" },
+  { id: APP_ADMIN_SETTINGS_SPACES_CONTEXT_ACTIONS,         extensionType: "appMenuItem",            multiple: true },
+  { id: APP_ADMIN_SETTINGS_SPACES_SIDEBAR_ACTIONS,         extensionType: "appMenuItem",            multiple: true },
+  { id: APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS,           extensionType: "appMenuItem",            multiple: true },
+  { id: APP_PREVIEW_TOOLBAR_ACTIONS,                       extensionType: "appMenuItem",            multiple: true },
   { id: APP_SEARCH_PROVIDER,                               extensionType: "search",            multiple: true },
   { id: APP_RCLONE_CRYPT_VAULT,                            extensionType: "vault",             multiple: true },
   { id: APP_COPILOT_TOOLS,                                 extensionType: "copilotTool",       multiple: true },
@@ -187,7 +185,6 @@ for (const point of POINTS) registerExtensionPoint(point);
 
 /** The field holding the payload, for the kinds that wrap one. */
 const PAYLOAD_FIELD: Partial<Record<ExtensionType, string>> = {
-  action: "action",
   folderView: "folderView",
   sidebarPanel: "panel",
   search: "searchProvider",

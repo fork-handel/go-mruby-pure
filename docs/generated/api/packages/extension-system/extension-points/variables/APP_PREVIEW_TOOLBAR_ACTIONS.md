@@ -6,4 +6,4 @@
 const APP_PREVIEW_TOOLBAR_ACTIONS: "app.preview.toolbar-actions" = "app.preview.toolbar-actions";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:109](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L109)
+Defined in: [packages/extension-system/extension-points.ts:107](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L107)

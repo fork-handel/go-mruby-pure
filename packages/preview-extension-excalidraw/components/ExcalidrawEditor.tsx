@@ -14,7 +14,7 @@ import GtkLabel from "@plaatfm/ui/GtkLabel";
 import { cn } from "@plaatfm/ui/cn";
 import ExcalidrawCanvas from "@plaatfm/preview-extension-excalidraw/components/ExcalidrawCanvas";
 import { debug } from "@plaatfm/ui/debug";
-import { extensionBus } from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 
 export type ExcalidrawEditorProps = {
   resource: Resource;
@@ -32,19 +32,20 @@ export default function ExcalidrawEditor({
   isReadOnly,
   onUpdateContent,
 }: ExcalidrawEditorProps) {
+  const { subscribe, request } = useExtensionBus();
   const scheme = useColorScheme();
   const [yjsServerUrl, setYjsServerUrl] = useState<string | undefined>(undefined);
   useEffect(
-    () => extensionBus.subscribe("webConfig.changed", (cfg) => setYjsServerUrl(cfg?.yjsServerUrl)),
+    () => subscribe("webConfig.changed", (cfg) => setYjsServerUrl(cfg?.yjsServerUrl)),
     [],
   );
   // Read the fresh token from keychain (not a React session snapshot) so a
   // rotated 5-minute token is picked up on mount/reconnect. See specs/02 R1.
   const [accessToken, setAccessToken] = useState<string | undefined>();
   useEffect(() => {
-    void extensionBus.call("session.credentials", undefined).then((res) => {
-      if (res.ok && res.value?.token) {
-        setAccessToken(res.value.token);
+    void request("session.credentials", undefined).then((res) => {
+      if (res?.token) {
+        setAccessToken(res.token);
       }
     });
   }, []);

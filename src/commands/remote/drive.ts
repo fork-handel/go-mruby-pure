@@ -8,6 +8,10 @@ import {getFullErrorMessage} from '@/utils/errors';
 import {logDebug} from '@/utils/log';
 
 import type {Model} from '@nozbe/watermelondb';
+import type {Drive} from '@/api/rest/types';
+import type {Resource} from '@/api/rest/webdav';
+import {isProjectDrive} from '@/api/rest/drives';
+import {dedupeName} from '@/upload/resolveConflicts';
 
 export const fetchDrives = async (serverUrl: string, fetchOnly = false) => {
     try {
@@ -180,6 +184,82 @@ export const restoreDrive = async (serverUrl: string, driveId: string, name: str
         return {drive};
     } catch (error) {
         logDebug('error on restoreDrive', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+const SPACE_FOLDER = '.space';
+
+export const createDriveFromResources = async (
+    serverUrl: string,
+    sourceDriveId: string,
+    resources: Resource[],
+    name: string,
+) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        // A single folder is copied by its contents; resolve them before creating anything,
+        // so a failed listing leaves no orphan space.
+        let toCopy = resources;
+        if (toCopy.length === 1 && toCopy[0].type === 'folder') {
+            toCopy = (await client.list(sourceDriveId, toCopy[0].path)).children;
+        }
+        const created = await client.createDrive({name});
+        const results = await Promise.allSettled(
+            toCopy.map((r) => client.copyCrossDrive(sourceDriveId, r.path, created.id!, `/${r.name}`)),
+        );
+        const errors = results.filter((r) => r.status === 'rejected').map((r) => (r as PromiseRejectedResult).reason);
+        return {drive: created, errors};
+    } catch (error) {
+        logDebug('error on createDriveFromResources', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+export const duplicateDrive = async (serverUrl: string, source: Drive) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const projectSpaces = (await client.getDrives()).filter(isProjectDrive);
+        const name = dedupeName(source.name ?? '', new Set(projectSpaces.map((s) => s.name)));
+        const duplicated = await client.createDrive({
+            name,
+            description: source.description,
+            quota: source.quota?.total !== undefined ? {total: source.quota.total} : undefined,
+        });
+        const duplicatedId = duplicated.id;
+        if (!duplicatedId) throw new Error('The server did not return the new space.');
+
+        // A child that fails to copy does not undo the new space; it is reported.
+        const {children} = await client.list(source.id!, '/');
+        const errors: unknown[] = [];
+        for (const child of children) {
+            try {
+                await client.copyCrossDrive(source.id!, child.path, duplicatedId, child.path);
+            } catch (e) {
+                errors.push(e);
+            }
+        }
+
+        // The `.space` folder was copied with the rest, so re-point the readme/image
+        // references at the same paths in the copy.
+        const specials = (source.special ?? []).filter((s) => s.specialFolder?.name && s.id);
+        if (specials.length) {
+            const {children: spaceChildren} = await client.list(source.id!, SPACE_FOLDER).catch(() => ({
+                children: [] as Resource[],
+            }));
+            const byId = new Map(spaceChildren.map((child) => [child.id, child]));
+            const special: {specialFolder: {name: 'image' | 'readme'}; id: string}[] = [];
+            for (const entry of specials) {
+                const sourcePath = byId.get(entry.id!)?.path;
+                if (!sourcePath) continue;
+                const stat = await client.stat(duplicatedId, sourcePath).catch(() => undefined);
+                if (stat?.id) special.push({specialFolder: {name: entry.specialFolder!.name!}, id: stat.id});
+            }
+            if (special.length) await client.updateDrive(duplicatedId, {special});
+        }
+        return {drive: duplicated, name, errors};
+    } catch (error) {
+        logDebug('error on duplicateDrive', getFullErrorMessage(error));
         return {error};
     }
 };

@@ -10,7 +10,6 @@ function getExtensionPointById(id):
   | "vault"
   | "customComponent"
   | "sidebarNav"
-  | "action"
   | "folderView"
   | "sidebarPanel"
   | "accountExtension"
@@ -19,7 +18,7 @@ function getExtensionPointById(id):
   | undefined;
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:181](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L181)
+Defined in: [packages/extension-system/extension-points.ts:179](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L179)
 
 ## Parameters
 
@@ -35,7 +34,6 @@ Defined in: [packages/extension-system/extension-points.ts:181](https://github.c
   \| `"vault"`
   \| `"customComponent"`
   \| `"sidebarNav"`
-  \| `"action"`
   \| `"folderView"`
   \| `"sidebarPanel"`
   \| `"accountExtension"`

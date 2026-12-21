@@ -6,4 +6,4 @@
 const APP_FILES_FOLDER_VIEWS_PROJECT_SPACES: "app.files.folder-views.project-spaces" = "app.files.folder-views.project-spaces";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:93](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L93)
+Defined in: [packages/extension-system/extension-points.ts:91](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L91)

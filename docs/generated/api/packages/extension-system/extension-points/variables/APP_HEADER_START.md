@@ -6,4 +6,4 @@
 const APP_HEADER_START: "app.header.start" = "app.header.start";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:77](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L77)
+Defined in: [packages/extension-system/extension-points.ts:75](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L75)

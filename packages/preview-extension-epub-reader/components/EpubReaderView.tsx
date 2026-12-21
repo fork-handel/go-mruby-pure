@@ -1,5 +1,5 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import { extensionBus } from "@plaatfm/extension-system/bus";
+import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import {useLocalSearchParams} from 'expo-router';
 import {useCallback, useEffect, useState} from 'react';
@@ -31,6 +31,7 @@ import type { PreviewViewProps } from "@plaatfm/extension-system";
 const CONTENTS_BREAKPOINT = 900;
 
 export default function EpubReaderView({driveId, driveAlias, path, resource, onClose: shellClose, setChrome}: PreviewViewProps) {
+    const { request } = useExtensionBus();
     const [error, setError] = useState<unknown>();
     const [bytes, setBytes] = useState<ArrayBuffer | undefined>();
 
@@ -39,10 +40,11 @@ export default function EpubReaderView({driveId, driveAlias, path, resource, onC
     useEffect(() => {
         if (!self) {return;}
         let cancelled = false;
-        extensionBus.call("file.readBytes", {driveId, path}).then((res) => {
+        request("file.readBytes", {driveId, path}).then((bytes) => {
             if (cancelled) {return;}
-            if (!res.ok) {setError(new Error(res.error.message));}
-            else if (res.value) {setBytes(res.value);}
+            if (bytes) {setBytes(bytes);}
+        }).catch((error) => {
+            if (!cancelled) {setError(error);}
         });
         return () => { cancelled = true; };
     }, [driveId, path, self?.id ]);

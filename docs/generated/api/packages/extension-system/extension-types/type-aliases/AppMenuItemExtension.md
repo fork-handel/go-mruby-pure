@@ -6,7 +6,7 @@
 type AppMenuItemExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:22](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L22)
+Defined in: [packages/extension-system/extension-types.ts:20](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L20)
 
 A menu entry in the applications menu.
 
@@ -77,3 +77,11 @@ optional onPress?: () => void;
 #### Returns
 
 `void`
+
+### action?
+
+```ts
+optional action?: string;
+```
+
+The id of the action this entry carries out, e.g. "file.rename" (see src/init/actions.ts).
