@@ -1,7 +1,7 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import '@/global.css';
+import '@plaatfm/ui/global.css';
 
 import {useReactNavigationDevTools} from '@dev-plugins/react-navigation';
 import {Stack, useNavigationContainerRef} from 'expo-router';
