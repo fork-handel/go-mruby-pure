@@ -11,26 +11,23 @@ import GtkButton from '@plaatfm/ui/GtkButton';
 /**
  * QuickActions.vue: per-row action buttons, taken from the
  * `app.files.quick-actions` extension point rather than the whole catalogue —
- * web registers exactly two there (collaborator and quicklink). A caller may
- * still pass an explicit `actions` set, as the trash view does.
+ * web registers exactly two there (collaborator and quicklink).
  */
 export default function QuickActions({
     resource,
     context,
-    actions,
     point = APP_FILES_QUICK_ACTIONS,
 }: {
     resource: Resource;
     /** Everything `ActionContext` needs except `resources`, which is fixed to `[resource]`. */
     context: Omit<ActionContext, 'resources'>;
-    actions?: MenuItemExtension[];
     /** The point the row's buttons come from; the table's own actions use another. */
     point?: PointIdOf<'menuItem'>;
 }) {
     const ctx: ActionContext = {...context, resources: [resource]};
     const {menuItem: fromPoint} = useExtensionPoint(point);
     const {request} = useExtensionBus();
-    const applicable = [...(actions ?? fromPoint)].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const applicable = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     if (applicable.length === 0) return null;
 

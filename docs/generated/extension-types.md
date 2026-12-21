@@ -46,7 +46,7 @@ A menu entry in the applications menu.
 
 A menu entry that carries out an action, named by its id (see src/init/actions.ts).
 
-50 registered, at 13 points.
+50 registered, at 19 points.
 
 | field | type | required | notes |
 |---|---|---|---|

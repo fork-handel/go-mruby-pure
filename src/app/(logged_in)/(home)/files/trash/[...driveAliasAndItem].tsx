@@ -1,7 +1,12 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import ErrorScreen from '@/components/ErrorScreen';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
-import {APP_FILES_FOLDER_VIEWS_TRASH} from '@plaatfm/extension-system/extension-points';
+import {
+    APP_FILES_FOLDER_VIEWS_TRASH,
+    APP_FILES_TRASH_TOOLBAR_ACTIONS,
+    useExtensionPoint,
+} from '@plaatfm/extension-system/extension-points';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import {useLocalSearchParams} from 'expo-router';
 import {useCallback, useEffect, useState} from 'react';
 import AppBar from '@/components/logged_in/files/AppBar';
@@ -14,7 +19,6 @@ import {useSelection} from '@/hooks/selection';
 import {openSideBarPanel} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import {confirm} from '@/store/dialogs_store';
-import {TRASH_ACTIONS} from '@/actions/trash';
 import type {ActionContext} from '@/actions/types';
 import TrashContextActions from '@/components/logged_in/files/TrashContextActions';
 import TrashQuickActions from '@/components/logged_in/files/TrashQuickActions';
@@ -37,8 +41,6 @@ import type {Database} from '@nozbe/watermelondb';
 
 type WithDatabaseArgs = {database: Database};
 type RouteProps = {drives: Space[]};
-
-const TRASH_QUICK_ACTIONS = TRASH_ACTIONS.filter((a) => a.id !== 'trash-empty');
 
 const enhance = withObservables([], ({database}: WithDatabaseArgs) => ({
     drives: observeSpaces(database),
@@ -106,6 +108,8 @@ function TrashForDriveInner({
     const [isLoading, setIsLoading] = useState(!resourceModels.length);
     const [isFetching, setIsFetching] = useState(false);
     const [error, setError] = useState<unknown>();
+    const {request} = useExtensionBus();
+    const {menuItem: toolbarActions} = useExtensionPoint(APP_FILES_TRASH_TOOLBAR_ACTIONS);
 
     const load = useCallback(async () => {
         setIsFetching(true);
@@ -149,7 +153,6 @@ function TrashForDriveInner({
     const selectionContext: ActionContext = {...quickActionsContext, resources: [...selectionResources]};
 
     async function runTrashAction(id: string, actionResources = getOwnerSelection(owner).resources) {
-        const action = TRASH_ACTIONS.find((a) => a.id === id);
         const context: ActionContext = {
             serverUrl,
             driveId: drive.id,
@@ -160,7 +163,7 @@ function TrashForDriveInner({
             prompt: async () => null,
             confirm,
         };
-        await action?.run(context);
+        await request(id, [context]);
         clearSelection(owner);
     }
 
@@ -185,24 +188,23 @@ function TrashForDriveInner({
                 <GtkBox className='flex-row items-center justify-between gap-4 border-b px-4 py-2'>
                     {selectionResources.length > 0 ? (
                         <GtkBox className='flex-row gap-4'>
-                            <TrashContextActions
-                                context={selectionContext}
-                                actions={TRASH_QUICK_ACTIONS}
-                                onActionRun={() => clearSelection(owner)}
-                            />
+                            <TrashContextActions context={selectionContext} onActionRun={() => clearSelection(owner)} />
                         </GtkBox>
                     ) : (
                         <GtkBox />
                     )}
-                    <GtkButton
-                        testID='Empty trash bin'
-                        disabled={resources.length === 0}
-                        onPress={() => {
-                            void runTrashAction('trash-empty');
-                        }}
-                    >
-                        <GtkLabel className=''>Empty trash bin</GtkLabel>
-                    </GtkButton>
+                    {toolbarActions.map((item) => (
+                        <GtkButton
+                            key={item.action}
+                            testID={item.label}
+                            disabled={resources.length === 0}
+                            onPress={() => {
+                                void runTrashAction(item.action);
+                            }}
+                        >
+                            <GtkLabel className=''>{item.label}</GtkLabel>
+                        </GtkButton>
+                    ))}
                 </GtkBox>
                 <ResourceList
                     owner={owner}
@@ -216,7 +218,6 @@ function TrashForDriveInner({
                     onOpen={(resource) => replaceSelection(owner, [resource])}
                     onAct={(resources) => replaceSelection(owner, resources)}
                     quickActionsContext={quickActionsContext}
-                    quickActions={TRASH_QUICK_ACTIONS}
                     QuickActionsComponent={TrashQuickActions}
                 />
             </GtkBox>

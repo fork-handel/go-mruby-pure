@@ -2,7 +2,7 @@ import {GLOBAL_FILES_RESOURCE_TABLE_ACTIONS} from '@plaatfm/extension-system/ext
 import {useEffect, useMemo, useRef} from 'react';
 import {Platform} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import type {ActionContext, FileAction} from '@/actions';
+import type {ActionContext} from '@/actions';
 import type {Resource} from '@/api/rest/webdav';
 import Avatars from '@/components/Avatars/Avatars';
 import GtkColumnViewRow from '@plaatfm/ui/GtkColumnViewRow';
@@ -33,7 +33,6 @@ export default function ResourceRow({
     onToggleSelect,
     onDragStart,
     quickActionsContext,
-    quickActions,
     QuickActionsComponent = QuickActions,
     testIDPrefix: _testIDPrefix = 'resource',
 }: {
@@ -51,8 +50,7 @@ export default function ResourceRow({
     onDragStart?: (event: DragEvent) => void;
     /** No context, no quick actions — plain row. */
     quickActionsContext?: Omit<ActionContext, 'resources'>;
-    quickActions?: FileAction[];
-    /** e.g. TrashQuickActions, which defaults `actions` to TRASH_ACTIONS. */
+    /** e.g. TrashQuickActions, which reads the trash quick-actions point. */
     QuickActionsComponent?: typeof QuickActions;
     /** Kept for callers; rows are identified by resource name alone (testID-only suite). */
     testIDPrefix?: string;
@@ -154,7 +152,7 @@ export default function ResourceRow({
                         context={quickActionsContext}
                         point={GLOBAL_FILES_RESOURCE_TABLE_ACTIONS}
                     />
-                    <QuickActionsComponent resource={resource} context={quickActionsContext} actions={quickActions} />
+                    <QuickActionsComponent resource={resource} context={quickActionsContext} />
                     <ContextMenuQuickAction item={resource}>
                         {(close) => (
                             <ContextActions

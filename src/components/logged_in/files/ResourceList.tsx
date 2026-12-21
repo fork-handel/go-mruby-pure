@@ -2,7 +2,7 @@ import {useExtensionPoint, APP_FILES_FOLDER_VIEWS_FOLDER} from '@plaatfm/extensi
 import {useEffect, useState} from 'react';
 import {useIsFocused} from 'expo-router';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import type {ActionContext, FileAction} from '@/actions';
+import type {ActionContext} from '@/actions';
 import type {Resource} from '@/api/rest/webdav';
 import {usePrefs} from '@/hooks/prefs';
 import {
@@ -36,7 +36,6 @@ export default function ResourceList({
     onAct,
     onSelectionChange,
     quickActionsContext,
-    quickActions,
     QuickActionsComponent,
     viewPoint = APP_FILES_FOLDER_VIEWS_FOLDER,
     testIDPrefix,
@@ -54,8 +53,7 @@ export default function ResourceList({
     onSelectionChange?: (resources: Resource[]) => void;
     /** Threaded to ResourceTable's rows for per-row QuickActions; no context, no quick actions. */
     quickActionsContext?: Omit<ActionContext, 'resources'>;
-    quickActions?: FileAction[];
-    /** e.g. TrashQuickActions, which defaults `actions` to TRASH_ACTIONS. */
+    /** e.g. TrashQuickActions, which reads the trash quick-actions point. */
     QuickActionsComponent?: typeof QuickActions;
     /** The folder-view point whose layouts this view offers. */
     viewPoint?: PointIdOf<'folderView'>;
@@ -160,7 +158,6 @@ export default function ResourceList({
                 onToggleAll={toggleAll}
                 onSelect={activateOnSingleTap ? undefined : apply}
                 quickActionsContext={quickActionsContext}
-                quickActions={quickActions}
                 QuickActionsComponent={QuickActionsComponent}
                 testIDPrefix={testIDPrefix}
                 activateOnSingleTap={activateOnSingleTap}

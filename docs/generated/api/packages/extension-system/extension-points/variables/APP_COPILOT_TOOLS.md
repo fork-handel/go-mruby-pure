@@ -6,4 +6,4 @@
 const APP_COPILOT_TOOLS: "app.copilot.tools" = "app.copilot.tools";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:112](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L112)
+Defined in: [packages/extension-system/extension-points.ts:118](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L118)

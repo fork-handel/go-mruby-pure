@@ -1,4 +1,4 @@
-import {useExtensionPoint, APP_FILES_SIDEBAR_ACTIONS} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint, APP_FILES_SIDEBAR_ACTIONS, type PointIdOf} from '@plaatfm/extension-system/extension-points';
 import {Image as UniwindImage} from 'expo-image';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
@@ -18,19 +18,17 @@ import {cn} from '@plaatfm/ui/cn';
 export default function FileActions({
     ctx,
     isAppActive = false,
-    actions: catalogue,
+    point = APP_FILES_SIDEBAR_ACTIONS,
 }: {
     ctx: ActionContext;
     /** FileActions.vue's `useIsAppActive`. */
     isAppActive?: boolean;
-    /** Explicit catalogue overriding the sidebar-actions extension point
-     * (the projects view passes SPACE_ACTIONS: a space's actions are not
-     * file actions and are not registered at the sidebar point). */
-    actions?: MenuItemExtension[];
+    /** The point to read; defaults to `app.files.sidebar.actions`. */
+    point?: PointIdOf<'menuItem'>;
 }) {
-    const {menuItem} = useExtensionPoint(APP_FILES_SIDEBAR_ACTIONS);
+    const {menuItem} = useExtensionPoint(point);
     const {request} = useExtensionBus();
-    const actions = [...(catalogue ?? menuItem)].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const actions = [...menuItem].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     return (
         <AdwPreferencesGroup>

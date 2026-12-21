@@ -1,6 +1,9 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import ErrorScreen from '@/components/ErrorScreen';
-import {APP_FILES_FOLDER_VIEWS_SHARED_WITH_ME} from '@plaatfm/extension-system/extension-points';
+import {
+    APP_FILES_FOLDER_VIEWS_SHARED_WITH_ME,
+    APP_FILES_SHARED_WITH_ME_BATCH_ACTIONS,
+} from '@plaatfm/extension-system/extension-points';
 import {useCallback, useEffect, useState} from 'react';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import AppBar from '@/components/logged_in/files/AppBar';
@@ -21,7 +24,6 @@ import {observeSharedWithMeResources} from '@/queries/servers/resource';
 import {safeParseJSON} from '@/utils/helpers';
 import {shareItemToResource} from '@/utils/resources';
 import BatchActions from '@/components/logged_in/files/BatchActions';
-import {disableSyncAction, enableSyncAction, toggleHideShareAction} from '@/actions/files';
 import type {ActionContext} from '@/actions';
 import {prompt, confirm} from '@/store/dialogs_store';
 import {navigateToPath} from '@/utils/navigation';
@@ -114,7 +116,7 @@ function SharesWithMeInner({resourceModels}: {resourceModels: ResourceModel[]}) 
                         selectionResources.length > 0 ? (
                             <BatchActions
                                 context={ctx}
-                                actions={[enableSyncAction, disableSyncAction, toggleHideShareAction]}
+                                point={APP_FILES_SHARED_WITH_ME_BATCH_ACTIONS}
                                 onActionRun={() => clearSelection(owner)}
                             />
                         ) : undefined

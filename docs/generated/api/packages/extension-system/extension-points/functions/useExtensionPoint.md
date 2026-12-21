@@ -6,7 +6,7 @@
 function useExtensionPoint<I>(id): { [K in "appMenuItem" | "search" | "vault" | "menuItem" | "customComponent" | "sidebarNav" | "folderView" | "sidebarPanel" | "accountExtension" | "resourceIndicator" | "copilotTool"]: Payloads[K][] };
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:238](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L238)
+Defined in: [packages/extension-system/extension-points.ts:250](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L250)
 
 What is registered at a point, keyed by the point's own extension type:
 `const { action } = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS)`.
@@ -39,6 +39,12 @@ What is registered at a point, keyed by the point's own extension type:
   \| `"app.files.quick-actions"`
   \| `"app.files.trash-quick-actions"`
   \| `"global.files.batch-actions"`
+  \| `"global.spaces.batch-actions"`
+  \| `"global.spaces.sidebar-actions"`
+  \| `"global.spaces.create-actions"`
+  \| `"app.files.shared-with-me.batch-actions"`
+  \| `"app.files.trash-batch-actions"`
+  \| `"app.files.trash-toolbar-actions"`
   \| `"global.files.context-actions"`
   \| `"global.files.default-action-fallback"`
   \| `"global.files.resource-table-actions"`

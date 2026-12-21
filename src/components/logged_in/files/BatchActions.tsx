@@ -1,4 +1,8 @@
-import {useExtensionPoint, GLOBAL_FILES_BATCH_ACTIONS} from '@plaatfm/extension-system/extension-points';
+import {
+    useExtensionPoint,
+    GLOBAL_FILES_BATCH_ACTIONS,
+    type PointIdOf,
+} from '@plaatfm/extension-system/extension-points';
 import {useAnchor} from '@plaatfm/ui/Popover';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
@@ -20,19 +24,19 @@ import GtkButton from '@plaatfm/ui/GtkButton';
  */
 export default function BatchActions({
     context,
-    actions,
+    point = GLOBAL_FILES_BATCH_ACTIONS,
     compact = false,
     onActionRun,
 }: {
     context: ActionContext;
-    /** Defaults to whatever is registered at `global.files.batch-actions`. */
-    actions?: MenuItemExtension[];
+    /** The point to read; defaults to `global.files.batch-actions`. */
+    point?: PointIdOf<'menuItem'>;
     compact?: boolean;
     onActionRun?: () => void;
 }) {
-    const {menuItem: fromPoint} = useExtensionPoint(GLOBAL_FILES_BATCH_ACTIONS);
+    const {menuItem: fromPoint} = useExtensionPoint(point);
     const {request} = useExtensionBus();
-    const applicable = [...(actions ?? fromPoint)].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const applicable = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
     const menu = useAnchor();
 
     if (applicable.length === 0) return null;

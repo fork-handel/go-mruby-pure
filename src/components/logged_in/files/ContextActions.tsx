@@ -2,6 +2,7 @@ import {
     useExtensionPoint,
     GLOBAL_FILES_CONTEXT_ACTIONS,
     GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,
+    type PointIdOf,
 } from '@plaatfm/extension-system/extension-points';
 import ActionMenuDropItem from '@/components/logged_in/files/ActionMenuDropItem';
 import ActionMenuItem from '@/components/logged_in/files/ActionMenuItem';
@@ -26,21 +27,21 @@ import GtkModelButton from '@plaatfm/ui/GtkModelButton';
  */
 export default function ContextActions({
     context,
-    actions,
+    point = GLOBAL_FILES_CONTEXT_ACTIONS,
     onActionRun,
 }: {
     context: ActionContext;
-    /** Defaults to whatever is registered at `global.files.context-actions`. */
-    actions?: MenuItemExtension[];
+    /** The point to read; defaults to `global.files.context-actions`. */
+    point?: PointIdOf<'menuItem'>;
     /** Called after any action runs, e.g. to close the menu hosting this. */
     onActionRun?: () => void;
 }) {
     // ContextActions.vue:16-22 — the point's actions plus the "Open with"
     // entries the apps' `appInfo` claims contribute.
-    const {menuItem: fromPoint} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
+    const {menuItem: fromPoint} = useExtensionPoint(point);
     const {menuItem: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
     const {request} = useExtensionBus();
-    const applicable = [...(actions ?? fromPoint)].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const applicable = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     if (applicable.length === 0) return null;
 

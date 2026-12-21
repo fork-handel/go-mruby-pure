@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import {Platform} from 'react-native';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
-import {allActions, type ActionContext} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {ActionContext} from '@/actions';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {useServerUrl} from '@/context/server';
 import {useActiveSelection} from '@/hooks/selection';
@@ -66,6 +67,7 @@ function postMessage(name: string, data: unknown, targetOrigin?: string) {
  */
 export default function EmbedActions() {
     const options = embedOptions();
+    const {request} = useExtensionBus();
     const {resources: selected} = useActiveSelection();
     const [fileName, setFileName] = useState(options.chooseFileNameSuggestion);
 
@@ -74,7 +76,6 @@ export default function EmbedActions() {
     const isFilePicker = options.target === 'file';
     const nothingSelected = selected.length < 1;
 
-    const createLinkAction = allActions().find((a) => a.id === 'create-link');
     const context: ActionContext = {
         serverUrl: useServerUrl(),
         driveId: selected[0]?.driveId ?? '',
@@ -112,10 +113,10 @@ export default function EmbedActions() {
                 >
                     <GtkLabel className=''>Cancel</GtkLabel>
                 </GtkButton>
-                {!isLocationPicker && !isFilePicker && createLinkAction ? (
+                {!isLocationPicker && !isFilePicker ? (
                     <GtkButton
-                        disabled={nothingSelected || !createLinkAction.isEnabled(context)}
-                        onPress={() => createLinkAction.run(context)}
+                        disabled={nothingSelected}
+                        onPress={() => request('file.create-link', [context])}
                         className={`rounded-md px-3 py-2 ${nothingSelected ? '' : ''}`}
                     >
                         <GtkLabel className=''>Share link(s)</GtkLabel>

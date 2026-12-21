@@ -14,7 +14,7 @@ import {observeDrive, spaceFromDriveModel} from '@/queries/servers/drive';
 import {observeResourcesByParentPath} from '@/queries/servers/resource';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {useServerUrl} from '@/context/server';
-import {navigateBack, navigateToPath} from '@/utils/navigation';
+import {navigateToPath} from '@/utils/navigation';
 import {resourceModelToResource} from '@/utils/resources';
 
 import type {Database} from '@nozbe/watermelondb';
@@ -86,8 +86,7 @@ function ActionsForFolderInner({driveId, path, selectedIds, resourceModels, driv
     // another route, and resolving back onto a dismissed sheet afterwards would
     // pop the wrong screen. `run` is wrapped here (ContextActions/ActionMenuItem
     // only close *after* `run()` resolves) to keep that ordering.
-    const {menuItem: fromPoint} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
-    const actions = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const {menuItem: actions} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
 
     return (
         <GtkBox className='flex-1'>
@@ -96,7 +95,7 @@ function ActionsForFolderInner({driveId, path, selectedIds, resourceModels, driv
             </GtkLabel>
             <GtkScrolledWindow>
                 {actions.length > 0 ? (
-                    <ContextActions context={context} actions={actions} />
+                    <ContextActions context={context} />
                 ) : (
                     <AdwStatusPage icon='circle-slash' compact title='No actions available.' />
                 )}

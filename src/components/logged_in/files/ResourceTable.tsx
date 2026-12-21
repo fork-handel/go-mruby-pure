@@ -4,7 +4,7 @@ import {flushSync} from 'react-dom';
 import {Gesture, GestureDetector, MouseButton} from 'react-native-gesture-handler';
 import {setSort} from '@/store/prefs_store';
 import {usePrefs} from '@/hooks/prefs';
-import type {ActionContext, FileAction} from '@/actions';
+import type {ActionContext} from '@/actions';
 import type {Resource} from '@/api/rest/webdav';
 import {GtkColumnViewHeader, type GtkColumn} from '@plaatfm/ui/GtkColumnView';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
@@ -40,7 +40,6 @@ export default function ResourceTable({
     onToggleAll,
     onSelect,
     quickActionsContext,
-    quickActions,
     QuickActionsComponent = QuickActions,
     testIDPrefix,
     activateOnSingleTap = false,
@@ -60,8 +59,7 @@ export default function ResourceTable({
     onSelect?: (resources: Resource[]) => void;
     /** Per-row QuickActions, off unless a caller has an ActionContext to give. */
     quickActionsContext?: Omit<ActionContext, 'resources'>;
-    quickActions?: FileAction[];
-    /** e.g. TrashQuickActions, which defaults `actions` to TRASH_ACTIONS. */
+    /** e.g. TrashQuickActions, which reads the trash quick-actions point. */
     QuickActionsComponent?: typeof QuickActions;
     /** ResourceRow's testID prefix. */
     testIDPrefix?: string;
@@ -196,7 +194,6 @@ export default function ResourceTable({
                             onToggleSelect={() => onToggleSelect(item)}
                             onDragStart={handleDragStart(item)}
                             quickActionsContext={quickActionsContext}
-                            quickActions={quickActions}
                             QuickActionsComponent={QuickActionsComponent}
                             testIDPrefix={testIDPrefix}
                         />

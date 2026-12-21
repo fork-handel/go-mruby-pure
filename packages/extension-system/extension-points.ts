@@ -83,6 +83,12 @@ export const APP_FILES_UPLOAD_MENU                            = "app.files.uploa
 export const APP_FILES_QUICK_ACTIONS                          = "app.files.quick-actions";
 export const APP_FILES_TRASH_QUICK_ACTIONS                    = "app.files.trash-quick-actions";
 export const GLOBAL_FILES_BATCH_ACTIONS                       = "global.files.batch-actions";
+export const GLOBAL_SPACES_BATCH_ACTIONS                      = "global.spaces.batch-actions";
+export const GLOBAL_SPACES_SIDEBAR_ACTIONS                    = "global.spaces.sidebar-actions";
+export const GLOBAL_SPACES_CREATE_ACTIONS                     = "global.spaces.create-actions";
+export const APP_FILES_SHARED_WITH_ME_BATCH_ACTIONS           = "app.files.shared-with-me.batch-actions";
+export const APP_FILES_TRASH_BATCH_ACTIONS                    = "app.files.trash-batch-actions";
+export const APP_FILES_TRASH_TOOLBAR_ACTIONS                  = "app.files.trash-toolbar-actions";
 export const GLOBAL_FILES_CONTEXT_ACTIONS                     = "global.files.context-actions";
 export const GLOBAL_FILES_DEFAULT_ACTION_FALLBACK             = "global.files.default-action-fallback";
 export const GLOBAL_FILES_RESOURCE_TABLE_ACTIONS              = "global.files.resource-table-actions";
@@ -135,6 +141,12 @@ export const POINTS = [
   { id: APP_FILES_QUICK_ACTIONS,                           extensionType: "menuItem"   ,            multiple: true },
   { id: APP_FILES_TRASH_QUICK_ACTIONS,                     extensionType: "menuItem"   ,            multiple: true },
   { id: GLOBAL_FILES_BATCH_ACTIONS,                        extensionType: "menuItem"   ,            multiple: true },
+  { id: GLOBAL_SPACES_BATCH_ACTIONS,                       extensionType: "menuItem"   ,            multiple: true },
+  { id: GLOBAL_SPACES_SIDEBAR_ACTIONS,                     extensionType: "menuItem"   ,            multiple: true },
+  { id: GLOBAL_SPACES_CREATE_ACTIONS,                      extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_FILES_SHARED_WITH_ME_BATCH_ACTIONS,            extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_FILES_TRASH_BATCH_ACTIONS,                     extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_FILES_TRASH_TOOLBAR_ACTIONS,                   extensionType: "menuItem"   ,            multiple: true },
   { id: GLOBAL_FILES_CONTEXT_ACTIONS,                      extensionType: "menuItem"   ,            multiple: true },
   { id: GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,              extensionType: "menuItem"    },
   { id: GLOBAL_FILES_RESOURCE_TABLE_ACTIONS,               extensionType: "menuItem"   ,            multiple: true },

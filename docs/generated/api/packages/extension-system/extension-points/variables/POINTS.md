@@ -93,6 +93,30 @@ const POINTS: readonly [{
   extensionType: "menuItem";
   multiple: true;
 }, {
+  id: "global.spaces.batch-actions";
+  extensionType: "menuItem";
+  multiple: true;
+}, {
+  id: "global.spaces.sidebar-actions";
+  extensionType: "menuItem";
+  multiple: true;
+}, {
+  id: "global.spaces.create-actions";
+  extensionType: "menuItem";
+  multiple: true;
+}, {
+  id: "app.files.shared-with-me.batch-actions";
+  extensionType: "menuItem";
+  multiple: true;
+}, {
+  id: "app.files.trash-batch-actions";
+  extensionType: "menuItem";
+  multiple: true;
+}, {
+  id: "app.files.trash-toolbar-actions";
+  extensionType: "menuItem";
+  multiple: true;
+}, {
   id: "global.files.context-actions";
   extensionType: "menuItem";
   multiple: true;
@@ -196,4 +220,4 @@ const POINTS: readonly [{
 }];
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:114](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L114)
+Defined in: [packages/extension-system/extension-points.ts:120](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L120)

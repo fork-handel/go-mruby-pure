@@ -19,7 +19,7 @@ function getExtensionPointById(id):
   | undefined;
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:181](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L181)
+Defined in: [packages/extension-system/extension-points.ts:193](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L193)
 
 ## Parameters
 

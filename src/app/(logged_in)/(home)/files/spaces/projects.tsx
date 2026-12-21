@@ -1,6 +1,11 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import ErrorScreen from '@/components/ErrorScreen';
-import {APP_FILES_FOLDER_VIEWS_PROJECT_SPACES} from '@plaatfm/extension-system/extension-points';
+import {
+    APP_FILES_FOLDER_VIEWS_PROJECT_SPACES,
+    GLOBAL_SPACES_BATCH_ACTIONS,
+    GLOBAL_SPACES_CREATE_ACTIONS,
+    GLOBAL_SPACES_SIDEBAR_ACTIONS,
+} from '@plaatfm/extension-system/extension-points';
 import {useCallback, useState} from 'react';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import AppBar from '@/components/logged_in/files/AppBar';
@@ -17,7 +22,6 @@ import SpaceNoSelection from '@/components/logged_in/spaces/sidebar/SpaceNoSelec
 import {openSideBar, openSideBarPanel} from '@/store/side_bar_store';
 import {prompt, confirm} from '@/store/dialogs_store';
 import {canShare} from '@/store/capabilities_store';
-import {SPACE_ACTIONS} from '@/actions/spaces';
 import type {ActionContext} from '@/actions/types';
 import {isDriveDisabled, isProjectDrive} from '@/api/rest/drives';
 import type {Drive} from '@/api/rest/types';
@@ -98,7 +102,7 @@ function FilesProjects({drives}: Props) {
                   driveId: selected[0].id,
                   path: '/',
                   resources: [spaceAsResource(selected[0])],
-                  // The selected space itself, which is what SPACE_ACTIONS gate on
+                  // The selected space itself, which is what the space actions gate on
                   // (`spaceOf` reads ctx.drive; without it every action was disabled).
                   drive: selected[0],
                   navigate,
@@ -135,7 +139,7 @@ function FilesProjects({drives}: Props) {
                         id: 'actions',
                         label: 'Actions',
                         icon: 'circle-play' as const,
-                        render: () => <FileActions ctx={spaceCtx!} actions={SPACE_ACTIONS} />,
+                        render: () => <FileActions ctx={spaceCtx!} point={GLOBAL_SPACES_SIDEBAR_ACTIONS} />,
                     },
                     ...(canShare(serverUrl)
                         ? [
@@ -182,14 +186,11 @@ function FilesProjects({drives}: Props) {
                         spaceCtx ? (
                             <BatchActions
                                 context={spaceCtx}
-                                actions={SPACE_ACTIONS}
+                                point={GLOBAL_SPACES_BATCH_ACTIONS}
                                 onActionRun={() => setSelected([])}
                             />
                         ) : selected.length === 0 ? (
-                            <BatchActions
-                                context={createCtx}
-                                actions={SPACE_ACTIONS.filter((a) => a.id === 'space-create')}
-                            />
+                            <BatchActions context={createCtx} point={GLOBAL_SPACES_CREATE_ACTIONS} />
                         ) : undefined
                     }
                 />

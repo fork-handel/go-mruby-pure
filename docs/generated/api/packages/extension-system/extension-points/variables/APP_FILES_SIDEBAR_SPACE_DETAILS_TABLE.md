@@ -6,4 +6,4 @@
 const APP_FILES_SIDEBAR_SPACE_DETAILS_TABLE: "app.files.sidebar.space-details.table" = "app.files.sidebar.space-details.table";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:103](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L103)
+Defined in: [packages/extension-system/extension-points.ts:109](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L109)
