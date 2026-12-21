@@ -1,4 +1,4 @@
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 
 /** web-pkg/src/components/SideBar/Spaces/SpaceNoSelection.vue. */
 export default function SpaceNoSelection() {

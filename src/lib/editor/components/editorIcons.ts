@@ -1,4 +1,4 @@
-import type {IconName} from '@/components/adw/GtkImage';
+import type {IconName} from '@plaatfm/ui/GtkImage';
 
 /**
  * Upstream names remixicon icons; this app draws lucide. One map, so the

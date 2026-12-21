@@ -1,13 +1,13 @@
-import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@/extension-system/extension-points';
+import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
 import {Linking} from 'react-native';
 import {usePathname} from 'expo-router';
-import Drop from '@/components/logged_in/shell/topbar/Drop';
-import GtkSeparator from '@/components/adw/GtkSeparator';
+import Drop from '@plaatfm/ui/Drop';
+import GtkSeparator from '@plaatfm/ui/GtkSeparator';
 import {appMenuSections} from '@/components/logged_in/shell/topbar/appMenuSections';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 import {navigateToPath} from '@/utils/navigation';
 
 /** Port of ApplicationsMenu.vue: the app-switcher grid behind the burger icon. */

@@ -1,0 +1,8 @@
+{
+  "name": "@plaatfm/preview-extension-epub-reader",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Internal extension app 'epub-reader' (copied from packages/preview-extension-epub-reader; still bundled, loaded through INTERNAL_APPS).",
+  "main": "index.ts",
+  "types": "index.ts"
+}

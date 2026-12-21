@@ -1,9 +1,9 @@
 import type {Resource} from '@/api/rest/webdav';
-import ResourceIcon from '@/extensions/files/components/ResourceIcon';
-import ResourceName from '@/extensions/files/components/ResourceName';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import ResourceIcon from '@/components/logged_in/files/ResourceIcon';
+import ResourceName from '@/components/logged_in/files/ResourceName';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * search() REPORTs against `/dav/spaces/`, so each result's `path` still

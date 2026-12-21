@@ -3,9 +3,9 @@ import AppActions from '@/components/logged_in/app-store/AppActions';
 import AppImageGallery from '@/components/logged_in/app-store/AppImageGallery';
 import AppTags from '@/components/logged_in/app-store/AppTags';
 import type {App, AppVersion} from '@/components/logged_in/app-store/types';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 export default function AppTile({
     app,

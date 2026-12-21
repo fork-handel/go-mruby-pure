@@ -1,9 +1,9 @@
-import AdwDialog from '@/components/adw/AdwDialog';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkEntry from '@/components/adw/GtkEntry';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwDialog from '@plaatfm/ui/AdwDialog';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 export type ShortcutSearchResult = {id: string; name: string};
 

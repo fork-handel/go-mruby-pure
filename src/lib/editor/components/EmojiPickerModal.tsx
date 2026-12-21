@@ -1,4 +1,4 @@
-import AdwDialog from '@/components/adw/AdwDialog';
+import AdwDialog from '@plaatfm/ui/AdwDialog';
 import EmojiPicker from '@/lib/editor/components/EmojiPicker';
 
 /** React port of web-pkg/src/components/Modals/EmojiPickerModal.vue. */

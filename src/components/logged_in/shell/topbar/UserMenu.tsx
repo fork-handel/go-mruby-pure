@@ -1,9 +1,9 @@
 import {Screens} from '@/constants';
 import {useServerUrl} from '@/context/server';
-import Drop from '@/components/logged_in/shell/topbar/Drop';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import Drop from '@plaatfm/ui/Drop';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 import {navigateToAccount, navigateToScreen} from '@/utils/navigation';
 
 /** Confirms sign-out in the /dialog route — see state/dialogs.ts. */

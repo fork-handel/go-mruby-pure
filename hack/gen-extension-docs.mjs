@@ -21,11 +21,11 @@ const strict = process.argv.includes("--strict");
 
 // ------------------------------------------------------------- the graph ---
 
-const registry = load("@/extension-system/extension-types");
+const registry = load("@plaatfm/extension-system/extension-types");
 const registrations = [];
 const origRegister = registry.registerExtension;
 registry.registerExtension = (...extensions) => {
-  const frame = new Error().stack.split("\n").slice(2).find((l) => l.includes(`${path.sep}src${path.sep}`));
+  const frame = new Error().stack.split("\n").slice(2).find((l) => l.includes(`${path.sep}src${path.sep}`) || l.includes(`${path.sep}packages${path.sep}`));
   // `at fn (/path:1:2)` for a call inside a function, `at /path:1:2` at module scope.
   const at = /^at (?:(.+?) \()?(.*?):\d+:\d+\)?$/.exec(frame?.trim() ?? "");
   const from = at ? { fn: at[1] ?? "module scope", file: path.relative(ROOT, at[2]) } : null;
@@ -34,7 +34,7 @@ registry.registerExtension = (...extensions) => {
 };
 
 let phase = "boot";
-load("@/extension-system/loadExtensions").loadExtensions();
+load("@/extensions/load").loadExtensions();
 
 // Route layouts call `registerExtension()` at module scope, so their extensions only
 // exist once the module is imported.
@@ -50,7 +50,7 @@ for (const spec of ast.registryImporters()) {
 // Every app that registered from its own definition -- there is no separate
 // manifest list, and an app that is not defined cannot appear here.
 const manifests = Object.values(load("@/store/apps_store").getAppsState().apps);
-const pointsModule = load("@/extension-system/extension-points");
+const pointsModule = load("@plaatfm/extension-system/extension-points");
 
 const declarations = ast.pointDeclarations();
 const references = ast.pointReferences(new Set(declarations.keys()));
@@ -205,7 +205,7 @@ function typesDoc() {
     HEADER,
     "# Extension types",
     "",
-    "The `Extension` union in `src/extension-system/extension-types.ts`. Every member carries the",
+    "The `Extension` union in `packages/extension-system/extension-types.ts`. Every member carries the",
     "fields below plus the shared ones.",
     "",
     "## Shared fields",

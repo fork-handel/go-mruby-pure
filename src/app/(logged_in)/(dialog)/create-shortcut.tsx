@@ -4,7 +4,7 @@ import {usePropsFromParams} from '@/hooks/props_from_params';
 import {settleDialogRoute} from '@/store/dialogs_store';
 import {navigateBack} from '@/utils/navigation';
 import {getShortcutUrl} from '@/utils/shortcut';
-import {validateResourceName} from '@/extensions/files/components/modals/CreateFolderModal';
+import {validateResourceName} from '@/components/logged_in/files/modals/CreateFolderModal';
 import {fetchSiblingNames, resolveDuplicate} from '@/actions/newFile';
 
 export default function CreateShortcut() {

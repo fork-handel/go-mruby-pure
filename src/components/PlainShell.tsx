@@ -1,8 +1,8 @@
 import type {ReactNode} from 'react';
-import GtkPicture from '@/components/adw/GtkPicture';
-import GtkScrolledWindow from '@/components/adw/GtkScrolledWindow';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkPicture from '@plaatfm/ui/GtkPicture';
+import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * Port of web-runtime/src/components/PlainShell.vue — the centered single-card

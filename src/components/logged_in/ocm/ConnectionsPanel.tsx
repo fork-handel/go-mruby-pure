@@ -1,8 +1,8 @@
 import {useCallback, useEffect, useState} from 'react';
 import NoContentMessage from '@/components/NoContentMessage';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 import {getActiveServerUrl} from '@/queries/app/servers';
 import {deleteAcceptedScienceMeshUser, fetchAcceptedScienceMeshUsers} from '@/actions/remote/sciencemesh';
 import type {ScienceMeshRemoteUser} from '@/api/rest/sciencemesh';

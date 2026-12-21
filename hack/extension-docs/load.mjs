@@ -43,6 +43,7 @@ function resolve(spec, fromDir) {
   let base;
   if (spec.startsWith("@/")) base = path.join(SRC, spec.slice(2));
   else if (spec.startsWith("@modules/")) base = path.join(ROOT, "modules", spec.slice(9));
+  else if (spec.startsWith("@plaatfm/")) base = path.join(ROOT, "packages", spec.slice(9));
   else if (spec.startsWith(".")) base = path.resolve(fromDir, spec);
   else return null;
 
@@ -62,7 +63,7 @@ function loadFile(file) {
   const module = { exports: {} };
   cache.set(file, module);
 
-  const { outputText } = ts.transpileModule(fs.readFileSync(file, "utf8"), {
+  const { outputText: transpiled } = ts.transpileModule(fs.readFileSync(file, "utf8"), {
     fileName: file,
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,
@@ -72,6 +73,10 @@ function loadFile(file) {
       verbatimModuleSyntax: false,
     },
   });
+
+  // import.meta does not exist in the CJS-wrapped vm context; give module
+  // top-level asset-path code (e.g. ExcalidrawCanvas's ASSET_PATH) a URL.
+  const outputText = transpiled.replaceAll("import.meta.url", JSON.stringify(`file://${file}`));
 
   const dir = path.dirname(file);
   const require = (spec) => {

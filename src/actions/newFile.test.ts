@@ -14,7 +14,7 @@ jest.mock('@/store/messages_store', () => ({
     showMessage: jest.fn(),
 }));
 jest.mock('@/store/apps_store', () => ({getAppsState: jest.fn()}));
-jest.mock('@/extension-system/vault', () => ({isInsideVault: jest.fn(() => false)}));
+jest.mock('@plaatfm/extension-system/vault', () => ({isInsideVault: jest.fn(() => false)}));
 jest.mock('@/database/manager', () => ({
     __esModule: true,
     default: {

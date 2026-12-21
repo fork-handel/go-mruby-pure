@@ -1,14 +1,14 @@
 import {useUploads} from '@/hooks/uploads';
 import {dismissSettled} from '@/store/uploads_store';
 import {retry} from '@/upload/queue';
-import {formatSize} from '@/extensions/files/components/ResourceSize';
-import {PopoverPanel, useAnchor} from '@/components/Popover';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkProgressBar from '@/components/adw/GtkProgressBar';
-import {transferIndicator} from '@/components/adw/gtk';
+import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkProgressBar from '@plaatfm/ui/GtkProgressBar';
+import {transferIndicator} from '@plaatfm/ui/gtk';
 
 /**
  * Transfer indicator (Nautilus-style): a trigger showing overall progress that

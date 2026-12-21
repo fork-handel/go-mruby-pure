@@ -1,6 +1,6 @@
 import {BehaviorSubject} from 'rxjs';
 
-import type {PathSegmentType} from '@/components/adw/NautilusPathBar';
+import type {PathSegmentType} from '@plaatfm/ui/NautilusPathBar';
 
 /**
  * What the header bar needs as data rather than as a component, so a native

@@ -1,10 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import {compareSaveDialog} from '@/components/adw/gtk';
-import {cn} from '@/lib/cn';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import {compareSaveDialog} from '@plaatfm/ui/gtk';
+import {cn} from '@plaatfm/ui/cn';
 
 export {compareSaveDialog};
 

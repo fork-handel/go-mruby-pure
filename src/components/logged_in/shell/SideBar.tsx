@@ -1,14 +1,14 @@
 import type {Resource} from '@/api/rest/webdav';
 import type {PanelNodes} from '@/components/logged_in/shell/sidebar/nodes';
-import AdwActionRow from '@/components/adw/AdwActionRow';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import AdwNavigationView, {type AdwNavigationPage} from '@/components/adw/AdwNavigationView';
-import AdwPreferencesGroup from '@/components/adw/AdwPreferencesGroup';
-import AdwWindowTitle from '@/components/adw/AdwWindowTitle';
-import FileInfo from '@/extensions/files/components/sidebar/FileInfo';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage, {type IconName} from '@/components/adw/GtkImage';
-import {cn} from '@/lib/cn';
+import AdwActionRow from '@plaatfm/ui/AdwActionRow';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import AdwNavigationView, {type AdwNavigationPage} from '@plaatfm/ui/AdwNavigationView';
+import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
+import AdwWindowTitle from '@plaatfm/ui/AdwWindowTitle';
+import FileInfo from '@/components/logged_in/files/sidebar/FileInfo';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage, {type IconName} from '@plaatfm/ui/GtkImage';
+import {cn} from '@plaatfm/ui/cn';
 
 export type SideBarPanel = {
     id: string;

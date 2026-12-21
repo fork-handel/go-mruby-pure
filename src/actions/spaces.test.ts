@@ -10,7 +10,7 @@ import type {Resource} from '@/api/rest/webdav';
 jest.mock('@/components/logged_in/modals/EmojiPickerModal', () => ({__esModule: true, default: () => null}));
 jest.mock('@/components/logged_in/spaces/QuotaModal', () => ({__esModule: true, default: () => null}));
 jest.mock('@/components/logged_in/spaces/SpaceImageModal', () => ({__esModule: true, default: () => null}));
-jest.mock('@/extensions/files/components/modals/CreateSpaceModal', () => ({__esModule: true, default: () => null}));
+jest.mock('@/components/logged_in/files/modals/CreateSpaceModal', () => ({__esModule: true, default: () => null}));
 jest.mock('@/upload/resolveConflicts', () => ({dedupeName: (name: string) => name}));
 jest.mock('@/actions/remote/drive', () => ({
     fetchDrives: jest.fn(),

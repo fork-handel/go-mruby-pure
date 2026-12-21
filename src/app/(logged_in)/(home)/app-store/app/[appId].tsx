@@ -1,6 +1,6 @@
 import {Link, useLocalSearchParams} from 'expo-router';
 import {Linking} from 'react-native';
-import GtkScrolledWindow from '@/components/adw/GtkScrolledWindow';
+import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
 import AppAuthors from '@/components/logged_in/app-store/AppAuthors';
 import AppContextualHelper from '@/components/logged_in/app-store/AppContextualHelper';
 import AppImageGallery from '@/components/logged_in/app-store/AppImageGallery';
@@ -8,8 +8,8 @@ import AppResources from '@/components/logged_in/app-store/AppResources';
 import AppTags from '@/components/logged_in/app-store/AppTags';
 import AppVersions from '@/components/logged_in/app-store/AppVersions';
 import type {App, AppVersion} from '@/components/logged_in/app-store/types';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {loadAppStore} from '@/actions/remote/app_store';
 import {useAppById} from '@/hooks/app_store';
 import useDidMount from '@/hooks/useDidMount';

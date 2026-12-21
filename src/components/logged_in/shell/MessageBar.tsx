@@ -1,5 +1,5 @@
-import {useExtensionPoint, APP_RUNTIME_SNACKBARS} from '@/extension-system/extension-points';
-import GtkBox from '@/components/adw/GtkBox';
+import {useExtensionPoint, APP_RUNTIME_SNACKBARS} from '@plaatfm/extension-system/extension-points';
+import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**
  * Fixed bar for extension-contributed runtime snackbars. Transient app

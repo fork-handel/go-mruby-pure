@@ -9,26 +9,26 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:61",
+      "declaredAt": "packages/extension-system/extension-points.ts:61",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/AppSwitcher.tsx:28",
+        "src/app/(logged_in)/(home)/admin-settings/apps.tsx:14",
+        "src/components/logged_in/shell/topbar/AppSwitcher.tsx:37",
         "src/components/logged_in/shell/topbar/ApplicationsMenu.tsx:15",
         "src/components/logged_in/shell/topbar/SidebarHeaderBar.gtk.tsx:50",
-        "src/extension-system/extension-points.test.tsx:46",
-        "src/extension-system/extension-points.test.tsx:74",
-        "src/extensions/admin-settings/routes/admin-settings/apps.tsx:19"
+        "packages/extension-system/extension-points.test.tsx:46",
+        "packages/extension-system/extension-points.test.tsx:74"
       ],
       "referencedAt": [
-        "src/extension-system/extension-points.test.tsx:25",
-        "src/extensions/admin-settings/index.ts:72",
-        "src/extensions/builtin/apps.ts:20",
-        "src/extensions/builtin/iframeApps.ts:24",
-        "src/extensions/user-settings/index.ts:46"
+        "src/components/logged_in/shell/topbar/AppSwitcher.tsx:47",
+        "src/extensions/account.ts:35",
+        "src/extensions/adminSettings.ts:67",
+        "src/extensions/apps.ts:39",
+        "packages/extension-system/extension-points.test.tsx:25"
       ],
       "extensions": [
-        "app.admin-settings.menuItem",
         "app.account.menuItem",
+        "app.admin-settings.menuItem",
         "app.files.menuItem"
       ]
     },
@@ -41,13 +41,13 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:62",
+      "declaredAt": "packages/extension-system/extension-points.ts:62",
       "doc": null,
       "readBy": [
-        "src/extensions/user-settings/routes/account/extension.tsx:19"
+        "src/app/(logged_in)/(home)/account/extension.tsx:16"
       ],
       "referencedAt": [
-        "src/extensions/user-settings/index.ts:70"
+        "src/extensions/account.ts:59"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens"
@@ -62,7 +62,7 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:63",
+      "declaredAt": "packages/extension-system/extension-points.ts:63",
       "doc": null,
       "readBy": [
         "src/components/LoadingIndicator.tsx:24"
@@ -79,7 +79,7 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:64",
+      "declaredAt": "packages/extension-system/extension-points.ts:64",
       "doc": null,
       "readBy": [
         "src/components/logged_in/shell/MessageBar.tsx:10"
@@ -96,25 +96,25 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:65",
+      "declaredAt": "packages/extension-system/extension-points.ts:65",
       "doc": null,
       "readBy": [
         "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:101",
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:87"
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:92"
       ],
       "referencedAt": [
-        "src/extensions/admin-settings/index.ts:84",
-        "src/extensions/admin-settings/index.ts:91",
-        "src/extensions/admin-settings/index.ts:98",
-        "src/extensions/files/index.ts:744",
-        "src/extensions/office/index.ts:48"
+        "src/extensions/adminSettings.ts:79",
+        "src/extensions/adminSettings.ts:86",
+        "src/extensions/adminSettings.ts:93",
+        "src/extensions/files.ts:602",
+        "src/extensions/office.ts:55"
       ],
       "extensions": [
-        "com.github.opencloud-eu.web.files.floating-action-button",
-        "app.office.primary-action.upload-font",
         "app.admin-settings.primary-action.users",
         "app.admin-settings.primary-action.groups",
-        "app.admin-settings.primary-action.spaces"
+        "app.admin-settings.primary-action.spaces",
+        "com.github.opencloud-eu.web.files.floating-action-button",
+        "app.office.primary-action.upload-font"
       ]
     },
     {
@@ -126,13 +126,13 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:66",
+      "declaredAt": "packages/extension-system/extension-points.ts:66",
       "doc": null,
       "readBy": [
         "src/components/logged_in/shell/AppFloatingActionButton.tsx:16"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:751"
+        "src/extensions/files.ts:609"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.floating-action-button.floating"
@@ -147,13 +147,13 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:68",
+      "declaredAt": "packages/extension-system/extension-points.ts:68",
       "doc": "The window's navigation pane. Nothing registered = no pane at all.",
       "readBy": [
         "src/components/logged_in/shell/HomeShell.tsx:70"
       ],
       "referencedAt": [
-        "src/extensions/builtin/sidebar.ts:14"
+        "src/extensions/sidebar.ts:14"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.runtime.sidebar.places"
@@ -168,12 +168,12 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:70",
+      "declaredAt": "packages/extension-system/extension-points.ts:70",
       "doc": "The window's details pane. Nothing registered = no pane at all.",
       "readBy": [
         "src/components/logged_in/shell/HomeShell.tsx:76",
         "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:107",
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:57"
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:60"
       ],
       "referencedAt": [
         "src/components/logged_in/shell/DetailsPane.tsx:64"
@@ -189,13 +189,13 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:71",
+      "declaredAt": "packages/extension-system/extension-points.ts:71",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:115"
+        "src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:120"
       ],
       "referencedAt": [
-        "src/extensions/builtin/searchProvider.ts:62"
+        "src/extensions/searchProvider.ts:62"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.search.search-bar"
@@ -210,10 +210,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:72",
+      "declaredAt": "packages/extension-system/extension-points.ts:72",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:112"
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:117"
       ],
       "referencedAt": [
         "src/components/logged_in/shell/AppWrapper.tsx:82"
@@ -229,14 +229,14 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:73",
+      "declaredAt": "packages/extension-system/extension-points.ts:73",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:134"
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:139"
       ],
       "referencedAt": [
         "src/components/logged_in/shell/AppWrapper.tsx:93",
-        "src/extensions/builtin/copilot.ts:16"
+        "src/extensions/copilot.ts:16"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.app.copilot.launcher"
@@ -251,40 +251,40 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:74",
+      "declaredAt": "packages/extension-system/extension-points.ts:74",
       "doc": null,
       "readBy": [
         "src/components/logged_in/shell/sidebar/useNavItems.ts:21"
       ],
       "referencedAt": [
-        "src/extensions/admin-settings/index.ts:105",
-        "src/extensions/admin-settings/index.ts:115",
-        "src/extensions/admin-settings/index.ts:125",
-        "src/extensions/admin-settings/index.ts:135",
-        "src/extensions/admin-settings/index.ts:145",
-        "src/extensions/files/index.ts:260",
-        "src/extensions/files/index.ts:270",
-        "src/extensions/files/index.ts:280",
-        "src/extensions/files/index.ts:294",
-        "src/extensions/files/index.ts:305",
-        "src/extensions/office/index.ts:38",
-        "src/extensions/user-settings/index.ts:57",
-        "src/extensions/user-settings/index.ts:78"
+        "src/extensions/account.ts:46",
+        "src/extensions/account.ts:67",
+        "src/extensions/adminSettings.ts:100",
+        "src/extensions/adminSettings.ts:110",
+        "src/extensions/adminSettings.ts:120",
+        "src/extensions/adminSettings.ts:130",
+        "src/extensions/adminSettings.ts:140",
+        "src/extensions/files.ts:118",
+        "src/extensions/files.ts:128",
+        "src/extensions/files.ts:138",
+        "src/extensions/files.ts:152",
+        "src/extensions/files.ts:163",
+        "src/extensions/office.ts:45"
       ],
       "extensions": [
-        "app.files.nav.personal",
-        "app.files.nav.favorites",
-        "app.files.nav.shares",
-        "app.files.nav.spaces",
-        "app.files.nav.trash",
-        "com.github.opencloud-eu.web.admin-settings.left-nav.office",
+        "com.github.opencloud-eu.web.account.navItems.settings",
+        "com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens.nav",
         "app.admin-settings.nav.general",
         "app.admin-settings.nav.users",
         "app.admin-settings.nav.groups",
         "app.admin-settings.nav.spaces",
         "app.admin-settings.nav.apps",
-        "com.github.opencloud-eu.web.account.navItems.settings",
-        "com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens.nav"
+        "app.files.nav.personal",
+        "app.files.nav.favorites",
+        "app.files.nav.shares",
+        "app.files.nav.spaces",
+        "app.files.nav.trash",
+        "com.github.opencloud-eu.web.admin-settings.left-nav.office"
       ]
     },
     {
@@ -296,10 +296,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:75",
+      "declaredAt": "packages/extension-system/extension-points.ts:75",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:95"
+        "src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:100"
       ],
       "referencedAt": [],
       "extensions": []
@@ -313,10 +313,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:76",
+      "declaredAt": "packages/extension-system/extension-points.ts:76",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:110"
+        "src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:115"
       ],
       "referencedAt": [],
       "extensions": []
@@ -330,10 +330,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:77",
+      "declaredAt": "packages/extension-system/extension-points.ts:77",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:86"
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:91"
       ],
       "referencedAt": [],
       "extensions": []
@@ -347,14 +347,14 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:78",
+      "declaredAt": "packages/extension-system/extension-points.ts:78",
       "doc": null,
       "readBy": [
         "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:106",
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:111"
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:116"
       ],
       "referencedAt": [
-        "src/extensions/files/components/AppBar.tsx:114"
+        "src/components/logged_in/files/AppBar.tsx:109"
       ],
       "extensions": []
     },
@@ -367,13 +367,13 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:79",
+      "declaredAt": "packages/extension-system/extension-points.ts:79",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:133"
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:138"
       ],
       "referencedAt": [
-        "src/extensions/files/components/AppBar.tsx:133"
+        "src/components/logged_in/files/AppBar.tsx:134"
       ],
       "extensions": []
     },
@@ -386,10 +386,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:80",
+      "declaredAt": "packages/extension-system/extension-points.ts:80",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:59",
+        "src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:63",
         "src/components/logged_in/shell/sidebar/SidebarNav.tsx:105"
       ],
       "referencedAt": [],
@@ -404,10 +404,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:81",
+      "declaredAt": "packages/extension-system/extension-points.ts:81",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:60",
+        "src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:64",
         "src/components/logged_in/shell/sidebar/SidebarNav.tsx:106"
       ],
       "referencedAt": [],
@@ -422,14 +422,14 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:82",
+      "declaredAt": "packages/extension-system/extension-points.ts:82",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:95",
-        "src/extensions/files/components/CreateOrUploadMenu.tsx:42"
+        "src/components/logged_in/files/CreateOrUploadMenu.tsx:42",
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:95"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:239"
+        "packages/extension-system/uploadMenu.ts:18"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.upload-action.create-new-folder",
@@ -451,15 +451,15 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:83",
+      "declaredAt": "packages/extension-system/extension-points.ts:83",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/QuickActions.tsx:29"
+        "src/components/logged_in/files/QuickActions.tsx:29"
       ],
       "referencedAt": [
-        "src/extensions/files/components/QuickActions.tsx:19",
-        "src/extensions/files/index.ts:466",
-        "src/extensions/files/index.ts:475"
+        "src/components/logged_in/files/QuickActions.tsx:19",
+        "src/extensions/files.ts:324",
+        "src/extensions/files.ts:333"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.quick-action.collaborator",
@@ -475,15 +475,15 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:84",
+      "declaredAt": "packages/extension-system/extension-points.ts:84",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/TrashQuickActions.tsx:26"
+        "src/components/logged_in/files/TrashQuickActions.tsx:23"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:582",
-        "src/extensions/files/index.ts:588",
-        "src/extensions/files/index.ts:594"
+        "src/extensions/files.ts:440",
+        "src/extensions/files.ts:446",
+        "src/extensions/files.ts:452"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.trash-action.trash-restore",
@@ -500,24 +500,24 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:85",
+      "declaredAt": "packages/extension-system/extension-points.ts:85",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/BatchActions.tsx:31"
+        "src/components/logged_in/files/BatchActions.tsx:31"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:45",
-        "src/extensions/files/index.ts:390",
-        "src/extensions/files/index.ts:400",
-        "src/extensions/files/index.ts:410",
-        "src/extensions/files/index.ts:421",
-        "src/extensions/files/index.ts:431",
-        "src/extensions/files/index.ts:441",
-        "src/extensions/files/index.ts:451",
-        "src/extensions/files/index.ts:504",
-        "src/extensions/files/index.ts:514",
-        "src/extensions/files/index.ts:525",
-        "src/extensions/files/index.ts:544"
+        "src/extensions/files.ts:248",
+        "src/extensions/files.ts:258",
+        "src/extensions/files.ts:268",
+        "src/extensions/files.ts:279",
+        "src/extensions/files.ts:289",
+        "src/extensions/files.ts:299",
+        "src/extensions/files.ts:309",
+        "src/extensions/files.ts:362",
+        "src/extensions/files.ts:372",
+        "src/extensions/files.ts:383",
+        "src/extensions/files.ts:402",
+        "src/extensions/spaces.ts:45"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.download-file",
@@ -547,35 +547,35 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:86",
+      "declaredAt": "packages/extension-system/extension-points.ts:86",
       "doc": null,
       "readBy": [
         "src/app/(logged_in)/actions.tsx:90",
-        "src/extensions/files/components/ContextActions.tsx:38"
+        "src/components/logged_in/files/ContextActions.tsx:38"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:44",
-        "src/extensions/cast/index.ts:26",
-        "src/extensions/files/index.ts:389",
-        "src/extensions/files/index.ts:399",
-        "src/extensions/files/index.ts:409",
-        "src/extensions/files/index.ts:420",
-        "src/extensions/files/index.ts:430",
-        "src/extensions/files/index.ts:440",
-        "src/extensions/files/index.ts:450",
-        "src/extensions/files/index.ts:459",
-        "src/extensions/files/index.ts:467",
-        "src/extensions/files/index.ts:476",
-        "src/extensions/files/index.ts:484",
-        "src/extensions/files/index.ts:494",
-        "src/extensions/files/index.ts:503",
-        "src/extensions/files/index.ts:513",
-        "src/extensions/files/index.ts:524",
-        "src/extensions/files/index.ts:535",
-        "src/extensions/files/index.ts:543",
-        "src/extensions/files/index.ts:553",
-        "src/extensions/files/index.ts:562",
-        "src/extensions/files/index.ts:576"
+        "src/extensions/cast.ts:21",
+        "src/extensions/files.ts:247",
+        "src/extensions/files.ts:257",
+        "src/extensions/files.ts:267",
+        "src/extensions/files.ts:278",
+        "src/extensions/files.ts:288",
+        "src/extensions/files.ts:298",
+        "src/extensions/files.ts:308",
+        "src/extensions/files.ts:317",
+        "src/extensions/files.ts:325",
+        "src/extensions/files.ts:334",
+        "src/extensions/files.ts:342",
+        "src/extensions/files.ts:352",
+        "src/extensions/files.ts:361",
+        "src/extensions/files.ts:371",
+        "src/extensions/files.ts:382",
+        "src/extensions/files.ts:393",
+        "src/extensions/files.ts:401",
+        "src/extensions/files.ts:411",
+        "src/extensions/files.ts:420",
+        "src/extensions/files.ts:434",
+        "src/extensions/spaces.ts:44"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.download-file",
@@ -623,14 +623,14 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:87",
+      "declaredAt": "packages/extension-system/extension-points.ts:87",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/ContextActions.tsx:39",
-        "src/extensions/files/routes/files/spaces/[...driveAliasAndItem].tsx:152"
+        "src/app/(logged_in)/(home)/files/spaces/[...driveAliasAndItem].tsx:166",
+        "src/components/logged_in/files/ContextActions.tsx:39"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:570"
+        "src/extensions/files.ts:428"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.download-file-fallback"
@@ -645,14 +645,14 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:88",
+      "declaredAt": "packages/extension-system/extension-points.ts:88",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/ResourceRow.tsx:155"
+        "src/components/logged_in/files/ResourceRow.tsx:155"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:47",
-        "src/extensions/files/index.ts:485"
+        "src/extensions/files.ts:343",
+        "src/extensions/spaces.ts:47"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.rename",
@@ -668,22 +668,22 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:89",
+      "declaredAt": "packages/extension-system/extension-points.ts:89",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/sidebar/panels.ts:82"
+        "src/components/logged_in/files/sidebar/panels.ts:88"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:600",
-        "src/extensions/files/index.ts:610",
-        "src/extensions/files/index.ts:620",
-        "src/extensions/files/index.ts:630",
-        "src/extensions/files/index.ts:640",
-        "src/extensions/files/index.ts:650",
-        "src/extensions/files/index.ts:660",
-        "src/extensions/files/index.ts:670",
-        "src/extensions/files/index.ts:680",
-        "src/extensions/files/index.ts:690"
+        "src/extensions/files.ts:458",
+        "src/extensions/files.ts:468",
+        "src/extensions/files.ts:478",
+        "src/extensions/files.ts:488",
+        "src/extensions/files.ts:498",
+        "src/extensions/files.ts:508",
+        "src/extensions/files.ts:518",
+        "src/extensions/files.ts:528",
+        "src/extensions/files.ts:538",
+        "src/extensions/files.ts:548"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.sidebar-panel.no-selection",
@@ -707,29 +707,29 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:90",
+      "declaredAt": "packages/extension-system/extension-points.ts:90",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/sidebar/FileActions.tsx:30",
-        "src/extensions/files/components/sidebar/panels.ts:391"
+        "src/components/logged_in/files/sidebar/FileActions.tsx:30",
+        "src/components/logged_in/files/sidebar/panels.ts:410"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:46",
-        "src/extensions/files/index.ts:391",
-        "src/extensions/files/index.ts:401",
-        "src/extensions/files/index.ts:411",
-        "src/extensions/files/index.ts:422",
-        "src/extensions/files/index.ts:432",
-        "src/extensions/files/index.ts:442",
-        "src/extensions/files/index.ts:452",
-        "src/extensions/files/index.ts:486",
-        "src/extensions/files/index.ts:495",
-        "src/extensions/files/index.ts:505",
-        "src/extensions/files/index.ts:515",
-        "src/extensions/files/index.ts:526",
-        "src/extensions/files/index.ts:545",
-        "src/extensions/files/index.ts:554",
-        "src/extensions/files/index.ts:563"
+        "src/extensions/files.ts:249",
+        "src/extensions/files.ts:259",
+        "src/extensions/files.ts:269",
+        "src/extensions/files.ts:280",
+        "src/extensions/files.ts:290",
+        "src/extensions/files.ts:300",
+        "src/extensions/files.ts:310",
+        "src/extensions/files.ts:344",
+        "src/extensions/files.ts:353",
+        "src/extensions/files.ts:363",
+        "src/extensions/files.ts:373",
+        "src/extensions/files.ts:384",
+        "src/extensions/files.ts:403",
+        "src/extensions/files.ts:412",
+        "src/extensions/files.ts:421",
+        "src/extensions/spaces.ts:46"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.download-file",
@@ -775,20 +775,20 @@
         "label": "Default folder view",
         "description": "Choose which view opens folders in by default"
       },
-      "declaredAt": "src/extension-system/extension-points.ts:91",
+      "declaredAt": "packages/extension-system/extension-points.ts:91",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/ResourceList.tsx:83",
-        "src/extensions/files/components/ViewOptions.tsx:37",
-        "src/extensions/user-settings/routes/account/index.tsx:73"
+        "src/app/(logged_in)/(home)/account/index.tsx:63",
+        "src/components/logged_in/files/ResourceList.tsx:80",
+        "src/components/logged_in/files/ViewOptions.tsx:24"
       ],
       "referencedAt": [
-        "src/extensions/files/components/AppBar.tsx:76",
-        "src/extensions/files/components/ResourceList.tsx:44",
-        "src/extensions/files/components/ViewOptions.tsx:32",
-        "src/extensions/files/index.ts:317",
-        "src/extensions/files/index.ts:341",
-        "src/extensions/files/index.ts:365"
+        "src/components/logged_in/files/AppBar.tsx:71",
+        "src/components/logged_in/files/ResourceList.tsx:41",
+        "src/components/logged_in/files/ViewOptions.tsx:22",
+        "src/extensions/files.ts:175",
+        "src/extensions/files.ts:199",
+        "src/extensions/files.ts:223"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -805,16 +805,16 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:92",
+      "declaredAt": "packages/extension-system/extension-points.ts:92",
       "doc": null,
       "readBy": [
-        "src/extensions/files/screens/favorites_overview/favorites_overview.tsx:89",
-        "src/extensions/files/screens/favorites_overview/favorites_overview.tsx:99"
+        "src/components/logged_in/files/screens/favorites_overview/favorites_overview.tsx:91",
+        "src/components/logged_in/files/screens/favorites_overview/favorites_overview.tsx:101"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:318",
-        "src/extensions/files/index.ts:342",
-        "src/extensions/files/index.ts:366"
+        "src/extensions/files.ts:176",
+        "src/extensions/files.ts:200",
+        "src/extensions/files.ts:224"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -831,15 +831,15 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:93",
+      "declaredAt": "packages/extension-system/extension-points.ts:93",
       "doc": null,
       "readBy": [
-        "src/extensions/files/routes/files/spaces/projects.tsx:165"
+        "src/app/(logged_in)/(home)/files/spaces/projects.tsx:177"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:319",
-        "src/extensions/files/index.ts:343",
-        "src/extensions/files/index.ts:367"
+        "src/extensions/files.ts:177",
+        "src/extensions/files.ts:201",
+        "src/extensions/files.ts:225"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -856,16 +856,16 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:94",
+      "declaredAt": "packages/extension-system/extension-points.ts:94",
       "doc": null,
       "readBy": [
-        "src/extensions/files/routes/files/trash/[...driveAliasAndItem].tsx:169",
-        "src/extensions/files/routes/files/trash/[...driveAliasAndItem].tsx:192"
+        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:183",
+        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:209"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:320",
-        "src/extensions/files/index.ts:344",
-        "src/extensions/files/index.ts:368"
+        "src/extensions/files.ts:178",
+        "src/extensions/files.ts:202",
+        "src/extensions/files.ts:226"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -882,15 +882,15 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:95",
+      "declaredAt": "packages/extension-system/extension-points.ts:95",
       "doc": null,
       "readBy": [
-        "src/extensions/files/screens/trash_overview/trash_overview.tsx:79"
+        "src/components/logged_in/files/screens/trash_overview/trash_overview.tsx:72"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:321",
-        "src/extensions/files/index.ts:345",
-        "src/extensions/files/index.ts:369"
+        "src/extensions/files.ts:179",
+        "src/extensions/files.ts:203",
+        "src/extensions/files.ts:227"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -907,16 +907,16 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:96",
+      "declaredAt": "packages/extension-system/extension-points.ts:96",
       "doc": null,
       "readBy": [
-        "src/extensions/files/routes/files/shares/via-link.tsx:129",
-        "src/extensions/files/routes/files/shares/via-link.tsx:145"
+        "src/app/(logged_in)/(home)/files/shares/via-link.tsx:134",
+        "src/app/(logged_in)/(home)/files/shares/via-link.tsx:151"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:322",
-        "src/extensions/files/index.ts:346",
-        "src/extensions/files/index.ts:370"
+        "src/extensions/files.ts:180",
+        "src/extensions/files.ts:204",
+        "src/extensions/files.ts:228"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -933,16 +933,16 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:97",
+      "declaredAt": "packages/extension-system/extension-points.ts:97",
       "doc": null,
       "readBy": [
-        "src/extensions/files/routes/files/shares/with-others.tsx:142",
-        "src/extensions/files/routes/files/shares/with-others.tsx:161"
+        "src/app/(logged_in)/(home)/files/shares/with-others.tsx:146",
+        "src/app/(logged_in)/(home)/files/shares/with-others.tsx:166"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:323",
-        "src/extensions/files/index.ts:347",
-        "src/extensions/files/index.ts:371"
+        "src/extensions/files.ts:181",
+        "src/extensions/files.ts:205",
+        "src/extensions/files.ts:229"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -959,16 +959,16 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:98",
+      "declaredAt": "packages/extension-system/extension-points.ts:98",
       "doc": null,
       "readBy": [
-        "src/extensions/files/routes/files/shares/with-me.tsx:107",
-        "src/extensions/files/routes/files/shares/with-me.tsx:129"
+        "src/app/(logged_in)/(home)/files/shares/with-me.tsx:107",
+        "src/app/(logged_in)/(home)/files/shares/with-me.tsx:129"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:324",
-        "src/extensions/files/index.ts:348",
-        "src/extensions/files/index.ts:372"
+        "src/extensions/files.ts:182",
+        "src/extensions/files.ts:206",
+        "src/extensions/files.ts:230"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -985,16 +985,16 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:99",
+      "declaredAt": "packages/extension-system/extension-points.ts:99",
       "doc": null,
       "readBy": [
-        "src/extensions/files/routes/files/search/list/[page].tsx:70",
-        "src/extensions/files/routes/files/search/list/index.tsx:69"
+        "src/app/(logged_in)/(home)/files/search/list/[page].tsx:74",
+        "src/app/(logged_in)/(home)/files/search/list/index.tsx:73"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:325",
-        "src/extensions/files/index.ts:349",
-        "src/extensions/files/index.ts:373"
+        "src/extensions/files.ts:183",
+        "src/extensions/files.ts:207",
+        "src/extensions/files.ts:231"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.folder-view.resource-table-condensed",
@@ -1011,10 +1011,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:100",
+      "declaredAt": "packages/extension-system/extension-points.ts:100",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/sidebar/FileDetails.tsx:182"
+        "src/components/logged_in/files/sidebar/FileDetails.tsx:177"
       ],
       "referencedAt": [],
       "extensions": []
@@ -1028,10 +1028,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:101",
+      "declaredAt": "packages/extension-system/extension-points.ts:101",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/sidebar/FileShares.tsx:158"
+        "src/components/logged_in/files/sidebar/FileShares.tsx:152"
       ],
       "referencedAt": [],
       "extensions": []
@@ -1045,10 +1045,10 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:102",
+      "declaredAt": "packages/extension-system/extension-points.ts:102",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/sidebar/FileShares.tsx:217"
+        "src/components/logged_in/files/sidebar/FileShares.tsx:211"
       ],
       "referencedAt": [],
       "extensions": []
@@ -1062,7 +1062,7 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:103",
+      "declaredAt": "packages/extension-system/extension-points.ts:103",
       "doc": null,
       "readBy": [
         "src/components/logged_in/spaces/sidebar/SpaceDetails.tsx:53"
@@ -1079,14 +1079,14 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:104",
+      "declaredAt": "packages/extension-system/extension-points.ts:104",
       "doc": null,
       "readBy": [
-        "src/extensions/files/components/ResourceStatusIndicators.tsx:56"
+        "src/components/logged_in/files/ResourceStatusIndicators.tsx:50"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:700",
-        "src/extensions/files/index.ts:722"
+        "src/extensions/files.ts:558",
+        "src/extensions/files.ts:580"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.vault-indicator.locked",
@@ -1102,13 +1102,13 @@
       "multiple": false,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:105",
+      "declaredAt": "packages/extension-system/extension-points.ts:105",
       "doc": null,
       "readBy": [
-        "src/extensions/admin-settings/components/primary-action/NewSpaceButton.tsx:17"
+        "src/components/logged_in/admin-settings/primary-action/NewSpaceButton.tsx:14"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:56"
+        "src/extensions/spaces.ts:56"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.spaces.action.create"
@@ -1123,14 +1123,14 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:106",
+      "declaredAt": "packages/extension-system/extension-points.ts:106",
       "doc": null,
       "readBy": [
-        "src/extensions/admin-settings/routes/admin-settings/spaces.tsx:133"
+        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:138"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:48",
-        "src/extensions/files/index.ts:534"
+        "src/extensions/files.ts:392",
+        "src/extensions/spaces.ts:48"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.sidebar-action.details",
@@ -1152,13 +1152,13 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:107",
+      "declaredAt": "packages/extension-system/extension-points.ts:107",
       "doc": null,
       "readBy": [
-        "src/extensions/admin-settings/routes/admin-settings/spaces.tsx:134"
+        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:139"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:49"
+        "src/extensions/spaces.ts:49"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.spaces.context-action.rename",
@@ -1179,13 +1179,13 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:108",
+      "declaredAt": "packages/extension-system/extension-points.ts:108",
       "doc": null,
       "readBy": [
-        "src/extensions/admin-settings/routes/admin-settings/spaces.tsx:135"
+        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:140"
       ],
       "referencedAt": [
-        "src/extensions/builtin/spaces.ts:50"
+        "src/extensions/spaces.ts:50"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.spaces.batch-action.duplicate",
@@ -1204,14 +1204,14 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:109",
+      "declaredAt": "packages/extension-system/extension-points.ts:109",
       "doc": null,
       "readBy": [
-        "src/extensions/preview/routes/preview/[...driveAliasAndItem].tsx:111"
+        "src/app/(logged_in)/(home)/preview/[...driveAliasAndItem].tsx:120"
       ],
       "referencedAt": [
-        "src/extensions/files/index.ts:412",
-        "src/extensions/files/index.ts:523"
+        "src/extensions/files.ts:270",
+        "src/extensions/files.ts:381"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.delete-file",
@@ -1227,13 +1227,13 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:110",
+      "declaredAt": "packages/extension-system/extension-points.ts:110",
       "doc": null,
       "readBy": [
         "src/queries/useSearch.ts:14"
       ],
       "referencedAt": [
-        "src/extensions/builtin/searchProvider.ts:29"
+        "src/extensions/searchProvider.ts:29"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.search"
@@ -1248,13 +1248,13 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:111",
+      "declaredAt": "packages/extension-system/extension-points.ts:111",
       "doc": null,
       "readBy": [
-        "src/extension-system/vault.ts:10"
+        "packages/extension-system/vault.ts:10"
       ],
       "referencedAt": [
-        "src/extensions/builtin/apps.ts:30",
+        "src/extensions/apps.ts:49",
         "src/store/vault_store.test.ts:2"
       ],
       "extensions": [
@@ -1270,7 +1270,7 @@
       "multiple": true,
       "perApp": false,
       "userPreference": null,
-      "declaredAt": "src/extension-system/extension-points.ts:112",
+      "declaredAt": "packages/extension-system/extension-points.ts:112",
       "doc": null,
       "readBy": [
         "src/components/logged_in/shell/copilot/CopilotToolBridge.tsx:28"
@@ -1396,7 +1396,7 @@
           "name": "onPress",
           "optional": true,
           "type": "() => void",
-          "doc": "A framed app's entry carries its own press: IframeApp binds it to that app's activate(), so the app switches its view and the host does not route (which would reload the frame). `href` stays for active state and for a deep link into the view."
+          "doc": "A regular app's entry carries its own press: RegularApp binds it to that app's activate(), so the app switches its view and the host does not route (which would reload the frame). `href` stays for active state and for a deep link into the view."
         }
       ]
     },
@@ -1541,14 +1541,503 @@
   ],
   "extensions": [
     {
+      "id": "app.account.menuItem",
+      "type": "appMenuItem",
+      "extensionPointIds": [
+        "app.runtime.header.app-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerAccountExtensions",
+        "file": "src/extensions/account.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "label": "Preferences",
+        "color": "#3584e4",
+        "icon": "user",
+        "section": "settings",
+        "priority": 20,
+        "href": "/account"
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.account.navItems.settings",
+      "type": "sidebarNav",
+      "extensionPointIds": [
+        "app.navItems"
+      ],
+      "registeredBy": {
+        "fn": "registerAccountExtensions",
+        "file": "src/extensions/account.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "context": "app.navigation.app",
+          "equals": "account"
+        },
+        "label": "Settings",
+        "icon": "settings",
+        "href": "/account",
+        "priority": 10
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens",
+      "type": "accountExtension",
+      "extensionPointIds": [
+        "app.runtime.preferences.panels"
+      ],
+      "registeredBy": {
+        "fn": "registerAccountExtensions",
+        "file": "src/extensions/account.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "label": "App Tokens",
+        "icon": "key"
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens.nav",
+      "type": "sidebarNav",
+      "extensionPointIds": [
+        "app.navItems"
+      ],
+      "registeredBy": {
+        "fn": "registerAccountExtensions",
+        "file": "src/extensions/account.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "context": "app.navigation.app",
+          "equals": "account"
+        },
+        "label": "App Tokens",
+        "icon": "key",
+        "href": "/account/extension?extension-id=com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens",
+        "priority": 35
+      }
+    },
+    {
+      "id": "app.admin-settings.menuItem",
+      "type": "appMenuItem",
+      "extensionPointIds": [
+        "app.runtime.header.app-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "context": "app.abilities.rules",
+          "containsSome": [
+            "read-all:Setting",
+            "read-all:Account",
+            "read-all:Group",
+            "read-all:Drive"
+          ]
+        },
+        "label": "Administration",
+        "color": "#2b2b2b",
+        "icon": "settings",
+        "section": "settings",
+        "priority": 10,
+        "href": "/admin-settings"
+      }
+    },
+    {
+      "id": "app.admin-settings.primary-action.users",
+      "type": "customComponent",
+      "extensionPointIds": [
+        "app.runtime.primary-action"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.route",
+              "startsWith": "/admin-settings/users"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Account"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "app.admin-settings.primary-action.groups",
+      "type": "customComponent",
+      "extensionPointIds": [
+        "app.runtime.primary-action"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.route",
+              "startsWith": "/admin-settings/groups"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Group"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "app.admin-settings.primary-action.spaces",
+      "type": "customComponent",
+      "extensionPointIds": [
+        "app.runtime.primary-action"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.route",
+              "startsWith": "/admin-settings/spaces"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Drive"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "app.admin-settings.nav.general",
+      "type": "sidebarNav",
+      "extensionPointIds": [
+        "app.navItems"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.app",
+              "equals": "admin-settings"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Setting"
+            }
+          ]
+        },
+        "label": "General",
+        "icon": "settings",
+        "href": "/admin-settings/general",
+        "priority": 10
+      }
+    },
+    {
+      "id": "app.admin-settings.nav.users",
+      "type": "sidebarNav",
+      "extensionPointIds": [
+        "app.navItems"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.app",
+              "equals": "admin-settings"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Account"
+            }
+          ]
+        },
+        "label": "Users",
+        "icon": "user",
+        "href": "/admin-settings/users",
+        "priority": 20
+      }
+    },
+    {
+      "id": "app.admin-settings.nav.groups",
+      "type": "sidebarNav",
+      "extensionPointIds": [
+        "app.navItems"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.app",
+              "equals": "admin-settings"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Group"
+            }
+          ]
+        },
+        "label": "Groups",
+        "icon": "users",
+        "href": "/admin-settings/groups",
+        "priority": 30
+      }
+    },
+    {
+      "id": "app.admin-settings.nav.spaces",
+      "type": "sidebarNav",
+      "extensionPointIds": [
+        "app.navItems"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.app",
+              "equals": "admin-settings"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Drive"
+            }
+          ]
+        },
+        "label": "Spaces",
+        "icon": "grid-2x2",
+        "href": "/admin-settings/spaces",
+        "priority": 40
+      }
+    },
+    {
+      "id": "app.admin-settings.nav.apps",
+      "type": "sidebarNav",
+      "extensionPointIds": [
+        "app.navItems"
+      ],
+      "registeredBy": {
+        "fn": "registerAdminSettingsExtensions",
+        "file": "src/extensions/adminSettings.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "isVisible": {
+          "and": [
+            {
+              "context": "app.navigation.app",
+              "equals": "admin-settings"
+            },
+            {
+              "context": "app.abilities.rules",
+              "contains": "read-all:Setting"
+            }
+          ]
+        },
+        "label": "Apps",
+        "icon": "puzzle",
+        "href": "/admin-settings/apps",
+        "priority": 50
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-folder",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "Folder",
+          "icon": "folder",
+          "priority": 1
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-ocnote",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "Note",
+          "icon": "plus",
+          "priority": 2
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-md",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "Markdown file",
+          "icon": "plus",
+          "priority": 2
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-drawio",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "Draw.io document",
+          "icon": "plus",
+          "priority": 2
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-excalidraw",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "Whiteboard",
+          "icon": "plus",
+          "priority": 2
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-remotion",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "Remotion Video",
+          "icon": "plus",
+          "priority": 2
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-aicanvas",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "AI canvas",
+          "icon": "plus",
+          "priority": 2
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-shortcut",
+      "type": "action",
+      "extensionPointIds": [
+        "app.files.upload-menu"
+      ],
+      "registeredBy": {
+        "fn": "registerUploadMenu",
+        "file": "packages/extension-system/uploadMenu.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "New shortcut",
+          "icon": "external-link",
+          "priority": 6
+        }
+      }
+    },
+    {
       "id": "app.files.nav.personal",
       "type": "sidebarNav",
       "extensionPointIds": [
         "app.navItems"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1569,8 +2058,8 @@
         "app.navItems"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1591,8 +2080,8 @@
         "app.navItems"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1617,8 +2106,8 @@
         "app.navItems"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1642,8 +2131,8 @@
         "app.navItems"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1675,8 +2164,8 @@
         "app.files.folder-views.search"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1705,8 +2194,8 @@
         "app.files.folder-views.search"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1735,8 +2224,8 @@
         "app.files.folder-views.search"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1759,8 +2248,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1781,8 +2270,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1804,8 +2293,8 @@
         "app.preview.toolbar-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1827,8 +2316,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1850,8 +2339,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1872,8 +2361,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1894,8 +2383,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1914,8 +2403,8 @@
         "global.files.context-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1935,8 +2424,8 @@
         "global.files.context-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1956,8 +2445,8 @@
         "global.files.context-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1978,8 +2467,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -1999,8 +2488,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2021,8 +2510,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2043,8 +2532,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2066,8 +2555,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2087,8 +2576,8 @@
         "global.files.context-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2109,8 +2598,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2130,8 +2619,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2151,8 +2640,8 @@
         "app.files.sidebar.actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2171,8 +2660,8 @@
         "global.files.default-action-fallback"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2191,8 +2680,8 @@
         "global.files.context-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2211,8 +2700,8 @@
         "app.files.trash-quick-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2230,8 +2719,8 @@
         "app.files.trash-quick-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2251,8 +2740,8 @@
         "app.files.trash-quick-actions"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2270,8 +2759,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2288,8 +2777,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2306,8 +2795,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2324,8 +2813,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2342,8 +2831,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2360,8 +2849,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2378,8 +2867,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2396,8 +2885,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2414,8 +2903,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2432,8 +2921,8 @@
         "global.files.sidebar"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2450,8 +2939,8 @@
         "global.files.resource-indicator"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2474,8 +2963,8 @@
         "global.files.resource-indicator"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2498,8 +2987,8 @@
         "app.runtime.primary-action"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2516,8 +3005,8 @@
         "app.runtime.floating-action"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerFilesExtensions",
+        "file": "src/extensions/files.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2534,8 +3023,8 @@
         "app.navItems"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerOfficeExtensions",
+        "file": "src/extensions/office.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -2556,521 +3045,14 @@
         "app.runtime.primary-action"
       ],
       "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
+        "fn": "registerOfficeExtensions",
+        "file": "src/extensions/office.ts"
       },
       "registeredDuring": "boot",
       "config": {
         "isVisible": {
           "context": "app.navigation.route",
           "startsWith": "/admin-settings/fonts"
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.cast.file-action",
-      "type": "action",
-      "extensionPointIds": [
-        "global.files.context-actions"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "Cast",
-          "icon": "cast"
-        }
-      }
-    },
-    {
-      "id": "app.admin-settings.menuItem",
-      "type": "appMenuItem",
-      "extensionPointIds": [
-        "app.runtime.header.app-menu"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "context": "app.abilities.rules",
-          "containsSome": [
-            "read-all:Setting",
-            "read-all:Account",
-            "read-all:Group",
-            "read-all:Drive"
-          ]
-        },
-        "label": "Administration",
-        "color": "#2b2b2b",
-        "icon": "settings",
-        "section": "settings",
-        "priority": 10,
-        "href": "/admin-settings"
-      }
-    },
-    {
-      "id": "app.admin-settings.primary-action.users",
-      "type": "customComponent",
-      "extensionPointIds": [
-        "app.runtime.primary-action"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.route",
-              "startsWith": "/admin-settings/users"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Account"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "app.admin-settings.primary-action.groups",
-      "type": "customComponent",
-      "extensionPointIds": [
-        "app.runtime.primary-action"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.route",
-              "startsWith": "/admin-settings/groups"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Group"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "app.admin-settings.primary-action.spaces",
-      "type": "customComponent",
-      "extensionPointIds": [
-        "app.runtime.primary-action"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.route",
-              "startsWith": "/admin-settings/spaces"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Drive"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "id": "app.admin-settings.nav.general",
-      "type": "sidebarNav",
-      "extensionPointIds": [
-        "app.navItems"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.app",
-              "equals": "admin-settings"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Setting"
-            }
-          ]
-        },
-        "label": "General",
-        "icon": "settings",
-        "href": "/admin-settings/general",
-        "priority": 10
-      }
-    },
-    {
-      "id": "app.admin-settings.nav.users",
-      "type": "sidebarNav",
-      "extensionPointIds": [
-        "app.navItems"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.app",
-              "equals": "admin-settings"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Account"
-            }
-          ]
-        },
-        "label": "Users",
-        "icon": "user",
-        "href": "/admin-settings/users",
-        "priority": 20
-      }
-    },
-    {
-      "id": "app.admin-settings.nav.groups",
-      "type": "sidebarNav",
-      "extensionPointIds": [
-        "app.navItems"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.app",
-              "equals": "admin-settings"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Group"
-            }
-          ]
-        },
-        "label": "Groups",
-        "icon": "users",
-        "href": "/admin-settings/groups",
-        "priority": 30
-      }
-    },
-    {
-      "id": "app.admin-settings.nav.spaces",
-      "type": "sidebarNav",
-      "extensionPointIds": [
-        "app.navItems"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.app",
-              "equals": "admin-settings"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Drive"
-            }
-          ]
-        },
-        "label": "Spaces",
-        "icon": "grid-2x2",
-        "href": "/admin-settings/spaces",
-        "priority": 40
-      }
-    },
-    {
-      "id": "app.admin-settings.nav.apps",
-      "type": "sidebarNav",
-      "extensionPointIds": [
-        "app.navItems"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "and": [
-            {
-              "context": "app.navigation.app",
-              "equals": "admin-settings"
-            },
-            {
-              "context": "app.abilities.rules",
-              "contains": "read-all:Setting"
-            }
-          ]
-        },
-        "label": "Apps",
-        "icon": "puzzle",
-        "href": "/admin-settings/apps",
-        "priority": 50
-      }
-    },
-    {
-      "id": "app.account.menuItem",
-      "type": "appMenuItem",
-      "extensionPointIds": [
-        "app.runtime.header.app-menu"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "label": "Preferences",
-        "color": "#3584e4",
-        "icon": "user",
-        "section": "settings",
-        "priority": 20,
-        "href": "/account"
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.account.navItems.settings",
-      "type": "sidebarNav",
-      "extensionPointIds": [
-        "app.navItems"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "context": "app.navigation.app",
-          "equals": "account"
-        },
-        "label": "Settings",
-        "icon": "settings",
-        "href": "/account",
-        "priority": 10
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens",
-      "type": "accountExtension",
-      "extensionPointIds": [
-        "app.runtime.preferences.panels"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "label": "App Tokens",
-        "icon": "key"
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens.nav",
-      "type": "sidebarNav",
-      "extensionPointIds": [
-        "app.navItems"
-      ],
-      "registeredBy": {
-        "fn": "loadApps",
-        "file": "src/extension-system/internal/loadApps.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "isVisible": {
-          "context": "app.navigation.app",
-          "equals": "account"
-        },
-        "label": "App Tokens",
-        "icon": "key",
-        "href": "/account/extension?extension-id=com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens",
-        "priority": 35
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-folder",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "Folder",
-          "icon": "folder",
-          "priority": 1
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-ocnote",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "Note",
-          "icon": "plus",
-          "priority": 2
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-md",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "Markdown file",
-          "icon": "plus",
-          "priority": 2
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-drawio",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "Draw.io document",
-          "icon": "plus",
-          "priority": 2
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-excalidraw",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "Whiteboard",
-          "icon": "plus",
-          "priority": 2
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-remotion",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "Remotion Video",
-          "icon": "plus",
-          "priority": 2
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-file-aicanvas",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "AI canvas",
-          "icon": "plus",
-          "priority": 2
-        }
-      }
-    },
-    {
-      "id": "com.github.opencloud-eu.web.files.upload-action.create-new-shortcut",
-      "type": "action",
-      "extensionPointIds": [
-        "app.files.upload-menu"
-      ],
-      "registeredBy": {
-        "fn": "registerUploadMenu",
-        "file": "src/extensions/files/index.ts"
-      },
-      "registeredDuring": "boot",
-      "config": {
-        "action": {
-          "label": "New shortcut",
-          "icon": "external-link",
-          "priority": 6
         }
       }
     },
@@ -3082,7 +3064,7 @@
       ],
       "registeredBy": {
         "fn": "registerAppExtensions",
-        "file": "src/extensions/builtin/apps.ts"
+        "file": "src/extensions/apps.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3101,13 +3083,31 @@
       ],
       "registeredBy": {
         "fn": "registerAppExtensions",
-        "file": "src/extensions/builtin/apps.ts"
+        "file": "src/extensions/apps.ts"
       },
       "registeredDuring": "boot",
       "config": {
         "vault": {
           "displayName": "rclone crypt",
           "vaultRoot": ""
+        }
+      }
+    },
+    {
+      "id": "com.github.opencloud-eu.cast.file-action",
+      "type": "action",
+      "extensionPointIds": [
+        "global.files.context-actions"
+      ],
+      "registeredBy": {
+        "fn": "registerCastExtensions",
+        "file": "src/extensions/cast.ts"
+      },
+      "registeredDuring": "boot",
+      "config": {
+        "action": {
+          "label": "Cast",
+          "icon": "cast"
         }
       }
     },
@@ -3119,7 +3119,7 @@
       ],
       "registeredBy": {
         "fn": "registerCopilotExtensions",
-        "file": "src/extensions/builtin/copilot.ts"
+        "file": "src/extensions/copilot.ts"
       },
       "registeredDuring": "boot",
       "config": {}
@@ -3132,7 +3132,7 @@
       ],
       "registeredBy": {
         "fn": "registerSearchProvider",
-        "file": "src/extensions/builtin/searchProvider.ts"
+        "file": "src/extensions/searchProvider.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3150,7 +3150,7 @@
       ],
       "registeredBy": {
         "fn": "registerSearchProvider",
-        "file": "src/extensions/builtin/searchProvider.ts"
+        "file": "src/extensions/searchProvider.ts"
       },
       "registeredDuring": "boot",
       "config": {}
@@ -3163,7 +3163,7 @@
       ],
       "registeredBy": {
         "fn": "registerSidebar",
-        "file": "src/extensions/builtin/sidebar.ts"
+        "file": "src/extensions/sidebar.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3181,7 +3181,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3200,7 +3200,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3223,7 +3223,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3243,7 +3243,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3265,7 +3265,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3284,7 +3284,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3303,7 +3303,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3322,7 +3322,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3341,7 +3341,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3361,7 +3361,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3385,7 +3385,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3409,7 +3409,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3433,7 +3433,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3457,7 +3457,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3481,7 +3481,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3501,7 +3501,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3522,7 +3522,7 @@
       ],
       "registeredBy": {
         "fn": "registerSpaceExtensions",
-        "file": "src/extensions/builtin/spaces.ts"
+        "file": "src/extensions/spaces.ts"
       },
       "registeredDuring": "boot",
       "config": {
@@ -3536,13 +3536,6 @@
     }
   ],
   "apps": [
-    {
-      "id": "files",
-      "name": "Files",
-      "icon": "folder-6",
-      "defaultExtension": "",
-      "extensions": []
-    },
     {
       "id": "text-editor",
       "name": "Text Editor",
@@ -4201,8 +4194,8 @@
       ]
     },
     {
-      "id": "preview",
-      "name": "Preview",
+      "id": "preview-image",
+      "name": "Image Preview",
       "icon": "eye",
       "defaultExtension": "",
       "extensions": [
@@ -4237,7 +4230,15 @@
         {
           "type": "file",
           "icon": null
-        },
+        }
+      ]
+    },
+    {
+      "id": "preview-video",
+      "name": "Video Preview",
+      "icon": "eye",
+      "defaultExtension": "",
+      "extensions": [
         {
           "type": "file",
           "icon": null
@@ -4249,7 +4250,15 @@
         {
           "type": "file",
           "icon": null
-        },
+        }
+      ]
+    },
+    {
+      "id": "preview-audio",
+      "name": "Audio Preview",
+      "icon": "eye",
+      "defaultExtension": "",
+      "extensions": [
         {
           "type": "file",
           "icon": null
@@ -4275,6 +4284,13 @@
           "icon": null
         }
       ]
+    },
+    {
+      "id": "preview-motion-photo",
+      "name": "Motion Photo Preview",
+      "icon": "eye",
+      "defaultExtension": "",
+      "extensions": []
     },
     {
       "id": "epub-reader",
@@ -4338,6 +4354,19 @@
       ]
     },
     {
+      "id": "copilot",
+      "name": "Copilot",
+      "icon": "chat-smile-ai",
+      "defaultExtension": "aicanvas",
+      "extensions": [
+        {
+          "extension": "aicanvas",
+          "type": "file",
+          "icon": null
+        }
+      ]
+    },
+    {
       "id": "office",
       "name": "Office",
       "icon": "file-text",
@@ -4357,40 +4386,6 @@
           "icon": "resource-type-vault"
         }
       ]
-    },
-    {
-      "id": "copilot",
-      "name": "Copilot",
-      "icon": "chat-smile-ai",
-      "defaultExtension": "aicanvas",
-      "extensions": [
-        {
-          "extension": "aicanvas",
-          "type": "file",
-          "icon": null
-        }
-      ]
-    },
-    {
-      "id": "cast",
-      "name": "Cast",
-      "icon": "cast",
-      "defaultExtension": "",
-      "extensions": []
-    },
-    {
-      "id": "admin-settings",
-      "name": "Administration",
-      "icon": "settings",
-      "defaultExtension": "",
-      "extensions": []
-    },
-    {
-      "id": "user-settings",
-      "name": "Settings",
-      "icon": "settings",
-      "defaultExtension": "",
-      "extensions": []
     }
   ],
   "emptySlots": [

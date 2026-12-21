@@ -1,4 +1,4 @@
-jest.mock('@/extension-system/extension-points', () => ({
+jest.mock('@plaatfm/extension-system/extension-points', () => ({
     APP_RCLONE_CRYPT_VAULT: 'app.rclone-crypt.vault',
     extensionPoint: jest.fn(() => ({vault: []})),
 }));
@@ -13,7 +13,7 @@ import {
     unlockVault,
     vaultPassphrase,
 } from '@/store/vault_store';
-import {isInsideVault, vaultRoot} from '@/extension-system/vault';
+import {isInsideVault, vaultRoot} from '@plaatfm/extension-system/vault';
 
 describe('vault_store', () => {
     beforeEach(() => {

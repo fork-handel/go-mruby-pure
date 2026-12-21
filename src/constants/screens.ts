@@ -6,7 +6,7 @@
  * (`src/types/screens/navigation.ts`) is derived from the object, so an id that
  * is not registered here is a type error, not a runtime surprise.
  *
- * Extension routes are product-owned: `src/extension-system/routerContext.js`
+ * Extension routes are product-owned: `packages/extension-system/routerContext.js`
  * mounts each extension's `routes/**` under `(logged_in)/(home)`, and the
  * extension that owns a route builds its own links (mattermost's product
  * navigation helpers, specs/11 §12). Dynamic routes (`f/[fileId]`, the drive

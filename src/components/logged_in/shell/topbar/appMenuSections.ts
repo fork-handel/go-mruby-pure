@@ -1,4 +1,4 @@
-import type {AppMenuItemExtension} from '@/extension-system/extension-types';
+import type {AppMenuItemExtension} from '@plaatfm/extension-system/extension-types';
 
 /**
  * The app menu in the two halves it is drawn in: somewhere to work, then the

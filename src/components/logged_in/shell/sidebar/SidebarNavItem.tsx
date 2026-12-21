@@ -1,7 +1,7 @@
 import {Link} from 'expo-router';
 
-import AdwSidebarItem from '@/components/adw/AdwSidebarItem';
-import type {IconName} from '@/components/adw/GtkImage';
+import AdwSidebarItem from '@plaatfm/ui/AdwSidebarItem';
+import type {IconName} from '@plaatfm/ui/GtkImage';
 
 /**
  * Port of SidebarNavItem.vue, as one AdwSidebarItem.
@@ -11,8 +11,8 @@ import type {IconName} from '@/components/adw/GtkImage';
  * wrapped around the item, the inner one took the press, Link's handler never
  * ran, and the anchor navigated for real -- a full page load.
  *
- * An item that carries its own `onPress` is a framed app's: pressing it is a
- * message to that app (IframeApp's contribute binds it to the app's
+ * An item that carries its own `onPress` is a regular app's: pressing it is a
+ * message to that app (RegularApp's contribute binds it to the app's
  * activate()), so there is nothing for the host to route to and no Link.
  */
 export default function SidebarNavItem({

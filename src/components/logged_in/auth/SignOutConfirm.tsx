@@ -1,4 +1,4 @@
-import AdwAlertDialog from '@/components/adw/AdwAlertDialog';
+import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
 
 /**
  * The log-out confirmation, shared by the user menu and the bottom of

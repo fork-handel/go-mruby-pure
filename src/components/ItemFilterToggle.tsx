@@ -1,5 +1,5 @@
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-pkg/src/components/ItemFilterToggle.vue: a chip that's just an

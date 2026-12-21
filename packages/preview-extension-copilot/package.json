@@ -1,0 +1,8 @@
+{
+  "name": "@plaatfm/preview-extension-copilot",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Internal extension app 'copilot' (copied from packages/preview-extension-copilot; still bundled, loaded through INTERNAL_APPS).",
+  "main": "index.ts",
+  "types": "index.ts"
+}

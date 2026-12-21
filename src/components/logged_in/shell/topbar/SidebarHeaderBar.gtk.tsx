@@ -1,4 +1,4 @@
-import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@/extension-system/extension-points';
+import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
 import {useEffect} from 'react';
 import {Linking} from 'react-native';
 import {logout} from '@/actions/remote/session';

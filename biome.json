@@ -11,7 +11,7 @@
             "test/**",
             "!test/**/fixtures/**",
             "!src/extensions/**",
-            "!src/extension-system/**",
+            "!packages/extension-system/**",
             "!src/types/uniwind.d.ts",
             "!**/*.css"
         ]

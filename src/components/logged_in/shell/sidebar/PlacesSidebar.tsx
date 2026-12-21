@@ -1,4 +1,4 @@
-import AdwToolbarView from '@/components/adw/AdwToolbarView';
+import AdwToolbarView from '@plaatfm/ui/AdwToolbarView';
 import SidebarHeaderBar from '@/components/logged_in/shell/topbar/SidebarHeaderBar';
 import SidebarNav from '@/components/logged_in/shell/sidebar/SidebarNav';
 import {useNavigation} from '@/hooks/navigation';

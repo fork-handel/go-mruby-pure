@@ -1,6 +1,6 @@
 import {BehaviorSubject, type Observable} from 'rxjs';
 
-import {debug} from '@/lib/debug';
+import {debug} from '@plaatfm/ui/debug';
 import {startTrace, trace} from '@/lib/traces';
 
 /**

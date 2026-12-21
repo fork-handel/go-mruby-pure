@@ -5,14 +5,14 @@ import {Linking} from 'react-native';
 import {isUnauthorized} from '@/api/error';
 import {linkAuthHeaders, linkSource, listLink} from '@/api/rest/public_link';
 import {getDefaultServerUrl} from '@/queries/app/servers';
-import AppBar from '@/extensions/files/components/AppBar';
-import PublicLinkUpload from '@/extensions/files/components/PublicLinkUpload';
-import ResourceList from '@/extensions/files/components/ResourceList';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkEntry from '@/components/adw/GtkEntry';
-import GtkLabel from '@/components/adw/GtkLabel';
+import AppBar from '@/components/logged_in/files/AppBar';
+import PublicLinkUpload from '@/components/logged_in/files/PublicLinkUpload';
+import ResourceList from '@/components/logged_in/files/ResourceList';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {navigateToPath, navigateToPublicLink} from '@/utils/navigation';
 import {resolvePublicLinkTarget, type PublicLinkTarget} from '@/utils/public_link';
@@ -34,7 +34,7 @@ export default function PublicLink(props?: {token?: string; driveAliasAndItem?: 
         driveAliasAndItem?: string | string[];
     }>();
     // Route-sorting note: `/s/<token>` (exactly two segments) is claimed by
-    // `(logged_in)/(home)/[iframeApp]/[view]` — expo-router's sortRoutes puts
+    // `(logged_in)/(home)/[regularApp]/[view]` — expo-router's sortRoutes puts
     // the non-deep two-dynamic-segment pattern ahead of this deep catch-all —
     // so the credential gate and the iframe-app screen delegate here with
     // explicit props instead of params. See those files.

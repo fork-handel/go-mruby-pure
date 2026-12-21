@@ -1,9 +1,9 @@
 import {Linking} from 'react-native';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-pkg/src/components/VersionCheck.vue: shows "Checking for

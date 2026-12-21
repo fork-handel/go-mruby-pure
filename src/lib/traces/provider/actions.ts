@@ -1,5 +1,5 @@
 import {trace} from '@/lib/traces';
-import type {Extension} from '@/extension-system/extension-types';
+import type {Extension} from '@plaatfm/extension-system/extension-types';
 
 /**
  * The gem's Provider idea: the wrapping lives here, not in the twelve places

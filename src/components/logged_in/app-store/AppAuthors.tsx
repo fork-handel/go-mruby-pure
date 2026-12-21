@@ -1,9 +1,9 @@
 /** Port of web-app-app-store/src/components/AppAuthors.vue. */
 import {Linking} from 'react-native';
 import type {App} from '@/components/logged_in/app-store/types';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 function isValidUrl(url?: string) {
     if (!url) return true;

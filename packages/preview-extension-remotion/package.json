@@ -1,0 +1,8 @@
+{
+  "name": "@plaatfm/preview-extension-remotion",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Internal extension app 'remotion' (copied from packages/preview-extension-remotion; still bundled, loaded through INTERNAL_APPS).",
+  "main": "index.ts",
+  "types": "index.ts"
+}

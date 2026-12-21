@@ -1,5 +1,5 @@
-import {useExtensionPoint, APP_RUNTIME_GLOBAL_PROGRESS_BAR} from '@/extension-system/extension-points';
-import GtkBox from '@/components/adw/GtkBox';
+import {useExtensionPoint, APP_RUNTIME_GLOBAL_PROGRESS_BAR} from '@plaatfm/extension-system/extension-points';
+import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**
  * Port of web-pkg/src/components/LoadingIndicator.vue: a thin progress bar

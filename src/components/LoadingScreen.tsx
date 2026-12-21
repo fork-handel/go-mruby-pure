@@ -1,7 +1,7 @@
-import AdwSpinner from '@/components/adw/AdwSpinner';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import {BRAND_RUST} from '@/constants';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * Port of web-pkg/src/components/AppTemplates/PartialViews/LoadingScreen.vue.

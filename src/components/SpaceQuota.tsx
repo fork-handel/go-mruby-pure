@@ -1,7 +1,7 @@
 import type {Drive} from '@/api/rest/types';
-import {formatSize} from '@/extensions/files/components/ResourceSize';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * web-pkg/src/components/SpaceQuota.vue: a label ("X of Y used (Z% used)", or

@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * Port of web-runtime/src/components/Account/AccountTable.vue — a simple

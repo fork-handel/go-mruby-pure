@@ -1,0 +1,8 @@
+{
+  "name": "@plaatfm/preview-extension-motion-photo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Preview handler extension: motion/live photos. Scaffold \u2014 code split from extension-preview pending.",
+  "main": "index.ts",
+  "types": "index.ts"
+}

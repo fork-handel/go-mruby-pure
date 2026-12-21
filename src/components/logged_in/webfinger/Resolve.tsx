@@ -2,8 +2,8 @@ import {useEffect, useState} from 'react';
 import {Linking} from 'react-native';
 import {resolveWebfinger} from '@/actions/remote/webfinger';
 import {useServerUrl} from '@/context/server';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {getFullErrorMessage} from '@/utils/errors';
 import {logError} from '@/utils/log';
 

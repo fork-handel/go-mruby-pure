@@ -1,6 +1,6 @@
 import {Linking} from 'react-native';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 const FEEDBACK_URL = 'https://github.com/opencloud-eu/web/issues/new/choose';
 

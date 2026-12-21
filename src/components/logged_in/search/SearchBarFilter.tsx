@@ -1,8 +1,8 @@
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import {PopoverPanel, useAnchor} from '@/components/Popover';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 export type LocationId = (typeof SearchLocationFilterConstants)[keyof typeof SearchLocationFilterConstants];
 

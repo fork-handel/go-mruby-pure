@@ -1,7 +1,7 @@
 import {BehaviorSubject} from 'rxjs';
 
 import type {Resource} from '@/api/rest/webdav';
-import {debug} from '@/lib/debug';
+import {debug} from '@plaatfm/ui/debug';
 
 export type SelectionOwner = string;
 

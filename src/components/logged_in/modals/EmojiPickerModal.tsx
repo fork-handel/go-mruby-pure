@@ -1,8 +1,8 @@
-import AdwDialog from '@/components/adw/AdwDialog';
-import GtkScrolledWindow from '@/components/adw/GtkScrolledWindow';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwDialog from '@plaatfm/ui/AdwDialog';
+import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-pkg/src/components/Modals/EmojiPickerModal.vue (used e.g. to

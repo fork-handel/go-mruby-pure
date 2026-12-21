@@ -1,10 +1,10 @@
 import {useEffect, useState} from 'react';
 
-import GtkBox from '@/components/adw/GtkBox';
+import GtkBox from '@plaatfm/ui/GtkBox';
 import SearchBar from '@/components/logged_in/search/SearchBar';
 import SearchList from '@/components/logged_in/search/SearchList';
 import {splitDriveId} from '@/components/logged_in/search/ResourcePreview';
-import {openActions} from '@/extensions/files/components/sheets';
+import {openActions} from '@/components/logged_in/files/sheets';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useSearch} from '@/queries/useSearch';
 import {navigateToSearch} from '@/utils/navigation';

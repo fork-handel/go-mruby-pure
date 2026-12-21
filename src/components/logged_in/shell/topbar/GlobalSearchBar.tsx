@@ -1,7 +1,7 @@
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import {cn} from '@/lib/cn';
-import GtkImage from '@/components/adw/GtkImage';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import {cn} from '@plaatfm/ui/cn';
+import GtkImage from '@plaatfm/ui/GtkImage';
 import {useSearchBar} from '@/hooks/search_bar';
 import {navigateToFilesSearch} from '@/utils/navigation';
 import {closeSearch, getSearchBar, toggleSearch} from '@/store/search_bar_store';

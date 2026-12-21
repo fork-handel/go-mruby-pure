@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
-import {type IconName} from '@/components/adw/GtkImage';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import {type IconName} from '@plaatfm/ui/GtkImage';
 
 /**
  * NoContentMessage.vue: a centred empty state. Every one of these in the app

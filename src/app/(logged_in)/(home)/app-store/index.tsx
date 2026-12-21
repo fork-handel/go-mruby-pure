@@ -1,13 +1,13 @@
 import {useEffect, useState} from 'react';
 import {Linking} from 'react-native';
-import GtkScrolledWindow from '@/components/adw/GtkScrolledWindow';
-import GtkEntry from '@/components/adw/GtkEntry';
+import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
 import AppContextualHelper from '@/components/logged_in/app-store/AppContextualHelper';
 import AppTile from '@/components/logged_in/app-store/AppTile';
 import type {App, AppVersion} from '@/components/logged_in/app-store/types';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import AdwSpinner from '@/components/adw/AdwSpinner';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import {loadAppStore} from '@/actions/remote/app_store';
 import {useAppStoreApps, useAppStoreLoaded} from '@/hooks/app_store';
 import useDidMount from '@/hooks/useDidMount';

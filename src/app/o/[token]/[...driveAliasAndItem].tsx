@@ -1,5 +1,5 @@
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * `/o/:token` is the OCM link resolver. opencloud-web refuses it outright

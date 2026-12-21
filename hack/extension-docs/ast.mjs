@@ -52,12 +52,17 @@ export function sourceFiles() {
     }
   };
   walk(SRC);
+  // Internal extension apps are their own packages under packages/extension-<name>.
+  const packagesDir = path.join(ROOT, "packages");
+  for (const e of fs.readdirSync(packagesDir, { withFileTypes: true })) {
+    if (e.isDirectory() && (e.name.startsWith("extension-") || e.name.startsWith("preview-extension-"))) walk(path.join(packagesDir, e.name));
+  }
   return out;
 }
 
 /** name -> { doc, file, line } for every export of extension-system/extension-points.ts. */
 export function pointDeclarations() {
-  const file = path.join(SRC, "extension-system/extension-points.ts");
+  const file = path.join(ROOT, "packages/extension-system/extension-points.ts");
   const sf = parse(file);
   const out = new Map();
   for (const stmt of sf.statements) {
@@ -75,7 +80,7 @@ export function pointDeclarations() {
 
 /** One entry per member of the `Extension` union, with its fields. */
 export function extensionTypes() {
-  const file = path.join(SRC, "extension-system/extension-types.ts");
+  const file = path.join(ROOT, "packages/extension-system/extension-types.ts");
   const sf = parse(file);
 
   const named = (name) =>
@@ -135,7 +140,7 @@ const READERS = new Set(["useExtensionPoint", "extensionPoint", "extensionPoint"
 
 export function pointReferences(names) {
   const out = new Map();
-  const skip = path.join(SRC, "extension-system/extension-points.ts");
+  const skip = path.join(ROOT, "packages/extension-system/extension-points.ts");
 
   const isRead = (node) => {
     // `{X}` or `{X(appId)}` as a JSX attribute value — a host rendering the slot.

@@ -1,9 +1,9 @@
-import GtkBox from '@/components/adw/GtkBox';
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
-import AdwButtonRow from '@/components/adw/AdwButtonRow';
-import GtkLabel from '@/components/adw/GtkLabel';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkImage from '@/components/adw/GtkImage';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import AdwButtonRow from '@plaatfm/ui/AdwButtonRow';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkImage from '@plaatfm/ui/GtkImage';
 import {BRAND_RUST} from '@/constants';
 
 type Mode = 'waiting' | 'completing' | 'error';

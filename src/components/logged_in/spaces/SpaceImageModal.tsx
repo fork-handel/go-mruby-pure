@@ -1,10 +1,10 @@
-import AdwDialog from '@/components/adw/AdwDialog';
+import AdwDialog from '@plaatfm/ui/AdwDialog';
 import {useEffect, useState} from 'react';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkPicture from '@/components/adw/GtkPicture';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkPicture from '@plaatfm/ui/GtkPicture';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-pkg/src/components/Spaces/SpaceImageModal.vue: a preview of the

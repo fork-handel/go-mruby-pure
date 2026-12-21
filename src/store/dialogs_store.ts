@@ -1,5 +1,5 @@
 import type {ComponentType, ReactNode} from 'react';
-import type {AlertResponse} from '@/components/adw/AdwAlertDialog';
+import type {AlertResponse} from '@plaatfm/ui/AdwAlertDialog';
 import {Screens} from '@/constants';
 import {navigateToScreen} from '@/utils/navigation';
 

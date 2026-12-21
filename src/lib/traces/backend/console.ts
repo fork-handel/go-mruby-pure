@@ -1,4 +1,4 @@
-import {debug} from '@/lib/debug';
+import {debug} from '@plaatfm/ui/debug';
 import {nested, type Context} from '@/lib/traces/context';
 import type {Backend} from '@/lib/traces/backend/types';
 

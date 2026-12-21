@@ -1,9 +1,9 @@
 import {useMemo, useState} from 'react';
-import GtkBox from '@/components/adw/GtkBox';
-import AdwClamp from '@/components/adw/AdwClamp';
-import AdwPreferencesGroup from '@/components/adw/AdwPreferencesGroup';
-import AdwButtonRow from '@/components/adw/AdwButtonRow';
-import AdwEntryRow from '@/components/adw/AdwEntryRow';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import AdwClamp from '@plaatfm/ui/AdwClamp';
+import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
+import AdwButtonRow from '@plaatfm/ui/AdwButtonRow';
+import AdwEntryRow from '@plaatfm/ui/AdwEntryRow';
 
 function isValidServerUrl(raw: string) {
     const s = raw.trim();

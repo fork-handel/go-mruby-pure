@@ -10,7 +10,7 @@ let
     "mail"
   ];
 
-  appsFile = pkgs.writeText "iframe-apps.json" (
+  appsFile = pkgs.writeText "regular-apps.json" (
     builtins.toJSON (
       map (id: {
         inherit id;
@@ -34,7 +34,7 @@ let
   '';
 in
 {
-  systemd.services.opencloud-api.environment.IFRAME_APPS_FILE = appsFile;
+  systemd.services.opencloud-api.environment.REGULAR_APPS_FILE = appsFile;
 
   clan.core.vars.generators.matrix-device.files.encryption-key = {
     owner = lib.mkForce "root";

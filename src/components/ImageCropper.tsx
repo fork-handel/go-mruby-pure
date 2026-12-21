@@ -1,6 +1,6 @@
-import GtkPicture from '@/components/adw/GtkPicture';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkPicture from '@plaatfm/ui/GtkPicture';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * Port of web-pkg/src/components/ImageCropper.vue.

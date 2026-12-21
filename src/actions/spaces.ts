@@ -174,7 +174,7 @@ async function copiedSpecialFolders(client: ActiveClient, source: Drive, targetI
  * itemId is selected, i.e. permissions on the drive root.
  *
  * Still not ported: vault lock/unlock (no vault claim registry exists for
- * spaces here — see extensions/builtin/vaultIndicator.ts's file-level note).
+ * spaces here — see extensions/vaultIndicator.ts's file-level note).
  * set-image/delete-image/duplicate are ported below from the same catalogue.
  */
 export const SPACE_ACTIONS: FileAction[] = [

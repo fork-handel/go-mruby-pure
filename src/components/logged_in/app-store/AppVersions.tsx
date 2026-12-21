@@ -2,8 +2,8 @@
 import {FlashList} from '@shopify/flash-list';
 import AppActions from '@/components/logged_in/app-store/AppActions';
 import type {App, AppVersion} from '@/components/logged_in/app-store/types';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 function isValidUrl(url: string) {
     try {

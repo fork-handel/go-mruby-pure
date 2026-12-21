@@ -1,11 +1,11 @@
 import {useMemo, useState} from 'react';
-import GtkEntry from '@/components/adw/GtkEntry';
-import {formatSize} from '@/extensions/files/components/ResourceSize';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import {PopoverPanel, useAnchor} from '@/components/Popover';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
+import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 type Option = {value: number; displayValue: string; selectable?: boolean};
 

@@ -27,7 +27,7 @@ export function updateParams(props: Record<string, any>) {
 
 /**
  * Move to an arbitrary product-owned route. Extension routes are mounted at
- * runtime (`src/extension-system/routerContext.js`) so they are not in the
+ * runtime (`packages/extension-system/routerContext.js`) so they are not in the
  * registry above; the feature that owns the route builds its path and calls
  * this. Like `navigateToScreen`, params are JSON-encoded for
  * `usePropsFromParams`, and it is one of the few places `router` is touched

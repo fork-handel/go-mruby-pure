@@ -1,8 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import SpaceImageModal from '@/components/logged_in/spaces/SpaceImageModal';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkBox from '@/components/adw/GtkBox';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkBox from '@plaatfm/ui/GtkBox';
 import {fetchSpaceImageFile, saveSpaceImageForDrive} from '@/actions/spaces';
 import {errorMessage} from '@/api/error';
 import {observeSpaces} from '@/queries/servers/drive';

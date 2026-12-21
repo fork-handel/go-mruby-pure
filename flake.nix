@@ -140,7 +140,7 @@
               echo "  pm2 start ecosystem.config.cjs"
               echo "                        run metro, dev browser and Pepperoni"
               echo "  pm2 logs              their logs"
-              echo "  pnpm lint             eslint (kremlin/extension-graph checks docs/generated)"
+              echo "  pnpm lint             eslint (kremlin/extension-graph currently off: extension refactor)"
               echo "  npx tsc --noEmit      typecheck"
               echo "  pnpm run docs         regenerate docs/generated"
               echo "  pnpm exec tsx hack/database-schema-visual.ts && tbls doc --rm-dist"

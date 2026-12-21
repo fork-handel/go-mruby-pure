@@ -1,0 +1,8 @@
+{
+  "name": "@plaatfm/extension-system",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The extension system: points, registry, internal/external loaders and the iframe/WOPI channels. Extracted from packages/extension-system/.",
+  "main": "index.ts",
+  "types": "index.ts"
+}

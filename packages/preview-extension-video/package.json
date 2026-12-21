@@ -1,0 +1,8 @@
+{
+  "name": "@plaatfm/preview-extension-video",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Preview handler extension: video. Scaffold \u2014 code split from extension-preview pending.",
+  "main": "index.ts",
+  "types": "index.ts"
+}

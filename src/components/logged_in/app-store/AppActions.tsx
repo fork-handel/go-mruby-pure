@@ -7,8 +7,8 @@
  */
 
 import type {App, AppVersion} from '@/components/logged_in/app-store/types';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 export default function AppActions({
     app,

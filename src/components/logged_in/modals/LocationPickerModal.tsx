@@ -1,12 +1,12 @@
 import {useState} from 'react';
-import AdwDialog from '@/components/adw/AdwDialog';
+import AdwDialog from '@plaatfm/ui/AdwDialog';
 import type {Resource} from '@/api/rest/webdav';
-import ResourceList from '@/extensions/files/components/ResourceList';
+import ResourceList from '@/components/logged_in/files/ResourceList';
 import {FileNameField} from '@/components/logged_in/modals/FileNameModal';
-import {validateResourceName} from '@/extensions/files/components/modals/CreateFolderModal';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import {validateResourceName} from '@/components/logged_in/files/modals/CreateFolderModal';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-pkg/src/components/Modals/LocationPickerModal.vue: pick a

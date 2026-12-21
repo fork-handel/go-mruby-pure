@@ -1,6 +1,6 @@
-import AdwSpinner from '@/components/adw/AdwSpinner';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import {BRAND_RUST} from '@/constants';
-import GtkBox from '@/components/adw/GtkBox';
+import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**
  * Port of web-pkg/src/components/AppLoadingSpinner.vue: a centered spinner

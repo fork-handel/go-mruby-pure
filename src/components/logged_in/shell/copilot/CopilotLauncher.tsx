@@ -1,16 +1,16 @@
 import {useAgent, useCopilotKit} from '@copilotkit/react-native/headless';
 import {randomUUID} from 'expo-crypto';
 import {useState} from 'react';
-import {PopoverPanel, useAnchor} from '@/components/Popover';
+import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
 import {useServerUrl} from '@/context/server';
 import {useWebConfig} from '@/hooks/web_config';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkScrolledWindow from '@/components/adw/GtkScrolledWindow';
-import GtkEntry from '@/components/adw/GtkEntry';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 function CopilotChat() {
     const {agent, isReady} = useAgent();

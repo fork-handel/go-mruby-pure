@@ -1,12 +1,12 @@
 import {useEffect} from 'react';
 import SearchList from '@/components/logged_in/search/SearchList';
 import {splitDriveId} from '@/components/logged_in/search/ResourcePreview';
-import {openActions} from '@/extensions/files/components/sheets';
+import {openActions} from '@/components/logged_in/files/sheets';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useSearch} from '@/queries/useSearch';
 import {navigateToSearch} from '@/utils/navigation';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 const PAGE_SIZE = 30;
 const FETCH_LIMIT = PAGE_SIZE * 3;

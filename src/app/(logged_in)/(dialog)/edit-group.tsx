@@ -1,12 +1,12 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useEffect, useRef, useState} from 'react';
 
-import AdwAlertDialog from '@/components/adw/AdwAlertDialog';
-import AdwEntryRow from '@/components/adw/AdwEntryRow';
-import AdwPreferencesGroup from '@/components/adw/AdwPreferencesGroup';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
-import GtkBox from '@/components/adw/GtkBox';
+import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
+import AdwEntryRow from '@plaatfm/ui/AdwEntryRow';
+import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import GtkBox from '@plaatfm/ui/GtkBox';
 import {fetchGroupById, fetchGroupByName, updateGroup} from '@/actions/remote/group';
 import {useServerUrl} from '@/context/server';
 import {usePropsFromParams} from '@/hooks/props_from_params';

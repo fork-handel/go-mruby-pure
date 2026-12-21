@@ -1,8 +1,8 @@
 import {Redirect, useLocalSearchParams} from 'expo-router';
 import {useEffect, useState} from 'react';
 import {Platform} from 'react-native';
-import AdwAlertDialog, {alertDialog} from '@/components/adw/AdwAlertDialog';
-import GtkEntry from '@/components/adw/GtkEntry';
+import AdwAlertDialog, {alertDialog} from '@plaatfm/ui/AdwAlertDialog';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
 import {currentRequest, settle} from '@/store/dialogs_store';
 import {navigateBack} from '@/utils/navigation';
 

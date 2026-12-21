@@ -3,7 +3,7 @@ jest.mock('@/lib/traces', () => ({
     trace: jest.fn((_name: string, _meta: unknown, fn: () => void) => fn()),
 }));
 
-jest.mock('@/lib/debug', () => ({
+jest.mock('@plaatfm/ui/debug', () => ({
     debug: () => jest.fn(),
 }));
 

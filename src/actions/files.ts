@@ -4,7 +4,7 @@ import {logError} from '@/utils/log';
 import {isPersonalDrive, isProjectDrive} from '@/api/rest/drives';
 import type {Drive} from '@/api/rest/types';
 import {fetchDrives} from '@/actions/remote/drive';
-import {validateSpaceName} from '@/extensions/files/components/modals/CreateSpaceModal';
+import {validateSpaceName} from '@/components/logged_in/files/modals/CreateSpaceModal';
 import {dedupeName} from '@/upload/resolveConflicts';
 import {fetchResourcesByPath, fetchSharedWithMe, fetchTrash} from '@/actions/remote/resource';
 import {toUrlDriveAlias} from '@/utils/drive_alias';
@@ -16,8 +16,8 @@ import {showMessage, showErrorMessage} from '@/store/messages_store';
 import {can} from '@/store/abilities_store';
 import {archiverUrl, canPermanentlyDelete, canRenameShares, canShare} from '@/store/capabilities_store';
 import {getVaultRoot, isVaultUnlocked, lockVault, unlockVault} from '@/store/vault_store';
-import {createShortcutFlow} from '@/extensions/files/components/CreateShortcutFlow';
-import {createLinkFlow} from '@/extensions/files/components/sidebar/links/CreateLinkFlow';
+import {createShortcutFlow} from '@/components/logged_in/files/CreateShortcutFlow';
+import {createLinkFlow} from '@/components/logged_in/files/sidebar/links/CreateLinkFlow';
 import {pickLocation} from '@/store/pickers_store';
 import {getAppsState, openWithClaims} from '@/store/apps_store';
 import {
@@ -604,7 +604,7 @@ export const vaultUnlockAction: FileAction = {
 
 // ---------------------------------------------------------------------
 // The five actions that used to sit in actions/index.ts, renamed to the
-// names web uses (`navigate`, `delete-file`) so extensions/builtin/files.ts can
+// names web uses (`navigate`, `delete-file`) so extensions/files.ts can
 // register them under OpenCloud's own ids. index.ts's `download` is gone
 // with them: it was a second copy of `download-file` above, and with both
 // in one catalogue the context menu listed Download twice.

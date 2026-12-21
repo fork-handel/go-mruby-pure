@@ -1,6 +1,6 @@
 import {isApiError, isNotFound} from '@/api/error';
 import {fetchRaw} from '@/api/raw_response';
-import {isInsideVault} from '@/extension-system/vault';
+import {isInsideVault} from '@plaatfm/extension-system/vault';
 import {XMLParser} from 'fast-xml-parser';
 
 import type ClientBase from '@/api/base';

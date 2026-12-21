@@ -1,6 +1,6 @@
 import type {Drive} from '@/api/rest/types';
 import type {Resource} from '@/api/rest/webdav';
-import type {IconName} from '@/components/adw/GtkImage';
+import type {IconName} from '@plaatfm/ui/GtkImage';
 
 /** Everything an action needs, passed in rather than pulled from hooks. */
 export type ActionContext = {

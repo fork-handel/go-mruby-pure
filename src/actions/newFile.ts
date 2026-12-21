@@ -9,7 +9,7 @@ import {showErrorMessage, showMessage} from '@/store/messages_store';
 import {errorMessage} from '@/api/error';
 import {canCreateInFolder, type ActionContext, type FileAction} from '@/actions/types';
 import {getAppsState, type ApplicationFileExtension} from '@/store/apps_store';
-import {isInsideVault} from '@/extension-system/vault';
+import {isInsideVault} from '@plaatfm/extension-system/vault';
 import DatabaseManager from '@/database/manager';
 import {logError, logWarning} from '@/utils/log';
 import NetworkManager from '@/managers/network_manager';
@@ -25,7 +25,7 @@ async function getActiveClient() {
  * useFileActionsCreateNewFile.ts — the + New menu's per-file-type entries.
  *
  * Which types appear is not a list in this file: it is whatever each app's
- * `appInfo` claims with a `newFileMenu` (src/extension-system/apps.ts). The text editor
+ * `appInfo` claims with a `newFileMenu` (packages/extension-system/apps.ts). The text editor
  * contributes Note and Markdown; external editors contribute whatever
  * /app/list marks `allow_creation`.
  */
@@ -51,7 +51,7 @@ export function newFileMenuTitle(claim: ApplicationFileExtension) {
 }
 
 /**
- * External editors (Collabora, …) load the file server-side through the WOPI
+ * External editors (Collabora, …) load the file server-side through the external preview
  * bridge, so they would write into a vault as cleartext-to-them but
  * ciphertext to everyone else. Vue disables those entries inside a vault.
  */

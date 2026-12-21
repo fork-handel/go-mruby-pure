@@ -1,11 +1,11 @@
-import {APP_FILES_SIDEBAR_SPACE_DETAILS_TABLE} from '@/extension-system/extension-points';
+import {APP_FILES_SIDEBAR_SPACE_DETAILS_TABLE} from '@plaatfm/extension-system/extension-points';
 import type {Drive} from '@/api/rest/types';
 import type {Resource} from '@/api/rest/webdav';
-import ResourceIcon from '@/extensions/files/components/ResourceIcon';
+import ResourceIcon from '@/components/logged_in/files/ResourceIcon';
 import SpaceQuota from '@/components/SpaceQuota';
-import CustomComponentTarget from '@/extension-system/CustomComponentTarget';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /** Renders a Drive through ResourceIcon's folder branch: no image/thumbnail on Drive yet. */
 function spaceAsResource(space: Drive): Resource {

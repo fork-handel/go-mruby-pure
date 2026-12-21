@@ -1,6 +1,6 @@
 import {useEffect, useRef, type ReactNode} from 'react';
-import {APP_RUNTIME_DETAILS} from '@/extension-system/extension-points';
-import {registerExtension} from '@/extension-system/extension-types';
+import {APP_RUNTIME_DETAILS} from '@plaatfm/extension-system/extension-points';
+import {registerExtension} from '@plaatfm/extension-system/extension-types';
 import {useDetailsPaneSidebar} from '@/hooks/details_pane';
 import {setSideBarForceOpen} from '@/store/side_bar_store';
 import {clearDetailsPaneSidebar, setDetailsPaneSidebar} from '@/store/details_pane_store';

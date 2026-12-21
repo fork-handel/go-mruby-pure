@@ -1,6 +1,6 @@
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkSearchBar from '@/components/adw/GtkSearchBar';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkSearchBar from '@plaatfm/ui/GtkSearchBar';
 
 /**
  * Ported from web-app-search/src/portals/SearchBar.vue, reduced to the

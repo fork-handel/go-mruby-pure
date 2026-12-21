@@ -1,7 +1,7 @@
-import {cn} from '@/lib/cn';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import {cn} from '@plaatfm/ui/cn';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 export type InlineFilterOption = {name: string; label: string};
 

@@ -1,7 +1,7 @@
 import {BehaviorSubject} from 'rxjs';
 
 import type {Resource} from '@/api/rest/webdav';
-import {isInsideVault} from '@/extension-system/vault';
+import {isInsideVault} from '@plaatfm/extension-system/vault';
 
 /**
  * Ported from web-pkg/src/apps/types.ts and
@@ -14,9 +14,9 @@ import {isInsideVault} from '@/extension-system/vault';
  * useFileActions.ts's editorActions/getDefaultAction/getAllOpenWithActions,
  * useFileActionsCreateNewFile.ts, and ResourceIcon.vue.
  *
- * Apps register at startup from src/extension-system/manifests.ts; external apps
- * (Collabora, OnlyOffice, M365) register later, once /app/list answers —
- * see src/extensions/office/queries.ts. That late arrival is why this is a
+ * Apps register at startup from src/extensions/index.ts; external preview
+ * providers (Collabora, OnlyOffice, M365) register later, once /app/list
+ * answers — see src/extensions/office.ts. That late arrival is why this is a
  * BehaviorSubject store (category B, process-local) and not a plain module constant.
  */
 export type IconFillType = 'fill' | 'line' | 'none';
@@ -141,7 +141,7 @@ export function registerApp(info: ApplicationInformation) {
 }
 
 /**
- * Claims that only exist once a server has answered -- the WOPI providers
+ * Claims that only exist once a server has answered -- the external preview providers
  * `/app/list` reports. The app must already have registered from its own
  * definition: this adds to it, it cannot conjure an app that nothing defined.
  */

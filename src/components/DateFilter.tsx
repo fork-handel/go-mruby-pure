@@ -1,11 +1,11 @@
 import {useState} from 'react';
 import type {ReactNode} from 'react';
-import GtkEntry from '@/components/adw/GtkEntry';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import {PopoverPanel, useAnchor} from '@/components/Popover';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 type Item = Record<string, string>;
 

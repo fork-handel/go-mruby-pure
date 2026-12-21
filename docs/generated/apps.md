@@ -8,20 +8,19 @@ can create, and which icon a file type gets.
 
 | id | name | icon | claimed types | default type |
 |---|---|---|---|---|
-| `files` | Files | `folder-6` | 0 | — |
 | `text-editor` | Text Editor | `file-text` | 127 | `txt` |
 | `pdf-viewer` | PDF Viewer | `resource-type-pdf` | 1 | — |
-| `preview` | Preview | `eye` | 17 | — |
+| `preview-image` | Image Preview | `eye` | 8 | — |
+| `preview-video` | Video Preview | `eye` | 3 | — |
+| `preview-audio` | Audio Preview | `eye` | 6 | — |
+| `preview-motion-photo` | Motion Photo Preview | `eye` | 0 | — |
 | `epub-reader` | Epub Reader | `book-read` | 1 | — |
 | `draw-io` | Draw.io | `grid` | 2 | `drawio` |
 | `excalidraw` | Excalidraw | `resource-type-graphic` | 1 | `excalidraw` |
 | `remotion` | Remotion | `movie` | 1 | `remotion` |
+| `copilot` | Copilot | `chat-smile-ai` | 1 | `aicanvas` |
 | `office` | Office | `file-text` | 0 | — |
 | `rclone-crypt` | Rclone Crypt | `folder-lock` | 1 | — |
-| `copilot` | Copilot | `chat-smile-ai` | 1 | `aicanvas` |
-| `cast` | Cast | `cast` | 0 | — |
-| `admin-settings` | Administration | `settings` | 0 | — |
-| `user-settings` | Settings | `settings` | 0 | — |
 
 ## `text-editor`
 
@@ -161,7 +160,7 @@ can create, and which icon a file type gets.
 |---|---|---|---|---|
 | `pdf` |  | `file` |  | — |
 
-## `preview`
+## `preview-image`
 
 | extension | label | kind | new file | icon |
 |---|---|---|---|---|
@@ -173,9 +172,19 @@ can create, and which icon a file type gets.
 | — | () => "Preview" | `file` |  | — |
 | — | () => "Preview" | `file` |  | — |
 | — | () => "Preview" | `file` |  | — |
+
+## `preview-video`
+
+| extension | label | kind | new file | icon |
+|---|---|---|---|---|
 | — | () => "Preview" | `file` |  | — |
 | — | () => "Preview" | `file` |  | — |
 | — | () => "Preview" | `file` |  | — |
+
+## `preview-audio`
+
+| extension | label | kind | new file | icon |
+|---|---|---|---|---|
 | — | () => "Preview" | `file` |  | — |
 | — | () => "Preview" | `file` |  | — |
 | — | () => "Preview" | `file` |  | — |
@@ -208,14 +217,14 @@ can create, and which icon a file type gets.
 |---|---|---|---|---|
 | `remotion` | () => "Remotion Video" | `file` | yes | — |
 
-## `rclone-crypt`
-
-| extension | label | kind | new file | icon |
-|---|---|---|---|---|
-| `vault` |  | `folder` |  | `resource-type-vault` |
-
 ## `copilot`
 
 | extension | label | kind | new file | icon |
 |---|---|---|---|---|
 | `aicanvas` | () => "AI canvas" | `file` | yes | — |
+
+## `rclone-crypt`
+
+| extension | label | kind | new file | icon |
+|---|---|---|---|---|
+| `vault` |  | `folder` |  | `resource-type-vault` |

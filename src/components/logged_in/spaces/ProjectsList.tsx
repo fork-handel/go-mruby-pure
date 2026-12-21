@@ -1,14 +1,14 @@
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {FlashList} from '@shopify/flash-list';
 import {RefreshControl} from 'react-native';
 import type {Drive} from '@/api/rest/types';
 import type {Resource} from '@/api/rest/webdav';
-import GtkCheckButton from '@/components/adw/GtkCheckButton';
-import ResourceIcon from '@/extensions/files/components/ResourceIcon';
-import {formatSize} from '@/extensions/files/components/ResourceSize';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
+import ResourceIcon from '@/components/logged_in/files/ResourceIcon';
+import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 const COLUMNS = 4;
 

@@ -1,7 +1,7 @@
-import AdwDialog from '@/components/adw/AdwDialog';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwDialog from '@plaatfm/ui/AdwDialog';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-pkg/src/components/Modals/SpaceMoveInfoModal.vue: shown when a

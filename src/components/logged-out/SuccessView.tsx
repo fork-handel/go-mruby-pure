@@ -1,6 +1,6 @@
-import GtkBox from '@/components/adw/GtkBox';
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
-import AdwButtonRow from '@/components/adw/AdwButtonRow';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import AdwButtonRow from '@plaatfm/ui/AdwButtonRow';
 
 export default function SuccessView({onContinue, onBack}: {onContinue: () => void; onBack: () => void}) {
     return (

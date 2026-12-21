@@ -1,4 +1,4 @@
-jest.mock('@/lib/debug', () => ({
+jest.mock('@plaatfm/ui/debug', () => ({
     debug: () => jest.fn(),
 }));
 

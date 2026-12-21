@@ -1,5 +1,5 @@
 import {Slot} from 'expo-router';
-import GtkBox from '@/components/adw/GtkBox';
+import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**
  * Port of web-app-app-store's LayoutContainer: this app has no sidebar nav

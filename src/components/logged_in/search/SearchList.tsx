@@ -1,12 +1,12 @@
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {FlashList} from '@shopify/flash-list';
 import {RefreshControl} from 'react-native';
-import AdwSpinner from '@/components/adw/AdwSpinner';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import ResourcePreview from '@/components/logged_in/search/ResourcePreview';
 import Pagination from '@/components/Pagination';
 import type {Resource} from '@/api/rest/webdav';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * Ported from web-app-search/src/views/List.vue's results list, rendering

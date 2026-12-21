@@ -1,15 +1,15 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useEffect, useMemo} from 'react';
 
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkScrolledWindow from '@/components/adw/GtkScrolledWindow';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
 import {availableActions, type ActionContext} from '@/actions';
 import {openWithActions} from '@/actions/files';
 import {fetchResourcesByPath} from '@/actions/remote/resource';
-import ContextActions from '@/extensions/files/components/ContextActions';
-import {GLOBAL_FILES_CONTEXT_ACTIONS, useExtensionPoint} from '@/extension-system/extension-points';
+import ContextActions from '@/components/logged_in/files/ContextActions';
+import {GLOBAL_FILES_CONTEXT_ACTIONS, useExtensionPoint} from '@plaatfm/extension-system/extension-points';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {observeDrive, spaceFromDriveModel} from '@/queries/servers/drive';
 import {observeResourcesByParentPath} from '@/queries/servers/resource';

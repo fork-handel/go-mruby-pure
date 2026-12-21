@@ -2,9 +2,9 @@ import {useEffect, useState} from 'react';
 import {removeMessage} from '@/store/messages_store';
 import {useMessages} from '@/hooks/messages';
 import SnackBarStore from '@/store/snackbar_store';
-import GtkBox from '@/components/adw/GtkBox';
-import AdwToast from '@/components/adw/AdwToast';
-import {toast} from '@/components/adw/gtk';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import AdwToast from '@plaatfm/ui/AdwToast';
+import {toast} from '@plaatfm/ui/gtk';
 
 /**
  * Floating host for snackbars/toasts. Subscribes to the Mattermost-style

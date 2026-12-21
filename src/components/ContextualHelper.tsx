@@ -1,10 +1,10 @@
-import {PopoverPanel, useAnchor} from '@/components/Popover';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import {contextualHelper} from '@/components/adw/gtk';
-import {cn} from '@/lib/cn';
+import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import {contextualHelper} from '@plaatfm/ui/gtk';
+import {cn} from '@plaatfm/ui/cn';
 
 export {contextualHelper};
 

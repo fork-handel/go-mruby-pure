@@ -2,12 +2,12 @@ import {switchToServer} from '@/actions/app/server';
 import {logout} from '@/actions/remote/session';
 import {useSavedAccounts} from '@/hooks/saved_accounts';
 import {useServerUrl} from '@/context/server';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {navigateToAppRoot} from '@/utils/navigation';
-import AdwDialog from '@/components/adw/AdwDialog';
+import AdwDialog from '@plaatfm/ui/AdwDialog';
 
 /**
  * Ported from mattermost-mobile's servers list

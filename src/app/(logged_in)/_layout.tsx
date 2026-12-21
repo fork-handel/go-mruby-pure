@@ -57,7 +57,7 @@ export default function AuthenticatedLayout() {
 
     if (!hasCredentials) {
         // `/s/<token>` and `/o/<token>` (exactly two segments) match
-        // `(home)/[iframeApp]/[view]` inside this tree (expo-router ranks it
+        // `(home)/[regularApp]/[view]` inside this tree (expo-router ranks it
         // ahead of their top-level deep catch-alls), but they render signed
         // out by design. Render them here, outside withServerDatabase (which
         // renders null until a server row exists — a fresh anonymous browser

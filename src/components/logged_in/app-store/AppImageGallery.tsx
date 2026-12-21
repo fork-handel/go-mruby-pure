@@ -1,11 +1,11 @@
 /** Port of web-app-app-store/src/components/AppImageGallery.vue. */
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {useState} from 'react';
-import GtkPicture from '@/components/adw/GtkPicture';
+import GtkPicture from '@plaatfm/ui/GtkPicture';
 import type {App} from '@/components/logged_in/app-store/types';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 const BADGE_CLASSES: Record<NonNullable<App['badge']>['color'] & string, string> = {
     primary: '',

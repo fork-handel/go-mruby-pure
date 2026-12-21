@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import SetLinkPasswordModal from '@/extensions/files/components/modals/SetLinkPasswordModal';
+import SetLinkPasswordModal from '@/components/logged_in/files/modals/SetLinkPasswordModal';
 import {setLinkPassword} from '@/actions/remote/share';
 import {useServerUrl} from '@/context/server';
 import {usePropsFromParams} from '@/hooks/props_from_params';

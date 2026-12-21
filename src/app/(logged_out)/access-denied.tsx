@@ -2,8 +2,8 @@ import {Link} from 'expo-router';
 
 import PlainCard from '@/components/PlainCard';
 import PlainShell from '@/components/PlainShell';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-runtime/src/pages/accessDenied.vue, reduced to the fields this

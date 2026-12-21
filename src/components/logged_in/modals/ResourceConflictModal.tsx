@@ -1,9 +1,9 @@
 import {useState} from 'react';
-import AdwAlertDialog from '@/components/adw/AdwAlertDialog';
-import GtkCheckButton from '@/components/adw/GtkCheckButton';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
+import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 export type ResolveStrategy = 'KEEP_BOTH' | 'MERGE' | 'REPLACE' | 'SKIP';
 export type ResolveConflict = {strategy: ResolveStrategy; doForAllConflicts: boolean};

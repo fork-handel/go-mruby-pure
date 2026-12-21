@@ -1,5 +1,5 @@
-import type {FlatNode} from '@/extension-system/external-iframe/flatten';
-import type {IconName} from '@/components/adw/GtkImage';
+import type {FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
+import type {IconName} from '@plaatfm/ui/GtkImage';
 
 /**
  * Node builders for the details pane's GTK form.

@@ -6,6 +6,6 @@
     "isolatedModules": true,
     "rootDir": "."
   },
-  "include": ["src", "test/unit", "test/test_helper.ts", "jest.config.js"],
+  "include": ["src", "test/unit", "test/test_helper.ts", "jest.config.js", "packages/preview-extension-*/**/*.d.ts", "packages/extension-*/**/*.d.ts"],
   "exclude": ["**/*.native.ts", "**/*.native.tsx"]
 }

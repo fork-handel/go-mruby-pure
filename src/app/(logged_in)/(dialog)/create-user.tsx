@@ -1,4 +1,4 @@
-import CreateUserModal from '@/extensions/admin-settings/components/users/CreateUserModal';
+import CreateUserModal from '@/components/logged_in/admin-settings/users/CreateUserModal';
 import {fetchUsers} from '@/actions/remote/user';
 import {useServerUrl} from '@/context/server';
 import {showErrorMessage} from '@/store/messages_store';

@@ -3,10 +3,10 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
 import {fetchDrives} from '@/actions/remote/drive';
 import type {Space} from '@/api/domain';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkEntry from '@/components/adw/GtkEntry';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';
 import {observeSpaces} from '@/queries/servers/drive';

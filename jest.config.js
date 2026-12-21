@@ -11,7 +11,7 @@ module.exports = {
     // only setup/mocks/fixtures). Without this, Jest's default testMatch
     // sweeps in unrelated suites like .github/actions/**/*.test.js, which
     // have their own runners in CI.
-    roots: ['<rootDir>/src', '<rootDir>/test/unit'],
+    roots: ['<rootDir>/src', '<rootDir>/test/unit', '<rootDir>/packages'],
     setupFilesAfterEnv: ['<rootDir>/test/unit/setup.ts'],
     collectCoverageFrom: ['src/**/*.{js,jsx,ts,tsx}'],
     coverageReporters: ['lcov', 'text-summary', 'json-summary'],
@@ -21,6 +21,7 @@ module.exports = {
         '^@test/(.*)$': '<rootDir>/test/$1',
         '^@/(.*)$': '<rootDir>/src/$1',
         '^@modules/(.*)$': '<rootDir>/modules/$1',
+        '^@plaatfm/(.*)$': '<rootDir>/packages/$1',
     },
     transformIgnorePatterns: [
         'node_modules/(?!(?:\\.pnpm/.*node_modules/)?' +

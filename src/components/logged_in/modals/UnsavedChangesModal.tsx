@@ -1,4 +1,4 @@
-import AdwAlertDialog from '@/components/adw/AdwAlertDialog';
+import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
 
 /**
  * Port of web-pkg/src/components/Modals/UnsavedChangesModal.vue, as the

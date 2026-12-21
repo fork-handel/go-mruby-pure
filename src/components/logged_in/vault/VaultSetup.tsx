@@ -1,10 +1,10 @@
 import {useState} from 'react';
-import GtkEntry from '@/components/adw/GtkEntry';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
 import {showErrorMessage} from '@/store/messages_store';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Ported from web-app-rclone-crypt/src/components/VaultSetup.vue's UI: the

@@ -2,17 +2,17 @@ import {
     APP_HEADER_SIDEBAR_END,
     APP_HEADER_SIDEBAR_START,
     APP_RUNTIME_HEADER_LEFT,
-} from '@/extension-system/extension-points';
+} from '@plaatfm/extension-system/extension-points';
 import {useEffect, useState} from 'react';
 import {Linking} from 'react-native';
 import type {Notification} from '@/api/rest/ocs';
-import AdwHeaderBar from '@/components/adw/AdwHeaderBar';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkMenuButton from '@/components/adw/GtkMenuButton';
-import GtkModelButton from '@/components/adw/GtkModelButton';
-import GtkPopoverMenu, {GtkPopoverSeparator} from '@/components/adw/GtkPopoverMenu';
-import CustomComponentTarget from '@/extension-system/CustomComponentTarget';
-import {useAnchor} from '@/components/Popover';
+import AdwHeaderBar from '@plaatfm/ui/AdwHeaderBar';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkMenuButton from '@plaatfm/ui/GtkMenuButton';
+import GtkModelButton from '@plaatfm/ui/GtkModelButton';
+import GtkPopoverMenu, {GtkPopoverSeparator} from '@plaatfm/ui/GtkPopoverMenu';
+import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
+import {useAnchor} from '@plaatfm/ui/Popover';
 import AppSwitcher from '@/components/logged_in/shell/topbar/AppSwitcher';
 import Notifications, {type NotificationItem} from '@/components/logged_in/shell/topbar/Notifications';
 import {fetchNotifications, markNotificationsRead} from '@/actions/remote/notification';
@@ -22,10 +22,12 @@ import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';
 import {useNotifications} from '@/hooks/notifications';
 import {useSavedAccounts} from '@/hooks/saved_accounts';
+import {useNavigation} from '@/hooks/navigation';
+import {viewerClose} from '@/store/route_store';
 import {toggleSideBar} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import {navigateToAccount, navigateToScreen} from '@/utils/navigation';
-import {cn} from '@/lib/cn';
+import {cn} from '@plaatfm/ui/cn';
 
 const FEEDBACK_URL = 'https://github.com/opencloud-eu/web/issues/new/choose';
 const POLLING_INTERVAL = 30_000;
@@ -54,6 +56,7 @@ function toItem(n: Notification): NotificationItem {
  * everything else is the app's own menu").
  */
 export default function SidebarHeaderBar({appId}: {appId: string}) {
+    const {viewing} = useNavigation();
     const menu = useAnchor();
     const [pane, setPane] = useState<'root' | 'notifications'>('root');
 
@@ -89,6 +92,8 @@ export default function SidebarHeaderBar({appId}: {appId: string}) {
             <AdwHeaderBar
                 accessibilityRole='header'
                 accessibilityLabel='Sidebar'
+                showCloseButton={viewing}
+                onClose={() => viewerClose.run?.()}
                 className='bg-sidebar-bg-color text-sidebar-fg-color'
                 start={
                     <>
@@ -109,7 +114,7 @@ export default function SidebarHeaderBar({appId}: {appId: string}) {
                     <>
                         <CustomComponentTarget extensionPoint={APP_HEADER_SIDEBAR_END} />
                         {/* The "Search Everywhere" toggle registers itself at
-                `app.runtime.header.left` (extensions/builtin/searchProvider.ts);
+                `app.runtime.header.left` (extensions/searchProvider.ts);
                 the id is upstream's and stays, but it is drawn on the right so
                 it does not sit under the menu. */}
                         <CustomComponentTarget extensionPoint={APP_RUNTIME_HEADER_LEFT} />

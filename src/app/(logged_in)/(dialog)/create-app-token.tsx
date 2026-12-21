@@ -1,4 +1,4 @@
-import AppTokenModal from '@/extensions/user-settings/components/AppTokenModal';
+import AppTokenModal from '@/components/logged_in/account/AppTokenModal';
 import {createAppToken} from '@/actions/remote/app_token';
 import {useServerUrl} from '@/context/server';
 import {navigateBack} from '@/utils/navigation';

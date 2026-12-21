@@ -1,4 +1,4 @@
-import CreateGroupModal from '@/extensions/admin-settings/components/groups/CreateGroupModal';
+import CreateGroupModal from '@/components/logged_in/admin-settings/groups/CreateGroupModal';
 import {fetchGroups} from '@/actions/remote/group';
 import {useServerUrl} from '@/context/server';
 import {navigateBack} from '@/utils/navigation';

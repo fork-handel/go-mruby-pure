@@ -1,0 +1,8 @@
+{
+  "name": "@plaatfm/preview-extension-text-editor",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Internal extension app 'text-editor' (copied from packages/preview-extension-text-editor; still bundled, loaded through INTERNAL_APPS).",
+  "main": "index.ts",
+  "types": "index.ts"
+}

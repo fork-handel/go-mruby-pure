@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage, {type IconName} from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage, {type IconName} from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * Port of web-runtime/src/components/PlainCard.vue — the bordered white card

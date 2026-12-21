@@ -1,0 +1,13 @@
+{
+  "name": "@plaatfm/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Adwaita/GTK widget kit (formerly src/components/adw). Deep imports only: @plaatfm/ui/<Component>.",
+  "main": "index.ts",
+  "types": "index.ts",
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.0",
+    "@rn-primitives/portal": "^1.5.3"
+  }
+}

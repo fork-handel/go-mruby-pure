@@ -2,14 +2,14 @@ import {Link, Redirect, usePathname} from 'expo-router';
 
 import {useHasCredentials} from '@/hooks/use_has_credentials';
 import NoContentMessage from '@/components/NoContentMessage';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkLabel from '@/components/adw/GtkLabel';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * Port of pages/notFound.vue. No bundled 404 illustration, so this keeps
  * NoContentMessage's icon glyph. The CTA targets the personal space
- * directly: bare `/files` resolves to the `[iframeApp]` catch-all, which
+ * directly: bare `/files` resolves to the `[regularApp]` catch-all, which
  * renders this page again for the unknown app id `files`.
  */
 function NotFoundContent() {

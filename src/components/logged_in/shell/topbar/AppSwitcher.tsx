@@ -1,12 +1,16 @@
-import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@/extension-system/extension-points';
+import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
+import type {AppMenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import {useRegularApps} from '@plaatfm/extension-system/external-apps/useRegularApps';
+import {getAppInfo} from '@/store/apps_store';
+import type {IconName} from '@plaatfm/ui/GtkImage';
 import {Linking} from 'react-native';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkMenuButton from '@/components/adw/GtkMenuButton';
-import GtkModelButton from '@/components/adw/GtkModelButton';
-import GtkPopoverMenu from '@/components/adw/GtkPopoverMenu';
-import GtkSeparator from '@/components/adw/GtkSeparator';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkMenuButton from '@plaatfm/ui/GtkMenuButton';
+import GtkModelButton from '@plaatfm/ui/GtkModelButton';
+import GtkPopoverMenu from '@plaatfm/ui/GtkPopoverMenu';
+import GtkSeparator from '@plaatfm/ui/GtkSeparator';
 import {appMenuSections} from '@/components/logged_in/shell/topbar/appMenuSections';
-import {useAnchor} from '@/components/Popover';
+import {useAnchor} from '@plaatfm/ui/Popover';
 import {navigateToPath} from '@/utils/navigation';
 
 /**
@@ -17,17 +21,38 @@ import {navigateToPath} from '@/utils/navigation';
  *
  * The current app is found by id rather than by href: an item's href is where
  * it sends you ("/files/spaces/personal"), not a prefix of everywhere it owns,
- * so matching on it loses the app on any other of its routes. Both the static
- * and the framed apps register as `app.<id>.menuItem`, so the id is the key.
+ * so matching on it loses the app on any other of its routes. Internal apps
+ * announce themselves through the app-menu point and external regular apps
+ * come from their store below; both are normalised to `app.<id>.menuItem`
+ * here, in the shell that renders them, so the id is the key.
  *
  * With no match there is no title. The label is always one of the options, so
  * a window showing something unlisted shows nothing instead.
  */
+/** Not ready to be reachable yet; the server still lists them. */
+const HIDDEN_REGULAR_APPS = ['mail', 'matrix', 'operaton'];
+
 export default function AppSwitcher({appId}: {appId: string}) {
     const menu = useAnchor();
     const {appMenuItem: apps} = useExtensionPoint(APP_RUNTIME_HEADER_APP_MENU);
+    const {list: regularApps} = useRegularApps();
 
-    const sections = appMenuSections(apps);
+    const regularItems: AppMenuItemExtension[] = regularApps
+        .filter((app) => !HIDDEN_REGULAR_APPS.includes(app.id))
+        .map((app) => {
+            const info = getAppInfo(app.id);
+            return {
+                id: `app.${app.id}.menuItem`,
+                type: 'appMenuItem',
+                extensionPointIds: [APP_RUNTIME_HEADER_APP_MENU],
+                label: () => info?.name ?? app.id,
+                icon: info?.icon as IconName | undefined,
+                color: info?.color,
+                href: `/${app.id}`,
+            };
+        });
+
+    const sections = appMenuSections([...apps, ...regularItems]);
     const current = [...sections.apps, ...sections.settings].find((app) => app.id === `app.${appId}.menuItem`);
 
     if (!current) return null;

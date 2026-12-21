@@ -4,14 +4,14 @@ import {
     APP_RUNTIME_DETAILS,
     APP_RUNTIME_PRIMARY_ACTION,
     useExtensionPoint,
-} from '@/extension-system/extension-points';
-import {flatten, type FlatNode} from '@/extension-system/external-iframe/flatten';
-import {useModels} from '@/extension-system/external-iframe/models';
+} from '@plaatfm/extension-system/extension-points';
+import {flatten, type FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
+import {useModels} from '@plaatfm/extension-system/external-apps/models';
 import {useEffect, useRef} from 'react';
 import {availableActions} from '@/actions';
 import {useAppBar} from '@/hooks/app_bar';
 import {pathNavigator} from '@/store/app_bar_store';
-import {useCreateOrUpload} from '@/extensions/files/components/FilesCreateOrUploadMenu';
+import {useCreateOrUpload} from '@/components/logged_in/files/FilesCreateOrUploadMenu';
 import {
     closeSearch,
     openSearch,

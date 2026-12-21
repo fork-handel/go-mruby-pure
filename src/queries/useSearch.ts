@@ -1,7 +1,7 @@
 import {useCallback, useState} from 'react';
 
 import type {SearchResult} from '@/api/rest/search';
-import {APP_SEARCH_PROVIDER, useExtensionPoint} from '@/extension-system/extension-points';
+import {APP_SEARCH_PROVIDER, useExtensionPoint} from '@plaatfm/extension-system/extension-points';
 
 /**
  * Search is an imperative action + local component state, not a cached query.

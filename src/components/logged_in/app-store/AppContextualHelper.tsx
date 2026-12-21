@@ -6,9 +6,9 @@
  */
 import {useState} from 'react';
 import {Linking} from 'react-native';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 const READ_MORE_LINK = 'https://docs.opencloud.eu/docs/admin/configuration/web-applications';
 

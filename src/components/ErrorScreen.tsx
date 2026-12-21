@@ -1,5 +1,5 @@
 import {isNotFound} from '@/api/error';
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 
 /**
  * web-pkg/src/components/AppTemplates/PartialViews/ErrorScreen.vue — an

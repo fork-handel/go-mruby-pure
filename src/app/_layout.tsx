@@ -13,7 +13,9 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {KeyboardProvider} from 'react-native-keyboard-controller';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
-import ExtensionProvider from '@/extension-system/ExtensionProvider';
+import ExtensionProvider from '@plaatfm/extension-system/ExtensionProvider';
+import {loadExtensions} from '@/extensions/load';
+import {loadRegularApps} from '@plaatfm/extension-system/external-apps/loadRegularApps';
 import {BRAND_GROUND, BRAND_ON_GROUND, BRAND_RUST} from '@/constants';
 import {startFileProviderSync} from '@/managers/file_provider';
 import {NavigationStore} from '@/store/navigation_store';
@@ -150,7 +152,11 @@ export default function RootLayout() {
                         preserveEdgeToEdge={true}
                         preload={true}
                     >
-                        <ExtensionProvider fallback={null}>
+                        <ExtensionProvider
+                            fallback={null}
+                            loadInternal={loadExtensions}
+                            loadExternalApps={() => loadRegularApps()}
+                        >
                             <Stack screenOptions={stackScreenOptions}>
                                 <Stack.Screen name='(logged_out)' />
                                 <Stack.Screen name='(logged_in)' />

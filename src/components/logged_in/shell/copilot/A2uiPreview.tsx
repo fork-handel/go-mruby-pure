@@ -1,7 +1,7 @@
 import type {A2uiMessage} from '@/components/logged_in/shell/copilot/a2ui';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 type ComponentRecord = Record<string, unknown> & {id: string; component: string};
 

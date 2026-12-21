@@ -1,9 +1,9 @@
-import {useExtensionPoint, APP_NAVITEMS} from '@/extension-system/extension-points';
+import {useExtensionPoint, APP_NAVITEMS} from '@plaatfm/extension-system/extension-points';
 import {usePathname} from 'expo-router';
 import {useMemo} from 'react';
-import {useModels} from '@/extension-system/external-iframe/models';
+import {useModels} from '@plaatfm/extension-system/external-apps/models';
 
-import {debug} from '@/lib/debug';
+import {debug} from '@plaatfm/ui/debug';
 
 const log = debug('plaat:render');
 
@@ -12,7 +12,7 @@ const log = debug('plaat:render');
  * extensions -- the point has already dropped the ones whose rule says no --
  * resolve active state, sort by (priority, label).
  *
- * A framed app's entries never move the host's url -- pressing one is a
+ * A regular app's entries never move the host's url -- pressing one is a
  * message, and the app navigates inside its frame -- so the pathname can never
  * say which of them is current. The app says instead, by publishing its
  * current entry as `<appId>.activeNav` state.

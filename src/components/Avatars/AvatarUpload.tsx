@@ -1,9 +1,9 @@
 import {useState} from 'react';
-import GtkEntry from '@/components/adw/GtkEntry';
-import AdwAvatar from '@/components/adw/AdwAvatar';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
+import AdwAvatar from '@plaatfm/ui/AdwAvatar';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 import {Screens} from '@/constants';
 import {openDialogRoute} from '@/store/dialogs_store';
 

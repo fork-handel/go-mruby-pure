@@ -1,9 +1,9 @@
-import AdwStatusPage from '@/components/adw/AdwStatusPage';
-import AdwSpinner from '@/components/adw/AdwSpinner';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkImage from '@/components/adw/GtkImage';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkImage from '@plaatfm/ui/GtkImage';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-runtime/src/components/Topbar/Notifications.vue — the list behind

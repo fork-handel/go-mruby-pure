@@ -53,6 +53,45 @@ importers:
       '@plaat-fm/lucide-icons':
         specifier: github:plaat-fm/lucide-icons#gh-pages
         version: https://codeload.github.com/plaat-fm/lucide-icons/tar.gz/1957e85c6fcff28b9c49828f924686c51197aa12
+      '@plaatfm/extension-system':
+        specifier: workspace:*
+        version: link:packages/extension-system
+      '@plaatfm/preview-extension-audio':
+        specifier: workspace:*
+        version: link:packages/preview-extension-audio
+      '@plaatfm/preview-extension-copilot':
+        specifier: workspace:*
+        version: link:packages/preview-extension-copilot
+      '@plaatfm/preview-extension-draw-io':
+        specifier: workspace:*
+        version: link:packages/preview-extension-draw-io
+      '@plaatfm/preview-extension-epub-reader':
+        specifier: workspace:*
+        version: link:packages/preview-extension-epub-reader
+      '@plaatfm/preview-extension-excalidraw':
+        specifier: workspace:*
+        version: link:packages/preview-extension-excalidraw
+      '@plaatfm/preview-extension-image':
+        specifier: workspace:*
+        version: link:packages/preview-extension-image
+      '@plaatfm/preview-extension-motion-photo':
+        specifier: workspace:*
+        version: link:packages/preview-extension-motion-photo
+      '@plaatfm/preview-extension-pdf-viewer':
+        specifier: workspace:*
+        version: link:packages/preview-extension-pdf-viewer
+      '@plaatfm/preview-extension-remotion':
+        specifier: workspace:*
+        version: link:packages/preview-extension-remotion
+      '@plaatfm/preview-extension-text-editor':
+        specifier: workspace:*
+        version: link:packages/preview-extension-text-editor
+      '@plaatfm/preview-extension-video':
+        specifier: workspace:*
+        version: link:packages/preview-extension-video
+      '@plaatfm/ui':
+        specifier: workspace:*
+        version: link:packages/ui
       '@preeternal/react-native-cookie-manager':
         specifier: 6.3.2
         version: 6.3.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
@@ -501,6 +540,42 @@ importers:
       uniwind:
         specifier: '>=1.13.0'
         version: 1.13.0(@expo/metro-config@58.0.25(expo@58.1.1)(supports-color@11.0.0)(typescript@6.0.3))(metro-cache@0.88.1(supports-color@11.0.0))(metro-transform-worker@0.88.1(supports-color@11.0.0))(metro@0.88.1(supports-color@11.0.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)(tailwindcss@4.1.18)
+
+  packages/extension-system: {}
+
+  packages/preview-extension-audio: {}
+
+  packages/preview-extension-copilot: {}
+
+  packages/preview-extension-draw-io: {}
+
+  packages/preview-extension-epub-reader: {}
+
+  packages/preview-extension-excalidraw: {}
+
+  packages/preview-extension-image: {}
+
+  packages/preview-extension-motion-photo: {}
+
+  packages/preview-extension-pdf-viewer: {}
+
+  packages/preview-extension-remotion: {}
+
+  packages/preview-extension-text-editor: {}
+
+  packages/preview-extension-video: {}
+
+  packages/ui:
+    dependencies:
+      '@rn-primitives/portal':
+        specifier: ^1.5.3
+        version: 1.5.3(@types/react@19.3.0)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)(use-sync-external-store@1.6.0(react@19.3.0))
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      tailwind-merge:
+        specifier: ^3.7.0
+        version: 3.7.0
 
 packages:
 

@@ -1,7 +1,7 @@
 import type {Resource} from '@/api/rest/webdav';
 import type {ActionContext} from '@/actions';
 import SideBar from '@/components/logged_in/shell/SideBar';
-import {useSideBarPanels} from '@/extensions/files/components/sidebar/panels';
+import {useSideBarPanels} from '@/components/logged_in/files/sidebar/panels';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {closeSideBar, openSideBarPanel} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';

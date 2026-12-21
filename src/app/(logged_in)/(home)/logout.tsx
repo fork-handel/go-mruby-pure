@@ -1,9 +1,9 @@
 import {logout} from '@/actions/remote/session';
 import {useServerUrl} from '@/context/server';
 import PlainCard from '@/components/PlainCard';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of pages/logout.vue. Vue's route is reachable signed out — it shows a

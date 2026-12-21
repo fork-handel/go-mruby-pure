@@ -10,7 +10,7 @@ import NetworkManager from '@/managers/network_manager';
 import {getFullErrorMessage} from '@/utils/errors';
 import {logDebug} from '@/utils/log';
 
-import type {Font} from '@/extensions/office/fonts';
+import type {Font} from '@/components/logged_in/admin-settings/fonts/fonts';
 import type {ClientResponse} from '@/client/network_client';
 
 const collaborationUrl = (serverUrl: string, path: string) => `${serverUrl.replace(/\/+$/, '')}/collaboration${path}`;

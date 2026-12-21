@@ -1,4 +1,4 @@
-import {APP_RUNTIME_HEADER_CENTER, APP_RUNTIME_HEADER_RIGHT} from '@/extension-system/extension-points';
+import {APP_RUNTIME_HEADER_CENTER, APP_RUNTIME_HEADER_RIGHT} from '@plaatfm/extension-system/extension-points';
 import {useCallback, useEffect} from 'react';
 import type {ReactNode} from 'react';
 import type {Resource} from '@/api/rest/webdav';
@@ -8,7 +8,7 @@ import {setHeaderContent} from '@/store/header_content_store';
 import DetailsPane from '@/components/logged_in/shell/DetailsPane';
 import LoadingScreen from '@/components/LoadingScreen';
 import ErrorScreen from '@/components/ErrorScreen';
-import {registerExtension} from '@/extension-system/extension-types';
+import {registerExtension} from '@plaatfm/extension-system/extension-types';
 import {setViewing} from '@/store/route_store';
 import {closeAppView} from '@/utils/navigation';
 

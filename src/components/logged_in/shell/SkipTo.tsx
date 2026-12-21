@@ -1,7 +1,7 @@
 import {useState, type ReactNode} from 'react';
 import {Platform} from 'react-native';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
  * Port of web-runtime/src/components/SkipTo.vue — an off-screen-until-focused

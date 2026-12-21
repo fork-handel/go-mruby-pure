@@ -1,12 +1,12 @@
-import GtkBox from '@/components/adw/GtkBox';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkImage, {type IconName} from '@/components/adw/GtkImage';
-import GtkMenuButton from '@/components/adw/GtkMenuButton';
-import GtkModelButton from '@/components/adw/GtkModelButton';
-import GtkPopoverMenu from '@/components/adw/GtkPopoverMenu';
-import GtkSeparator from '@/components/adw/GtkSeparator';
-import {useAnchor} from '@/components/Popover';
-import {cn} from '@/lib/cn';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkImage, {type IconName} from '@plaatfm/ui/GtkImage';
+import GtkMenuButton from '@plaatfm/ui/GtkMenuButton';
+import GtkModelButton from '@plaatfm/ui/GtkModelButton';
+import GtkPopoverMenu from '@plaatfm/ui/GtkPopoverMenu';
+import GtkSeparator from '@plaatfm/ui/GtkSeparator';
+import {useAnchor} from '@plaatfm/ui/Popover';
+import {cn} from '@plaatfm/ui/cn';
 
 export type AppTopBarAction = {id: string; label: string; icon: IconName; onPress: () => void};
 

@@ -1,6 +1,6 @@
-import AdwAvatar from '@/components/adw/AdwAvatar';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
+import AdwAvatar from '@plaatfm/ui/AdwAvatar';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 export type AvatarItem = {
     userId: string;

@@ -45,7 +45,10 @@ export default [
       "kremlin/no-relative-imports": "error",
       "kremlin/aligned-extension-points": "error",
       "kremlin/destructure-extension-point": "error",
-      "kremlin/extension-graph": "error",
+      // Disabled while the extension system is refactored (internal apps moving
+      // to packages/extension-*; dynamic config being removed). Re-enable when
+      // docs/generated is the source of truth again.
+      "kremlin/extension-graph": "off",
       "kremlin/extension-point-constants": "error",
       "kremlin/private-extension-points": "error",
       "kremlin/types-at-top": "error",
@@ -88,26 +91,26 @@ export default [
   },
   // An extension index says up front what it registers.
   {
-    files: ["src/extensions/**/index.ts", "src/extensions/builtin/*.ts"],
+    files: ["src/extensions/**/index.ts", "packages/{extension-*,preview-extension-*}/**/index.ts", "src/extensions/*.ts"],
     rules: { "kremlin/extension-manifest-comment": "error" },
   },
   // Biome formats src except the extension trees, whose layout is part of the
   // extension lints (aligned tables, manifest headers). The import-list style
   // is enforced where the formatter does not run.
   {
-    files: ["src/extensions/**/*.{ts,tsx}", "src/extension-system/**/*.{ts,tsx}"],
+    files: ["src/extensions/**/*.{ts,tsx}", "packages/{extension-*,preview-extension-*}/**/*.{ts,tsx}", "packages/extension-system/**/*.{ts,tsx}"],
     rules: { "kremlin/multiline-imports": "error" },
   },
   // visibility.ts's operator table reads as a table, so its values line up.
   {
-    files: ["src/extension-system/visibility.ts"],
+    files: ["packages/extension-system/visibility.ts"],
     rules: { "kremlin/aligned-object-values": "error" },
   },
   // +html.tsx is expo-router's web-only static shell; DOM elements are required.
   // A framed app builds these widgets from their tailwind-variants configs,
   // so the config is the only place their classes may live.
   {
-    files: ["src/components/adw/*.tsx"],
+    files: ["packages/ui/*.tsx"],
     rules: {
       "kremlin/adw-variants": "error",
       "kremlin/no-inline-classes": "error",
@@ -122,7 +125,7 @@ export default [
   // to it. Its own `shims.ts` and `react.ts` are ours and are not exempt.
   // Ported from opencloud-eu/web-extensions, kept diffable against it.
   {
-    files: ["src/extensions/excalidraw/excalidrawAdapter.ts"],
+    files: ["packages/preview-extension-excalidraw/excalidrawAdapter.ts"],
     rules: {
       "kremlin/multiline-imports": "off",
       "kremlin/no-relative-imports": "off",
@@ -157,10 +160,10 @@ export default [
     files: [
       "src/lib/editor/**/*.ts",
       "src/lib/editor/**/*.tsx",
-      "src/extensions/text-editor/components/MarkdownEditorDom.tsx",
+      "packages/preview-extension-text-editor/components/MarkdownEditorDom.tsx",
       // A "use dom" directive is a statement, so nothing may precede it --
       // including the file's own types.
-      "src/extensions/excalidraw/components/ExcalidrawCanvas.tsx",
+      "packages/preview-extension-excalidraw/components/ExcalidrawCanvas.tsx",
     ],
     rules: {
       // These render inside a DOM component, where the DOM is the point.

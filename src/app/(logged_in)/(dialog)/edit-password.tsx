@@ -1,4 +1,4 @@
-import EditPasswordModal from '@/extensions/user-settings/components/EditPasswordModal';
+import EditPasswordModal from '@/components/logged_in/account/EditPasswordModal';
 import {changeOwnPassword} from '@/actions/remote/user';
 import {useServerUrl} from '@/context/server';
 import {showMessage} from '@/store/messages_store';

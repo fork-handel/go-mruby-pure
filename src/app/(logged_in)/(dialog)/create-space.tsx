@@ -1,4 +1,4 @@
-import CreateSpaceModal from '@/extensions/files/components/modals/CreateSpaceModal';
+import CreateSpaceModal from '@/components/logged_in/files/modals/CreateSpaceModal';
 import {createDrive as createDriveAction} from '@/actions/remote/drive';
 import {errorMessage} from '@/api/error';
 import {useServerUrl} from '@/context/server';

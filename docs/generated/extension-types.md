@@ -2,7 +2,7 @@
 
 # Extension types
 
-The `Extension` union in `src/extension-system/extension-types.ts`. Every member carries the
+The `Extension` union in `packages/extension-system/extension-types.ts`. Every member carries the
 fields below plus the shared ones.
 
 ## Shared fields
@@ -67,7 +67,7 @@ An entry in an app's sidebar navigation.
 | `href` | `string` | yes | — |
 | `activeFor` | `string[]` |  | Extra path prefixes that also mark this item active. |
 | `priority` | `number` |  | — |
-| `onPress` | `() => void` |  | A framed app's entry carries its own press: IframeApp binds it to that app's activate(), so the app switches its view and the host does not route (which would reload the frame). `href` stays for active state and for a deep link into the view. |
+| `onPress` | `() => void` |  | A regular app's entry carries its own press: RegularApp binds it to that app's activate(), so the app switches its view and the host does not route (which would reload the frame). `href` stays for active state and for a deep link into the view. |
 
 ## `action`
 

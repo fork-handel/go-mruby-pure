@@ -1,6 +1,6 @@
 import {forwardRef, useEffect, useImperativeHandle, useMemo, useState} from 'react';
-import GtkScrolledWindow from '@/components/adw/GtkScrolledWindow';
-import GtkEntry from '@/components/adw/GtkEntry';
+import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
 import A2uiPreview from '@/components/logged_in/shell/copilot/A2uiPreview';
 import {
     componentsMissingKey,
@@ -8,9 +8,9 @@ import {
     isMessageList,
     type A2uiMessage,
 } from '@/components/logged_in/shell/copilot/a2ui';
-import GtkBox from '@/components/adw/GtkBox';
-import GtkLabel from '@/components/adw/GtkLabel';
-import GtkButton from '@/components/adw/GtkButton';
+import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkButton from '@plaatfm/ui/GtkButton';
 
 export type CopilotEditorHandle = {save: () => Promise<void>; getContent: () => string};
 

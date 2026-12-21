@@ -4,12 +4,16 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {fetchDrives} from '@/actions/remote/drive';
 import {fetchMe} from '@/actions/remote/user';
 import type {Space} from '@/api/domain';
-import {formatSize} from '@/extensions/files/components/ResourceSize';
+import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import {useNavItems} from '@/components/logged_in/shell/sidebar/useNavItems';
 import {useServerUrl} from '@/context/server';
-import {APP_SIDEBAR_NAV_BOTTOM, APP_SIDEBAR_NAV_MAIN, useExtensionPoint} from '@/extension-system/extension-points';
-import {flatten, type FlatNode} from '@/extension-system/external-iframe/flatten';
-import {useModels} from '@/extension-system/external-iframe/models';
+import {
+    APP_SIDEBAR_NAV_BOTTOM,
+    APP_SIDEBAR_NAV_MAIN,
+    useExtensionPoint,
+} from '@plaatfm/extension-system/extension-points';
+import {flatten, type FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
+import {useModels} from '@plaatfm/extension-system/external-apps/models';
 import useDidMount from '@/hooks/useDidMount';
 import {observeSpaces} from '@/queries/servers/drive';
 import {observeCurrentUser} from '@/queries/servers/user';
@@ -84,7 +88,7 @@ function SidebarNav({appId, drives, me}: Props) {
     const model: SidebarModel = {
         // The extension's own id: the press comes back here, and what it means is
         // the item's business. Publishing a route instead had the shell load it
-        // into the WebView, which reloaded the whole page and every framed app
+        // into the WebView, which reloaded the whole page and every regular app
         // with it.
         items: navItems.map((item) => ({
             id: `item:${item.id}`,
@@ -108,7 +112,7 @@ function SidebarNav({appId, drives, me}: Props) {
             if (handlers.current.has(id)) return handlers.current.get(id)?.(value);
             if (id === 'account') return void navigateToAccount();
 
-            // A framed app's entry carries its own press (IframeApp binds it to the
+            // A regular app's entry carries its own press (RegularApp binds it to the
             // app's activate), so it never becomes a route here.
             const item = navItems.find((candidate) => `item:${candidate.id}` === id);
             if (!item) return;

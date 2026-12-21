@@ -7,21 +7,23 @@ import {
     APP_RUNTIME_HEADER_RIGHT,
     APP_RUNTIME_PRIMARY_ACTION,
     useExtensionPoint,
-} from '@/extension-system/extension-points';
-import AdwHeaderBar from '@/components/adw/AdwHeaderBar';
-import AdwWindowTitle from '@/components/adw/AdwWindowTitle';
-import GtkButton from '@/components/adw/GtkButton';
-import GtkSearchBar from '@/components/adw/GtkSearchBar';
-import GtkToggleButton from '@/components/adw/GtkToggleButton';
-import CustomComponentTarget from '@/extension-system/CustomComponentTarget';
+} from '@plaatfm/extension-system/extension-points';
+import AdwHeaderBar from '@plaatfm/ui/AdwHeaderBar';
+import AdwWindowTitle from '@plaatfm/ui/AdwWindowTitle';
+import GtkButton from '@plaatfm/ui/GtkButton';
+import GtkSearchBar from '@plaatfm/ui/GtkSearchBar';
+import GtkToggleButton from '@plaatfm/ui/GtkToggleButton';
+import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
 import {closeSearch, setSearchTerm, submitSearch} from '@/components/logged_in/shell/topbar/GlobalSearchBar';
 import {useSearchBar} from '@/hooks/search_bar';
 import {clearSelection, selectAll} from '@/store/selection_store';
 import {useActiveSelection} from '@/hooks/selection';
 import {toggleSideBar} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
-import {cn} from '@/lib/cn';
-import GtkLabel from '@/components/adw/GtkLabel';
+import {useNavigation} from '@/hooks/navigation';
+import {viewerClose} from '@/store/route_store';
+import {cn} from '@plaatfm/ui/cn';
+import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 /**
  * The content pane's header bar: the primary action at the start, the location
@@ -49,6 +51,7 @@ export default function ContentHeaderBar({
     showSidebarButton?: boolean;
     onToggleSidebar?: () => void;
 }) {
+    const {viewing} = useNavigation();
     const {active: searching, term} = useSearchBar();
     const {owner: selectionOwner, resources: selected, available} = useActiveSelection();
     const selecting = selected.length > 0;
@@ -63,6 +66,8 @@ export default function ContentHeaderBar({
             <AdwHeaderBar
                 accessibilityRole='header'
                 accessibilityLabel='Content'
+                showCloseButton={viewing}
+                onClose={() => viewerClose.run?.()}
                 selectionMode={selecting}
                 start={
                     selecting ? (
