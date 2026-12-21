@@ -7,7 +7,7 @@ import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
 import {availableActions, type ActionContext} from '@/actions';
 import {openWithActions} from '@/actions/files';
-import {fetchResourcesByPath} from '@/actions/remote/resource';
+import {fetchResourcesByPath} from '@/commands/remote/resource';
 import ContextActions from '@/components/logged_in/files/ContextActions';
 import {GLOBAL_FILES_CONTEXT_ACTIONS, useExtensionPoint} from '@plaatfm/extension-system/extension-points';
 import {usePropsFromParams} from '@/hooks/props_from_params';

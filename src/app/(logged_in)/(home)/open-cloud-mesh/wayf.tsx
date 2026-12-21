@@ -6,7 +6,7 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {getActiveServerUrl} from '@/queries/app/servers';
-import {discoverScienceMeshProvider, fetchScienceMeshFederations} from '@/actions/remote/sciencemesh';
+import {discoverScienceMeshProvider, fetchScienceMeshFederations} from '@/commands/remote/sciencemesh';
 import type {ScienceMeshDirectoryService, ScienceMeshDirectoryServer} from '@/api/rest/sciencemesh';
 
 export default function OcmWayf() {

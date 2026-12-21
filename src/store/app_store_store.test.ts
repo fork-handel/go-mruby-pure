@@ -1,4 +1,4 @@
-import {loadAppStore} from '@/actions/remote/app_store';
+import {loadAppStore} from '@/commands/remote/app_store';
 import {
     getAppById,
     getAppStoreState,

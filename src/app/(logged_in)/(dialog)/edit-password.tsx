@@ -1,5 +1,5 @@
 import EditPasswordModal from '@/components/logged_in/account/EditPasswordModal';
-import {changeOwnPassword} from '@/actions/remote/user';
+import {changeOwnPassword} from '@/commands/remote/user';
 import {useServerUrl} from '@/context/server';
 import {showMessage} from '@/store/messages_store';
 import {navigateBack} from '@/utils/navigation';

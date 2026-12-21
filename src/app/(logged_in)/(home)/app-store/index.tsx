@@ -8,7 +8,7 @@ import type {App, AppVersion} from '@/components/logged_in/app-store/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import {loadAppStore} from '@/actions/remote/app_store';
+import {loadAppStore} from '@/commands/remote/app_store';
 import {useAppStoreApps, useAppStoreLoaded} from '@/hooks/app_store';
 import useDidMount from '@/hooks/useDidMount';
 import {usePropsFromParams} from '@/hooks/props_from_params';

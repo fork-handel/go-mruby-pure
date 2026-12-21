@@ -1,8 +1,8 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {switchToServer} from '@/actions/app/server';
-import {logout} from '@/actions/remote/session';
+import {switchToServer} from '@/commands/app/server';
+import {logout} from '@/commands/remote/session';
 import DatabaseManager from '@/database/manager';
 import {getAllServerCredentials} from '@/init/credentials';
 import {ensureShellSession} from '@/init/shell_auth';

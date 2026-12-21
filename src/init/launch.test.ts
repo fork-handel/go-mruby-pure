@@ -15,7 +15,7 @@ jest.mock('@/init/credentials', () => ({
     getActiveServerUrl: jest.fn(),
     getServerCredentials: jest.fn(),
 }));
-jest.mock('@/actions/remote/entry', () => ({fetchAppEntryData: jest.fn()}));
+jest.mock('@/commands/remote/entry', () => ({fetchAppEntryData: jest.fn()}));
 // e2e_sign_in pulls remote/session → network_manager → the real
 // @mattermost/react-native-network-client, which registers a
 // NativeEventEmitter at import and needs a native runtime.

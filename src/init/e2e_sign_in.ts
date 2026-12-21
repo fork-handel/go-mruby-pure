@@ -1,6 +1,6 @@
 import {LaunchArguments} from 'react-native-launch-arguments';
 
-import {ssoLoginWithOidcTokens} from '@/actions/remote/session';
+import {ssoLoginWithOidcTokens} from '@/commands/remote/session';
 import {logError} from '@/utils/log';
 import {getFullErrorMessage} from '@/utils/errors';
 

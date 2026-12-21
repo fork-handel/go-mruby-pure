@@ -42,10 +42,10 @@ jest.mock('@/utils/emm', () => ({
 jest.mock('expo-device', () => ({
     isRootedExperimentalAsync: jest.fn(),
 }));
-jest.mock('@/actions/app/server', () => ({switchToServer: jest.fn()}));
-jest.mock('@/actions/local/session', () => ({terminateSession: jest.fn()}));
-jest.mock('@/actions/local/user', () => ({getCurrentUserLocale: jest.fn(() => Promise.resolve('en'))}));
-jest.mock('@/actions/remote/session', () => ({
+jest.mock('@/commands/app/server', () => ({switchToServer: jest.fn()}));
+jest.mock('@/commands/local/session', () => ({terminateSession: jest.fn()}));
+jest.mock('@/commands/local/user', () => ({getCurrentUserLocale: jest.fn(() => Promise.resolve('en'))}));
+jest.mock('@/commands/remote/session', () => ({
     logout: jest.fn(),
 }));
 jest.mock('@/utils/datetime', () => ({toMilliseconds: jest.fn(() => 25000)}));

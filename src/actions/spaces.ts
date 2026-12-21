@@ -10,7 +10,7 @@ import {
     fetchDrives,
     restoreDrive as restoreDriveAction,
     updateDrive as updateDriveAction,
-} from '@/actions/remote/drive';
+} from '@/commands/remote/drive';
 import {errorMessage, isConflict} from '@/api/error';
 import {logError} from '@/utils/log';
 import {showErrorMessage, showMessage} from '@/store/messages_store';

@@ -4,7 +4,7 @@ import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {Screens} from '@/constants';
 import {getActiveServerUrl} from '@/queries/app/servers';
-import {acceptScienceMeshInvite} from '@/actions/remote/sciencemesh';
+import {acceptScienceMeshInvite} from '@/commands/remote/sciencemesh';
 import {navigateToScreen} from '@/utils/navigation';
 
 export default function InvitationAcceptanceModal({token, providerDomain}: {token?: string; providerDomain?: string}) {

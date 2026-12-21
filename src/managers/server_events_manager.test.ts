@@ -1,7 +1,7 @@
 import {subscribeToServerEvents} from '@/api/rest/sse';
 import {subscribeActiveServers} from '@/database/subscription/servers';
-import {handleFirstConnect} from '@/actions/websocket';
-import {handleServerEvent} from '@/actions/websocket/event';
+import {handleFirstConnect} from '@/commands/websocket';
+import {handleServerEvent} from '@/commands/websocket/event';
 import {getAbilitiesState, setPermissions} from '@/store/abilities_store';
 import {getCapabilitiesState, setCapabilitiesState} from '@/store/capabilities_store';
 import {getWebConfig, setWebConfig} from '@/store/web_config_store';
@@ -15,12 +15,12 @@ jest.mock('@/api/rest/sse', () => ({
     subscribeToServerEvents: jest.fn(),
 }));
 
-jest.mock('@/actions/websocket', () => ({
+jest.mock('@/commands/websocket', () => ({
     handleFirstConnect: jest.fn(async () => undefined),
     handleReconnect: jest.fn(async () => undefined),
 }));
 
-jest.mock('@/actions/websocket/event', () => ({
+jest.mock('@/commands/websocket/event', () => ({
     handleServerEvent: jest.fn(),
 }));
 

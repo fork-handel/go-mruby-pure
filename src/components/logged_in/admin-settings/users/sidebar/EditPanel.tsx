@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {addGroupMember, removeGroupMember} from '@/actions/remote/group';
-import {updateDrive} from '@/actions/remote/drive';
-import {assignUserRole, fetchUserById, fetchUserByUsername, updateUser} from '@/actions/remote/user';
+import {addGroupMember, removeGroupMember} from '@/commands/remote/group';
+import {updateDrive} from '@/commands/remote/drive';
+import {assignUserRole, fetchUserById, fetchUserByUsername, updateUser} from '@/commands/remote/user';
 import {useServerUrl} from '@/context/server';
 import type {Group, User} from '@/api/rest/types';
 import GroupSelect from '@/components/logged_in/admin-settings/users/GroupSelect';

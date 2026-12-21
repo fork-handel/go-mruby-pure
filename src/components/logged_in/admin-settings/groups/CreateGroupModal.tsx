@@ -2,7 +2,7 @@ import {useState} from 'react';
 import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
 import AdwEntryRow from '@plaatfm/ui/AdwEntryRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
-import {createGroup, fetchGroupByName} from '@/actions/remote/group';
+import {createGroup, fetchGroupByName} from '@/commands/remote/group';
 import {useServerUrl} from '@/context/server';
 import type {Group} from '@/api/rest/types';
 import GtkBox from '@plaatfm/ui/GtkBox';

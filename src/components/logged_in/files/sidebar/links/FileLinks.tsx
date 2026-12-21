@@ -15,7 +15,7 @@ import {
     deletePermission,
     fetchPermissions,
     updatePermission,
-} from '@/actions/remote/share';
+} from '@/commands/remote/share';
 import {observeSharesForDrive, observeSharesForResource, shareToPermission} from '@/queries/servers/share';
 
 import type {Database} from '@nozbe/watermelondb';

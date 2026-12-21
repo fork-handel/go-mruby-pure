@@ -1,5 +1,5 @@
 import CreateUserModal from '@/components/logged_in/admin-settings/users/CreateUserModal';
-import {fetchUsers} from '@/actions/remote/user';
+import {fetchUsers} from '@/commands/remote/user';
 import {useServerUrl} from '@/context/server';
 import {showErrorMessage} from '@/store/messages_store';
 import {navigateBack} from '@/utils/navigation';

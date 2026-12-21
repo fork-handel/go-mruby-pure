@@ -1,11 +1,11 @@
 import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
 import {useEffect} from 'react';
 import {Linking} from 'react-native';
-import {logout} from '@/actions/remote/session';
+import {logout} from '@/commands/remote/session';
 import {Screens} from '@/constants';
 import {toggleSearch} from '@/components/logged_in/shell/topbar/GlobalSearchBar';
 import {useSearchBar} from '@/hooks/search_bar';
-import {fetchNotifications} from '@/actions/remote/notification';
+import {fetchNotifications} from '@/commands/remote/notification';
 import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';
 import {useNotifications} from '@/hooks/notifications';

@@ -1,6 +1,6 @@
 import {Linking} from 'react-native';
 
-import {fetchAppEntryData} from '@/actions/remote/entry';
+import {fetchAppEntryData} from '@/commands/remote/entry';
 import {Launch} from '@/constants';
 import {getActiveServerUrl, getServerCredentials} from '@/init/credentials';
 import {signInFromLaunchArgs} from '@/init/e2e_sign_in';

@@ -1,5 +1,5 @@
 import SignOutConfirm from '@/components/logged_in/auth/SignOutConfirm';
-import {logout} from '@/actions/remote/session';
+import {logout} from '@/commands/remote/session';
 import {useServerUrl} from '@/context/server';
 import {navigateBack} from '@/utils/navigation';
 

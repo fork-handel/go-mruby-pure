@@ -3,7 +3,7 @@ import type {ActionContext} from '@/actions/types';
 
 // The action reads siblings/current folder from the local database and writes
 // through the network client; stand both in, following spaces.test.ts.
-jest.mock('@/actions/remote/resource', () => ({fetchResourcesByPath: jest.fn(async () => undefined)}));
+jest.mock('@/commands/remote/resource', () => ({fetchResourcesByPath: jest.fn(async () => undefined)}));
 jest.mock('@/queries/servers/drive', () => ({getDriveById: jest.fn(async () => undefined)}));
 jest.mock('@/queries/servers/resource', () => ({
     queryResourcesByParentPath: jest.fn(),

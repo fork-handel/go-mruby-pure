@@ -19,9 +19,9 @@ import Pagination from '@/components/Pagination';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {useServerUrl} from '@/context/server';
-import {deletePermission, fetchPermissions, updatePermission} from '@/actions/remote/share';
+import {deletePermission, fetchPermissions, updatePermission} from '@/commands/remote/share';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import {fetchRoleDefinitions} from '@/actions/remote/role';
+import {fetchRoleDefinitions} from '@/commands/remote/role';
 import {observeRoleDefinitions} from '@/queries/servers/role';
 import {observeSharesForDrive, observeSharesForResource, shareToPermission} from '@/queries/servers/share';
 

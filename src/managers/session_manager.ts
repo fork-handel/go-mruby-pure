@@ -10,9 +10,9 @@ import {
     Platform,
 } from 'react-native';
 
-import {storeOnboardingViewedValue} from '@/actions/app/global';
-import {cancelAllSessionNotifications, terminateSession} from '@/actions/local/session';
-import {logout, scheduleSessionNotification} from '@/actions/remote/session';
+import {storeOnboardingViewedValue} from '@/commands/app/global';
+import {cancelAllSessionNotifications, terminateSession} from '@/commands/local/session';
+import {logout, scheduleSessionNotification} from '@/commands/remote/session';
 import {Events, Launch} from '@/constants';
 import {getDefaultThemeByAppearance} from '@/utils/theme/default';
 import DatabaseManager from '@/database/manager';

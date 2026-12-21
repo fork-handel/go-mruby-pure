@@ -3,7 +3,7 @@
 
 import {DeviceEventEmitter, type EventSubscription} from 'react-native';
 
-import {restoreServerAfterDatabaseWipe} from '@/actions/remote/restore_server';
+import {restoreServerAfterDatabaseWipe} from '@/commands/remote/restore_server';
 import {Events} from '@/constants';
 import DatabaseManager from '@/database/manager';
 import {attemptServerDatabaseRecovery} from '@/database/recovery';

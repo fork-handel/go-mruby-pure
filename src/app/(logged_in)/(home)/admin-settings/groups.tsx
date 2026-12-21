@@ -16,7 +16,7 @@ import {confirm} from '@/store/dialogs_store';
 import {Screens} from '@/constants';
 import {navigateToScreen} from '@/utils/navigation';
 import {showErrorMessage} from '@/store/messages_store';
-import {deleteGroup, fetchGroupMembers, fetchGroups} from '@/actions/remote/group';
+import {deleteGroup, fetchGroupMembers, fetchGroups} from '@/commands/remote/group';
 import {observeGroups} from '@/queries/servers/group';
 import {observeGroupMembers} from '@/queries/servers/user';
 import {useServerUrl} from '@/context/server';

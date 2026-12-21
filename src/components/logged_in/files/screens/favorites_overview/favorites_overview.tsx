@@ -1,7 +1,7 @@
 import {APP_FILES_FOLDER_VIEWS_FAVORITES} from '@plaatfm/extension-system/extension-points';
 import {useCallback, useState} from 'react';
 
-import {fetchFavorites} from '@/actions/remote/resource';
+import {fetchFavorites} from '@/commands/remote/resource';
 import type {ActionContext} from '@/actions';
 import type {Resource} from '@/api/rest/webdav';
 import ErrorScreen from '@/components/ErrorScreen';

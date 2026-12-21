@@ -14,7 +14,7 @@ import {isRootedExperimentalAsync, osVersion} from 'expo-device';
 import {Alert, Platform} from 'react-native';
 import {PERMISSIONS, RESULTS, check, request} from 'react-native-permissions';
 
-import {fetchSessionAttributesManifest} from '@/actions/remote/session_attributes';
+import {fetchSessionAttributesManifest} from '@/commands/remote/session_attributes';
 import {SESSION_ATTRIBUTES_SSID_FIELD} from '@/constants/session_attributes';
 import DatabaseManager from '@/database/manager';
 import {getConfigBooleanValue} from '@/queries/servers/system';

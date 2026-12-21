@@ -2,9 +2,9 @@ import {AppState, DeviceEventEmitter, Platform} from 'react-native';
 import {disableFakeTimers, enableFakeTimers, flushAllTimers} from '@test/timer_helpers';
 import {router} from 'expo-router';
 
-import {storeOnboardingViewedValue} from '@/actions/app/global';
-import {cancelAllSessionNotifications, terminateSession} from '@/actions/local/session';
-import {logout, scheduleSessionNotification} from '@/actions/remote/session';
+import {storeOnboardingViewedValue} from '@/commands/app/global';
+import {cancelAllSessionNotifications, terminateSession} from '@/commands/local/session';
+import {logout, scheduleSessionNotification} from '@/commands/remote/session';
 import {Events} from '@/constants';
 import DatabaseManager from '@/database/manager';
 import {getAllServerCredentials} from '@/init/credentials';
@@ -47,12 +47,12 @@ jest.mock('react-native', () => {
     };
 });
 
-jest.mock('@/actions/app/global', () => ({storeOnboardingViewedValue: jest.fn()}));
-jest.mock('@/actions/local/session', () => ({
+jest.mock('@/commands/app/global', () => ({storeOnboardingViewedValue: jest.fn()}));
+jest.mock('@/commands/local/session', () => ({
     cancelAllSessionNotifications: jest.fn(),
     terminateSession: jest.fn(async () => ({data: true})),
 }));
-jest.mock('@/actions/remote/session', () => ({
+jest.mock('@/commands/remote/session', () => ({
     logout: jest.fn(async () => ({data: true})),
     scheduleSessionNotification: jest.fn(async () => ({})),
 }));

@@ -1,6 +1,6 @@
 import {useCallback, useState} from 'react';
 
-import {fetchDrives} from '@/actions/remote/drive';
+import {fetchDrives} from '@/commands/remote/drive';
 import type {Space} from '@/api/domain';
 import ErrorScreen from '@/components/ErrorScreen';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';

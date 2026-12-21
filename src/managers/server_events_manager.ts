@@ -2,8 +2,8 @@
 // See LICENSE.txt for license information.
 
 import {subscribeToServerEvents} from '@/api/rest/sse';
-import {handleFirstConnect, handleReconnect} from '@/actions/websocket';
-import {handleServerEvent} from '@/actions/websocket/event';
+import {handleFirstConnect, handleReconnect} from '@/commands/websocket';
+import {handleServerEvent} from '@/commands/websocket/event';
 import {subscribeActiveServers} from '@/database/subscription/servers';
 
 /**

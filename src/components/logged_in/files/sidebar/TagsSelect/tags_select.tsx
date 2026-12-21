@@ -4,7 +4,7 @@ import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
 import type {Resource} from '@/api/rest/webdav';
 import {canEditTags} from '@/actions/types';
-import {assignTags, fetchTags, unassignTags} from '@/actions/remote/tag';
+import {assignTags, fetchTags, unassignTags} from '@/commands/remote/tag';
 import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';
 import {showErrorMessage} from '@/store/messages_store';

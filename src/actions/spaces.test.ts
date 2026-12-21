@@ -12,7 +12,7 @@ jest.mock('@/components/logged_in/spaces/QuotaModal', () => ({__esModule: true, 
 jest.mock('@/components/logged_in/spaces/SpaceImageModal', () => ({__esModule: true, default: () => null}));
 jest.mock('@/components/logged_in/files/modals/CreateSpaceModal', () => ({__esModule: true, default: () => null}));
 jest.mock('@/upload/resolveConflicts', () => ({dedupeName: (name: string) => name}));
-jest.mock('@/actions/remote/drive', () => ({
+jest.mock('@/commands/remote/drive', () => ({
     fetchDrives: jest.fn(),
     createDrive: jest.fn(async () => ({})),
     updateDrive: jest.fn(async () => ({})),
@@ -23,7 +23,7 @@ jest.mock('@/actions/remote/drive', () => ({
 jest.mock('@/database/manager', () => ({__esModule: true, default: {getActiveServerUrl: jest.fn()}}));
 jest.mock('@/managers/network_manager', () => ({__esModule: true, default: {getClient: jest.fn()}}));
 
-import {fetchDrives} from '@/actions/remote/drive';
+import {fetchDrives} from '@/commands/remote/drive';
 import DatabaseManager from '@/database/manager';
 import NetworkManager from '@/managers/network_manager';
 

@@ -9,7 +9,7 @@ import {prepareDeleteResource} from '@/queries/servers/resource';
 import {parentPath} from '@/utils/path';
 import {showErrorMessage} from '@/store/messages_store';
 import type {ActionContext, FileAction} from '@/actions/types';
-import {fetchResourcesByPath, fetchTrash} from '@/actions/remote/resource';
+import {fetchResourcesByPath, fetchTrash} from '@/commands/remote/resource';
 import type ResourceModel from '@/database/models/server/resource';
 
 async function getActiveClient() {

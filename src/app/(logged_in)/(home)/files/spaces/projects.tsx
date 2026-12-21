@@ -25,7 +25,7 @@ import type {Space} from '@/api/domain';
 import type {Resource} from '@/api/rest/webdav';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useSideBar} from '@/hooks/side_bar';
-import {fetchDrives} from '@/actions/remote/drive';
+import {fetchDrives} from '@/commands/remote/drive';
 import {navigateToPath, navigateToSpace} from '@/utils/navigation';
 import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';

@@ -25,9 +25,9 @@ import AdminSideBar, {type AdminSideBarPanel} from '@/components/logged_in/admin
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import {fetchAllDrives} from '@/actions/remote/drive';
-import {fetchPermissions} from '@/actions/remote/share';
-import {fetchRoleDefinitions} from '@/actions/remote/role';
+import {fetchAllDrives} from '@/commands/remote/drive';
+import {fetchPermissions} from '@/commands/remote/share';
+import {fetchRoleDefinitions} from '@/commands/remote/role';
 import {observeSpaces} from '@/queries/servers/drive';
 import {observeRoleDefinitions} from '@/queries/servers/role';
 import {observeSharesForDrive, shareToPermission} from '@/queries/servers/share';

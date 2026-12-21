@@ -1,5 +1,5 @@
 import CreateSpaceModal from '@/components/logged_in/files/modals/CreateSpaceModal';
-import {createDrive as createDriveAction} from '@/actions/remote/drive';
+import {createDrive as createDriveAction} from '@/commands/remote/drive';
 import {errorMessage} from '@/api/error';
 import {useServerUrl} from '@/context/server';
 import {showErrorMessage, showMessage} from '@/store/messages_store';

@@ -16,7 +16,7 @@ import {openSideBarPanel} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useServerUrl} from '@/context/server';
-import {fetchSharedWithMe} from '@/actions/remote/resource';
+import {fetchSharedWithMe} from '@/commands/remote/resource';
 import {observeSharedWithMeResources} from '@/queries/servers/resource';
 import {safeParseJSON} from '@/utils/helpers';
 import {shareItemToResource} from '@/utils/resources';

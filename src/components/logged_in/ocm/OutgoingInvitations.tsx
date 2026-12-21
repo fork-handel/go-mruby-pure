@@ -3,7 +3,7 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {getActiveServerUrl} from '@/queries/app/servers';
-import {fetchScienceMeshInvites, generateScienceMeshInvite} from '@/actions/remote/sciencemesh';
+import {fetchScienceMeshInvites, generateScienceMeshInvite} from '@/commands/remote/sciencemesh';
 import type {ScienceMeshInviteToken} from '@/api/rest/sciencemesh';
 
 export default function OutgoingInvitations() {

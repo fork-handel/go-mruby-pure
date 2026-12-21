@@ -1,8 +1,8 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {APP_SIDEBAR_NAV_BOTTOM, APP_SIDEBAR_NAV_MAIN} from '@plaatfm/extension-system/extension-points';
 
-import {fetchDrives} from '@/actions/remote/drive';
-import {fetchMe} from '@/actions/remote/user';
+import {fetchDrives} from '@/commands/remote/drive';
+import {fetchMe} from '@/commands/remote/user';
 import type {Space} from '@/api/domain';
 import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import AdwSidebar from '@plaatfm/ui/AdwSidebar';

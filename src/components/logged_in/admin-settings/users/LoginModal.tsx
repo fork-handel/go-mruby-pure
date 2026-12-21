@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {fetchUserById, updateUser} from '@/actions/remote/user';
+import {fetchUserById, updateUser} from '@/commands/remote/user';
 import {useServerUrl} from '@/context/server';
 import type {User} from '@/api/rest/types';
 import {ModalCard} from '@/components/logged_in/admin-settings/users/CreateUserModal';

@@ -1,4 +1,4 @@
-import {logout} from '@/actions/remote/session';
+import {logout} from '@/commands/remote/session';
 import {useServerUrl} from '@/context/server';
 import PlainCard from '@/components/PlainCard';
 import GtkBox from '@plaatfm/ui/GtkBox';

@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
-import {createUser, fetchUserByUsername} from '@/actions/remote/user';
+import {createUser, fetchUserByUsername} from '@/commands/remote/user';
 import {useServerUrl} from '@/context/server';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

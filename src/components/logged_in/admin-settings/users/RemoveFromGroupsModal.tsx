@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react';
-import {fetchUserById, removeUserFromGroup} from '@/actions/remote/user';
+import {fetchUserById, removeUserFromGroup} from '@/commands/remote/user';
 import {useServerUrl} from '@/context/server';
 import type {Group, User} from '@/api/rest/types';
 import GroupSelect from '@/components/logged_in/admin-settings/users/GroupSelect';

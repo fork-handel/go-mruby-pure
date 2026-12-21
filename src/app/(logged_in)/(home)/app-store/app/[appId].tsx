@@ -10,7 +10,7 @@ import AppVersions from '@/components/logged_in/app-store/AppVersions';
 import type {App, AppVersion} from '@/components/logged_in/app-store/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {loadAppStore} from '@/actions/remote/app_store';
+import {loadAppStore} from '@/commands/remote/app_store';
 import {useAppById} from '@/hooks/app_store';
 import useDidMount from '@/hooks/useDidMount';
 import {navigateToAppStore} from '@/utils/navigation';

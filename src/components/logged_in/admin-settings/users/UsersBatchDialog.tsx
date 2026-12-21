@@ -4,7 +4,7 @@ import AddToGroupsModal from '@/components/logged_in/admin-settings/users/AddToG
 import LoginModal from '@/components/logged_in/admin-settings/users/LoginModal';
 import RemoveFromGroupsModal from '@/components/logged_in/admin-settings/users/RemoveFromGroupsModal';
 import {toGroup, toUser} from '@/app/(logged_in)/(home)/admin-settings/users';
-import {fetchUsers} from '@/actions/remote/user';
+import {fetchUsers} from '@/commands/remote/user';
 import {observeGroups} from '@/queries/servers/group';
 import {observeAllUsers, observeCurrentUser} from '@/queries/servers/user';
 import {useServerUrl} from '@/context/server';

@@ -16,11 +16,11 @@ import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {cn} from '@plaatfm/ui/cn';
 import {useServerUrl} from '@/context/server';
-import {invite as inviteAction} from '@/actions/remote/share';
+import {invite as inviteAction} from '@/commands/remote/share';
 import {showErrorMessage} from '@/store/messages_store';
 import {getFullErrorMessage} from '@/utils/errors';
-import {searchUsers} from '@/actions/remote/user';
-import {searchGroups} from '@/actions/remote/group';
+import {searchUsers} from '@/commands/remote/user';
+import {searchGroups} from '@/commands/remote/group';
 
 /**
  * A user or group that can be invited. The generated LibreGraph client's

@@ -10,13 +10,13 @@ import type {Resource} from '@/api/rest/webdav';
 import type {ActionContext} from '@/actions';
 import {useServerUrl} from '@/context/server';
 import {getVersionSource} from '@/api/useWebdavSource';
-import {fetchActivities} from '@/actions/remote/activity';
+import {fetchActivities} from '@/commands/remote/activity';
 import {observeActivitiesForServer} from '@/queries/servers/activity';
 import {canCreatePublicLinks, canShare} from '@/store/capabilities_store';
 import {openSideBarPanel} from '@/store/side_bar_store';
-import {fetchFileVersions, restoreFileVersion} from '@/actions/remote/version';
+import {fetchFileVersions, restoreFileVersion} from '@/commands/remote/version';
 import type {FileVersion} from '@/api/rest/versions';
-import {fetchResourcesByPath} from '@/actions/remote/resource';
+import {fetchResourcesByPath} from '@/commands/remote/resource';
 import type {SideBarPanel} from '@/components/logged_in/shell/SideBar';
 import {
     actionRow,
@@ -60,7 +60,7 @@ import {multipleRows} from '@/components/logged_in/files/sidebar/FileDetailsMult
 import {availableActions} from '@/actions';
 import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import {parentPath} from '@/utils/path';
-import {fetchPermissions} from '@/actions/remote/share';
+import {fetchPermissions} from '@/commands/remote/share';
 import {observeSharesForResourceForServer, shareToPermission} from '@/queries/servers/share';
 import {openWithActions} from '@/actions/files';
 import type {Activity, Permission as SharePermission} from '@/api/rest/types';

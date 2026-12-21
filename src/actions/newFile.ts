@@ -1,5 +1,5 @@
 import type {Resource} from '@/api/rest/webdav';
-import {fetchResourcesByPath} from '@/actions/remote/resource';
+import {fetchResourcesByPath} from '@/commands/remote/resource';
 import {getDriveById} from '@/queries/servers/drive';
 import {queryResourcesByParentPath, queryResourcesByPath} from '@/queries/servers/resource';
 import {toUrlDriveAlias} from '@/utils/drive_alias';

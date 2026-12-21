@@ -4,7 +4,7 @@ import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AppTokens, {type AppToken} from '@/components/logged_in/account/AppTokens';
 import {useServerUrl} from '@/context/server';
-import {deleteAppToken, fetchAppTokens} from '@/actions/remote/app_token';
+import {deleteAppToken, fetchAppTokens} from '@/commands/remote/app_token';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
 import {Screens} from '@/constants';

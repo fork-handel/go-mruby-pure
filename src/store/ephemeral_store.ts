@@ -100,7 +100,7 @@ class EphemeralStoreSingleton {
     // recreated, so a previous session's entry could block a fetch for the next one.
     private linkedPostFetchAttempts: {[serverUrl: string]: Set<string>} = {};
 
-    // Channel access checks waiting for the server's next run (see @/actions/remote/channel_access).
+    // Channel access checks waiting for the server's next run (see @/commands/remote/channel_access).
     // Cleared on logout, so a previous session's checks are not run for the next one.
     private pendingChannelAccessChecks: {[serverUrl: string]: PendingChannelAccessChecks} = {};
 

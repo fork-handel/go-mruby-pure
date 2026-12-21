@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {Platform} from 'react-native';
-import {fetchResourcesByPath} from '@/actions/remote/resource';
+import {fetchResourcesByPath} from '@/commands/remote/resource';
 import CreateOrUploadMenu from '@/components/logged_in/files/CreateOrUploadMenu';
 import {useAppBar} from '@/hooks/app_bar';
 import {confirm, prompt} from '@/store/dialogs_store';
@@ -10,7 +10,7 @@ import type {ActionContext} from '@/actions';
 import {canCreatePermissions} from '@/actions/types';
 import type {Anchor} from '@plaatfm/ui/Popover';
 import {useServerUrl} from '@/context/server';
-import {createFolderPath} from '@/actions/remote/resource';
+import {createFolderPath} from '@/commands/remote/resource';
 import {navigateToPath} from '@/utils/navigation';
 
 /**

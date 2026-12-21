@@ -4,7 +4,7 @@ import type { SearchResult } from "@/api/rest/search";
 import GlobalSearchBar from "@/components/logged_in/shell/topbar/GlobalSearchBar";
 import { registerExtension, type Extension } from "@plaatfm/extension-system/extension-types";
 import DatabaseManager from "@/database/manager";
-import {searchFiles} from "@/actions/remote/search";
+import {searchFiles} from "@/commands/remote/search";
 
 /**
  * Registered by this file:

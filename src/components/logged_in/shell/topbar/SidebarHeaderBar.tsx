@@ -15,8 +15,8 @@ import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarg
 import {useAnchor} from '@plaatfm/ui/Popover';
 import AppSwitcher from '@/components/logged_in/shell/topbar/AppSwitcher';
 import Notifications, {type NotificationItem} from '@/components/logged_in/shell/topbar/Notifications';
-import {fetchNotifications, markNotificationsRead} from '@/actions/remote/notification';
-import {logout} from '@/actions/remote/session';
+import {fetchNotifications, markNotificationsRead} from '@/commands/remote/notification';
+import {logout} from '@/commands/remote/session';
 import {Screens} from '@/constants';
 import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';

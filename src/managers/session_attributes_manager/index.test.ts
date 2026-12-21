@@ -32,7 +32,7 @@ jest.mock('expo-device', () => ({
     osVersion: '18.0',
 }));
 
-jest.mock('@/actions/remote/session_attributes', () => ({
+jest.mock('@/commands/remote/session_attributes', () => ({
     fetchSessionAttributesManifest: (...args: unknown[]) => mockFetchSessionAttributesManifest(...args),
 }));
 jest.mock('@/database/manager');

@@ -4,7 +4,7 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {getActiveServerUrl} from '@/queries/app/servers';
-import {deleteAcceptedScienceMeshUser, fetchAcceptedScienceMeshUsers} from '@/actions/remote/sciencemesh';
+import {deleteAcceptedScienceMeshUser, fetchAcceptedScienceMeshUsers} from '@/commands/remote/sciencemesh';
 import type {ScienceMeshRemoteUser} from '@/api/rest/sciencemesh';
 
 export default function ConnectionsPanel() {

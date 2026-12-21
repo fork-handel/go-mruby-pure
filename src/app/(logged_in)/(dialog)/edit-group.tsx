@@ -7,7 +7,7 @@ import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {fetchGroupById, fetchGroupByName, updateGroup} from '@/actions/remote/group';
+import {fetchGroupById, fetchGroupByName, updateGroup} from '@/commands/remote/group';
 import {useServerUrl} from '@/context/server';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {observeGroup} from '@/queries/servers/group';

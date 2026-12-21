@@ -2,14 +2,14 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useEffect, useState} from 'react';
 import {useLocalSearchParams} from 'expo-router';
 
-import {fetchDrives} from '@/actions/remote/drive';
+import {fetchDrives} from '@/commands/remote/drive';
 import type {Space} from '@/api/domain';
 import {isPersonalDrive} from '@/api/rest/drives';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {useServerUrl} from '@/context/server';
-import {fetchPathForFileId} from '@/actions/remote/file';
+import {fetchPathForFileId} from '@/commands/remote/file';
 import {observeSpaces} from '@/queries/servers/drive';
 import useDidMount from '@/hooks/useDidMount';
 import {navigateToSpace} from '@/utils/navigation';

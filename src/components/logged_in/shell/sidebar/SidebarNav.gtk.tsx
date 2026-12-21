@@ -1,8 +1,8 @@
 import {useEffect, useRef} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
-import {fetchDrives} from '@/actions/remote/drive';
-import {fetchMe} from '@/actions/remote/user';
+import {fetchDrives} from '@/commands/remote/drive';
+import {fetchMe} from '@/commands/remote/user';
 import type {Space} from '@/api/domain';
 import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import {useNavItems} from '@/components/logged_in/shell/sidebar/useNavItems';

@@ -6,7 +6,7 @@ import {canTag} from '@/store/capabilities_store';
 import {usePrefs} from '@/hooks/prefs';
 import ContextualHelper from '@/components/ContextualHelper';
 import {tagsHelp} from '@/components/logged_in/files/sidebar/contextualHelpers';
-import {fetchFileVersions} from '@/actions/remote/version';
+import {fetchFileVersions} from '@/commands/remote/version';
 import type {FileVersion} from '@/api/rest/versions';
 import {usePreviewSource} from '@/queries/usePreviewSource';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';

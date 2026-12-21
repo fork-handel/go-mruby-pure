@@ -4,7 +4,7 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {getActiveServerUrl} from '@/queries/app/servers';
-import {acceptScienceMeshInvite} from '@/actions/remote/sciencemesh';
+import {acceptScienceMeshInvite} from '@/commands/remote/sciencemesh';
 
 export default function IncomingInvitations() {
     const [inviteToken, setInviteToken] = useState('');

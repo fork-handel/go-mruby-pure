@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
-import {ssoLoginWithOidcTokens} from '@/actions/remote/session';
+import {ssoLoginWithOidcTokens} from '@/commands/remote/session';
 import AuthView from '@/components/logged-out/AuthView';
 import {Screens} from '@/constants';
 import {usePropsFromParams} from '@/hooks/props_from_params';

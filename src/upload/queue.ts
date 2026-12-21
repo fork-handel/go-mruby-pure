@@ -12,7 +12,7 @@ import {
     type UploadTask,
     type UploadTusOptions,
 } from '@/store/uploads_store';
-import {fetchResourcesByPath} from '@/actions/remote/resource';
+import {fetchResourcesByPath} from '@/commands/remote/resource';
 import {tusUpload} from '@/upload/tus';
 import {dedupeName, resolveUploadConflicts} from '@/upload/resolveConflicts';
 

@@ -12,7 +12,7 @@ import type {Activity} from '@/api/rest/types';
 import type {Resource} from '@/api/rest/webdav';
 import {useServerUrl} from '@/context/server';
 import {getUserPhotoSource} from '@/api/useWebdavSource';
-import {fetchActivities} from '@/actions/remote/activity';
+import {fetchActivities} from '@/commands/remote/activity';
 import useDidMount from '@/hooks/useDidMount';
 
 import type ActivityModel from '@/database/models/server/activity';

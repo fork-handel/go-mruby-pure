@@ -18,7 +18,7 @@ import type {Resource} from '@/api/rest/webdav';
 import {isLinkPermission} from '@/api/rest/shares';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useServerUrl} from '@/context/server';
-import {fetchSharedByMe} from '@/actions/remote/resource';
+import {fetchSharedByMe} from '@/commands/remote/resource';
 import {isSharedByMeRow, observeSharedByMeResources} from '@/queries/servers/resource';
 import {safeParseJSON} from '@/utils/helpers';
 

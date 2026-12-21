@@ -1,5 +1,5 @@
-import {switchToServer} from '@/actions/app/server';
-import {logout} from '@/actions/remote/session';
+import {switchToServer} from '@/commands/app/server';
+import {logout} from '@/commands/remote/session';
 import {useSavedAccounts} from '@/hooks/saved_accounts';
 import {useServerUrl} from '@/context/server';
 import GtkBox from '@plaatfm/ui/GtkBox';

@@ -1,7 +1,7 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useEffect, useMemo, useState} from 'react';
 
-import {fetchResourcesByPath} from '@/actions/remote/resource';
+import {fetchResourcesByPath} from '@/commands/remote/resource';
 import type {Resource} from '@/api/rest/webdav';
 import {useServerUrl} from '@/context/server';
 import {usePrefs} from '@/hooks/prefs';

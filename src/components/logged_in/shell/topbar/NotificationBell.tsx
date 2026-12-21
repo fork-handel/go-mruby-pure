@@ -4,7 +4,7 @@ import {Linking} from 'react-native';
 import type {Notification} from '@/api/rest/ocs';
 import Drop from '@plaatfm/ui/Drop';
 import Notifications, {type NotificationItem} from '@/components/logged_in/shell/topbar/Notifications';
-import {fetchNotifications, markNotificationsRead} from '@/actions/remote/notification';
+import {fetchNotifications, markNotificationsRead} from '@/commands/remote/notification';
 import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';
 import {useNotifications} from '@/hooks/notifications';

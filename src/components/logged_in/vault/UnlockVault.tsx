@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
-import {fetchDrives} from '@/actions/remote/drive';
+import {fetchDrives} from '@/commands/remote/drive';
 import type {Space} from '@/api/domain';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';

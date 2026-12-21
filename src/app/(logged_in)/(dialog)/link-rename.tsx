@@ -1,5 +1,5 @@
 import FileNameModal from '@/components/logged_in/modals/FileNameModal';
-import {updatePermission} from '@/actions/remote/share';
+import {updatePermission} from '@/commands/remote/share';
 import {useServerUrl} from '@/context/server';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {navigateBack} from '@/utils/navigation';

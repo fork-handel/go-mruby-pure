@@ -1,7 +1,7 @@
 import { extensionBus, ok, err, bridgeBusTopic } from "@plaatfm/extension-system/bus";
-import { fetchFileBytes, fetchFileContent, saveFileContent } from "@/actions/remote/file";
-import { fetchResourcesByPath } from "@/actions/remote/resource";
-import { fetchMe } from "@/actions/remote/user";
+import { fetchFileBytes, fetchFileContent, saveFileContent } from "@/commands/remote/file";
+import { fetchResourcesByPath } from "@/commands/remote/resource";
+import { fetchMe } from "@/commands/remote/user";
 import { openDialogRoute } from "@/store/dialogs_store";
 import { pickSaveAs } from "@/store/pickers_store";
 import { getWebConfigSubject } from "@/store/web_config_store";

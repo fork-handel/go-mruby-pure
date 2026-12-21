@@ -3,7 +3,7 @@
 
 import {DeviceEventEmitter} from 'react-native';
 
-import {restoreServerAfterDatabaseWipe} from '@/actions/remote/restore_server';
+import {restoreServerAfterDatabaseWipe} from '@/commands/remote/restore_server';
 import {Events} from '@/constants';
 import DatabaseManager from '@/database/manager';
 import {attemptServerDatabaseRecovery} from '@/database/recovery';
@@ -12,7 +12,7 @@ import {logError} from '@/utils/log';
 
 import GlobalEventHandler from '@/managers/global_event_handler';
 
-jest.mock('@/actions/remote/restore_server', () => ({restoreServerAfterDatabaseWipe: jest.fn()}));
+jest.mock('@/commands/remote/restore_server', () => ({restoreServerAfterDatabaseWipe: jest.fn()}));
 jest.mock('@/database/manager', () => ({__esModule: true, default: {getServerUrlForDatabase: jest.fn()}}));
 jest.mock('@/database/recovery', () => ({attemptServerDatabaseRecovery: jest.fn()}));
 jest.mock('@/utils/error_handling', () => ({__esModule: true, default: {initializeErrorHandling: jest.fn()}}));
