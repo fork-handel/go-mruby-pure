@@ -3,10 +3,10 @@
 # Function: extensionPoint()
 
 ```ts
-function extensionPoint<I>(id, serverUrl?): { [K in "appMenuItem" | "search" | "vault" | "customComponent" | "sidebarNav" | "folderView" | "sidebarPanel" | "accountExtension" | "resourceIndicator" | "copilotTool"]: Payloads[K][] };
+function extensionPoint<I>(id, serverUrl?): { [K in "appMenuItem" | "search" | "vault" | "menuItem" | "customComponent" | "sidebarNav" | "folderView" | "sidebarPanel" | "accountExtension" | "resourceIndicator" | "copilotTool"]: Payloads[K][] };
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:264](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L264)
+Defined in: [packages/extension-system/extension-points.ts:266](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L266)
 
 The same, for code that is not a component.
 
@@ -78,4 +78,4 @@ The same, for code that is not a component.
 
 ## Returns
 
-\{ \[K in "appMenuItem" \| "search" \| "vault" \| "customComponent" \| "sidebarNav" \| "folderView" \| "sidebarPanel" \| "accountExtension" \| "resourceIndicator" \| "copilotTool"\]: Payloads\[K\]\[\] \}
+\{ \[K in "appMenuItem" \| "search" \| "vault" \| "menuItem" \| "customComponent" \| "sidebarNav" \| "folderView" \| "sidebarPanel" \| "accountExtension" \| "resourceIndicator" \| "copilotTool"\]: Payloads\[K\]\[\] \}

@@ -1,6 +1,8 @@
 import {useExtensionPoint, GLOBAL_FILES_BATCH_ACTIONS} from '@plaatfm/extension-system/extension-points';
 import {useAnchor} from '@plaatfm/ui/Popover';
-import {availableActions, type ActionContext, type FileAction} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import type {ActionContext} from '@/actions';
 import AdwSplitButton from '@plaatfm/ui/AdwSplitButton';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
@@ -24,12 +26,13 @@ export default function BatchActions({
 }: {
     context: ActionContext;
     /** Defaults to whatever is registered at `global.files.batch-actions`. */
-    actions?: FileAction[];
+    actions?: MenuItemExtension[];
     compact?: boolean;
     onActionRun?: () => void;
 }) {
-    const {action: fromPoint} = useExtensionPoint(GLOBAL_FILES_BATCH_ACTIONS);
-    const applicable = availableActions(context, actions ?? fromPoint);
+    const {menuItem: fromPoint} = useExtensionPoint(GLOBAL_FILES_BATCH_ACTIONS);
+    const {request} = useExtensionBus();
+    const applicable = [...(actions ?? fromPoint)].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
     const menu = useAnchor();
 
     if (applicable.length === 0) return null;
@@ -37,12 +40,12 @@ export default function BatchActions({
     const destructive = applicable.filter((a) => a.destructive);
     const rest = applicable.filter((a) => !a.destructive);
     // The reversible one leads; "permanently"/"empty" go behind the arrow.
-    const primary = destructive.find((a) => !/permanent|empty/i.test(a.id)) ?? destructive[0];
+    const primary = destructive.find((a) => !/permanent|empty/i.test(a.action)) ?? destructive[0];
     const behindArrow = destructive.filter((a) => a !== primary);
 
-    const run = async (action: FileAction) => {
+    const run = async (action: MenuItemExtension) => {
         menu.close();
-        await action.run(context);
+        await request(action.action, [context]);
         onActionRun?.();
     };
 
@@ -50,7 +53,7 @@ export default function BatchActions({
         <GtkBox className='flex-row items-center gap-2'>
             {rest.map((action) => (
                 <GtkButton
-                    key={action.id}
+                    key={action.action}
                     testID={action.label}
                     flat
                     accessibilityRole='button'
@@ -91,7 +94,7 @@ export default function BatchActions({
                     <GtkPopoverMenu anchor={menu.anchor} onClose={menu.close}>
                         {behindArrow.map((action) => (
                             <GtkModelButton
-                                key={action.id}
+                                key={action.action}
                                 testID={action.label}
                                 label={action.label}
                                 onPress={() => void run(action)}

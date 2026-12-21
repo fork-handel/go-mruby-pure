@@ -6,7 +6,7 @@
 type CopilotToolExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:140](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L140)
+Defined in: [packages/extension-system/extension-types.ts:161](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L161)
 
 A tool the copilot agent can call.
 

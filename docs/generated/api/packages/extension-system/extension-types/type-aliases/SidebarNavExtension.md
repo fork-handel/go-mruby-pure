@@ -6,7 +6,7 @@
 type SidebarNavExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:54](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L54)
+Defined in: [packages/extension-system/extension-types.ts:75](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L75)
 
 An entry in an app's sidebar navigation.
 

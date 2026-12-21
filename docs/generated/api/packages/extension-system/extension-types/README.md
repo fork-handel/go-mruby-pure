@@ -6,6 +6,7 @@
 
 - [ExtensionBase](type-aliases/ExtensionBase.md)
 - [AppMenuItemExtension](type-aliases/AppMenuItemExtension.md)
+- [MenuItemExtension](type-aliases/MenuItemExtension.md)
 - [CustomComponentExtension](type-aliases/CustomComponentExtension.md)
 - [SidebarNavExtension](type-aliases/SidebarNavExtension.md)
 - [FolderViewExtension](type-aliases/FolderViewExtension.md)

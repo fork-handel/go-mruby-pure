@@ -4,8 +4,9 @@ import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {availableActions, type ActionContext, type FileAction} from '@/actions';
-import {openWithActions} from '@/actions/files';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import type {ActionContext} from '@/actions';
 import {cn} from '@plaatfm/ui/cn';
 
 /**
@@ -25,22 +26,23 @@ export default function FileActions({
     /** Explicit catalogue overriding the sidebar-actions extension point
      * (the projects view passes SPACE_ACTIONS: a space's actions are not
      * file actions and are not registered at the sidebar point). */
-    actions?: FileAction[];
+    actions?: MenuItemExtension[];
 }) {
-    const {action} = useExtensionPoint(APP_FILES_SIDEBAR_ACTIONS);
-    const actions = availableActions(ctx, [...(isAppActive ? [] : openWithActions()), ...(catalogue ?? action)]);
+    const {menuItem} = useExtensionPoint(APP_FILES_SIDEBAR_ACTIONS);
+    const {request} = useExtensionBus();
+    const actions = [...(catalogue ?? menuItem)].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     return (
         <AdwPreferencesGroup>
             {actions.map((action) => {
-                const unavailable = action.disabledTooltip?.(ctx);
+                const unavailable = action.disabledTooltip;
 
                 return (
                     <AdwActionRow
-                        key={action.id}
+                        key={action.action}
                         title={action.label}
                         destructive={action.destructive}
-                        onPress={unavailable ? undefined : () => action.run(ctx)}
+                        onPress={unavailable ? undefined : () => request(action.action, [ctx])}
                         className={cn(unavailable ? '' : undefined)}
                         prefix={
                             action.img ? (

@@ -6,4 +6,4 @@
 const GLOBAL_FILES_DEFAULT_ACTION_FALLBACK: "global.files.default-action-fallback" = "global.files.default-action-fallback";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:85](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L85)
+Defined in: [packages/extension-system/extension-points.ts:87](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L87)

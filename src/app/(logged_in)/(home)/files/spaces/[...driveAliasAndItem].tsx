@@ -19,7 +19,8 @@ import {openSideBarPanel} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import {prompt, confirm} from '@/store/dialogs_store';
 import {openActions, openDefaultApp} from '@/components/logged_in/files/sheets';
-import {availableActions, type ActionContext} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {ActionContext} from '@/actions';
 import {useKeyboardActions} from '@/actions/keyboard';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {debug} from '@plaatfm/ui/debug';
@@ -163,7 +164,8 @@ function SpaceForDriveInner({
         prefs.sortDir,
     );
     const personal = isPersonalDrive(drive);
-    const {action: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
+    const {menuItem: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
+    const {request} = useExtensionBus();
 
     const navigate = (target: string) => navigateToSpace(drive.driveAlias, target);
 
@@ -228,8 +230,10 @@ function SpaceForDriveInner({
                             if (resource.type === 'folder') return navigate(resource.path);
                             if (openDefaultApp(resource, drive.driveAlias ?? '', drive.id)) return;
                             const forResource = {...ctx, resources: [resource]};
-                            const fallback = availableActions(forResource, fallbackActions)[0];
-                            if (fallback) return void fallback.run(forResource);
+                            const fallback = [...fallbackActions].sort(
+                                (a, b) => (a.priority ?? 100) - (b.priority ?? 100),
+                            )[0];
+                            if (fallback) return void request(fallback.action, [forResource]);
                             openActions(drive.id, path, [resource.id]);
                         }}
                         onAct={(resources) =>

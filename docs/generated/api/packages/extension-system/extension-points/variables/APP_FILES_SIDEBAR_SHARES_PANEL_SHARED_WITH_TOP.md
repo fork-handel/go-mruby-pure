@@ -6,4 +6,4 @@
 const APP_FILES_SIDEBAR_SHARES_PANEL_SHARED_WITH_TOP: "app.files.sidebar.shares-panel.shared-with.top" = "app.files.sidebar.shares-panel.shared-with.top";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:99](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L99)
+Defined in: [packages/extension-system/extension-points.ts:101](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L101)

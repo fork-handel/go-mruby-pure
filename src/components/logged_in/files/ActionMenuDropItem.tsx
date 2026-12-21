@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import ActionMenuItem from '@/components/logged_in/files/ActionMenuItem';
-import type {ActionContext, FileAction} from '@/actions';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import type {ActionContext} from '@/actions';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
@@ -23,7 +24,7 @@ export default function ActionMenuDropItem({
     onDone,
 }: {
     label: string;
-    actions: FileAction[];
+    actions: MenuItemExtension[];
     ctx: ActionContext;
     onDone?: () => void;
 }) {
@@ -45,7 +46,7 @@ export default function ActionMenuDropItem({
             {expanded ? (
                 <GtkBox className='ml-3 border-l pl-2'>
                     {actions.map((action) => (
-                        <ActionMenuItem key={action.id} action={action} ctx={ctx} onDone={onDone} />
+                        <ActionMenuItem key={action.action} action={action} ctx={ctx} onDone={onDone} />
                     ))}
                 </GtkBox>
             ) : null}

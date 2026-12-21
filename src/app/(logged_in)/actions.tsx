@@ -5,8 +5,7 @@ import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
-import {availableActions, type ActionContext} from '@/actions';
-import {openWithActions} from '@/actions/files';
+import type {ActionContext} from '@/actions';
 import {fetchResourcesByPath} from '@/commands/remote/resource';
 import ContextActions from '@/components/logged_in/files/ContextActions';
 import {GLOBAL_FILES_CONTEXT_ACTIONS, useExtensionPoint} from '@plaatfm/extension-system/extension-points';
@@ -87,14 +86,8 @@ function ActionsForFolderInner({driveId, path, selectedIds, resourceModels, driv
     // another route, and resolving back onto a dismissed sheet afterwards would
     // pop the wrong screen. `run` is wrapped here (ContextActions/ActionMenuItem
     // only close *after* `run()` resolves) to keep that ordering.
-    const {action: fromPoint} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
-    const actions = availableActions(context, [...fromPoint, ...openWithActions()]).map((action) => ({
-        ...action,
-        run: async (ctx: ActionContext) => {
-            void navigateBack();
-            await action.run(ctx);
-        },
-    }));
+    const {menuItem: fromPoint} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
+    const actions = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     return (
         <GtkBox className='flex-1'>

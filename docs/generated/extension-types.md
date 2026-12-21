@@ -29,7 +29,7 @@ The (id, extensionType) pair a component exposes as a slot.
 
 A menu entry in the applications menu.
 
-53 registered, at 14 points.
+3 registered, at 1 points.
 
 | field | type | required | notes |
 |---|---|---|---|
@@ -41,7 +41,25 @@ A menu entry in the applications menu.
 | `href` | `string` |  | — |
 | `url` | `string` |  | — |
 | `onPress` | `() => void` |  | — |
-| `action` | `string` |  | The id of the action this entry carries out, e.g. "file.rename" (see src/init/actions.ts). |
+
+## `menuItem`
+
+A menu entry that carries out an action, named by its id (see src/init/actions.ts).
+
+50 registered, at 13 points.
+
+| field | type | required | notes |
+|---|---|---|---|
+| `action` | `string` | yes | The id of the action this entry carries out, e.g. "file.rename". |
+| `label` | `string` | yes | — |
+| `icon` | `IconName` |  | — |
+| `priority` | `number` |  | Lower sorts first. |
+| `category` | `"primary" \| "secondary" \| "tertiary" \| "quaternary"` |  | "primary" entries are grouped under one "Open with…" flyout instead of listed inline. |
+| `destructive` | `boolean` |  | Renders in the destructive style wherever the entry is shown. |
+| `shortcut` | `string` |  | Shown at the row's end. |
+| `img` | `string` |  | A URL rather than a named icon. |
+| `disabledTooltip` | `string` |  | Shown instead of the label's tooltip when the entry is unavailable. |
+| `isEnabled` | `Rule` |  | When the entry is offered for the current selection. |
 
 ## `customComponent`
 

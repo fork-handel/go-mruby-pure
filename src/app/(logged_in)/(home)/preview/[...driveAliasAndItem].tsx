@@ -3,7 +3,8 @@ import {useExtensionPoint, APP_PREVIEW_TOOLBAR_ACTIONS} from '@plaatfm/extension
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import {availableActions, type ActionContext} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {ActionContext} from '@/actions';
 import {confirm, prompt} from '@/store/dialogs_store';
 import type {AppTopBarAction} from '@/components/logged_in/shell/AppTopBar';
 import AppWrapper from '@/components/logged_in/shell/AppWrapper';
@@ -117,7 +118,8 @@ function PreviewForDriveInner({
     resourceModels: ResourceModel[];
 }) {
     const serverUrl = useServerUrl();
-    const {action: toolbarActions} = useExtensionPoint(APP_PREVIEW_TOOLBAR_ACTIONS);
+    const {menuItem: toolbarActions} = useExtensionPoint(APP_PREVIEW_TOOLBAR_ACTIONS);
+    const {request} = useExtensionBus();
     const folder = parentPath(path);
     const [isLoading, setIsLoading] = useState(!resourceModels.length);
     const [error, setError] = useState<unknown>();
@@ -310,7 +312,7 @@ function PreviewForDriveInner({
      */
     const toolbarActionsRef = useRef(toolbarActions);
     toolbarActionsRef.current = toolbarActions;
-    const toolbarKey = toolbarActions.map((action) => action.id).join('\u0000');
+    const toolbarKey = toolbarActions.map((action) => action.action).join('\u0000');
 
     const ctx = useMemo<ActionContext | undefined>(
         () =>
@@ -331,13 +333,15 @@ function PreviewForDriveInner({
 
     const mainActions = useMemo<AppTopBarAction[]>(() => {
         if (!ctx) return [];
-        return availableActions(ctx, toolbarActionsRef.current).map((action) => ({
-            id: action.id,
-            label: action.label,
-            icon: action.icon ?? 'dot',
-            onPress: () => void action.run(ctx),
-        }));
-    }, [ctx, toolbarKey]);
+        return [...toolbarActionsRef.current]
+            .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
+            .map((action) => ({
+                id: action.action,
+                label: action.label,
+                icon: action.icon ?? 'dot',
+                onPress: () => void request(action.action, [ctx]),
+            }));
+    }, [ctx, toolbarKey, request]);
 
     const showImageControls = Boolean(activeFile?.isImage || activeFile?.isMotionOrLivePhoto);
     const showMotionControl = Boolean(activeFile?.isMotionOrLivePhoto);

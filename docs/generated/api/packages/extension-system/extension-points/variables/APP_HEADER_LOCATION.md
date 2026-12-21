@@ -6,4 +6,4 @@
 const APP_HEADER_LOCATION: "app.header.location" = "app.header.location";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:76](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L76)
+Defined in: [packages/extension-system/extension-points.ts:78](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L78)

@@ -8,7 +8,7 @@ import {
 import {flatten, type FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
 import {useModels} from '@plaatfm/extension-system/external-apps/models';
 import {useEffect, useRef} from 'react';
-import {availableActions} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import {useAppBar} from '@/hooks/app_bar';
 import {pathNavigator} from '@/store/app_bar_store';
 import {useCreateOrUpload} from '@/components/logged_in/files/FilesCreateOrUploadMenu';
@@ -92,8 +92,11 @@ export default function ContentHeaderBar({
     // path -- so this no longer has to reconstruct the route's own
     // `driveAliasAndItem` from the url to get at one.
     const {context, onUploadFiles, onUploadFolder, onUploadMedia} = useCreateOrUpload();
-    const {action: createCandidates} = useExtensionPoint(APP_FILES_UPLOAD_MENU);
-    const createActions = context ? availableActions(context, createCandidates) : [];
+    const {menuItem: createCandidates} = useExtensionPoint(APP_FILES_UPLOAD_MENU);
+    const {request} = useExtensionBus();
+    const createActions = context
+        ? [...createCandidates].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
+        : [];
 
     // The slot the web build renders with CustomComponentTarget. Only a
     // contributed extension carries a node; the files app's own button is a
@@ -112,7 +115,7 @@ export default function ContentHeaderBar({
 
     // `create-new-file-<ext>` is one creatable type; the folder and the shortcut
     // belong with the uploads behind the arrow, as they do on the web button.
-    const isFileType = (id: string) => id.startsWith('create-new-file-');
+    const isFileType = (id: string) => id.startsWith('file.create-new-file.');
     const uploads: MenuItem[] = [];
     if (onUploadFiles) uploads.push({id: 'upload:files', label: 'Files Upload', icon: 'upload'});
     if (onUploadFolder) uploads.push({id: 'upload:folder', label: 'Folder Upload', icon: 'upload'});
@@ -148,12 +151,16 @@ export default function ContentHeaderBar({
                       label: 'New',
                       icon: 'plus',
                       files: createActions
-                          .filter((action) => isFileType(action.id))
-                          .map((action) => ({id: `create:${action.id}`, label: action.label, icon: action.icon})),
+                          .filter((action) => isFileType(action.action))
+                          .map((action) => ({id: `create:${action.action}`, label: action.label, icon: action.icon})),
                       other: [
                           ...createActions
-                              .filter((action) => !isFileType(action.id))
-                              .map((action) => ({id: `create:${action.id}`, label: action.label, icon: action.icon})),
+                              .filter((action) => !isFileType(action.action))
+                              .map((action) => ({
+                                  id: `create:${action.action}`,
+                                  label: action.label,
+                                  icon: action.icon,
+                              })),
                           ...uploads,
                       ],
                   }
@@ -180,8 +187,8 @@ export default function ContentHeaderBar({
             }
 
             if (id.startsWith('create:')) {
-                const action = createActions.find((candidate) => `create:${candidate.id}` === id);
-                return void (action && context && action.run(context));
+                const action = createActions.find((candidate) => `create:${candidate.action}` === id);
+                return void (action && context && request(action.action, [context]));
             }
 
             const run: Record<string, () => void> = {

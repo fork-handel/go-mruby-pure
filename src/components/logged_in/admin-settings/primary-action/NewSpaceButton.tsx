@@ -1,5 +1,6 @@
 import {useExtensionPoint, APP_ADMIN_SETTINGS_SPACES_CREATE} from '@plaatfm/extension-system/extension-points';
-import {availableActions, type ActionContext} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {ActionContext} from '@/actions';
 import NewButton from '@/components/logged_in/admin-settings/primary-action/NewButton';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {useServerUrl} from '@/context/server';
@@ -11,7 +12,8 @@ import {navigateToPath} from '@/utils/navigation';
  * this renders whatever is registered there rather than owning a modal.
  */
 export default function NewSpaceButton() {
-    const {action: actions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_CREATE);
+    const {menuItem: actions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_CREATE);
+    const {request} = useExtensionBus();
 
     const ctx: ActionContext = {
         serverUrl: useServerUrl(),
@@ -25,9 +27,15 @@ export default function NewSpaceButton() {
 
     return (
         <>
-            {availableActions(ctx, actions).map((action) => (
-                <NewButton key={action.id} label={action.label} onPress={() => void action.run(ctx)} />
-            ))}
+            {[...actions]
+                .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
+                .map((action) => (
+                    <NewButton
+                        key={action.action}
+                        label={action.label}
+                        onPress={() => void request(action.action, [ctx])}
+                    />
+                ))}
         </>
     );
 }

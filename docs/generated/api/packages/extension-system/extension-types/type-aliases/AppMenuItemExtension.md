@@ -77,11 +77,3 @@ optional onPress?: () => void;
 #### Returns
 
 `void`
-
-### action?
-
-```ts
-optional action?: string;
-```
-
-The id of the action this entry carries out, e.g. "file.rename" (see src/init/actions.ts).

@@ -5,10 +5,12 @@ import {
 } from '@plaatfm/extension-system/extension-points';
 import ActionMenuDropItem from '@/components/logged_in/files/ActionMenuDropItem';
 import ActionMenuItem from '@/components/logged_in/files/ActionMenuItem';
-import {availableActions, type ActionContext, type FileAction} from '@/actions';
-import {openWithActions} from '@/actions/files';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import type {ActionContext} from '@/actions';
 import {openDefaultApp} from '@/components/logged_in/files/sheets';
 import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 
 /**
  * Ported from web-pkg/src/components/FilesList/ContextActions.vue: the
@@ -29,15 +31,16 @@ export default function ContextActions({
 }: {
     context: ActionContext;
     /** Defaults to whatever is registered at `global.files.context-actions`. */
-    actions?: FileAction[];
+    actions?: MenuItemExtension[];
     /** Called after any action runs, e.g. to close the menu hosting this. */
     onActionRun?: () => void;
 }) {
     // ContextActions.vue:16-22 — the point's actions plus the "Open with"
     // entries the apps' `appInfo` claims contribute.
-    const {action: fromPoint} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
-    const {action: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
-    const applicable = availableActions(context, actions ?? [...fromPoint, ...openWithActions()]);
+    const {menuItem: fromPoint} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
+    const {menuItem: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
+    const {request} = useExtensionBus();
+    const applicable = [...(actions ?? fromPoint)].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     if (applicable.length === 0) return null;
 
@@ -46,30 +49,24 @@ export default function ContextActions({
 
     // Web's menuItemsPrimary: one generic "Open" delegating to the default
     // action (shortcut target for .url, else first app claim, else fallback).
-    const openAction: FileAction = {
-        id: 'open-default',
-        label: 'Open',
-        icon: 'eye',
-        category: 'primary',
-        isEnabled: () => true,
-        run: async (ctx) => {
-            const resource = ctx.resources[0];
-            if (openDefaultApp(resource, ctx.drive?.driveAlias, ctx.driveId)) return;
-            const fallback = availableActions(ctx, fallbackActions)[0];
-            if (fallback) await fallback.run(ctx);
-        },
+    const open = async () => {
+        const resource = context.resources[0];
+        if (openDefaultApp(resource, context.drive?.driveAlias, context.driveId)) return;
+        const fallback = [...fallbackActions].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0];
+        if (fallback) await request(fallback.action, [context]);
+        onActionRun?.();
     };
 
     return (
         <GtkBox>
             {openWith.length > 0 ? (
                 <>
-                    <ActionMenuItem action={openAction} ctx={context} onDone={onActionRun} />
+                    <GtkModelButton testID='Open' label='Open' icon='eye' onPress={() => void open()} />
                     <ActionMenuDropItem label='Open with...' actions={openWith} ctx={context} onDone={onActionRun} />
                 </>
             ) : null}
             {rest.map((action) => (
-                <ActionMenuItem key={action.id} action={action} ctx={context} onDone={onActionRun} />
+                <ActionMenuItem key={action.action} action={action} ctx={context} onDone={onActionRun} />
             ))}
         </GtkBox>
     );

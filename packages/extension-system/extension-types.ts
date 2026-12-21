@@ -32,8 +32,29 @@ export type AppMenuItemExtension = ExtensionBase & {
   href?: string;
   url?: string;
   onPress?: () => void;
-  /** The id of the action this entry carries out, e.g. "file.rename" (see src/init/actions.ts). */
-  action?: string;
+};
+
+/** A menu entry that carries out an action, named by its id (see src/init/actions.ts). */
+export type MenuItemExtension = ExtensionBase & {
+  type: "menuItem";
+  /** The id of the action this entry carries out, e.g. "file.rename". */
+  action: string;
+  label: string;
+  icon?: IconName;
+  /** Lower sorts first. */
+  priority?: number;
+  /** "primary" entries are grouped under one "Open with…" flyout instead of listed inline. */
+  category?: "primary" | "secondary" | "tertiary" | "quaternary";
+  /** Renders in the destructive style wherever the entry is shown. */
+  destructive?: boolean;
+  /** Shown at the row's end. */
+  shortcut?: string;
+  /** A URL rather than a named icon. */
+  img?: string;
+  /** Shown instead of the label's tooltip when the entry is unavailable. */
+  disabledTooltip?: string;
+  /** When the entry is offered for the current selection. */
+  isEnabled?: Rule;
 };
 
 /** Arbitrary UI injected into a slot. */
@@ -149,6 +170,7 @@ export type CopilotToolExtension = ExtensionBase & {
 
 export type Extension =
   | AppMenuItemExtension
+  | MenuItemExtension
   | CustomComponentExtension
   | SidebarNavExtension
   | FolderViewExtension

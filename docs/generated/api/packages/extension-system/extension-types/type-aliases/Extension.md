@@ -5,6 +5,7 @@
 ```ts
 type Extension = 
   | AppMenuItemExtension
+  | MenuItemExtension
   | CustomComponentExtension
   | SidebarNavExtension
   | FolderViewExtension
@@ -16,4 +17,4 @@ type Extension =
   | CopilotToolExtension;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:150](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L150)
+Defined in: [packages/extension-system/extension-types.ts:171](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L171)

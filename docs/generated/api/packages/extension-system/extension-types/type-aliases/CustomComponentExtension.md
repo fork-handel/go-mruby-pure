@@ -6,7 +6,7 @@
 type CustomComponentExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:40](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L40)
+Defined in: [packages/extension-system/extension-types.ts:61](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L61)
 
 Arbitrary UI injected into a slot.
 

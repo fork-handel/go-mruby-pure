@@ -3,10 +3,10 @@
 # Function: useExtensionPoint()
 
 ```ts
-function useExtensionPoint<I>(id): { [K in "appMenuItem" | "search" | "vault" | "customComponent" | "sidebarNav" | "folderView" | "sidebarPanel" | "accountExtension" | "resourceIndicator" | "copilotTool"]: Payloads[K][] };
+function useExtensionPoint<I>(id): { [K in "appMenuItem" | "search" | "vault" | "menuItem" | "customComponent" | "sidebarNav" | "folderView" | "sidebarPanel" | "accountExtension" | "resourceIndicator" | "copilotTool"]: Payloads[K][] };
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:236](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L236)
+Defined in: [packages/extension-system/extension-points.ts:238](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L238)
 
 What is registered at a point, keyed by the point's own extension type:
 `const { action } = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS)`.
@@ -75,4 +75,4 @@ What is registered at a point, keyed by the point's own extension type:
 
 ## Returns
 
-\{ \[K in "appMenuItem" \| "search" \| "vault" \| "customComponent" \| "sidebarNav" \| "folderView" \| "sidebarPanel" \| "accountExtension" \| "resourceIndicator" \| "copilotTool"\]: Payloads\[K\]\[\] \}
+\{ \[K in "appMenuItem" \| "search" \| "vault" \| "menuItem" \| "customComponent" \| "sidebarNav" \| "folderView" \| "sidebarPanel" \| "accountExtension" \| "resourceIndicator" \| "copilotTool"\]: Payloads\[K\]\[\] \}

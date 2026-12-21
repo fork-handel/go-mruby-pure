@@ -6,4 +6,4 @@
 const APP_HEADER_SIDEBAR_START: "app.header.sidebar.start" = "app.header.sidebar.start";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:73](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L73)
+Defined in: [packages/extension-system/extension-points.ts:75](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L75)

@@ -6,7 +6,7 @@
 type FolderViewExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:72](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L72)
+Defined in: [packages/extension-system/extension-types.ts:93](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L93)
 
 A way of rendering a folder's contents.
 

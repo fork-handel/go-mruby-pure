@@ -6,4 +6,4 @@
 const APP_FILES_FOLDER_VIEWS_SHARED_WITH_ME: "app.files.folder-views.shared-with-me" = "app.files.folder-views.shared-with-me";
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:96](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L96)
+Defined in: [packages/extension-system/extension-points.ts:98](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L98)

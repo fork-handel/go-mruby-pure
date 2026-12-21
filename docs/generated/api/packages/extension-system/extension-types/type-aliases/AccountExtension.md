@@ -6,7 +6,7 @@
 type AccountExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:108](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L108)
+Defined in: [packages/extension-system/extension-types.ts:129](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L129)
 
 A section in the account preferences page.
 

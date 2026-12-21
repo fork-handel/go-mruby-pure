@@ -8,7 +8,7 @@ type PointType<I> = Extract<typeof POINTS[number], {
 }>["extensionType"];
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:55](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L55)
+Defined in: [packages/extension-system/extension-points.ts:57](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L57)
 
 What a point with this id takes.
 

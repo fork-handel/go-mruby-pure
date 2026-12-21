@@ -1,7 +1,8 @@
 import {useExtensionPoint, APP_FILES_TRASH_QUICK_ACTIONS} from '@plaatfm/extension-system/extension-points';
 import QuickActions from '@/components/logged_in/files/QuickActions';
 import type {Resource} from '@/api/rest/webdav';
-import type {ActionContext, FileAction} from '@/actions';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import type {ActionContext} from '@/actions';
 
 /**
  * Port of web-app-files/src/components/Trash/TrashQuickActions.vue: per-row
@@ -18,8 +19,8 @@ export default function TrashQuickActions({
 }: {
     resource: Resource;
     context: Omit<ActionContext, 'resources'>;
-    actions?: FileAction[];
+    actions?: MenuItemExtension[];
 }) {
-    const {action: fromPoint} = useExtensionPoint(APP_FILES_TRASH_QUICK_ACTIONS);
+    const {menuItem: fromPoint} = useExtensionPoint(APP_FILES_TRASH_QUICK_ACTIONS);
     return <QuickActions resource={resource} context={context} actions={actions ?? fromPoint} />;
 }

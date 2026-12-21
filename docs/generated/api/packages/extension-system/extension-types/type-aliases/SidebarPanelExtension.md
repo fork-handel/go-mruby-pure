@@ -6,7 +6,7 @@
 type SidebarPanelExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:83](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L83)
+Defined in: [packages/extension-system/extension-types.ts:104](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L104)
 
 A panel in the right-hand sidebar.
 

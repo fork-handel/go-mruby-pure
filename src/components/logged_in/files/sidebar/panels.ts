@@ -57,12 +57,12 @@ import ActivitiesPanel, {interpolate} from '@/components/logged_in/files/sidebar
 import ExifPanel, {exifRows} from '@/components/logged_in/files/sidebar/ExifPanel';
 import AudioMetaPanel, {audioRows} from '@/components/logged_in/files/sidebar/AudioMetaPanel';
 import {multipleRows} from '@/components/logged_in/files/sidebar/FileDetailsMultiple';
-import {availableActions} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
 import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import {parentPath} from '@/utils/path';
 import {fetchPermissions} from '@/commands/remote/share';
 import {observeSharesForResourceForServer, shareToPermission} from '@/queries/servers/share';
-import {openWithActions} from '@/actions/files';
 import type {Activity, Permission as SharePermission} from '@/api/rest/types';
 import type ShareModel from '@/database/models/server/share';
 
@@ -147,9 +147,13 @@ const detailsNodes = (resource: Resource) =>
 const multipleNodes = (resources: Resource[]) => panelNodes(() => [properties('Properties', multipleRows(resources))]);
 
 /** FileActions.vue: what the selection can do, each row running it. */
-const actionsNodes = (ctx: ActionContext, contributed: NonNullable<Parameters<typeof availableActions>[1]>) =>
+const actionsNodes = (
+    ctx: ActionContext,
+    contributed: MenuItemExtension[],
+    request: ReturnType<typeof useExtensionBus>['request'],
+) =>
     panelNodes((on) => {
-        const actions = availableActions(ctx, [...openWithActions(), ...contributed]);
+        const actions = [...contributed].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
         if (!actions.length) return [status('circle-play', 'No actions available')];
 
         return [
@@ -158,7 +162,7 @@ const actionsNodes = (ctx: ActionContext, contributed: NonNullable<Parameters<ty
                 actions.map((action) =>
                     actionRow(
                         action.label,
-                        on(() => action.run(ctx)),
+                        on(() => request(action.action, [ctx])),
                         {
                             icon: action.icon ?? 'dot',
                             suffix: action.shortcut,
@@ -407,7 +411,8 @@ export function useSideBarPanels({
     );
     const permissions: SharePermission[] = shareModels.map(shareToPermission);
     const activities = useResourceActivities(serverUrl, isTrash ? undefined : resource?.id);
-    const {action: sidebarActions} = useExtensionPoint(APP_FILES_SIDEBAR_ACTIONS);
+    const {menuItem: sidebarActions} = useExtensionPoint(APP_FILES_SIDEBAR_ACTIONS);
+    const {request} = useExtensionBus();
 
     if (resources.length === 0) {
         return [
@@ -464,7 +469,7 @@ export function useSideBarPanels({
             label: 'Actions',
             icon: 'circle-play',
             render: () => createElement(FileActions, {ctx: {...ctx, resources: [resource!]}}),
-            nodes: () => actionsNodes({...ctx, resources: [resource!]}, sidebarActions),
+            nodes: () => actionsNodes({...ctx, resources: [resource!]}, sidebarActions, request),
         });
     }
 

@@ -78,30 +78,30 @@ const POINTS: readonly [{
   multiple: true;
 }, {
   id: "app.files.upload-menu";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "app.files.quick-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "app.files.trash-quick-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "global.files.batch-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "global.files.context-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "global.files.default-action-fallback";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
 }, {
   id: "global.files.resource-table-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "global.files.sidebar";
@@ -109,7 +109,7 @@ const POINTS: readonly [{
   multiple: true;
 }, {
   id: "app.files.sidebar.actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "app.files.folder-views.folder";
@@ -164,22 +164,22 @@ const POINTS: readonly [{
   multiple: true;
 }, {
   id: "app.admin-settings.spaces.create";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
 }, {
   id: "app.admin-settings.spaces.context-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "app.admin-settings.spaces.sidebar-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "app.admin-settings.spaces.batch-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "app.preview.toolbar-actions";
-  extensionType: "appMenuItem";
+  extensionType: "menuItem";
   multiple: true;
 }, {
   id: "app.search.provider";
@@ -196,4 +196,4 @@ const POINTS: readonly [{
 }];
 ```
 
-Defined in: [packages/extension-system/extension-points.ts:112](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L112)
+Defined in: [packages/extension-system/extension-points.ts:114](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-points.ts#L114)

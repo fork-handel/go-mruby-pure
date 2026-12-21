@@ -5,7 +5,7 @@ import { loadCastSdk } from "@/lib/cast/cast";
 /**
  * Registered by this file:
  *
- * com.github.opencloud-eu.cast.file-action  appMenuItem  global.files.context-actions
+ * com.github.opencloud-eu.cast.file-action  menuItem     global.files.context-actions
  *
  * Chromecast is host functionality (src/lib/cast/), not an extension:
  * it claims no file type and owns no route — one action on a file,
@@ -16,8 +16,11 @@ export function registerCastExtensions() {
   loadCastSdk("CC1AD845");
   return registerExtension({
     id: "com.github.opencloud-eu.cast.file-action",
-    type: "appMenuItem",
+    type: "menuItem",
     extensionPointIds: [GLOBAL_FILES_CONTEXT_ACTIONS],
     action: "file.cast",
+    label: "Cast",
+    icon: "cast",
+    isEnabled: {and: [{context: "capabilities.canCast", isTrue: true}, {context: "resources.length", equals: 1}, {context: "resources.0.type", equals: "file"}, {context: "resources.0.hasDownloadURL", isTrue: true}]},
   });
 }

@@ -1,4 +1,6 @@
-import type {ActionContext, FileAction} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import type {ActionContext} from '@/actions';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 
 /**
@@ -19,10 +21,11 @@ export default function ActionMenuItem({
     /** Called after the action runs, e.g. to close the menu it's rendered in. */
     onDone,
 }: {
-    action: FileAction;
+    action: MenuItemExtension;
     ctx: ActionContext;
     onDone?: () => void;
 }) {
+    const {request} = useExtensionBus();
     return (
         <GtkModelButton
             testID={action.label}
@@ -30,7 +33,7 @@ export default function ActionMenuItem({
             icon={action.icon ?? 'dot'}
             destructive={action.destructive}
             onPress={async () => {
-                await action.run(ctx);
+                await request(action.action, [ctx]);
                 onDone?.();
             }}
         />

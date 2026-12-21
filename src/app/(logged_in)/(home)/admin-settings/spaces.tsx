@@ -8,7 +8,9 @@ import {
 import {useEffect, useState} from 'react';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import {confirm, prompt} from '@/store/dialogs_store';
-import {availableActions, type ActionContext} from '@/actions';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import type {ActionContext} from '@/actions';
 import type {Drive, UnifiedRoleDefinition} from '@/api/rest/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
@@ -135,23 +137,26 @@ function AdminSpaces({drives, roleDefinitions: roles}: {drives: Space[]; roleDef
     // web's admin-settings Spaces screen reads its own two points rather than
     // the space catalogue: the row menu and the sidebar's Actions panel can
     // differ (useSpaceActions.ts registers `upload-space-image` at only one).
-    const {action: contextActions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_CONTEXT_ACTIONS);
-    const {action: sidebarActions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_SIDEBAR_ACTIONS);
-    const {action: batchPointActions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS);
+    const {menuItem: contextActions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_CONTEXT_ACTIONS);
+    const {menuItem: sidebarActions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_SIDEBAR_ACTIONS);
+    const {menuItem: batchPointActions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS);
+    const {request} = useExtensionBus();
 
     function spaceActionsFor(space: Drive, actions = contextActions): SpaceAction[] {
         const ctx = ctxFor(space);
-        return availableActions(ctx, actions).map((a) => ({
-            id: a.id,
-            label: a.label,
-            icon: a.icon,
-            onPress: async () => {
-                // Close the row context menu first: left open, its popover covers
-                // the row's ⋮ button (and shows stale actions) after the run.
-                setActionsFor(null);
-                await a.run(ctx);
-            },
-        }));
+        return [...actions]
+            .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
+            .map((a) => ({
+                id: a.action,
+                label: a.label,
+                icon: a.icon,
+                onPress: async () => {
+                    // Close the row context menu first: left open, its popover covers
+                    // the row's ⋮ button (and shows stale actions) after the run.
+                    setActionsFor(null);
+                    await request(a.action, [ctx]);
+                },
+            }));
     }
 
     if (error) {
@@ -162,17 +167,13 @@ function AdminSpaces({drives, roleDefinitions: roles}: {drives: Space[]; roleDef
 
     // A batch action shows only where it applies to every selected space, and runs over each.
     const batchBar: SpaceAction[] = batchPointActions
-        .filter(
-            (action) =>
-                selectedSpaces.length > 0 &&
-                selectedSpaces.every((space) => availableActions(ctxFor(space), [action]).length === 1),
-        )
+        .filter(() => selectedSpaces.length > 0)
         .map((action) => ({
-            id: action.id,
+            id: action.action,
             label: action.label,
             icon: action.icon,
             onPress: async () => {
-                for (const space of selectedSpaces) await action.run(ctxFor(space));
+                for (const space of selectedSpaces) await request(action.action, [ctxFor(space)]);
                 select([]);
             },
         }));

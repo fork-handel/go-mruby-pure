@@ -8,6 +8,7 @@ import {subject as vaultSubject, getVaultRoot, isVaultUnlocked} from "@/store/va
 import type {
   AccountExtension,
   AppMenuItemExtension,
+  MenuItemExtension,
   CopilotToolExtension,
   CustomComponentExtension,
   ExtensionPoint,
@@ -34,6 +35,7 @@ type Payloads = {
   resourceIndicator: ResourceIndicatorExtension["indicator"];
   vault: VaultExtension["vault"];
   appMenuItem: AppMenuItemExtension;
+  menuItem: MenuItemExtension;
   customComponent: CustomComponentExtension;
   sidebarNav: SidebarNavExtension;
   accountExtension: AccountExtension;
@@ -129,15 +131,15 @@ export const POINTS = [
   { id: APP_HEADER_END,                                    extensionType: "customComponent",   multiple: true },
   { id: APP_SIDEBAR_NAV_MAIN,                              extensionType: "customComponent",   multiple: true },
   { id: APP_SIDEBAR_NAV_BOTTOM,                            extensionType: "customComponent",   multiple: true },
-  { id: APP_FILES_UPLOAD_MENU,                             extensionType: "appMenuItem",            multiple: true },
-  { id: APP_FILES_QUICK_ACTIONS,                           extensionType: "appMenuItem",            multiple: true },
-  { id: APP_FILES_TRASH_QUICK_ACTIONS,                     extensionType: "appMenuItem",            multiple: true },
-  { id: GLOBAL_FILES_BATCH_ACTIONS,                        extensionType: "appMenuItem",            multiple: true },
-  { id: GLOBAL_FILES_CONTEXT_ACTIONS,                      extensionType: "appMenuItem",            multiple: true },
-  { id: GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,              extensionType: "appMenuItem" },
-  { id: GLOBAL_FILES_RESOURCE_TABLE_ACTIONS,               extensionType: "appMenuItem",            multiple: true },
+  { id: APP_FILES_UPLOAD_MENU,                             extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_FILES_QUICK_ACTIONS,                           extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_FILES_TRASH_QUICK_ACTIONS,                     extensionType: "menuItem"   ,            multiple: true },
+  { id: GLOBAL_FILES_BATCH_ACTIONS,                        extensionType: "menuItem"   ,            multiple: true },
+  { id: GLOBAL_FILES_CONTEXT_ACTIONS,                      extensionType: "menuItem"   ,            multiple: true },
+  { id: GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,              extensionType: "menuItem"    },
+  { id: GLOBAL_FILES_RESOURCE_TABLE_ACTIONS,               extensionType: "menuItem"   ,            multiple: true },
   { id: GLOBAL_FILES_SIDEBAR,                              extensionType: "sidebarPanel",      multiple: true },
-  { id: APP_FILES_SIDEBAR_ACTIONS,                         extensionType: "appMenuItem",            multiple: true },
+  { id: APP_FILES_SIDEBAR_ACTIONS,                         extensionType: "menuItem"   ,            multiple: true },
   { id: APP_FILES_FOLDER_VIEWS_FOLDER,                     extensionType: "folderView",                         userPreference: { label: "Default folder view", description: "Choose which view opens folders in by default" } },
   { id: APP_FILES_FOLDER_VIEWS_FAVORITES,                  extensionType: "folderView" },
   { id: APP_FILES_FOLDER_VIEWS_PROJECT_SPACES,             extensionType: "folderView" },
@@ -152,11 +154,11 @@ export const POINTS = [
   { id: APP_FILES_SIDEBAR_SHARES_PANEL_SHARED_WITH_BOTTOM, extensionType: "customComponent",   multiple: true },
   { id: APP_FILES_SIDEBAR_SPACE_DETAILS_TABLE,             extensionType: "customComponent",   multiple: true },
   { id: GLOBAL_FILES_RESOURCE_INDICATOR,                   extensionType: "resourceIndicator", multiple: true },
-  { id: APP_ADMIN_SETTINGS_SPACES_CREATE,                  extensionType: "appMenuItem" },
-  { id: APP_ADMIN_SETTINGS_SPACES_CONTEXT_ACTIONS,         extensionType: "appMenuItem",            multiple: true },
-  { id: APP_ADMIN_SETTINGS_SPACES_SIDEBAR_ACTIONS,         extensionType: "appMenuItem",            multiple: true },
-  { id: APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS,           extensionType: "appMenuItem",            multiple: true },
-  { id: APP_PREVIEW_TOOLBAR_ACTIONS,                       extensionType: "appMenuItem",            multiple: true },
+  { id: APP_ADMIN_SETTINGS_SPACES_CREATE,                  extensionType: "menuItem"    },
+  { id: APP_ADMIN_SETTINGS_SPACES_CONTEXT_ACTIONS,         extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_ADMIN_SETTINGS_SPACES_SIDEBAR_ACTIONS,         extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS,           extensionType: "menuItem"   ,            multiple: true },
+  { id: APP_PREVIEW_TOOLBAR_ACTIONS,                       extensionType: "menuItem"   ,            multiple: true },
   { id: APP_SEARCH_PROVIDER,                               extensionType: "search",            multiple: true },
   { id: APP_RCLONE_CRYPT_VAULT,                            extensionType: "vault",             multiple: true },
   { id: APP_COPILOT_TOOLS,                                 extensionType: "copilotTool",       multiple: true },

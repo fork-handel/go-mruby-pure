@@ -6,7 +6,7 @@
 type ExtensionPoint<T> = object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:165](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L165)
+Defined in: [packages/extension-system/extension-types.ts:187](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L187)
 
 The (id, extensionType) pair a component exposes as a slot.
 
@@ -24,7 +24,7 @@ The (id, extensionType) pair a component exposes as a slot.
 id: string;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:166](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L166)
+Defined in: [packages/extension-system/extension-types.ts:188](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L188)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [packages/extension-system/extension-types.ts:166](https://github.co
 extensionType: T;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:167](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L167)
+Defined in: [packages/extension-system/extension-types.ts:189](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L189)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [packages/extension-system/extension-types.ts:167](https://github.co
 optional multiple?: boolean;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:169](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L169)
+Defined in: [packages/extension-system/extension-types.ts:191](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L191)
 
 False when the point renders at most one extension (e.g. the FAB).
 
@@ -56,7 +56,7 @@ False when the point renders at most one extension (e.g. the FAB).
 optional userPreference?: object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:175](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L175)
+Defined in: [packages/extension-system/extension-types.ts:197](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L197)
 
 Set when the user can pick a default (or, with `multiple`, several)
 among the extensions registered here — account/apps.tsx lists every
