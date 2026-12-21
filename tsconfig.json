@@ -6,7 +6,8 @@
     "packages/extension-*",
     "packages/preview-extension-*",
     "packages/preview-extension-*/**/*.d.ts",
-    "packages/extension-*/**/*.d.ts"
+    "packages/extension-*/**/*.d.ts",
+    "packages/ui/*.d.ts"
   ],
   "exclude": [
     "**/*.native.ts",

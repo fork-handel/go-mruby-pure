@@ -7,7 +7,7 @@ import LogBox from "@expo/log-box/LogBox";
 import { ExpoRoot } from "expo-router";
 import { Head } from "expo-router/build/head";
 import { renderRootComponent } from "expo-router/build/renderRootComponent";
-import { ctx } from "./src/extension-system/routerContext";
+import { ctx } from "@plaatfm/extension-system/routerContext";
 
 if (__DEV__) {
   // Web e2e: the playwright harness flags the browser context before load

@@ -145,9 +145,9 @@ config.server = {
 // Apply uniwind modifications before exporting
 const uniwindConfig = withUniwindConfig(config, {
   // relative path to your global.css file
-  cssEntryFile: "./src/global.css",
+  cssEntryFile: "./packages/ui/global.css",
   // optional: path to typings
-  dtsFile: "./src/types/uniwind.d.ts",
+  dtsFile: "./packages/ui/uniwind.d.ts",
 });
 
 /**
@@ -164,14 +164,17 @@ async function writeThemeCss() {
   const { compile } = require(require.resolve("@tailwindcss/node", { paths: [uniwind] }));
   const { Scanner } = require(require.resolve("@tailwindcss/oxide", { paths: [uniwind] }));
 
-  const entry = path.resolve(__dirname, "src/global.css");
+  const entry = path.resolve(__dirname, "packages/ui/global.css");
   const compiler = await compile(fs.readFileSync(entry, "utf8"), {
     base: path.dirname(entry),
     onDependency() {},
   });
 
   const scanner = new Scanner({
-    sources: [{ base: path.resolve(__dirname, "src"), pattern: "**/*", negated: false }],
+    sources: [
+      { base: path.resolve(__dirname, "src"), pattern: "**/*", negated: false },
+      { base: path.resolve(__dirname, "packages"), pattern: "**/*", negated: false },
+    ],
   });
 
   const css = compiler.build(scanner.scan());

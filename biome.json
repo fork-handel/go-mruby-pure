@@ -12,7 +12,7 @@
             "!test/**/fixtures/**",
             "!src/extensions/**",
             "!packages/extension-system/**",
-            "!src/types/uniwind.d.ts",
+            "!packages/ui/uniwind.d.ts",
             "!**/*.css"
         ]
     },

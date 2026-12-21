@@ -1,23 +1,19 @@
-// Expo-router builds its tree from one `require.context`, which is why a route
-// used to need a shim under src/app. This merges a second context over it:
-// each extension's `routes/**` is mounted inside the `(logged_in)/(home)` groups,
-// so `packages/extension-files/routes/files/trash/overview.tsx` serves
-// /files/trash/overview and renders inside the app shell.
+// Expo-router builds its tree from one `require.context` over src/app.
+// (Extension packages used to contribute a second context of routes/**
+// merged into (logged_in)/(home); every handler route now lives in
+// src/app itself — preview/admin/account/files/rclone-crypt — so the
+// merge is gone and this is a thin re-export of the app context.)
 //
-// Both patterns are inline literals because Metro static-analyses the call.
+// The pattern is an inline literal because Metro static-analyses the call.
 // index.js hands the result to <ExpoRoot context={ctx}>.
 const appCtx = require.context(
-  "../app",
+  "../../src/app",
   true,
   /^(?:\.\/)(?!(?:(?:(?:.*\+api)|(?:\+middleware)|(?:\+(html|native-intent))))\.[tj]sx?$).*(?:\.android|\.ios|\.native)?\.[tj]sx?$/,
 );
-const extensionCtx = require.context("../extensions", true, /^\.\/[^/]+\/routes\/.*\.[tj]sx?$/);
 
 const loaders = new Map();
 for (const key of appCtx.keys()) loaders.set(key, () => appCtx(key));
-for (const key of extensionCtx.keys()) {
-  loaders.set(`./(logged_in)/(home)/${key.replace(/^\.\/[^/]+\/routes\//, "")}`, () => extensionCtx(key));
-}
 
 export function ctx(key) {
   const load = loaders.get(key);

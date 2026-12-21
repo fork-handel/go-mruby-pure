@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "uniwind";
 
+/* Packages hold the moved host surfaces and every extension/admin/files
+   component now; automatic content detection only scans this file's
+   directory (packages/ui/), so name the repo trees explicitly or utilities
+   used only outside it never generate. */
+@source "../../src/**/*.ts";
+@source "../../src/**/*.tsx";
+@source "../**/*.ts";
+@source "../**/*.tsx";
+
 /*
  * Adwaita's color namespace, taken from libadwaita's stylesheet.
  *

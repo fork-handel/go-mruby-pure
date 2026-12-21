@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "include": [
     ".",
-    "../../src/types/**/*.d.ts"
+    "../../packages/ui/*.d.ts"
   ],
   "exclude": [
     "node_modules"
