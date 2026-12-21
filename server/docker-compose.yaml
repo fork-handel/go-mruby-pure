@@ -1,6 +1,24 @@
 name: plaat-fm-server
 
 services:
+  traefik:
+    image: traefik:v3
+    network_mode: host
+    restart: unless-stopped
+    command:
+      - --providers.docker=true
+      - --providers.docker.exposedbydefault=false
+      - --providers.file.filename=/etc/traefik/dynamic.yaml
+      - --entrypoints.websecure.address=127.0.0.1:18000
+      - --entrypoints.websecure.forwardedHeaders.insecure=true
+      - --entrypoints.websecure.http.middlewares=strip-www-authenticate@file,cross-origin-isolation@file
+      - --log.level=INFO
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./docker/traefik-dynamic.yaml:/etc/traefik/dynamic.yaml:ro
+      - ./docker/server.crt:/certs/server.crt:ro
+      - ./docker/server.key:/certs/server.key:ro
+
   opencloud:
     build:
       context: ./opencloud/upstream
@@ -82,108 +100,6 @@ services:
       - traefik.http.services.opencloud-font-preview.loadbalancer.server.port=9200
       - traefik.http.middlewares.opencloud-font-preview-auth.headers.customrequestheaders.Authorization=Basic YWRtaW46YWRtaW4=
 
-  traefik:
-    image: traefik:v3
-    network_mode: host
-    restart: unless-stopped
-    command:
-      - --providers.docker=true
-      - --providers.docker.exposedbydefault=false
-      - --providers.file.filename=/etc/traefik/dynamic.yaml
-      - --entrypoints.websecure.address=127.0.0.1:18000
-      - --entrypoints.websecure.forwardedHeaders.insecure=true
-      - --entrypoints.websecure.http.middlewares=strip-www-authenticate@file,cross-origin-isolation@file
-      - --log.level=INFO
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./docker/traefik-dynamic.yaml:/etc/traefik/dynamic.yaml:ro
-      - ./docker/server.crt:/certs/server.crt:ro
-      - ./docker/server.key:/certs/server.key:ro
-
-  opencloud-apps:
-    build:
-      context: ./opencloud-default-apps
-    network_mode: host
-    restart: unless-stopped
-    environment:
-      HOST: 127.0.0.1
-      OPENCLOUD_URL: https://localhost:18000
-      CARDDAV_URL: https://localhost:18000/dav.php/
-      CALDAV_URL: https://localhost:18000/dav.php/
-      SSL_CERT_FILE: /certs/server.crt
-      OTEL_SDK_DISABLED: "true"
-      APP_TOKEN_SECRET: dev-app-token-secret-change-me
-      MATRIX_ENCRYPTION_KEY: dev-matrix-encryption-key-change-me
-      DAV_SECRET: dev-dav-secret-change-me
-    volumes:
-      - ./docker/server.crt:/certs/server.crt:ro
-    healthcheck:
-      test:
-        - CMD
-        - ruby
-        - -rnet/http
-        - -e
-        - "exit Net::HTTP.get_response(URI('http://127.0.0.1:9008/_apps/tasks/healthz')).is_a?(Net::HTTPSuccess) ? 0 : 1"
-      interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 30s
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.apps-tasks.rule=PathPrefix(`/_apps/tasks`)
-      - traefik.http.routers.apps-tasks.entrypoints=websecure
-      - traefik.http.routers.apps-tasks.tls=true
-      - traefik.http.routers.apps-matrix.rule=PathPrefix(`/_apps/matrix`)
-      - traefik.http.routers.apps-matrix.entrypoints=websecure
-      - traefik.http.routers.apps-matrix.tls=true
-      - traefik.http.routers.apps-operaton.rule=PathPrefix(`/_apps/operaton`)
-      - traefik.http.routers.apps-operaton.entrypoints=websecure
-      - traefik.http.routers.apps-operaton.tls=true
-      - traefik.http.routers.apps-contacts.rule=PathPrefix(`/_apps/contacts`)
-      - traefik.http.routers.apps-contacts.entrypoints=websecure
-      - traefik.http.routers.apps-contacts.tls=true
-      - traefik.http.routers.apps-calendar.rule=PathPrefix(`/_apps/calendar`)
-      - traefik.http.routers.apps-calendar.entrypoints=websecure
-      - traefik.http.routers.apps-calendar.tls=true
-      - traefik.http.routers.apps-mail.rule=PathPrefix(`/_apps/mail`)
-      - traefik.http.routers.apps-mail.entrypoints=websecure
-      - traefik.http.routers.apps-mail.tls=true
-      - traefik.http.services.apps.loadbalancer.server.port=9008
-
-  opencloud-wopi:
-    build:
-      context: ./opencloud-default-wopi
-    network_mode: host
-    restart: unless-stopped
-    environment:
-      HOST: 127.0.0.1
-      MODELER_MOUNT: "/_modeler"
-      WOPI_ORIGIN: https://localhost:18000/_modeler
-      WOPI_ZONES: external-http,external-https
-      WOPI_PROOF_KEY: /run/wopi/proof_key.pem
-      SSL_CERT_FILE: /certs/server.crt
-      OTEL_SDK_DISABLED: "true"
-    volumes:
-      - ./docker/wopi:/run/wopi:ro
-      - ./docker/server.crt:/certs/server.crt:ro
-    healthcheck:
-      test:
-        - CMD
-        - ruby
-        - -rnet/http
-        - -e
-        - "exit Net::HTTP.get_response(URI('http://127.0.0.1:9009/_modeler/healthz')).is_a?(Net::HTTPSuccess) ? 0 : 1"
-      interval: 10s
-      timeout: 3s
-      retries: 3
-      start_period: 30s
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.wopi-modeler.rule=PathPrefix(`/_modeler`)
-      - traefik.http.routers.wopi-modeler.entrypoints=websecure
-      - traefik.http.routers.wopi-modeler.tls=true
-      - traefik.http.services.wopi-modeler.loadbalancer.server.port=9009
-
   yjs:
     image: opencloudeu/yjs:1.1.0
     network_mode: host
@@ -235,58 +151,3 @@ services:
     image: collabora/code:25.04.2.1.1
     network_mode: host
     restart: unless-stopped
-    environment:
-      aliasgroup1: https://localhost:18000
-      DONT_GEN_SSL_CERT: "YES"
-      extra_params: |
-        --o:ssl.enable=false \
-        --o:ssl.ssl_verification=false \
-        --o:ssl.termination=true \
-        --o:welcome.enable=false \
-        --o:net.frame_ancestors=localhost:18000 \
-        --o:server_name=localhost:18000
-      username: admin
-      password: admin
-    cap_add:
-      - MKNOD
-    entrypoint: ["/bin/bash", "-c"]
-    command: ["coolconfig generate-proof-key && /start-collabora-online.sh"]
-    healthcheck:
-      test:
-        - CMD
-        - bash
-        - -c
-        - "exec 3<>/dev/tcp/127.0.0.1/9980 && echo -e 'GET /hosting/discovery HTTP/1.1\r\nHost: localhost:9980\r\n\r\n' >&3 && head -n 1 <&3 | grep '200 OK'"
-      interval: 10s
-      timeout: 5s
-      retries: 20
-      start_period: 30s
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.collabora-browser.rule=PathPrefix(`/browser`)
-      - traefik.http.routers.collabora-browser.entrypoints=websecure
-      - traefik.http.routers.collabora-browser.tls=true
-      - traefik.http.routers.collabora-cool.rule=PathPrefix(`/cool`)
-      - traefik.http.routers.collabora-cool.entrypoints=websecure
-      - traefik.http.routers.collabora-cool.tls=true
-      - traefik.http.routers.collabora-hosting.rule=PathPrefix(`/hosting`)
-      - traefik.http.routers.collabora-hosting.entrypoints=websecure
-      - traefik.http.routers.collabora-hosting.tls=true
-      - traefik.http.services.collabora.loadbalancer.server.port=9980
-
-  app-controller:
-    build:
-      context: .
-      dockerfile: app-controller/Dockerfile
-    network_mode: host
-    restart: unless-stopped
-    environment:
-      OC_LOG_LEVEL: debug
-      OC_JWT_SECRET: dev-app-controller-jwt-secret
-    healthcheck:
-      test: ["CMD", "/usr/bin/app-controller", "health"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-
