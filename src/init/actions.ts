@@ -1,4 +1,14 @@
-import {copyLink, showDetails, showMembers, showShares} from '@/commands/local/ui';
+import {
+    cast,
+    copyLink,
+    lockVault,
+    navigate,
+    navigateToTrash,
+    showDetails,
+    showMembers,
+    showShares,
+    unlockVault,
+} from '@/commands/local/ui';
 import {
     createDrive,
     createDriveFromResources,
@@ -23,19 +33,25 @@ import {
     unfollowDriveItem,
 } from '@/commands/remote/resource';
 import {createLink, mountShare, setShareHidden, unmountShare} from '@/commands/remote/share';
+import DatabaseManager from '@/database/manager';
 import {trace} from '@/lib/traces';
-import {castResource} from '@/lib/cast/cast';
-import {navigateToPath, navigateToTrash} from '@/utils/navigation';
-import {lockVault, unlockVault} from '@/store/vault_store';
+import {handle} from '@plaatfm/extension-system/bus';
 
 // biome-ignore lint/suspicious/noExplicitAny: a command takes whatever arguments it takes.
-type Command = (...args: any[]) => unknown;
+type Command = (serverUrl: string, ...args: any[]) => unknown;
 
-const commands = new Map<string, Command>();
-
-function registerAction<C extends Command>({id}: {id: string}, command: C) {
-    if (commands.has(id)) throw new Error(`Action already registered: ${id}`);
-    commands.set(id, ((...args) => trace(`action.${id}`, {}, () => command(...args))) as C);
+/**
+ * Answers `request(id, args)` on the bus by calling `command` with the active
+ * server's url followed by `args`.
+ */
+function registerAction({id}: {id: string}, command: Command) {
+    return handle(id, (args: unknown[] = []) =>
+        trace(`action.${id}`, {}, async () => {
+            const serverUrl = await DatabaseManager.getActiveServerUrl();
+            if (!serverUrl) throw new Error('No active server');
+            return command(serverUrl, ...args);
+        }),
+    );
 }
 
 registerAction({id: 'file.copy'}, copyResource);
@@ -69,7 +85,7 @@ registerAction({id: 'trash.restore'}, restoreResource);
 registerAction({id: 'trash.empty'}, emptyTrash);
 registerAction({id: 'trash.empty-bin'}, emptyTrash);
 
-registerAction({id: 'file.cast'}, castResource);
+registerAction({id: 'file.cast'}, cast);
 registerAction({id: 'file.paste'}, copyResourceAcrossDrives);
 registerAction({id: 'file.download'}, downloadFile);
 registerAction({id: 'file.download-fallback'}, downloadFile);
@@ -78,7 +94,7 @@ registerAction({id: 'file.enable-sync'}, mountShare);
 registerAction({id: 'file.disable-sync'}, unmountShare);
 registerAction({id: 'file.toggle-hide-share'}, setShareHidden);
 registerAction({id: 'file.create-space-from-resource'}, createDriveFromResources);
-registerAction({id: 'file.navigate'}, navigateToPath);
+registerAction({id: 'file.navigate'}, navigate);
 registerAction({id: 'file.show-details'}, showDetails);
 registerAction({id: 'file.show-shares'}, showShares);
 registerAction({id: 'file.copy-permanent-link'}, copyLink);
