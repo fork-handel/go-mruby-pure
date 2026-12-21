@@ -19,8 +19,6 @@
 package appprovider
 
 import (
-	providerpb "github.com/cs3org/go-cs3apis/cs3/app/provider/v1beta1"
-	"fmt"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -28,6 +26,7 @@ import (
 	"path"
 	"strings"
 
+	providerpb "github.com/cs3org/go-cs3apis/cs3/app/provider/v1beta1"
 	appregistry "github.com/cs3org/go-cs3apis/cs3/app/registry/v1beta1"
 	providerv1beta1 "github.com/cs3org/go-cs3apis/cs3/auth/provider/v1beta1"
 	gateway "github.com/cs3org/go-cs3apis/cs3/gateway/v1beta1"

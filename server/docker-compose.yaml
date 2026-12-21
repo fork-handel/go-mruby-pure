@@ -34,7 +34,7 @@ services:
       WEB_OPTION_YJS_SERVER_URL: wss://localhost:18000/yjs
       COLLABORATION_APP_NAME: Office
       COLLABORATION_APP_PRODUCT: Collabora
-      COLLABORATION_APP_ADDR: https://localhost:18000
+      COLLABORATION_APP_ADDR: http://127.0.0.1:9980
       COLLABORATION_APP_INSECURE: "true"
       COLLABORATION_WOPI_SRC: https://localhost:18000
       COLLABORATION_APP_PROOF_DISABLE: "true"
@@ -58,6 +58,10 @@ services:
       retries: 30
       start_period: 60s
     restart: unless-stopped
+    # The collaboration service reads Collabora's discovery once, at startup.
+    depends_on:
+      collabora:
+        condition: service_healthy
     labels:
       - traefik.enable=true
       - traefik.http.routers.opencloud.rule=PathPrefix(`/`)
@@ -239,7 +243,8 @@ services:
         --o:ssl.ssl_verification=false \
         --o:ssl.termination=true \
         --o:welcome.enable=false \
-        --o:net.frame_ancestors=localhost:18000
+        --o:net.frame_ancestors=localhost:18000 \
+        --o:server_name=localhost:18000
       username: admin
       password: admin
     cap_add:

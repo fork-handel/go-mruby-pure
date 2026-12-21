@@ -16,3 +16,10 @@ apps:
     product: Collabora
     addr: http://127.0.0.1:9102
     insecure: true
+  # Listed last: backends are matched in order, so the stores win for the
+  # extensions they share with Collabora (txt, csv, md, rtf).
+  - id: collabora
+    name: Collabora
+    product: Collabora
+    addr: http://127.0.0.1:9980
+    insecure: true
