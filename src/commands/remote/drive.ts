@@ -10,7 +10,8 @@ import {logDebug} from '@/utils/log';
 import type {Model} from '@nozbe/watermelondb';
 import type {Drive} from '@/api/rest/types';
 import type {Resource} from '@/api/rest/webdav';
-import {isProjectDrive} from '@/api/rest/drives';
+import {isConflict} from '@/api/error';
+import {isProjectDrive, spaceSpecial} from '@/api/rest/drives';
 import {dedupeName} from '@/upload/resolveConflicts';
 
 export const fetchDrives = async (serverUrl: string, fetchOnly = false) => {
@@ -269,6 +270,128 @@ export const duplicateDrive = async (serverUrl: string, source: Drive) => {
         return {drive: duplicated, name, errors};
     } catch (error) {
         logDebug('error on duplicateDrive', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+/** The `.space` folder holds a project space's readme and image. A conflict on MKCOL just means it already exists. */
+const ensureSpaceFolder = async (client: ReturnType<typeof NetworkManager.getClient>, driveId: string) => {
+    try {
+        await client.mkcol(driveId, `/${SPACE_FOLDER}`);
+    } catch (error) {
+        if (!isConflict(error)) throw error;
+    }
+};
+
+const loadDrive = async (client: ReturnType<typeof NetworkManager.getClient>, driveId: string) => {
+    const drive = (await client.getDrives()).find((candidate) => candidate.id === driveId);
+    if (!drive) throw new Error('Space not found');
+    return drive;
+};
+
+/** Writes `.space/<fileName>`, then points the drive's `image` special folder at it. */
+export const setSpaceImage = async (
+    serverUrl: string,
+    driveId: string,
+    body: BodyInit,
+    mime: string,
+    fileName: string,
+) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const drive = await loadDrive(client, driveId);
+        await ensureSpaceFolder(client, drive.id!);
+        await client.putFile(drive.id!, `/${SPACE_FOLDER}/${fileName}`, body, mime, {overwrite: true});
+        const stat = await client.stat(drive.id!, `/${SPACE_FOLDER}/${fileName}`).catch(() => undefined);
+        const id = stat?.id || spaceSpecial(drive, 'image')?.id;
+        await client.updateDrive(drive.id!, {
+            name: drive.name,
+            special: id ? [{specialFolder: {name: 'image'}, id}] : undefined,
+        });
+        await fetchDrives(serverUrl);
+        return {drive};
+    } catch (error) {
+        logDebug('error on setSpaceImage', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+/** Renders the emoji at the space image's 16:9 ratio and uploads it as the space image. */
+export const setSpaceIcon = async (serverUrl: string, driveId: string, emoji: string) => {
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 405;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('canvas unsupported');
+        context.font = '280px sans-serif';
+        context.textBaseline = 'middle';
+        context.textAlign = 'center';
+        context.fillText(emoji, canvas.width / 2, canvas.height / 2);
+
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('failed to render icon');
+        return setSpaceImage(serverUrl, driveId, blob, 'image/png', 'image.png');
+    } catch (error) {
+        logDebug('error on setSpaceIcon', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+/** Drops the `.space` image file and clears the drive's image special-folder reference. */
+export const deleteSpaceImage = async (serverUrl: string, driveId: string) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const drive = await loadDrive(client, driveId);
+        // The image is usually image.png, but uploads kept the picked file's name, so resolve the
+        // special id to its real path first and only fall back to the canonical name.
+        const imageId = spaceSpecial(drive, 'image')?.id;
+        let imagePath = `/${SPACE_FOLDER}/image.png`;
+        if (imageId) {
+            const {children} = await client
+                .list(drive.id!, `/${SPACE_FOLDER}`)
+                .catch(() => ({children: [] as Resource[]}));
+            imagePath = children.find((child) => child.id === imageId)?.path ?? imagePath;
+        }
+        await client.remove(drive.id!, imagePath);
+        await client.updateDrive(drive.id!, {special: [{specialFolder: {name: 'image'}, id: null}]});
+        await fetchDrives(serverUrl);
+        return {drive};
+    } catch (error) {
+        logDebug('error on deleteSpaceImage', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+/** Writes `.space/readme.md`, then points the drive's `readme` special folder at it. */
+export const setSpaceReadme = async (serverUrl: string, driveId: string, content: string) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const drive = await loadDrive(client, driveId);
+        await ensureSpaceFolder(client, drive.id!);
+        await client.putFile(drive.id!, `/${SPACE_FOLDER}/readme.md`, content, 'text/markdown', {overwrite: true});
+        const stat = await client.stat(drive.id!, `/${SPACE_FOLDER}/readme.md`).catch(() => undefined);
+        const id = stat?.id || spaceSpecial(drive, 'readme')?.id;
+        await client.updateDrive(drive.id!, {
+            name: drive.name,
+            special: id ? [{specialFolder: {name: 'readme'}, id}] : undefined,
+        });
+        await fetchDrives(serverUrl);
+        return {drive};
+    } catch (error) {
+        logDebug('error on setSpaceReadme', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+/** An image already in a drive, as a File, for the space image preview. */
+export const fetchImageFile = async (serverUrl: string, driveId: string, path: string, name: string, mime: string) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        const {bytes} = await client.getBytes(driveId, path);
+        return {file: new File([bytes], name, {type: mime})};
+    } catch (error) {
+        logDebug('error on fetchImageFile', getFullErrorMessage(error));
         return {error};
     }
 };

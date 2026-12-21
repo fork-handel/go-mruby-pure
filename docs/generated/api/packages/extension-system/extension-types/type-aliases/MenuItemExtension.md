@@ -93,3 +93,12 @@ optional isEnabled?: Rule;
 ```
 
 When the entry is offered for the current selection.
+
+### args?
+
+```ts
+optional args?: unknown[];
+```
+
+Passed to the command after the server URL. A string of the form `{a.b}` is read from the
+selection's context (the paths `isEnabled` reads); other text around it is kept.

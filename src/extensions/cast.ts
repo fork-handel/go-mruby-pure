@@ -19,6 +19,7 @@ export function registerCastExtensions() {
     type: "menuItem",
     extensionPointIds: [GLOBAL_FILES_CONTEXT_ACTIONS],
     action: "file.cast",
+        args: ["{resources.0.value}"],
     label: "Cast",
     icon: "cast",
     isEnabled: {and: [{context: "capabilities.canCast", isTrue: true}, {context: "resources.length", equals: 1}, {context: "resources.0.type", equals: "file"}, {context: "resources.0.hasDownloadURL", isTrue: true}]},

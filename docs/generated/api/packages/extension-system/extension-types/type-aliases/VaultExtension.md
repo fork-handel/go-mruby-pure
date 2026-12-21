@@ -6,7 +6,7 @@
 type VaultExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:149](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L149)
+Defined in: [packages/extension-system/extension-types.ts:154](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L154)
 
 A folder-encryption engine.
 

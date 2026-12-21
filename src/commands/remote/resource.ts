@@ -15,6 +15,7 @@ import {
 } from '@/queries/servers/resource';
 import {getFullErrorMessage} from '@/utils/errors';
 import {safeParseJSON} from '@/utils/helpers';
+import {parentPath} from '@/utils/path';
 import {logDebug} from '@/utils/log';
 
 import type {Model} from '@nozbe/watermelondb';
@@ -286,10 +287,23 @@ export const deleteResource = async (serverUrl: string, driveId: string, path: s
     }
 };
 
+export const resourceExists = async (serverUrl: string, driveId: string, path: string) => {
+    try {
+        const client = NetworkManager.getClient(serverUrl);
+        return {exists: await client.exists(driveId, path)};
+    } catch (error) {
+        logDebug('error on resourceExists', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
 export const moveResource = async (serverUrl: string, driveId: string, from: string, to: string, overwrite = false) => {
     try {
         const client = NetworkManager.getClient(serverUrl);
         await client.move(driveId, from, to, overwrite);
+        await Promise.all(
+            [...new Set([parentPath(from), parentPath(to)])].map((p) => fetchResourcesByPath(serverUrl, driveId, p)),
+        );
         return {from, to};
     } catch (error) {
         logDebug('error on moveResource', getFullErrorMessage(error));
@@ -301,6 +315,7 @@ export const copyResource = async (serverUrl: string, driveId: string, from: str
     try {
         const client = NetworkManager.getClient(serverUrl);
         await client.copy(driveId, from, to, overwrite);
+        await fetchResourcesByPath(serverUrl, driveId, parentPath(to));
         return {from, to};
     } catch (error) {
         logDebug('error on copyResource', getFullErrorMessage(error));

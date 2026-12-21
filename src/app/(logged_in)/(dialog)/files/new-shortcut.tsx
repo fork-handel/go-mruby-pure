@@ -1,27 +1,22 @@
 import {useEffect, useState} from 'react';
 import CreateShortcutModal from '@/components/logged_in/modals/CreateShortcutModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {settleDialogRoute} from '@/store/dialogs_store';
+import {useSubmit} from '@/hooks/use_submit';
+import {joinPath} from '@/utils/path';
 import {navigateBack} from '@/utils/navigation';
 import {getShortcutUrl} from '@/utils/shortcut';
 import {validateResourceName} from '@/components/logged_in/files/modals/CreateFolderModal';
 import {fetchSiblingNames, resolveDuplicate} from '@/actions/newFile';
 
 export default function CreateShortcut() {
-    const {dialogRequestId, driveId, path} = usePropsFromParams<{
-        dialogRequestId?: number;
-        driveId?: string;
-        path?: string;
-    }>();
+    const {driveId, path} = usePropsFromParams<{driveId: string; path: string}>();
+    const submit = useSubmit();
     const [url, setUrl] = useState('');
     const [name, setName] = useState('');
     const [filenameEdited, setFilenameEdited] = useState(false);
     const [siblingNames, setSiblingNames] = useState<string[]>([]);
 
-    useEffect(() => () => settleDialogRoute(dialogRequestId, null), [dialogRequestId]);
-
     useEffect(() => {
-        if (!driveId || !path) return;
         let cancelled = false;
         fetchSiblingNames(driveId, path).then((names) => {
             if (!cancelled) setSiblingNames(names);
@@ -63,9 +58,23 @@ export default function CreateShortcut() {
         : undefined;
     const urlError = url.trim() && !shortcutUrl ? 'Please enter a valid http or https URL' : undefined;
 
-    const settle = (value: {name: string; url: string} | null) => {
-        settleDialogRoute(dialogRequestId, value);
-        void navigateBack();
+    const create = () => {
+        const fileName = name.endsWith('.url') ? name : `${name}.url`;
+        void submit(
+            [
+                [
+                    'file.create-new-shortcut',
+                    [
+                        driveId,
+                        joinPath(path, fileName),
+                        `[InternetShortcut]\nURL=${shortcutUrl ?? ''}\n`,
+                        'application/internet-shortcut',
+                    ],
+                ],
+            ],
+            'Failed to create shortcut',
+            'Shortcut was created successfully',
+        );
     };
 
     return (
@@ -78,8 +87,8 @@ export default function CreateShortcut() {
             fileNameError={fileNameError}
             onPickResult={() => {}}
             confirmDisabled={!shortcutUrl || !name || !!fileNameError}
-            onConfirm={() => settle({name, url: shortcutUrl ?? ''})}
-            onCancel={() => settle(null)}
+            onConfirm={create}
+            onCancel={() => void navigateBack()}
         />
     );
 }

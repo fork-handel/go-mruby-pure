@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {
     useExtensionPoint,
     GLOBAL_FILES_CONTEXT_ACTIONS,
@@ -41,7 +42,9 @@ export default function ContextActions({
     const {menuItem: fromPoint} = useExtensionPoint(point);
     const {menuItem: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
     const {request} = useExtensionBus();
-    const applicable = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const applicable = fromPoint
+        .filter((item) => isEnabled(item, context))
+        .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     if (applicable.length === 0) return null;
 
@@ -53,8 +56,10 @@ export default function ContextActions({
     const open = async () => {
         const resource = context.resources[0];
         if (openDefaultApp(resource, context.drive?.driveAlias, context.driveId)) return;
-        const fallback = [...fallbackActions].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0];
-        if (fallback) await request(fallback.action, [context]);
+        const fallback = fallbackActions
+            .filter((item) => isEnabled(item, context))
+            .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0];
+        if (fallback) await request(fallback.action, menuArgs(fallback, context));
         onActionRun?.();
     };
 
@@ -67,7 +72,7 @@ export default function ContextActions({
                 </>
             ) : null}
             {rest.map((action) => (
-                <ActionMenuItem key={action.action} action={action} ctx={context} onDone={onActionRun} />
+                <ActionMenuItem key={action.id} action={action} ctx={context} onDone={onActionRun} />
             ))}
         </GtkBox>
     );

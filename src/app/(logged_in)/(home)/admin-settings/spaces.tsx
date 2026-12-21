@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import ErrorScreen from '@/components/ErrorScreen';
 import {
     useExtensionPoint,
@@ -144,17 +145,18 @@ function AdminSpaces({drives, roleDefinitions: roles}: {drives: Space[]; roleDef
 
     function spaceActionsFor(space: Drive, actions = contextActions): SpaceAction[] {
         const ctx = ctxFor(space);
-        return [...actions]
+        return actions
+            .filter((item) => isEnabled(item, ctx))
             .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
             .map((a) => ({
-                id: a.action,
+                id: a.id,
                 label: a.label,
                 icon: a.icon,
                 onPress: async () => {
                     // Close the row context menu first: left open, its popover covers
                     // the row's ⋮ button (and shows stale actions) after the run.
                     setActionsFor(null);
-                    await request(a.action, [ctx]);
+                    await request(a.action, menuArgs(a, ctx));
                 },
             }));
     }
@@ -167,13 +169,15 @@ function AdminSpaces({drives, roleDefinitions: roles}: {drives: Space[]; roleDef
 
     // A batch action shows only where it applies to every selected space, and runs over each.
     const batchBar: SpaceAction[] = batchPointActions
-        .filter(() => selectedSpaces.length > 0)
+        .filter(
+            (action) => selectedSpaces.length > 0 && selectedSpaces.every((space) => isEnabled(action, ctxFor(space))),
+        )
         .map((action) => ({
-            id: action.action,
+            id: action.id,
             label: action.label,
             icon: action.icon,
             onPress: async () => {
-                for (const space of selectedSpaces) await request(action.action, [ctxFor(space)]);
+                for (const space of selectedSpaces) await request(action.action, menuArgs(action, ctxFor(space)));
                 select([]);
             },
         }));

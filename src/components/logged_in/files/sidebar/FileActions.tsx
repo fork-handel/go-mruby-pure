@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionPoint, APP_FILES_SIDEBAR_ACTIONS, type PointIdOf} from '@plaatfm/extension-system/extension-points';
 import {Image as UniwindImage} from 'expo-image';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
@@ -28,7 +29,9 @@ export default function FileActions({
 }) {
     const {menuItem} = useExtensionPoint(point);
     const {request} = useExtensionBus();
-    const actions = [...menuItem].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const actions = menuItem
+        .filter((item) => isEnabled(item, ctx))
+        .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     return (
         <AdwPreferencesGroup>
@@ -37,10 +40,10 @@ export default function FileActions({
 
                 return (
                     <AdwActionRow
-                        key={action.action}
+                        key={action.id}
                         title={action.label}
                         destructive={action.destructive}
-                        onPress={unavailable ? undefined : () => request(action.action, [ctx])}
+                        onPress={unavailable ? undefined : () => request(action.action, menuArgs(action, ctx))}
                         className={cn(unavailable ? '' : undefined)}
                         prefix={
                             action.img ? (

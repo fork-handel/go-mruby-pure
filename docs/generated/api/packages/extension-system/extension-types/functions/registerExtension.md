@@ -6,7 +6,7 @@
 function registerExtension(...e): () => void;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:213](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L213)
+Defined in: [packages/extension-system/extension-types.ts:218](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L218)
 
 Register extensions. Re-registering the same id replaces it, so this survives Fast Refresh.
 

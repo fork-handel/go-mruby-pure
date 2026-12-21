@@ -1,3 +1,4 @@
+import {isEnabled} from '@plaatfm/extension-system/menuItem';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useEffect, useMemo} from 'react';
 
@@ -86,7 +87,8 @@ function ActionsForFolderInner({driveId, path, selectedIds, resourceModels, driv
     // another route, and resolving back onto a dismissed sheet afterwards would
     // pop the wrong screen. `run` is wrapped here (ContextActions/ActionMenuItem
     // only close *after* `run()` resolves) to keep that ordering.
-    const {menuItem: actions} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
+    const {menuItem: fromPoint} = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS);
+    const actions = fromPoint.filter((item) => isEnabled(item, context));
 
     return (
         <GtkBox className='flex-1'>

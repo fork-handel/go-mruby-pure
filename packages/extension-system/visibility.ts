@@ -66,7 +66,7 @@ const OPERATORS: Record<Operator, (value: unknown, operand: unknown) => boolean>
 
 
 /** Dot-notation path into the runtime payload. */
-function read(context: unknown, path: string) {
+export function read(context: unknown, path: string) {
   return path
     .split(".")
     .reduce<unknown>((at, key) => (at == null ? undefined : (at as Record<string, unknown>)[key]), context);

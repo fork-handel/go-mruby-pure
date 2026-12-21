@@ -17,4 +17,4 @@ type Extension =
   | CopilotToolExtension;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:171](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L171)
+Defined in: [packages/extension-system/extension-types.ts:176](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L176)

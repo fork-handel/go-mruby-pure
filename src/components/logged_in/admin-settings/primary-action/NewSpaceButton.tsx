@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionPoint, APP_ADMIN_SETTINGS_SPACES_CREATE} from '@plaatfm/extension-system/extension-points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {ActionContext} from '@/actions';
@@ -27,13 +28,14 @@ export default function NewSpaceButton() {
 
     return (
         <>
-            {[...actions]
+            {actions
+                .filter((item) => isEnabled(item, ctx))
                 .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
                 .map((action) => (
                     <NewButton
-                        key={action.action}
+                        key={action.id}
                         label={action.label}
-                        onPress={() => void request(action.action, [ctx])}
+                        onPress={() => void request(action.action, menuArgs(action, ctx))}
                     />
                 ))}
         </>

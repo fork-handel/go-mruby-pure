@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useExtensionPoint, APP_PREVIEW_TOOLBAR_ACTIONS} from '@plaatfm/extension-system/extension-points';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
@@ -312,7 +313,7 @@ function PreviewForDriveInner({
      */
     const toolbarActionsRef = useRef(toolbarActions);
     toolbarActionsRef.current = toolbarActions;
-    const toolbarKey = toolbarActions.map((action) => action.action).join('\u0000');
+    const toolbarKey = toolbarActions.map((action) => action.id).join('\u0000');
 
     const ctx = useMemo<ActionContext | undefined>(
         () =>
@@ -333,13 +334,14 @@ function PreviewForDriveInner({
 
     const mainActions = useMemo<AppTopBarAction[]>(() => {
         if (!ctx) return [];
-        return [...toolbarActionsRef.current]
+        return toolbarActionsRef.current
+            .filter((item) => isEnabled(item, ctx))
             .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
             .map((action) => ({
-                id: action.action,
+                id: action.id,
                 label: action.label,
                 icon: action.icon ?? 'dot',
-                onPress: () => void request(action.action, [ctx]),
+                onPress: () => void request(action.action, menuArgs(action, ctx)),
             }));
     }, [ctx, toolbarKey, request]);
 

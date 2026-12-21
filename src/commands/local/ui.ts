@@ -6,7 +6,7 @@ import {castResource} from '@/lib/cast/cast';
 import {getActiveOwner, replaceSelection} from '@/store/selection_store';
 import {openSideBar, openSideBarPanel} from '@/store/side_bar_store';
 import {lockVault as lockVaultStore, unlockVault as unlockVaultStore} from '@/store/vault_store';
-import {navigateToPath, navigateToTrash as navigateToTrashPath} from '@/utils/navigation';
+import {navigateToPath} from '@/utils/navigation';
 import {logError} from '@/utils/log';
 
 export async function showDetails(_serverUrl: string, resources: Resource[]) {
@@ -67,16 +67,6 @@ export async function navigate(_serverUrl: string, pathname: string, params?: Re
         return {pathname};
     } catch (error) {
         logError('navigate', error);
-        return {error};
-    }
-}
-
-export async function navigateToTrash(_serverUrl: string, driveAlias?: string) {
-    try {
-        navigateToTrashPath(driveAlias);
-        return {driveAlias};
-    } catch (error) {
-        logError('navigateToTrash', error);
         return {error};
     }
 }

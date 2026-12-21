@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import ErrorScreen from '@/components/ErrorScreen';
 import {useExtensionPoint, GLOBAL_FILES_DEFAULT_ACTION_FALLBACK} from '@plaatfm/extension-system/extension-points';
@@ -230,10 +231,10 @@ function SpaceForDriveInner({
                             if (resource.type === 'folder') return navigate(resource.path);
                             if (openDefaultApp(resource, drive.driveAlias ?? '', drive.id)) return;
                             const forResource = {...ctx, resources: [resource]};
-                            const fallback = [...fallbackActions].sort(
-                                (a, b) => (a.priority ?? 100) - (b.priority ?? 100),
-                            )[0];
-                            if (fallback) return void request(fallback.action, [forResource]);
+                            const fallback = fallbackActions
+                                .filter((item) => isEnabled(item, forResource))
+                                .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0];
+                            if (fallback) return void request(fallback.action, menuArgs(fallback, forResource));
                             openActions(drive.id, path, [resource.id]);
                         }}
                         onAct={(resources) =>

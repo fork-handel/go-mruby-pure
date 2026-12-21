@@ -6,3 +6,6 @@ export function parentPath(path: string) {
     const parent = path.replace(/\/+$/, '').split('/').slice(0, -1).join('/');
     return parent || '/';
 }
+
+/** `a/b` with the slashes collapsed. */
+export const joinPath = (a: string, b: string) => `${a}/${b}`.replace(/\/+/g, '/');

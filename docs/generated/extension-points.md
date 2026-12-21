@@ -10,10 +10,10 @@
 | `app.runtime.preferences.panels` | `accountExtension` | many | — | 1 | `src/app/(logged_in)/(home)/account/extension.tsx:16` |
 | `app.runtime.global-progress-bar` | `customComponent` | one | — | 0 | `src/components/LoadingIndicator.tsx:24` |
 | `app.runtime.snackbars` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/MessageBar.tsx:10` |
-| `app.runtime.primary-action` | `customComponent` | one | — | 5 | `src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:104`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:92` |
+| `app.runtime.primary-action` | `customComponent` | one | — | 5 | `src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:107`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:92` |
 | `app.runtime.floating-action` | `customComponent` | one | — | 1 | `src/components/logged_in/shell/AppFloatingActionButton.tsx:16` |
 | `app.runtime.sidebar` | `customComponent` | one | — | 1 | `src/components/logged_in/shell/HomeShell.tsx:70` |
-| `app.runtime.details` | `customComponent` | one | — | 0 | `src/components/logged_in/shell/HomeShell.tsx:76`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:110`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:60` |
+| `app.runtime.details` | `customComponent` | one | — | 0 | `src/components/logged_in/shell/HomeShell.tsx:76`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:113`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:60` |
 | `app.runtime.header.left` | `customComponent` | many | — | 1 | `src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:120` |
 | `app.runtime.header.center` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:117` |
 | `app.runtime.header.right` | `customComponent` | many | — | 1 | `src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:139` |
@@ -21,29 +21,29 @@
 | `app.header.sidebar.start` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:100` |
 | `app.header.sidebar.end` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:115` |
 | `app.header.start` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:91` |
-| `app.header.location` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:109`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:116` |
+| `app.header.location` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:112`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:116` |
 | `app.header.end` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:138` |
 | `app.sidebar-nav.main` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:63`<br>`src/components/logged_in/shell/sidebar/SidebarNav.tsx:105` |
 | `app.sidebar-nav.bottom` | `customComponent` | many | — | 0 | `src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:64`<br>`src/components/logged_in/shell/sidebar/SidebarNav.tsx:106` |
-| `app.files.upload-menu` | `menuItem` | many | — | 8 | `src/components/logged_in/files/CreateOrUploadMenu.tsx:43`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:95` |
-| `app.files.quick-actions` | `menuItem` | many | — | 2 | `src/components/logged_in/files/QuickActions.tsx:28` |
+| `app.files.upload-menu` | `menuItem` | many | — | 8 | `src/components/logged_in/files/CreateOrUploadMenu.tsx:44`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:96` |
+| `app.files.quick-actions` | `menuItem` | many | — | 2 | `src/components/logged_in/files/QuickActions.tsx:29` |
 | `app.files.trash-quick-actions` | `menuItem` | many | — | 2 | `src/components/logged_in/files/TrashQuickActions.tsx:18` |
-| `global.files.batch-actions` | `menuItem` | many | — | 16 | `src/components/logged_in/files/BatchActions.tsx:37` |
+| `global.files.batch-actions` | `menuItem` | many | — | 16 | `src/components/logged_in/files/BatchActions.tsx:38` |
 | `global.spaces.batch-actions` | `menuItem` | many | — | 5 | `src/app/(logged_in)/(home)/files/spaces/projects.tsx:189` |
 | `global.spaces.sidebar-actions` | `menuItem` | many | — | 14 | `src/app/(logged_in)/(home)/files/spaces/projects.tsx:142` |
 | `global.spaces.create-actions` | `menuItem` | many | — | 1 | `src/app/(logged_in)/(home)/files/spaces/projects.tsx:193` |
 | `app.files.shared-with-me.batch-actions` | `menuItem` | many | — | 3 | `src/app/(logged_in)/(home)/files/shares/with-me.tsx:119` |
 | `app.files.trash-batch-actions` | `menuItem` | many | — | 2 | `src/components/logged_in/files/TrashContextActions.tsx:17` |
-| `app.files.trash-toolbar-actions` | `menuItem` | many | — | 1 | `src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:112` |
-| `global.files.context-actions` | `menuItem` | many | — | 34 | `src/app/(logged_in)/actions.tsx:89`<br>`src/components/logged_in/files/ContextActions.tsx:41` |
-| `global.files.default-action-fallback` | `menuItem` | one | — | 1 | `src/app/(logged_in)/(home)/files/spaces/[...driveAliasAndItem].tsx:167`<br>`src/components/logged_in/files/ContextActions.tsx:42` |
+| `app.files.trash-toolbar-actions` | `menuItem` | many | — | 1 | `src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:114` |
+| `global.files.context-actions` | `menuItem` | many | — | 34 | `src/app/(logged_in)/actions.tsx:90`<br>`src/components/logged_in/files/ContextActions.tsx:42` |
+| `global.files.default-action-fallback` | `menuItem` | one | — | 1 | `src/app/(logged_in)/(home)/files/spaces/[...driveAliasAndItem].tsx:168`<br>`src/components/logged_in/files/ContextActions.tsx:43` |
 | `global.files.resource-table-actions` | `menuItem` | many | — | 2 | `src/components/logged_in/files/ResourceRow.tsx:153` |
-| `global.files.sidebar` | `sidebarPanel` | many | — | 10 | `src/components/logged_in/files/sidebar/panels.ts:88` |
-| `app.files.sidebar.actions` | `menuItem` | many | — | 29 | `src/components/logged_in/files/sidebar/FileActions.tsx:29`<br>`src/components/logged_in/files/sidebar/panels.ts:414` |
+| `global.files.sidebar` | `sidebarPanel` | many | — | 10 | `src/components/logged_in/files/sidebar/panels.ts:89` |
+| `app.files.sidebar.actions` | `menuItem` | many | — | 29 | `src/components/logged_in/files/sidebar/FileActions.tsx:30`<br>`src/components/logged_in/files/sidebar/panels.ts:417` |
 | `app.files.folder-views.folder` | `folderView` | one | Default folder view | 3 | `src/app/(logged_in)/(home)/account/index.tsx:63`<br>`src/components/logged_in/files/ResourceList.tsx:78`<br>`src/components/logged_in/files/ViewOptions.tsx:24` |
 | `app.files.folder-views.favorites` | `folderView` | one | — | 3 | `src/components/logged_in/files/screens/favorites_overview/favorites_overview.tsx:91`<br>`src/components/logged_in/files/screens/favorites_overview/favorites_overview.tsx:101` |
 | `app.files.folder-views.project-spaces` | `folderView` | one | — | 3 | `src/app/(logged_in)/(home)/files/spaces/projects.tsx:181` |
-| `app.files.folder-views.trash` | `folderView` | one | — | 3 | `src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:186`<br>`src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:211` |
+| `app.files.folder-views.trash` | `folderView` | one | — | 3 | `src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:188`<br>`src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:213` |
 | `app.files.folder-views.trash-overview` | `folderView` | one | — | 3 | `src/components/logged_in/files/screens/trash_overview/trash_overview.tsx:72` |
 | `app.files.folder-views.shared-via-link` | `folderView` | one | — | 3 | `src/app/(logged_in)/(home)/files/shares/via-link.tsx:134`<br>`src/app/(logged_in)/(home)/files/shares/via-link.tsx:151` |
 | `app.files.folder-views.shared-with-others` | `folderView` | one | — | 3 | `src/app/(logged_in)/(home)/files/shares/with-others.tsx:146`<br>`src/app/(logged_in)/(home)/files/shares/with-others.tsx:166` |
@@ -54,11 +54,11 @@
 | `app.files.sidebar.shares-panel.shared-with.bottom` | `customComponent` | many | — | 0 | `src/components/logged_in/files/sidebar/FileShares.tsx:211` |
 | `app.files.sidebar.space-details.table` | `customComponent` | many | — | 0 | `src/components/logged_in/spaces/sidebar/SpaceDetails.tsx:53` |
 | `global.files.resource-indicator` | `resourceIndicator` | many | — | 2 | `src/components/logged_in/files/ResourceStatusIndicators.tsx:50` |
-| `app.admin-settings.spaces.create` | `menuItem` | one | — | 1 | `src/components/logged_in/admin-settings/primary-action/NewSpaceButton.tsx:15` |
-| `app.admin-settings.spaces.context-actions` | `menuItem` | many | — | 8 | `src/app/(logged_in)/(home)/admin-settings/spaces.tsx:140` |
-| `app.admin-settings.spaces.sidebar-actions` | `menuItem` | many | — | 7 | `src/app/(logged_in)/(home)/admin-settings/spaces.tsx:141` |
-| `app.admin-settings.spaces.batch-actions` | `menuItem` | many | — | 5 | `src/app/(logged_in)/(home)/admin-settings/spaces.tsx:142` |
-| `app.preview.toolbar-actions` | `menuItem` | many | — | 2 | `src/app/(logged_in)/(home)/preview/[...driveAliasAndItem].tsx:121` |
+| `app.admin-settings.spaces.create` | `menuItem` | one | — | 1 | `src/components/logged_in/admin-settings/primary-action/NewSpaceButton.tsx:16` |
+| `app.admin-settings.spaces.context-actions` | `menuItem` | many | — | 8 | `src/app/(logged_in)/(home)/admin-settings/spaces.tsx:141` |
+| `app.admin-settings.spaces.sidebar-actions` | `menuItem` | many | — | 7 | `src/app/(logged_in)/(home)/admin-settings/spaces.tsx:142` |
+| `app.admin-settings.spaces.batch-actions` | `menuItem` | many | — | 5 | `src/app/(logged_in)/(home)/admin-settings/spaces.tsx:143` |
+| `app.preview.toolbar-actions` | `menuItem` | many | — | 2 | `src/app/(logged_in)/(home)/preview/[...driveAliasAndItem].tsx:122` |
 | `app.search.provider` | `search` | many | — | 1 | `src/queries/useSearch.ts:14` |
 | `app.rclone-crypt.vault` | `vault` | many | — | 1 | `packages/extension-system/vault.ts:10` |
 | `app.copilot.tools` | `copilotTool` | many | — | 0 | `src/components/logged_in/shell/copilot/CopilotToolBridge.tsx:28` |
@@ -80,12 +80,12 @@ Read by a host, nothing registered — a slot waiting for a contribution.
 
 - `app.runtime.global-progress-bar` (`customComponent`) — `src/components/LoadingIndicator.tsx:24`
 - `app.runtime.snackbars` (`customComponent`) — `src/components/logged_in/shell/MessageBar.tsx:10`
-- `app.runtime.details` (`customComponent`) — `src/components/logged_in/shell/HomeShell.tsx:76`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:110`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:60`
+- `app.runtime.details` (`customComponent`) — `src/components/logged_in/shell/HomeShell.tsx:76`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:113`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:60`
 - `app.runtime.header.center` (`customComponent`) — `src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:117`
 - `app.header.sidebar.start` (`customComponent`) — `src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:100`
 - `app.header.sidebar.end` (`customComponent`) — `src/components/logged_in/shell/topbar/SidebarHeaderBar.tsx:115`
 - `app.header.start` (`customComponent`) — `src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:91`
-- `app.header.location` (`customComponent`) — `src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:109`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:116`
+- `app.header.location` (`customComponent`) — `src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:112`<br>`src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:116`
 - `app.header.end` (`customComponent`) — `src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:138`
 - `app.sidebar-nav.main` (`customComponent`) — `src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:63`<br>`src/components/logged_in/shell/sidebar/SidebarNav.tsx:105`
 - `app.sidebar-nav.bottom` (`customComponent`) — `src/components/logged_in/shell/sidebar/SidebarNav.gtk.tsx:64`<br>`src/components/logged_in/shell/sidebar/SidebarNav.tsx:106`

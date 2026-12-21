@@ -2,11 +2,9 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import QuotaModal from '@/components/logged_in/spaces/QuotaModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {updateSpaceQuota} from '@/actions/spaces';
-import {errorMessage} from '@/api/error';
+import {useSubmit} from '@/hooks/use_submit';
 import {observeSpaces} from '@/queries/servers/drive';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {showErrorMessage, showMessage} from '@/store/messages_store';
 import {navigateBack} from '@/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';
@@ -24,20 +22,18 @@ function SpaceQuotaInner({driveId, drives}: Props) {
         );
     }
     const close = () => void navigateBack();
+    const submit = useSubmit();
     return (
         <QuotaModal
             spaceName={drive.name}
             initialTotal={drive.quota?.total ?? 0}
             onCancel={close}
             onConfirm={async (total: number) => {
-                try {
-                    await updateSpaceQuota(drive, total);
-                    showMessage({title: 'Space quota was changed successfully'});
-                } catch (e) {
-                    showErrorMessage({title: 'Failed to change space quota', desc: errorMessage(e)});
-                } finally {
-                    close();
-                }
+                await submit(
+                    [['space.edit-quota', [driveId, {quota: {total}}]]],
+                    'Failed to change space quota',
+                    'Space quota was changed successfully',
+                );
             }}
         />
     );

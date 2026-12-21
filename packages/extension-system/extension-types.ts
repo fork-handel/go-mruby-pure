@@ -55,6 +55,11 @@ export type MenuItemExtension = ExtensionBase & {
   disabledTooltip?: string;
   /** When the entry is offered for the current selection. */
   isEnabled?: Rule;
+  /**
+   * Passed to the command after the server URL. A string of the form `{a.b}` is read from the
+   * selection's context (the paths `isEnabled` reads); other text around it is kept.
+   */
+  args?: unknown[];
 };
 
 /** Arbitrary UI injected into a slot. */

@@ -3,8 +3,9 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import SpaceImageModal from '@/components/logged_in/spaces/SpaceImageModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {fetchSpaceImageFile, saveSpaceImageForDrive} from '@/actions/spaces';
 import {errorMessage} from '@/api/error';
+import {useExtensionBus} from '@plaatfm/extension-system/bus';
+import {useSubmit} from '@/hooks/use_submit';
 import {observeSpaces} from '@/queries/servers/drive';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {showErrorMessage, showMessage} from '@/store/messages_store';
@@ -26,6 +27,8 @@ type Props = {
 function SpaceImageInner({driveId, mode, sourceDriveId, sourcePath, resourceName, mime, drives}: Props) {
     const drive = drives.find((d) => d.id === driveId);
     const [file, setFile] = useState<File | null>(null);
+    const {request} = useExtensionBus();
+    const submit = useSubmit();
     const startedRef = useRef(false);
 
     useEffect(() => {
@@ -48,20 +51,20 @@ function SpaceImageInner({driveId, mode, sourceDriveId, sourcePath, resourceName
         startedRef.current = true;
         void (async () => {
             try {
-                setFile(
-                    await fetchSpaceImageFile(
-                        sourceDriveId || driveId,
-                        sourcePath,
-                        resourceName || 'image',
-                        mime || 'image/png',
-                    ),
-                );
+                const fetched = (await request('file.fetch-image', [
+                    sourceDriveId || driveId,
+                    sourcePath,
+                    resourceName || 'image',
+                    mime || 'image/png',
+                ])) as {file?: File; error?: unknown};
+                if (!fetched.file) throw fetched.error;
+                setFile(fetched.file);
             } catch (e) {
                 showErrorMessage({title: 'Failed to set space image', desc: errorMessage(e)});
                 void navigateBack();
             }
         })();
-    }, [mode, driveId, sourceDriveId, sourcePath, resourceName, mime]);
+    }, [mode, driveId, sourceDriveId, sourcePath, resourceName, mime, request]);
 
     if (!drive || !file) {
         return (
@@ -78,14 +81,11 @@ function SpaceImageInner({driveId, mode, sourceDriveId, sourcePath, resourceName
             spaceName={drive.name}
             onCancel={close}
             onConfirm={async (selected: File) => {
-                try {
-                    await saveSpaceImageForDrive(drive, selected);
-                    showMessage({title: 'Space image was set successfully'});
-                } catch (e) {
-                    showErrorMessage({title: 'Failed to set space image', desc: errorMessage(e)});
-                } finally {
-                    close();
-                }
+                await submit(
+                    [['space.set-image', [driveId, selected, selected.type, selected.name]]],
+                    'Failed to set space image',
+                    'Space image was set successfully',
+                );
             }}
         />
     );

@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {
     useExtensionPoint,
     APP_FILES_SIDEBAR_ACTIONS,
@@ -153,7 +154,9 @@ const actionsNodes = (
     request: ReturnType<typeof useExtensionBus>['request'],
 ) =>
     panelNodes((on) => {
-        const actions = [...contributed].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+        const actions = contributed
+            .filter((item) => isEnabled(item, ctx))
+            .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
         if (!actions.length) return [status('circle-play', 'No actions available')];
 
         return [
@@ -162,7 +165,7 @@ const actionsNodes = (
                 actions.map((action) =>
                     actionRow(
                         action.label,
-                        on(() => request(action.action, [ctx])),
+                        on(() => request(action.action, menuArgs(action, ctx))),
                         {
                             icon: action.icon ?? 'dot',
                             suffix: action.shortcut,

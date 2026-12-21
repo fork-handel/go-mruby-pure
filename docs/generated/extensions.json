@@ -99,14 +99,14 @@
       "declaredAt": "packages/extension-system/extension-points.ts:65",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:104",
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:107",
         "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:92"
       ],
       "referencedAt": [
         "src/extensions/adminSettings.ts:79",
         "src/extensions/adminSettings.ts:86",
         "src/extensions/adminSettings.ts:93",
-        "src/extensions/files.ts:700",
+        "src/extensions/files.ts:722",
         "src/extensions/office.ts:55"
       ],
       "extensions": [
@@ -132,7 +132,7 @@
         "src/components/logged_in/shell/AppFloatingActionButton.tsx:16"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:707"
+        "src/extensions/files.ts:729"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.floating-action-button.floating"
@@ -172,7 +172,7 @@
       "doc": "The window's details pane. Nothing registered = no pane at all.",
       "readBy": [
         "src/components/logged_in/shell/HomeShell.tsx:76",
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:110",
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:113",
         "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:60"
       ],
       "referencedAt": [
@@ -350,7 +350,7 @@
       "declaredAt": "packages/extension-system/extension-points.ts:78",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:109",
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:112",
         "src/components/logged_in/shell/topbar/ContentHeaderBar.tsx:116"
       ],
       "referencedAt": [
@@ -425,13 +425,13 @@
       "declaredAt": "packages/extension-system/extension-points.ts:82",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/files/CreateOrUploadMenu.tsx:43",
-        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:95"
+        "src/components/logged_in/files/CreateOrUploadMenu.tsx:44",
+        "src/components/logged_in/shell/topbar/ContentHeaderBar.gtk.tsx:96"
       ],
       "referencedAt": [
         "packages/extension-system/uploadMenu.ts:16",
-        "packages/extension-system/uploadMenu.ts:27",
-        "packages/extension-system/uploadMenu.ts:43"
+        "packages/extension-system/uploadMenu.ts:28",
+        "packages/extension-system/uploadMenu.ts:45"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.upload-action.create-new-folder",
@@ -456,12 +456,12 @@
       "declaredAt": "packages/extension-system/extension-points.ts:83",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/files/QuickActions.tsx:28"
+        "src/components/logged_in/files/QuickActions.tsx:29"
       ],
       "referencedAt": [
-        "src/components/logged_in/files/QuickActions.tsx:19",
-        "src/extensions/files.ts:341",
-        "src/extensions/files.ts:355"
+        "src/components/logged_in/files/QuickActions.tsx:20",
+        "src/extensions/files.ts:349",
+        "src/extensions/files.ts:364"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.quick-action.collaborator",
@@ -483,8 +483,8 @@
         "src/components/logged_in/files/TrashQuickActions.tsx:18"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:525",
-        "src/extensions/files.ts:535"
+        "src/extensions/files.ts:545",
+        "src/extensions/files.ts:556"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.trash-action.trash-restore",
@@ -503,21 +503,21 @@
       "declaredAt": "packages/extension-system/extension-points.ts:85",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/files/BatchActions.tsx:37"
+        "src/components/logged_in/files/BatchActions.tsx:38"
       ],
       "referencedAt": [
-        "src/components/logged_in/files/BatchActions.tsx:27",
+        "src/components/logged_in/files/BatchActions.tsx:28",
         "src/extensions/files.ts:223",
-        "src/extensions/files.ts:238",
-        "src/extensions/files.ts:253",
-        "src/extensions/files.ts:270",
-        "src/extensions/files.ts:286",
-        "src/extensions/files.ts:301",
-        "src/extensions/files.ts:316",
-        "src/extensions/files.ts:399",
-        "src/extensions/files.ts:415",
-        "src/extensions/files.ts:432",
-        "src/extensions/files.ts:461",
+        "src/extensions/files.ts:239",
+        "src/extensions/files.ts:255",
+        "src/extensions/files.ts:273",
+        "src/extensions/files.ts:290",
+        "src/extensions/files.ts:306",
+        "src/extensions/files.ts:322",
+        "src/extensions/files.ts:411",
+        "src/extensions/files.ts:428",
+        "src/extensions/files.ts:446",
+        "src/extensions/files.ts:477",
         "src/extensions/spaces.ts:45"
       ],
       "extensions": [
@@ -634,9 +634,9 @@
         "src/app/(logged_in)/(home)/files/shares/with-me.tsx:119"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:401",
-        "src/extensions/files.ts:417",
-        "src/extensions/files.ts:463"
+        "src/extensions/files.ts:413",
+        "src/extensions/files.ts:430",
+        "src/extensions/files.ts:479"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.enable-sync",
@@ -659,8 +659,8 @@
         "src/components/logged_in/files/TrashContextActions.tsx:17"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:525",
-        "src/extensions/files.ts:535"
+        "src/extensions/files.ts:545",
+        "src/extensions/files.ts:556"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.trash-action.trash-restore",
@@ -679,10 +679,10 @@
       "declaredAt": "packages/extension-system/extension-points.ts:91",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:112"
+        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:114"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:547"
+        "src/extensions/files.ts:568"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.trash-action.trash-empty"
@@ -700,32 +700,32 @@
       "declaredAt": "packages/extension-system/extension-points.ts:92",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/actions.tsx:89",
-        "src/components/logged_in/files/ContextActions.tsx:41"
+        "src/app/(logged_in)/actions.tsx:90",
+        "src/components/logged_in/files/ContextActions.tsx:42"
       ],
       "referencedAt": [
-        "src/components/logged_in/files/ContextActions.tsx:30",
+        "src/components/logged_in/files/ContextActions.tsx:31",
         "src/extensions/cast.ts:20",
         "src/extensions/files.ts:222",
-        "src/extensions/files.ts:237",
-        "src/extensions/files.ts:252",
-        "src/extensions/files.ts:269",
-        "src/extensions/files.ts:285",
-        "src/extensions/files.ts:300",
-        "src/extensions/files.ts:315",
-        "src/extensions/files.ts:329",
-        "src/extensions/files.ts:342",
-        "src/extensions/files.ts:356",
-        "src/extensions/files.ts:369",
-        "src/extensions/files.ts:384",
-        "src/extensions/files.ts:398",
-        "src/extensions/files.ts:414",
-        "src/extensions/files.ts:431",
-        "src/extensions/files.ts:447",
-        "src/extensions/files.ts:460",
+        "src/extensions/files.ts:238",
+        "src/extensions/files.ts:254",
+        "src/extensions/files.ts:272",
+        "src/extensions/files.ts:289",
+        "src/extensions/files.ts:305",
+        "src/extensions/files.ts:321",
+        "src/extensions/files.ts:336",
+        "src/extensions/files.ts:350",
+        "src/extensions/files.ts:365",
+        "src/extensions/files.ts:379",
+        "src/extensions/files.ts:395",
+        "src/extensions/files.ts:410",
+        "src/extensions/files.ts:427",
+        "src/extensions/files.ts:445",
+        "src/extensions/files.ts:462",
         "src/extensions/files.ts:476",
-        "src/extensions/files.ts:490",
-        "src/extensions/files.ts:514",
+        "src/extensions/files.ts:493",
+        "src/extensions/files.ts:507",
+        "src/extensions/files.ts:533",
         "src/extensions/spaces.ts:44"
       ],
       "extensions": [
@@ -777,11 +777,11 @@
       "declaredAt": "packages/extension-system/extension-points.ts:93",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/(home)/files/spaces/[...driveAliasAndItem].tsx:167",
-        "src/components/logged_in/files/ContextActions.tsx:42"
+        "src/app/(logged_in)/(home)/files/spaces/[...driveAliasAndItem].tsx:168",
+        "src/components/logged_in/files/ContextActions.tsx:43"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:503"
+        "src/extensions/files.ts:521"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.download-file-fallback"
@@ -802,7 +802,7 @@
         "src/components/logged_in/files/ResourceRow.tsx:153"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:370",
+        "src/extensions/files.ts:380",
         "src/extensions/spaces.ts:47"
       ],
       "extensions": [
@@ -822,19 +822,19 @@
       "declaredAt": "packages/extension-system/extension-points.ts:95",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/files/sidebar/panels.ts:88"
+        "src/components/logged_in/files/sidebar/panels.ts:89"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:556",
-        "src/extensions/files.ts:566",
-        "src/extensions/files.ts:576",
-        "src/extensions/files.ts:586",
-        "src/extensions/files.ts:596",
-        "src/extensions/files.ts:606",
-        "src/extensions/files.ts:616",
-        "src/extensions/files.ts:626",
-        "src/extensions/files.ts:636",
-        "src/extensions/files.ts:646"
+        "src/extensions/files.ts:578",
+        "src/extensions/files.ts:588",
+        "src/extensions/files.ts:598",
+        "src/extensions/files.ts:608",
+        "src/extensions/files.ts:618",
+        "src/extensions/files.ts:628",
+        "src/extensions/files.ts:638",
+        "src/extensions/files.ts:648",
+        "src/extensions/files.ts:658",
+        "src/extensions/files.ts:668"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.sidebar-panel.no-selection",
@@ -861,26 +861,26 @@
       "declaredAt": "packages/extension-system/extension-points.ts:96",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/files/sidebar/FileActions.tsx:29",
-        "src/components/logged_in/files/sidebar/panels.ts:414"
+        "src/components/logged_in/files/sidebar/FileActions.tsx:30",
+        "src/components/logged_in/files/sidebar/panels.ts:417"
       ],
       "referencedAt": [
-        "src/components/logged_in/files/sidebar/FileActions.tsx:21",
+        "src/components/logged_in/files/sidebar/FileActions.tsx:22",
         "src/extensions/files.ts:224",
-        "src/extensions/files.ts:239",
-        "src/extensions/files.ts:254",
-        "src/extensions/files.ts:271",
-        "src/extensions/files.ts:287",
-        "src/extensions/files.ts:302",
-        "src/extensions/files.ts:317",
-        "src/extensions/files.ts:371",
-        "src/extensions/files.ts:385",
-        "src/extensions/files.ts:400",
-        "src/extensions/files.ts:416",
-        "src/extensions/files.ts:433",
-        "src/extensions/files.ts:462",
-        "src/extensions/files.ts:477",
-        "src/extensions/files.ts:491",
+        "src/extensions/files.ts:240",
+        "src/extensions/files.ts:256",
+        "src/extensions/files.ts:274",
+        "src/extensions/files.ts:291",
+        "src/extensions/files.ts:307",
+        "src/extensions/files.ts:323",
+        "src/extensions/files.ts:381",
+        "src/extensions/files.ts:396",
+        "src/extensions/files.ts:412",
+        "src/extensions/files.ts:429",
+        "src/extensions/files.ts:447",
+        "src/extensions/files.ts:478",
+        "src/extensions/files.ts:494",
+        "src/extensions/files.ts:508",
         "src/extensions/spaces.ts:46"
       ],
       "extensions": [
@@ -1011,8 +1011,8 @@
       "declaredAt": "packages/extension-system/extension-points.ts:100",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:186",
-        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:211"
+        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:188",
+        "src/app/(logged_in)/(home)/files/trash/[...driveAliasAndItem].tsx:213"
       ],
       "referencedAt": [
         "src/extensions/files.ts:153",
@@ -1237,8 +1237,8 @@
         "src/components/logged_in/files/ResourceStatusIndicators.tsx:50"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:656",
-        "src/extensions/files.ts:678"
+        "src/extensions/files.ts:678",
+        "src/extensions/files.ts:700"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.vault-indicator.locked",
@@ -1257,7 +1257,7 @@
       "declaredAt": "packages/extension-system/extension-points.ts:111",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/admin-settings/primary-action/NewSpaceButton.tsx:15"
+        "src/components/logged_in/admin-settings/primary-action/NewSpaceButton.tsx:16"
       ],
       "referencedAt": [
         "src/extensions/spaces.ts:60"
@@ -1278,10 +1278,10 @@
       "declaredAt": "packages/extension-system/extension-points.ts:112",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:140"
+        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:141"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:446",
+        "src/extensions/files.ts:461",
         "src/extensions/spaces.ts:50"
       ],
       "extensions": [
@@ -1307,7 +1307,7 @@
       "declaredAt": "packages/extension-system/extension-points.ts:113",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:141"
+        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:142"
       ],
       "referencedAt": [
         "src/extensions/spaces.ts:51"
@@ -1334,7 +1334,7 @@
       "declaredAt": "packages/extension-system/extension-points.ts:114",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:142"
+        "src/app/(logged_in)/(home)/admin-settings/spaces.tsx:143"
       ],
       "referencedAt": [
         "src/extensions/spaces.ts:52"
@@ -1359,11 +1359,11 @@
       "declaredAt": "packages/extension-system/extension-points.ts:115",
       "doc": null,
       "readBy": [
-        "src/app/(logged_in)/(home)/preview/[...driveAliasAndItem].tsx:121"
+        "src/app/(logged_in)/(home)/preview/[...driveAliasAndItem].tsx:122"
       ],
       "referencedAt": [
-        "src/extensions/files.ts:255",
-        "src/extensions/files.ts:430"
+        "src/extensions/files.ts:257",
+        "src/extensions/files.ts:444"
       ],
       "extensions": [
         "com.github.opencloud-eu.web.files.context-action.delete-file",
@@ -1549,6 +1549,12 @@
           "optional": true,
           "type": "Rule",
           "doc": "When the entry is offered for the current selection."
+        },
+        {
+          "name": "args",
+          "optional": true,
+          "type": "unknown[]",
+          "doc": "Passed to the command after the server URL. A string of the form `{a.b}` is read from the selection's context (the paths `isEnabled` reads); other text around it is kept."
         }
       ]
     },
@@ -2095,7 +2101,14 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-folder",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-folder",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}"
+          }
+        ],
         "label": "Folder",
         "icon": "folder",
         "priority": 1,
@@ -2117,7 +2130,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-file.ocnote",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-file",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "extension": "ocnote",
+            "driveAlias": "{drive.alias}"
+          }
+        ],
         "label": "Note",
         "icon": "plus",
         "priority": 2,
@@ -2143,7 +2165,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-file.md",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-file",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "extension": "md",
+            "driveAlias": "{drive.alias}"
+          }
+        ],
         "label": "Markdown file",
         "icon": "plus",
         "priority": 2,
@@ -2169,7 +2200,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-file.drawio",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-file",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "extension": "drawio",
+            "driveAlias": "{drive.alias}"
+          }
+        ],
         "label": "Draw.io document",
         "icon": "plus",
         "priority": 2,
@@ -2195,7 +2235,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-file.excalidraw",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-file",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "extension": "excalidraw",
+            "driveAlias": "{drive.alias}"
+          }
+        ],
         "label": "Whiteboard",
         "icon": "plus",
         "priority": 2,
@@ -2221,7 +2270,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-file.remotion",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-file",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "extension": "remotion",
+            "driveAlias": "{drive.alias}"
+          }
+        ],
         "label": "Remotion Video",
         "icon": "plus",
         "priority": 2,
@@ -2247,7 +2305,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-file.aicanvas",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-file",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "extension": "aicanvas",
+            "driveAlias": "{drive.alias}"
+          }
+        ],
         "label": "AI canvas",
         "icon": "plus",
         "priority": 2,
@@ -2273,7 +2340,14 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-new-shortcut",
+        "action": "file.navigate",
+        "args": [
+          "/files/new-shortcut",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}"
+          }
+        ],
         "label": "New shortcut",
         "icon": "external-link",
         "priority": 6,
@@ -2508,6 +2582,10 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.download",
+        "args": [
+          "{driveId}",
+          "{resources.0.value}"
+        ],
         "label": "Download",
         "icon": "download",
         "priority": 10,
@@ -2541,6 +2619,11 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.download-archive",
+        "args": [
+          "{capabilities.archiverUrl}",
+          "{ids}",
+          "{archiveName}"
+        ],
         "label": "Download",
         "icon": "archive",
         "priority": 12,
@@ -2580,7 +2663,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.delete",
+        "action": "file.navigate",
+        "args": [
+          "/files/delete",
+          {
+            "driveId": "{driveId}",
+            "paths": "{paths}",
+            "ids": "{ids}",
+            "names": "{names}"
+          }
+        ],
         "label": "Delete",
         "icon": "trash",
         "priority": 50,
@@ -2634,7 +2726,15 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "trash.delete-permanently",
+        "action": "file.navigate",
+        "args": [
+          "/files/delete-permanently",
+          {
+            "driveId": "{driveId}",
+            "ids": "{ids}",
+            "names": "{names}"
+          }
+        ],
         "label": "Permanently delete",
         "icon": "trash-2",
         "priority": 20,
@@ -2661,6 +2761,11 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.restore",
+        "args": [
+          "{driveId}",
+          "{resources.0.id}",
+          "{resources.0.path}"
+        ],
         "label": "Restore",
         "icon": "undo-2",
         "priority": 15,
@@ -2695,7 +2800,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.copy",
+        "action": "file.navigate",
+        "args": [
+          "/files/copy",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "paths": "{paths}",
+            "names": "{names}"
+          }
+        ],
         "label": "Copy to…",
         "icon": "copy",
         "priority": 30,
@@ -2736,7 +2850,16 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.move",
+        "action": "file.navigate",
+        "args": [
+          "/files/move",
+          {
+            "driveId": "{driveId}",
+            "path": "{path}",
+            "paths": "{paths}",
+            "names": "{names}"
+          }
+        ],
         "label": "Move to…",
         "icon": "move",
         "priority": 40,
@@ -2788,6 +2911,10 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.open-shortcut",
+        "args": [
+          "{driveId}",
+          "{resources.0.path}"
+        ],
         "label": "Open shortcut",
         "icon": "external-link",
         "priority": 1,
@@ -2820,6 +2947,9 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.show-shares",
+        "args": [
+          "{selected}"
+        ],
         "label": "Share",
         "icon": "user-plus",
         "priority": 70,
@@ -2852,6 +2982,9 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.copy-permanent-link",
+        "args": [
+          "{resources.0.privateLink}"
+        ],
         "label": "Copy permanent link",
         "icon": "link",
         "priority": 80,
@@ -2884,7 +3017,15 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.rename",
+        "action": "file.navigate",
+        "args": [
+          "/files/rename",
+          {
+            "driveId": "{driveId}",
+            "path": "{resources.0.path}",
+            "name": "{resources.0.name}"
+          }
+        ],
         "label": "Rename",
         "icon": "edit",
         "priority": 20,
@@ -2936,7 +3077,14 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.create-space-from-resource",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-new",
+          {
+            "sourceDriveId": "{driveId}",
+            "resources": "{selected}"
+          }
+        ],
         "label": "Create Space from selection",
         "icon": "square-function",
         "priority": 82,
@@ -2971,6 +3119,11 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.enable-sync",
+        "args": [
+          "{resources.0.driveId}",
+          "{resources.0.name}",
+          "{ids.0}"
+        ],
         "label": "Enable sync",
         "icon": "check",
         "priority": 65,
@@ -3013,6 +3166,10 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.disable-sync",
+        "args": [
+          "{resources.0.driveId}",
+          "{resources.0.id}"
+        ],
         "label": "Disable sync",
         "icon": "ban",
         "priority": 66,
@@ -3055,6 +3212,9 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.favorite",
+        "args": [
+          "{ids.0}"
+        ],
         "label": "Toggle favorite",
         "icon": "star",
         "priority": 60,
@@ -3099,6 +3259,9 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.show-details",
+        "args": [
+          "{selected}"
+        ],
         "label": "Details",
         "icon": "info",
         "priority": 200,
@@ -3125,6 +3288,11 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.toggle-hide-share",
+        "args": [
+          "{resources.0.driveId}",
+          "{resources.0.id}",
+          "{resources.0.hiddenToggled}"
+        ],
         "label": "Hide / unhide share",
         "icon": "eye-off",
         "priority": 67,
@@ -3190,7 +3358,13 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "vault.unlock",
+        "action": "file.navigate",
+        "args": [
+          "/files/vault-unlock",
+          {
+            "root": "{vault.root}"
+          }
+        ],
         "label": "Unlock vault",
         "icon": "lock-open",
         "priority": 84,
@@ -3221,7 +3395,20 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "file.download-fallback",
+        "action": "file.navigate",
+        "args": [
+          "/confirm",
+          {
+            "message": "There is no preview available for »{resources.0.name}«. Download it instead?",
+            "confirmLabel": "Download",
+            "action": "file.download",
+            "args": [
+              "{driveId}",
+              "{resources.0.value}"
+            ],
+            "failed": "Failed to download"
+          }
+        ],
         "label": "Download",
         "icon": "download",
         "priority": 11,
@@ -3253,6 +3440,9 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.navigate",
+        "args": [
+          "{resources.0.path}"
+        ],
         "label": "Open",
         "icon": "folder",
         "priority": 0,
@@ -3285,6 +3475,11 @@
       "registeredDuring": "boot",
       "config": {
         "action": "trash.restore",
+        "args": [
+          "{driveId}",
+          "{resources.0.id}",
+          "{resources.0.path}"
+        ],
         "label": "Restore",
         "icon": "undo-2",
         "priority": 10,
@@ -3331,7 +3526,20 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "trash.empty",
+        "action": "file.navigate",
+        "args": [
+          "/confirm",
+          {
+            "message": "Are you sure you want to permanently delete the items in the trash bin? You can't undo this action.",
+            "confirmLabel": "Empty trash bin",
+            "destructive": true,
+            "action": "trash.empty",
+            "args": [
+              "{driveId}"
+            ],
+            "failed": "Failed to empty trash bin"
+          }
+        ],
         "label": "Empty trash bin",
         "icon": "trash-2",
         "priority": 30
@@ -3691,6 +3899,9 @@
       "registeredDuring": "boot",
       "config": {
         "action": "file.cast",
+        "args": [
+          "{resources.0.value}"
+        ],
         "label": "Cast",
         "icon": "cast",
         "isEnabled": {
@@ -3790,7 +4001,10 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.create",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-new"
+        ],
         "label": "New Space",
         "icon": "plus",
         "priority": 0
@@ -3835,7 +4049,14 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.rename",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-rename",
+          {
+            "driveId": "{drive.id}",
+            "name": "{drive.name}"
+          }
+        ],
         "label": "Rename",
         "icon": "pencil",
         "priority": 10,
@@ -3859,7 +4080,13 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.edit-readme",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-readme",
+          {
+            "driveId": "{drive.id}"
+          }
+        ],
         "label": "Edit description",
         "icon": "file-text",
         "priority": 21,
@@ -3885,7 +4112,15 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.edit-description",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-description",
+          {
+            "driveId": "{drive.id}",
+            "name": "{drive.name}",
+            "description": "{drive.description}"
+          }
+        ],
         "label": "Edit subtitle",
         "icon": "heading-2",
         "priority": 20,
@@ -3908,7 +4143,14 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.upload-image",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-image",
+          {
+            "driveId": "{drive.id}",
+            "mode": "upload"
+          }
+        ],
         "label": "Set image",
         "icon": "image-plus",
         "priority": 22,
@@ -3931,7 +4173,13 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.set-icon",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-emoji",
+          {
+            "driveId": "{drive.id}"
+          }
+        ],
         "label": "Set icon",
         "icon": "smile",
         "priority": 23,
@@ -3953,7 +4201,18 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.set-image",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-image",
+          {
+            "driveId": "{driveId}",
+            "mode": "existing",
+            "sourceDriveId": "{driveId}",
+            "sourcePath": "{resources.0.path}",
+            "resourceName": "{resources.0.name}",
+            "mime": "{resources.0.mime}"
+          }
+        ],
         "label": "Set as space image",
         "icon": "image",
         "priority": 24,
@@ -3992,7 +4251,21 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.delete-image",
+        "action": "file.navigate",
+        "args": [
+          "/confirm",
+          {
+            "message": "Delete »{drive.name}« image?",
+            "confirmLabel": "Delete",
+            "destructive": true,
+            "action": "space.delete-image",
+            "args": [
+              "{drive.id}"
+            ],
+            "failed": "Failed to delete space image",
+            "succeeded": "Space image was deleted successfully"
+          }
+        ],
         "label": "Delete image",
         "icon": "image-off",
         "priority": 25,
@@ -4024,7 +4297,10 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "trash.navigate",
+        "action": "file.navigate",
+        "args": [
+          "/files/trash/{drive.alias}"
+        ],
         "label": "Open trash bin",
         "icon": "trash-2",
         "priority": 95,
@@ -4064,6 +4340,9 @@
       "registeredDuring": "boot",
       "config": {
         "action": "space.duplicate",
+        "args": [
+          "{drive.value}"
+        ],
         "label": "Duplicate",
         "icon": "folders",
         "priority": 26,
@@ -4104,7 +4383,13 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.edit-quota",
+        "action": "file.navigate",
+        "args": [
+          "/files/spaces-quota",
+          {
+            "driveId": "{drive.id}"
+          }
+        ],
         "label": "Edit quota",
         "icon": "cloud",
         "priority": 30,
@@ -4133,7 +4418,21 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.restore",
+        "action": "file.navigate",
+        "args": [
+          "/confirm",
+          {
+            "message": "Enable Space »{drive.name}«? It can be accessed again.",
+            "confirmLabel": "Enable",
+            "action": "space.restore",
+            "args": [
+              "{drive.id}",
+              "{drive.name}"
+            ],
+            "failed": "Failed to enable space",
+            "succeeded": "Space was enabled successfully"
+          }
+        ],
         "label": "Enable",
         "icon": "circle-play",
         "priority": 41,
@@ -4162,7 +4461,21 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.delete",
+        "action": "file.navigate",
+        "args": [
+          "/confirm",
+          {
+            "message": "Delete Space »{drive.name}«? This action cannot be undone.",
+            "confirmLabel": "Delete",
+            "destructive": true,
+            "action": "space.delete",
+            "args": [
+              "{drive.id}"
+            ],
+            "failed": "Failed to delete space",
+            "succeeded": "Space was deleted successfully"
+          }
+        ],
         "label": "Delete",
         "icon": "trash-2",
         "priority": 50,
@@ -4191,7 +4504,20 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "space.disable",
+        "action": "file.navigate",
+        "args": [
+          "/confirm",
+          {
+            "message": "Disable Space »{drive.name}«? It can no longer be accessed.",
+            "confirmLabel": "Disable",
+            "action": "space.disable",
+            "args": [
+              "{drive.id}"
+            ],
+            "failed": "Failed to disable space",
+            "succeeded": "Space was disabled successfully"
+          }
+        ],
         "label": "Disable",
         "icon": "circle-stop",
         "priority": 40,
@@ -4248,7 +4574,13 @@
       },
       "registeredDuring": "boot",
       "config": {
-        "action": "vault.unlock",
+        "action": "file.navigate",
+        "args": [
+          "/files/vault-unlock",
+          {
+            "root": "{vault.root}"
+          }
+        ],
         "label": "Unlock vault",
         "icon": "lock-open",
         "priority": 84,

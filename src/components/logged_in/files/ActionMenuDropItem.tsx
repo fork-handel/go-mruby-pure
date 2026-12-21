@@ -46,7 +46,7 @@ export default function ActionMenuDropItem({
             {expanded ? (
                 <GtkBox className='ml-3 border-l pl-2'>
                     {actions.map((action) => (
-                        <ActionMenuItem key={action.action} action={action} ctx={ctx} onDone={onDone} />
+                        <ActionMenuItem key={action.id} action={action} ctx={ctx} onDone={onDone} />
                     ))}
                 </GtkBox>
             ) : null}

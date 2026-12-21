@@ -28,31 +28,31 @@ export const WEB_OIDC_CALLBACK = 'web-oidc-callback';
 // their own yet (specs/11 P5 tracks moving them into a `(modals)` group).
 export const HOME = '(home)';
 export const DIALOG = 'dialog';
-export const EDIT_GROUP = 'edit-group';
-export const CREATE_GROUP = 'create-group';
-export const CREATE_USER = 'create-user';
-export const ADD_TO_GROUPS = 'add-to-groups';
-export const REMOVE_FROM_GROUPS = 'remove-from-groups';
-export const LOGIN_USERS = 'login-users';
-export const EDIT_PASSWORD = 'edit-password';
-export const SIGN_OUT = 'sign-out';
-export const SERVER_SWITCHER = 'server-switcher';
-export const CREATE_APP_TOKEN = 'create-app-token';
-export const AVATAR_DIALOG = 'avatar-dialog';
-export const CREATE_SHORTCUT = 'create-shortcut';
-export const CREATE_LINK = 'create-link';
-export const EXPIRATION_DATE = 'expiration-date';
-export const LINK_RENAME = 'link-rename';
-export const LINK_PASSWORD = 'link-password';
-export const PICKER = 'picker';
-export const UPLOAD_CONFLICT = 'upload-conflict';
-export const UNSAVED_CHANGES = 'unsaved-changes';
-export const EDITOR_EMOJI = 'editor-emoji';
-export const CREATE_SPACE = 'create-space';
-export const SPACE_IMAGE = 'space-image';
-export const SPACE_EMOJI = 'space-emoji';
-export const SPACE_QUOTA = 'space-quota';
-export const SPACE_MOVE_INFO = 'space-move-info';
+export const EDIT_GROUP = 'admin-settings/groups-edit';
+export const CREATE_GROUP = 'admin-settings/groups-new';
+export const CREATE_USER = 'admin-settings/users-new';
+export const ADD_TO_GROUPS = 'admin-settings/users-add-to-groups';
+export const REMOVE_FROM_GROUPS = 'admin-settings/users-remove-from-groups';
+export const LOGIN_USERS = 'account/login-users';
+export const EDIT_PASSWORD = 'account/edit-password';
+export const SIGN_OUT = 'account/sign-out';
+export const SERVER_SWITCHER = 'account/server-switcher';
+export const CREATE_APP_TOKEN = 'account/app-tokens-new';
+export const AVATAR_DIALOG = 'account/avatar';
+export const CREATE_SHORTCUT = 'files/new-shortcut';
+export const CREATE_LINK = 'files/links-new';
+export const EXPIRATION_DATE = 'files/links-expiration-date';
+export const LINK_RENAME = 'files/links-rename';
+export const LINK_PASSWORD = 'files/links-password';
+export const PICKER = 'files/picker';
+export const UPLOAD_CONFLICT = 'files/upload-conflict';
+export const UNSAVED_CHANGES = 'files/unsaved-changes';
+export const EDITOR_EMOJI = 'files/editor-emoji';
+export const CREATE_SPACE = 'files/spaces-new';
+export const SPACE_IMAGE = 'files/spaces-image';
+export const SPACE_EMOJI = 'files/spaces-emoji';
+export const SPACE_QUOTA = 'files/spaces-quota';
+export const SPACE_MOVE_INFO = 'files/spaces-move-info';
 export const ACTIONS = 'actions';
 
 // Home group: src/app/(logged_in)/(home)
@@ -124,7 +124,8 @@ export const HOME_TAB_SCREENS = new Set<string>([APP_STORE, LOGOUT, OPEN_CLOUD_M
 // No route is presented as a bottom sheet yet.
 export const SCREENS_AS_BOTTOM_SHEET = new Set<string>();
 
-// Dialog routes: dedicated route files under `app/(logged_in)/(dialog)/`,
+// Dialog routes: dedicated route files under `app/(logged_in)/(dialog)/`, each nested at the
+// URL it belongs to (admin-settings/users/new, files/spaces/quota, ...),
 // presented transparentModal by that group's stack. Only ids and other
 // serialisable values travel in their params.
 export const DIALOG_ROUTES = new Set<string>([

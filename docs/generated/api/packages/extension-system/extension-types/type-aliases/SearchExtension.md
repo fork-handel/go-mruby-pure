@@ -6,7 +6,7 @@
 type SearchExtension = ExtensionBase & object;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:118](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L118)
+Defined in: [packages/extension-system/extension-types.ts:123](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L123)
 
 A search backend.
 

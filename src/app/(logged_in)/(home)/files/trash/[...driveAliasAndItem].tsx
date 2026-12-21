@@ -1,3 +1,5 @@
+import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
+import {menuArgs} from '@plaatfm/extension-system/menuItem';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import ErrorScreen from '@/components/ErrorScreen';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
@@ -152,7 +154,7 @@ function TrashForDriveInner({
 
     const selectionContext: ActionContext = {...quickActionsContext, resources: [...selectionResources]};
 
-    async function runTrashAction(id: string, actionResources = getOwnerSelection(owner).resources) {
+    async function runTrashAction(item: MenuItemExtension, actionResources = getOwnerSelection(owner).resources) {
         const context: ActionContext = {
             serverUrl,
             driveId: drive.id,
@@ -163,7 +165,7 @@ function TrashForDriveInner({
             prompt: async () => null,
             confirm,
         };
-        await request(id, [context]);
+        await request(item.action, menuArgs(item, context));
         clearSelection(owner);
     }
 
@@ -195,11 +197,11 @@ function TrashForDriveInner({
                     )}
                     {toolbarActions.map((item) => (
                         <GtkButton
-                            key={item.action}
+                            key={item.id}
                             testID={item.label}
                             disabled={resources.length === 0}
                             onPress={() => {
-                                void runTrashAction(item.action);
+                                void runTrashAction(item);
                             }}
                         >
                             <GtkLabel className=''>{item.label}</GtkLabel>

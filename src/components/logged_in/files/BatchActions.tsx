@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {
     useExtensionPoint,
     GLOBAL_FILES_BATCH_ACTIONS,
@@ -36,7 +37,9 @@ export default function BatchActions({
 }) {
     const {menuItem: fromPoint} = useExtensionPoint(point);
     const {request} = useExtensionBus();
-    const applicable = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const applicable = fromPoint
+        .filter((item) => isEnabled(item, context))
+        .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
     const menu = useAnchor();
 
     if (applicable.length === 0) return null;
@@ -44,12 +47,12 @@ export default function BatchActions({
     const destructive = applicable.filter((a) => a.destructive);
     const rest = applicable.filter((a) => !a.destructive);
     // The reversible one leads; "permanently"/"empty" go behind the arrow.
-    const primary = destructive.find((a) => !/permanent|empty/i.test(a.action)) ?? destructive[0];
+    const primary = destructive.find((a) => !/permanent|empty/i.test(a.id)) ?? destructive[0];
     const behindArrow = destructive.filter((a) => a !== primary);
 
     const run = async (action: MenuItemExtension) => {
         menu.close();
-        await request(action.action, [context]);
+        await request(action.action, menuArgs(action, context));
         onActionRun?.();
     };
 
@@ -57,7 +60,7 @@ export default function BatchActions({
         <GtkBox className='flex-row items-center gap-2'>
             {rest.map((action) => (
                 <GtkButton
-                    key={action.action}
+                    key={action.id}
                     testID={action.label}
                     flat
                     accessibilityRole='button'
@@ -98,7 +101,7 @@ export default function BatchActions({
                     <GtkPopoverMenu anchor={menu.anchor} onClose={menu.close}>
                         {behindArrow.map((action) => (
                             <GtkModelButton
-                                key={action.action}
+                                key={action.id}
                                 testID={action.label}
                                 label={action.label}
                                 onPress={() => void run(action)}

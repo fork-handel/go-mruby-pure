@@ -60,6 +60,7 @@ A menu entry that carries out an action, named by its id (see src/init/actions.t
 | `img` | `string` |  | A URL rather than a named icon. |
 | `disabledTooltip` | `string` |  | Shown instead of the label's tooltip when the entry is unavailable. |
 | `isEnabled` | `Rule` |  | When the entry is offered for the current selection. |
+| `args` | `unknown[]` |  | Passed to the command after the server URL. A string of the form `{a.b}` is read from the selection's context (the paths `isEnabled` reads); other text around it is kept. |
 
 ## `customComponent`
 

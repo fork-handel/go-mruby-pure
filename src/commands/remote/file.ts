@@ -1,7 +1,12 @@
 // File contents and byte streams. The per-server client stays here so editor
 // routes and readers never build one.
 
+import {createFromClaim, creatableClaims} from '@/actions/newFile';
+import DatabaseManager from '@/database/manager';
 import NetworkManager from '@/managers/network_manager';
+import {queryResourcesByPath} from '@/queries/servers/resource';
+import {resourceModelToResource} from '@/utils/resources';
+import {fetchResourcesByPath} from '@/commands/remote/resource';
 import {getFullErrorMessage} from '@/utils/errors';
 import {logDebug} from '@/utils/log';
 
@@ -52,6 +57,38 @@ export const fetchPathForFileId = async (serverUrl: string, fileId: string) => {
         return {path};
     } catch (error) {
         logDebug('error on fetchPathForFileId', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
+/** Creates a file of the given type in a folder the way its app says to (template copy, empty file, or folder). */
+export const createFileFromClaim = async (
+    serverUrl: string,
+    driveId: string,
+    folderPath: string,
+    fileName: string,
+    extension: string,
+) => {
+    try {
+        const claim = creatableClaims().find((candidate) => candidate.extension === extension);
+        if (!claim) throw new Error(`No app creates .${extension} files`);
+
+        const {database} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
+        const [model] = await queryResourcesByPath(database, driveId, folderPath).fetch();
+        const currentFolder = model
+            ? resourceModelToResource(model)
+            : ({
+                  id: '',
+                  name: folderPath.split('/').filter(Boolean).pop() ?? '',
+                  path: folderPath,
+                  type: 'folder',
+              } as never);
+
+        const path = await createFromClaim(claim, {driveId, currentFolder, fileName});
+        await fetchResourcesByPath(serverUrl, driveId, folderPath);
+        return {path, routeName: claim.routeName};
+    } catch (error) {
+        logDebug('error on createFileFromClaim', getFullErrorMessage(error));
         return {error};
     }
 };

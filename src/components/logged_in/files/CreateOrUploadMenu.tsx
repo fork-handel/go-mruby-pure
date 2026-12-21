@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionPoint, APP_FILES_UPLOAD_MENU} from '@plaatfm/extension-system/extension-points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {ActionContext} from '@/actions';
@@ -42,7 +43,11 @@ export default function CreateOrUploadMenu({
 }) {
     const {menuItem: createActions} = useExtensionPoint(APP_FILES_UPLOAD_MENU);
     const {request} = useExtensionBus();
-    const applicable = context ? [...createActions].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100)) : [];
+    const applicable = context
+        ? createActions
+              .filter((item) => isEnabled(item, context))
+              .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))
+        : [];
     // An empty create group is indistinguishable from a working one with
     // nothing to offer, so it used to be the one failure that showed as a blank
     // menu and nothing else. Say which of the two it is.
@@ -52,16 +57,16 @@ export default function CreateOrUploadMenu({
 
     // `create-new-file-<ext>` is one creatable type; the folder and the shortcut
     // are their own actions, and belong with the uploads behind the arrow.
-    const isFileType = (id: string) => id.startsWith('file.create-new-file.');
+    const isFileType = (id: string) => id.includes('create-new-file-');
     const forSection = applicable.filter((action) =>
-        section === 'files' ? isFileType(action.action) : !isFileType(action.id),
+        section === 'files' ? isFileType(action.id) : !isFileType(action.id),
     );
 
     const toItem = (action: (typeof applicable)[number]): Item => ({
-        id: action.action,
+        id: action.id,
         icon: (action.icon ?? 'plus') as IconName,
         label: action.label,
-        onPress: () => void request(action.action, [context!]),
+        onPress: () => void request(action.action, menuArgs(action, context!)),
     });
 
     // Upstream's `v-if="canUpload"`: no createable folder, no upload entries.

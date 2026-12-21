@@ -6,4 +6,4 @@
 const extensionState: BehaviorSubject<Extension[]>;
 ```
 
-Defined in: [packages/extension-system/extension-types.ts:210](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L210)
+Defined in: [packages/extension-system/extension-types.ts:215](https://github.com/fork-handel/go-mruby-pure/blob/main/packages/extension-system/extension-types.ts#L215)

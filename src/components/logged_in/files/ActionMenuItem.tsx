@@ -1,3 +1,4 @@
+import {menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
 import type {ActionContext} from '@/actions';
@@ -33,7 +34,7 @@ export default function ActionMenuItem({
             icon={action.icon ?? 'dot'}
             destructive={action.destructive}
             onPress={async () => {
-                await request(action.action, [ctx]);
+                await request(action.action, menuArgs(action, ctx));
                 onDone?.();
             }}
         />

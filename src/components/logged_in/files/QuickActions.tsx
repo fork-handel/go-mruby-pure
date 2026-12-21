@@ -1,3 +1,4 @@
+import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionPoint, APP_FILES_QUICK_ACTIONS} from '@plaatfm/extension-system/extension-points';
 import type {Resource} from '@/api/rest/webdav';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
@@ -27,7 +28,9 @@ export default function QuickActions({
     const ctx: ActionContext = {...context, resources: [resource]};
     const {menuItem: fromPoint} = useExtensionPoint(point);
     const {request} = useExtensionBus();
-    const applicable = [...fromPoint].sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
+    const applicable = fromPoint
+        .filter((item) => isEnabled(item, ctx))
+        .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
 
     if (applicable.length === 0) return null;
 
@@ -35,12 +38,12 @@ export default function QuickActions({
         <GtkBox className='flex-row'>
             {applicable.map((action) => (
                 <GtkButton
-                    key={action.action}
+                    key={action.id}
                     testID={action.label}
                     flat
                     accessibilityRole='button'
                     accessibilityLabel={action.label}
-                    onPress={() => request(action.action, [ctx])}
+                    onPress={() => request(action.action, menuArgs(action, ctx))}
                     className='ml-1 p-1'
                 >
                     <GtkImage name={action.icon ?? 'dot'} className='' />
