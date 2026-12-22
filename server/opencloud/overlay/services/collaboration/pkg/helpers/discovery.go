@@ -123,6 +123,17 @@ func (a *AggregatedAppURLs) GetMimeTypes() []string {
 	return out
 }
 
+// GetManifests returns where each backend that has one publishes its public config.
+func (a *AggregatedAppURLs) GetManifests() []string {
+	out := []string{}
+	for _, b := range a.Backends() {
+		if b.App.Manifest != "" {
+			out = append(out, strings.TrimRight(b.App.Addr, "/")+"/"+strings.TrimLeft(b.App.Manifest, "/"))
+		}
+	}
+	return out
+}
+
 // GetAppURLs gets the edit and view urls for different file types from the
 // target WOPI app (onlyoffice, collabora, etc) via their "/hosting/discovery"
 // endpoint.

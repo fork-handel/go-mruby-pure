@@ -22,7 +22,7 @@ export const fetchFileContent = async (serverUrl: string, driveId: string, path:
         const content = await client.getFile(driveId, path);
         return {content};
     } catch (error) {
-        logDebug('error on fetchFileContent', getFullErrorMessage(error));
+        logDebug('error on fetchFileContent',getFullErrorMessage(error));
         return {error};
     }
 };

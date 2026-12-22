@@ -12,6 +12,8 @@ export type AppProvider = {
   secure_view?: boolean;
   /** Set when this provider can create a file of this type from a template. */
   target_ext?: string;
+  /** CS3 opaque: the server's extra information about the provider, base64 within the JSON. */
+  opaque?: { map?: Record<string, { decoder?: string; value?: string }> };
 };
 
 export type MimeType = {
@@ -23,6 +25,26 @@ export type MimeType = {
   mime_type: string;
   name?: string;
 };
+
+/**
+ * Where the apps behind the providers publish their public config -- the
+ * collaboration service puts the locations in the provider's opaque as
+ * `manifests`. An app with no config of its own, Collabora, has none.
+ */
+export function manifestUrls(mimeTypes: MimeType[]) {
+  const urls = new Set<string>();
+  for (const provider of mimeTypes.flatMap((m) => m.app_providers ?? [])) {
+    const value = provider.opaque?.map?.manifests?.value;
+    if (!value) continue;
+    try {
+      const listed = JSON.parse(atob(value));
+      if (Array.isArray(listed)) for (const url of listed) if (typeof url === "string") urls.add(url);
+    } catch {
+      // a location the server garbled is no location
+    }
+  }
+  return [...urls];
+}
 
 /** `AppProviderService.appNames`. */
 export function appNames(mimeTypes: MimeType[]) {

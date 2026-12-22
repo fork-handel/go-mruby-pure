@@ -53,9 +53,16 @@ export type PreviewViewProps = {
   path: string;
   resource: Resource;
   claim?: PreviewClaim;
+  /**
+   * `read` in the preview screen, `write` in the editor (`/f/<fileId>`). External apps are launched
+   * with the matching token; built-in apps may ignore it.
+   */
+  mode?: PreviewMode;
   onClose: () => void;
   setChrome: (chrome: PreviewHandlerChrome) => void;
 };
+
+export type PreviewMode = "read" | "write";
 
 export type MediaFile = {
   id: string;

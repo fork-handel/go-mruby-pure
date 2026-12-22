@@ -24,7 +24,7 @@ import AdwToolbarView from '@plaatfm/ui/AdwToolbarView';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import ContentHeaderBar from '@/components/shell/topbar/ContentHeaderBar';
 import {TABLET_BREAKPOINT} from '@/components/shell/AppFloatingActionButton';
-import {setRoute} from '@plaatfm/core/store/route_store';
+import {appIdForRoute, setRoute} from '@plaatfm/core/store/route_store';
 import {closeSideBar} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 
@@ -46,8 +46,8 @@ export default function HomeShell({children}: {children: ReactNode}) {
     const pathname = usePathname();
     const {width} = useWindowDimensions();
     const serverUrl = useServerUrl();
-    // The first segment is the app, which is what scopes every per-app point.
-    const appId = pathname.split('/').filter(Boolean)[0] ?? '';
+    // The app the route belongs to, which is what scopes every per-app point.
+    const appId = appIdForRoute(pathname);
     useEffect(() => setRoute(pathname), [pathname]);
     // refs use_home_effects: apply the active server's security policies
     // (MAM enrollment, jailbreak, biometrics, screen capture) at home mount.

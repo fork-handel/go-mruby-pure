@@ -8,6 +8,7 @@ import (
 	gatewayv1beta1 "github.com/cs3org/go-cs3apis/cs3/gateway/v1beta1"
 	rpcv1beta1 "github.com/cs3org/go-cs3apis/cs3/rpc/v1beta1"
 	"github.com/opencloud-eu/reva/v2/pkg/rgrpc/todo/pool"
+	"github.com/opencloud-eu/reva/v2/pkg/utils"
 
 	"github.com/opencloud-eu/opencloud/pkg/log"
 	"github.com/opencloud-eu/opencloud/pkg/registry"
@@ -55,6 +56,11 @@ func RegisterAppProvider(
 			MimeTypes:   mimeTypes,
 			ProductName: cfg.App.Product,
 		},
+	}
+	// Where the apps behind this provider publish their public config. The list the
+	// app provider serves carries the provider's opaque as it is.
+	if manifests := appUrls.GetManifests(); len(manifests) > 0 {
+		req.Provider.Opaque = utils.AppendJSONToOpaque(nil, "manifests", manifests)
 	}
 	gwc, err := gws.Next()
 	if err != nil {

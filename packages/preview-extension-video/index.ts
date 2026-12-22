@@ -5,9 +5,11 @@ import { defineApp } from "@plaatfm/extension-system/internal/app";
  * host's `preview` route — the same claim shape pdf-viewer uses.
  */
 const MIME_TYPES = [
+  "video/matroska",
   "video/mp4",
   "video/quicktime",
   "video/webm",
+  "video/x-matroska",
 ];
 
 export default defineApp({

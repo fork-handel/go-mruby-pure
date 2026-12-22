@@ -24,6 +24,8 @@ function claims(claim: ApplicationFileExtension, resource: Resource) {
     // DavPermission.SecureView — canDownload() in web-client is "no X letter".
     if (resource.permissions.includes('X') && !claim.secureView) return false;
 
+    if (claim.canOpen && !claim.canOpen(resource)) return false;
+
     // The office editors fetch the file server-side, so they cannot open a
     // vault-protected one.
     if (resource.isInVault && claim.app === 'office') return false;

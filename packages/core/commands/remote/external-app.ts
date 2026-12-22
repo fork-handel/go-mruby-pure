@@ -3,9 +3,13 @@ import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
 
 import {storeApps} from '@plaatfm/core/commands/local/app';
+import {regularAppId} from '@plaatfm/core/utils/app_claims';
 import type {RegularApp, ServerApps} from '@plaatfm/core/queries/servers/apps';
 import type {MimeType} from '@plaatfm/core/lib/external-app/mime_types';
+import {manifestUrls} from '@plaatfm/core/lib/external-app/mime_types';
 import type {ApplicationInformation} from '@plaatfm/extension-system/types';
+
+type AppConfig = { appInfo?: ApplicationInformation; extensions?: unknown[] };
 
 /**
  * What `/app/launch` answers: the app's url and the token form to post to it.
@@ -41,7 +45,7 @@ export const fetchRegularAppConfig = async (serverUrl: string, app: RegularApp) 
     const client = NetworkManager.getClient(serverUrl);
     const base = client.getBaseUrl().replace(/\/+$/, "");
     const url = app.config.startsWith("http") ? app.config : `${base}${app.config}`;
-    const config = await client.getPublicJson<{ appInfo?: ApplicationInformation; extensions?: unknown[] }>(url);
+    const config = await client.getPublicJson<AppConfig & { apps?: AppConfig[] }>(url);
     return {config};
   } catch (error) {
     logDebug('error on fetchRegularAppConfig', getFullErrorMessage(error), app.id);
@@ -99,30 +103,33 @@ export const openExternalPreview = async (serverUrl: string, appName: string, fi
 };
 
 /**
- * Everything that routes an app: the mime types (`/app/list`) and the regular
- * apps with their manifests (`/api/apps`). One manifest failing drops that
- * app, not the list.
+ * Everything that routes an app: the file types the app provider lists (`/app/list`), and the public
+ * config of each app the list says has one. The list is the only thing the client is told; Collabora has
+ * no config and is configured locally. One config failing drops that app, not the list.
  */
 export const fetchApps = async (serverUrl: string, fetchOnly = false) => {
-  const [mimes, served] = await Promise.all([fetchMimeTypes(serverUrl), fetchRegularApps(serverUrl)]);
-  const regularApps = 'error' in served ? [] : (served.apps ?? []);
+  const mimes = await fetchMimeTypes(serverUrl);
+  const mimeTypes = 'mimeTypes' in mimes ? (mimes.mimeTypes ?? []) : [];
 
   const manifests: ServerApps['manifests'] = {};
-  const live: RegularApp[] = [];
   await Promise.all(
-    regularApps.map(async (app) => {
-      const result = await fetchRegularAppConfig(serverUrl, app);
-      if ('error' in result || !result.config.appInfo) return;
-      manifests[app.id] = {appInfo: result.config.appInfo, contributions: result.config.extensions as unknown[] | undefined};
-      live.push(app);
+    manifestUrls(mimeTypes).map(async (url) => {
+      const result = await fetchRegularAppConfig(serverUrl, {id: url, config: url});
+      if ('error' in result) return;
+      // A host serves several apps, as Collabora does: its config is one app, or `apps` of them.
+      for (const app of result.config.apps ?? [result.config]) {
+        if (!app.appInfo?.id) continue;
+        manifests[app.appInfo.id] = {appInfo: app.appInfo, contributions: app.extensions as unknown[] | undefined};
+      }
     }),
   );
 
-  const apps: ServerApps = {
-    regularApps: regularApps.filter((app) => live.includes(app)),
-    manifests,
-    mimeTypes: 'mimeTypes' in mimes ? (mimes.mimeTypes ?? []) : [],
-  };
+  const regularApps = mimeTypes.flatMap((mimeType) => {
+    const id = regularAppId(mimeType.mime_type);
+    return id ? [{id}] : [];
+  });
+
+  const apps: ServerApps = {regularApps, manifests, mimeTypes};
   if (!fetchOnly) {
     await storeApps(serverUrl, apps);
   }

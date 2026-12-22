@@ -5,9 +5,7 @@
       # Same defaults docker-compose.yaml passes the container.
       env = ''
         export PORT="''${PORT:-9101}"
-        export APP_NAME="''${APP_NAME:-StoreOne}"
         export BASE_URL="''${BASE_URL:-https://store1.localhost:18000}"
-        export EXTENSIONS="''${EXTENSIONS:-txt,csv}"
       '';
     in
     {

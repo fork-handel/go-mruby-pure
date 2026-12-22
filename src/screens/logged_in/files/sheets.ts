@@ -2,7 +2,7 @@ import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {Screens} from '@plaatfm/core/constants';
 import {defaultAppFor} from '@plaatfm/core/utils/file_claims';
 import type {ApplicationFileExtension} from '@plaatfm/extension-system/types';
-import {navigateToExtensionApp, navigateToScreen} from '@plaatfm/core/utils/navigation';
+import {navigateToExtensionApp, navigateToFile, navigateToScreen} from '@plaatfm/core/utils/navigation';
 import {openShortcut} from '@plaatfm/core/commands/remote/file';
 
 /**
@@ -27,7 +27,13 @@ export function openActions(driveId: string, path: string, ids: string[]) {
  * Returns false when nothing claimed the resource, so the caller can decide
  * what its own fallback is.
  */
-export function openDefaultApp(serverUrl: string, claims: ApplicationFileExtension[], resource: Resource, driveAlias: string | undefined, driveId?: string) {
+export function openDefaultApp(
+    serverUrl: string,
+    claims: ApplicationFileExtension[],
+    resource: Resource,
+    driveAlias: string | undefined,
+    driveId?: string,
+) {
     // A .url file opens its target, ahead of any app claim on the extension
     // (web's hasPriority primary action in getAllOpenWithActions).
     if (driveId && resource.type === 'file' && resource.name.toLowerCase().endsWith('.url')) {
@@ -39,6 +45,9 @@ export function openDefaultApp(serverUrl: string, claims: ApplicationFileExtensi
     // Extension routes are product-owned and dynamic (routeName is registered at
     // runtime), so this feature builds its own link; the core adapter only knows
     // the app-owned registry.
-    navigateToExtensionApp(claim.routeName, driveAlias, resource.path);
+    // `preview` is the shell every built-in app and the WOPI apps claim; which of its two screens opens
+    // (read-only preview or editor) is navigateToFile's call. Any other route name is an app's own screen.
+    if (claim.routeName === 'preview') navigateToFile(driveAlias, resource);
+    else navigateToExtensionApp(claim.routeName, driveAlias, resource.path);
     return true;
 }

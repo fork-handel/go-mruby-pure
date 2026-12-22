@@ -1,11 +1,6 @@
 import {APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
 import {useExtensionPoint} from '@/extensions/points';
-import type {AppMenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import {observeServerApps, type ServerApps} from '@plaatfm/core/queries/servers/apps';
-import type {IconName} from '@plaatfm/ui/GtkImage';
 import {Linking} from 'react-native';
-import type {Database} from '@nozbe/watermelondb';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkMenuButton from '@plaatfm/ui/GtkMenuButton';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
@@ -23,38 +18,19 @@ import {navigateToPath} from '@plaatfm/core/utils/navigation';
  *
  * The current app is found by id rather than by href: an item's href is where
  * it sends you ("/files/spaces/personal"), not a prefix of everywhere it owns,
- * so matching on it loses the app on any other of its routes. Internal apps
- * announce themselves through the app-menu point and external regular apps
- * come from their store below; both are normalised to `app.<id>.menuItem`
- * here, in the shell that renders them, so the id is the key.
+ * so matching on it loses the app on any other of its routes. Every app,
+ * internal or regular, announces itself through the app-menu point with an
+ * extension whose id is `app.<id>.menuItem` -- a regular app declares it in its
+ * own public config -- so the id is the key. The server's lists play no part.
  *
  * With no match there is no title. The label is always one of the options, so
  * a window showing something unlisted shows nothing instead.
  */
-/** Not ready to be reachable yet; the server still lists them. */
-const HIDDEN_REGULAR_APPS = ['mail', 'matrix', 'operaton'];
-
-function AppSwitcherView({appId, serverApps}: {appId: string; serverApps: ServerApps}) {
+export default function AppSwitcher({appId}: {appId: string}) {
     const menu = useAnchor();
     const {appMenuItem: apps} = useExtensionPoint(APP_RUNTIME_HEADER_APP_MENU);
-    const regularApps = serverApps.regularApps;
 
-    const regularItems: AppMenuItemExtension[] = regularApps
-        .filter((app) => !HIDDEN_REGULAR_APPS.includes(app.id))
-        .map((app) => {
-            const info = serverApps.manifests[app.id]?.appInfo;
-            return {
-                id: `app.${app.id}.menuItem`,
-                type: 'appMenuItem',
-                extensionPointIds: [APP_RUNTIME_HEADER_APP_MENU],
-                label: () => info?.name ?? app.id,
-                icon: info?.icon as IconName | undefined,
-                color: info?.color,
-                href: `/a/${app.id}`,
-            };
-        });
-
-    const sections = appMenuSections([...apps, ...regularItems]);
+    const sections = appMenuSections(apps);
     const current = [...sections.apps, ...sections.settings].find((app) => app.id === `app.${appId}.menuItem`);
 
     if (!current) return null;
@@ -64,6 +40,7 @@ function AppSwitcherView({appId, serverApps}: {appId: string; serverApps: Server
             key={app.id}
             testID={app.label()}
             label={app.label()}
+            icon={app.icon}
             checked={app === current}
             onPress={() => {
                 menu.close();
@@ -96,9 +73,3 @@ function AppSwitcherView({appId, serverApps}: {appId: string; serverApps: Server
         </>
     );
 }
-
-const enhanced = withObservables([], ({database}: {database: Database}) => ({
-    serverApps: observeServerApps(database),
-}));
-
-export default withDatabase(enhanced(AppSwitcherView));

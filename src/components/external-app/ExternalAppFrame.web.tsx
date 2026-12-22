@@ -1,7 +1,6 @@
 import {useEffect, useRef} from 'react';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {pairFrame, type FramePairing} from '@/lib/external-app/pair_frame';
-import {dropContributions} from '@/components/external-app/externalContributions';
 import type {ExternalAppFrameProps} from '@/components/external-app/form';
 
 /**
@@ -67,7 +66,6 @@ export default function ExternalAppFrame({
         return () => {
             pairing.current?.dispose();
             pairing.current = null;
-            dropContributions(appId);
             form.remove();
             frame.remove();
         };

@@ -12,7 +12,7 @@ import {isConflict} from '@plaatfm/core/client/error';
 import {emojiToImage} from '@plaatfm/core/utils/emoji_image';
 import {getFileClaims} from '@plaatfm/core/queries/servers/apps';
 import {defaultAppFor} from '@plaatfm/core/utils/file_claims';
-import {navigateToExtensionApp} from '@plaatfm/core/utils/navigation';
+import {navigateToExtensionApp, navigateToFile} from '@plaatfm/core/utils/navigation';
 import {invite} from '@plaatfm/core/commands/remote/share';
 import {isProjectDrive, spaceSpecial} from '@plaatfm/core/client/rest/drives';
 import {dedupeName} from '@plaatfm/core/upload/resolveConflicts';
@@ -331,7 +331,9 @@ export const editSpaceReadme = async (serverUrl: string, driveId: string, driveA
         }
         const claim = defaultAppFor(await getFileClaims(DatabaseManager.getServerDatabaseAndOperator(serverUrl).database), readme);
         if (!claim?.routeName) throw new Error('No app opens the space description');
-        navigateToExtensionApp(claim.routeName, driveAlias, readme.path);
+        // Editing the description: the editor, like any other file's default open.
+        if (claim.routeName === 'preview') navigateToFile(driveAlias, readme);
+        else navigateToExtensionApp(claim.routeName, driveAlias, readme.path);
         return {readme};
     } catch (error) {
         logDebug('error on editSpaceReadme', getFullErrorMessage(error));

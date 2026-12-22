@@ -40,6 +40,17 @@ export const fetchDriveItem = async (serverUrl: string, driveId: string, itemId:
     }
 };
 
+/** One resource by path (a PROPFIND on it), e.g. to open a file that was just created. */
+export const statResource = async (serverUrl: string, driveId: string, path: string) => {
+    try {
+        const resource = await NetworkManager.getClient(serverUrl).stat(driveId, path);
+        return {resource};
+    } catch (error) {
+        logDebug('error on statResource', getFullErrorMessage(error));
+        return {error};
+    }
+};
+
 export const fetchResourcesByPath = async (serverUrl: string, driveId: string, path = '/', fetchOnly = false) => {
     try {
         const client = NetworkManager.getClient(serverUrl);

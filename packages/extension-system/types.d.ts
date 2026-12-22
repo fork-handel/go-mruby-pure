@@ -266,6 +266,12 @@ export type ApplicationFileExtension = {
     routeName?: string;
     /** The app can open files the user may not download (permission letter X). */
     secureView?: boolean;
+    /**
+     * Narrows a type claim per file, after the extension/mime match (web's `canOpen`): the claim is
+     * ignored for a file it returns false for, so "Open with", the default action and the preview's
+     * filmstrip all skip it.
+     */
+    canOpen?: (resource: Resource) => boolean;
 };
 
 export type ApplicationInformation = {

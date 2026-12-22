@@ -11,26 +11,31 @@
 const { getDefaultConfig, mergeConfig } = require("metro-config");
 
 const PORT = Number(process.env.PORT ?? "9101");
-const NAME = process.env.APP_NAME ?? "StoreOne";
 const BASE = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
-const EXTS = (process.env.EXTENSIONS ?? "txt,csv")
-  .split(",")
-  .map((e) => e.trim().replace(/^\./, ""))
-  .filter(Boolean);
+
+// The apps this host serves, as Collabora serves writer, calc and impress from one host: each is an
+// <app> in the discovery document, with an endpoint of its own and the file types it opens. `bundle` is
+// the client Metro builds for it; `binary` says the file is not text.
+const APPS = [
+  { id: "text", name: "StoreText", extensions: ["txt", "csv"], bundle: "editor", priority: true },
+  { id: "images", name: "StoreImages", extensions: ["png", "jpg", "jpeg", "gif", "webp"], bundle: "image-editor", binary: true },
+];
+const appFor = (pathname) => APPS.find((app) => pathname === `/${app.id}`);
 // Same shape as Collabora's own /hosting/discovery: one default `edit` action
 // per extension. OpenCloud (collaboration service) picks the URL, and whether
 // the file opens read-only or writable is then decided by the WOPI token's
 // view mode -> CheckFileInfo UserCanWrite, not by a separate `view` action.
 function discovery() {
-  const actions = EXTS.map(
-    (ext) => `        <action default="true" ext="${ext}" name="edit" urlsrc="${BASE}/edit?"/>`,
-  ).join("\n");
+  const apps = APPS.map((app) => {
+    const actions = app.extensions
+      .map((ext) => `        <action default="true" ext="${ext}" name="edit" urlsrc="${BASE}/${app.id}?"/>`)
+      .join("\n");
+    return `    <app name="${app.name}" favIconUrl="${BASE}/icon.png">\n${actions}\n    </app>`;
+  }).join("\n");
   return `<?xml version="1.0" encoding="utf-8"?>
 <wopi-discovery>
   <net-zone name="external-https">
-    <app name="${NAME}" favIconUrl="${BASE}/icon.png">
-${actions}
-    </app>
+${apps}
   </net-zone>
 </wopi-discovery>`;
 }
@@ -46,6 +51,15 @@ async function wopiFull(src, token, suffix = "", init = {}) {
   return [res.status, await res.text(), res.headers];
 }
 
+// The same call for a file that is not text: the bytes, base64, so they cross into the page whole.
+async function wopiBase64(src, token, suffix) {
+  const url = new URL(src);
+  url.pathname = url.pathname.replace(/\/$/, "") + suffix;
+  url.searchParams.append("access_token", token);
+  const res = await fetch(url);
+  return [res.status, Buffer.from(await res.arrayBuffer()).toString("base64")];
+}
+
 async function wopi(src, token, suffix = "", init = {}) {
   const [status, body] = await wopiFull(src, token, suffix, init);
   return [status, body];
@@ -57,6 +71,27 @@ function reply(res, code, body, ctype = "text/plain", extra = {}) {
   res.end(buf);
 }
 
+// The host's public config, which the client finds through the app provider list: each app's file
+// types, and whether it is the one to open them -- ahead of the client's built-in editors. A file is
+// launched as the "Office" provider because that is the provider the collaboration service registers.
+function config() {
+  return {
+    apps: APPS.map((app) => ({
+      appInfo: {
+        id: app.id,
+        name: app.name,
+        extensions: app.extensions.map((extension) => ({
+          extension,
+          label: app.name,
+          name: "Office",
+          routeName: "preview",
+          hasPriority: app.priority === true,
+        })),
+      },
+    })),
+  };
+}
+
 function readBody(req) {
   return new Promise((resolve) => {
     const chunks = [];
@@ -65,10 +100,10 @@ function readBody(req) {
   });
 }
 
-function editorPage(store) {
-  return `<!doctype html><html lang="${store.lang}"><head><meta charset="utf-8"><title>${NAME}</title></head><body>
+function editorPage(store, app) {
+  return `<!doctype html><html lang="${store.lang}"><head><meta charset="utf-8"><title>${app.name}</title></head><body>
 <script>window.__STORE__ = ${JSON.stringify(store).replaceAll("</", "<\\/")};</script>
-<script src="/editor.bundle?platform=web&dev=true&hot=false"></script>
+<script src="/${app.bundle}.bundle?platform=web&dev=true&hot=false"></script>
 </body></html>`;
 }
 
@@ -76,7 +111,7 @@ function editorPage(store) {
 // the app URL (WOPISrc and lang in the query string) carrying access_token,
 // access_token_ttl, ui_defaults, css_variables and optionally
 // postmessage_origin / permission. We take form fields over query params.
-async function openEditor(res, pathname, params) {
+async function openEditor(res, app, params) {
   const src = params.get("WOPISrc") ?? "";
   const token = params.get("access_token") ?? "";
   if (!src || !token) return reply(res, 401, "Not authorized: no WOPISrc/access_token. Open this file from the host app.");
@@ -84,14 +119,13 @@ async function openEditor(res, pathname, params) {
   if (status === 401 || status === 403 || status === 404) return reply(res, 401, `Not authorized: the host refused the access token (${status}).`);
   if (status !== 200) return reply(res, 502, `CheckFileInfo failed: ${status} ${infoText.slice(0, 300)}`);
   const info = JSON.parse(infoText);
-  const [status2, content] = await wopi(src, token, "/contents");
+  const [status2, content] = app.binary ? await wopiBase64(src, token, "/contents") : await wopi(src, token, "/contents");
   if (status2 === 401 || status2 === 403) return reply(res, 401, `Not authorized: the host refused the access token (${status2}).`);
   if (status2 !== 200) return reply(res, 502, `GetFile failed: ${status2} ${content.slice(0, 300)}`);
 
   // Same rules as Collabora: view mode, permission=readonly or a host that
   // says UserCanWrite=false opens read-only.
-  let writable =
-    pathname === "/edit" && info.UserCanWrite === true && params.get("permission") !== "readonly";
+  let writable = info.UserCanWrite === true && params.get("permission") !== "readonly";
 
   // Lock on load when the host supports locks; if somebody else holds the
   // lock the document opens read-only (Collabora does the same).
@@ -109,7 +143,8 @@ async function openEditor(res, pathname, params) {
   }
 
   reply(res, 200, editorPage({
-    appName: NAME,
+    appName: app.name,
+    encoding: app.binary ? "base64" : "utf8",
     lang: params.get("lang") ?? "en",
     fileName: info.BaseFileName ?? "",
     breadcrumbName: info.BreadcrumbDocName ?? info.BaseFileName ?? "",
@@ -138,7 +173,7 @@ async function openEditor(res, pathname, params) {
       userId: info.UserId ?? "",
       isAnonymousUser: Boolean(info.IsAnonymousUser),
     },
-  }), "text/html; charset=utf-8");
+  }, app), "text/html; charset=utf-8");
 }
 
 // UTF-7 modified-base64 for X-WOPI-SuggestedTarget (WOPI requires UTF-7).
@@ -198,7 +233,7 @@ async function wopiOp(res, op, d) {
       if (d.extendedData) headers["X-LOOL-WOPI-ExtendedData"] = d.extendedData;
       const [status, body] = await wopi(src, token, "/contents", {
         method: "POST",
-        body: Buffer.from(d.content ?? ""),
+        body: Buffer.from(d.content ?? "", d.encoding === "base64" ? "base64" : "utf8"),
         headers,
       });
       if (d.unlockAfter) {
@@ -214,10 +249,10 @@ async function wopiOp(res, op, d) {
       // PutRelativeFile, "suggested" flavour: the host picks a free name.
       const [status, body] = await wopi(src, token, "", {
         method: "POST",
-        body: Buffer.from(d.content ?? ""),
+        body: Buffer.from(d.content ?? "", d.encoding === "base64" ? "base64" : "utf8"),
         headers: {
           "X-WOPI-Override": "PUT_RELATIVE",
-          "X-WOPI-Size": String(Buffer.byteLength(d.content ?? "")),
+          "X-WOPI-Size": String(Buffer.from(d.content ?? "", d.encoding === "base64" ? "base64" : "utf8").length),
           "X-WOPI-SuggestedTarget": utf7(d.filename),
           "Content-Type": "application/octet-stream",
         },
@@ -248,16 +283,19 @@ module.exports = (async () =>
         const pathname = url.pathname;
 
         if (pathname === "/healthz") return reply(res, 200, "ok");
+        if (pathname === "/config.json") {
+          // Public and free of user data, fetched cross-origin by the client.
+          return reply(res, 200, JSON.stringify(config()), "application/json", { "access-control-allow-origin": "*" });
+        }
         if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
         if (pathname === "/") {
-          // App-switcher launch landing page (/app/launch with no file posts
-          // the token form here): no file context, so just say who we are.
-          const exts = EXTS.map((e) => "." + e).join(", ");
+          const list = APPS.map((app) => `<li><a href="/${app.id}">${app.name}</a> (${app.extensions.map((e) => "." + e).join(", ")})</li>`).join("");
           return reply(res, 200,
-            `<!doctype html><title>${NAME}</title><body style="font:14px system-ui;background:#222;color:#eee"><h1>${NAME}</h1><p>Test WOPI app for ${exts}.</p></body>`,
+            `<!doctype html><title>StoreOne</title><body style="font:14px system-ui;background:#222;color:#eee"><h1>StoreOne</h1><p>Test WOPI apps:</p><ul>${list}</ul></body>`,
             "text/html; charset=utf-8");
         }
-        if (pathname === "/view" || pathname === "/edit") {
+        const app = appFor(pathname);
+        if (app) {
           const params = new URLSearchParams(url.search);
           if (req.method === "POST") {
             const body = await readBody(req);
@@ -266,7 +304,7 @@ module.exports = (async () =>
               : new URLSearchParams(body);
             for (const [k, v] of form) params.set(k, v);
           }
-          return await openEditor(res, pathname, params);
+          return await openEditor(res, app, params);
         }
         if (pathname.startsWith("/wopi/") && req.method === "POST") {
           return await wopiOp(res, pathname.slice("/wopi/".length), JSON.parse((await readBody(req)) || "{}"));

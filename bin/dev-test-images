@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Fill the dev OpenCloud with sample files (images, video, audio, documents) so
+# it is not an empty server after every restart -- its dev stack keeps no
+# volumes. Fetches the media-samples and test_images submodules, then uploads
+# each one's files into a folder of the same name in the admin's personal
+# space. Safe to re-run: files are overwritten, not duplicated.
+#
+# Usage: bin/dev-test-images [server-url]     (default https://localhost:18000)
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+fixtures=test/e2e/cucumber/fixtures
+sets=(media-samples test_images)
+server="${1:-${PLAAT_SERVER_URL:-https://localhost:18000}}"
+curl_args=(-sS -u "${PLAAT_ADMIN_USER:-admin}:${PLAAT_ADMIN_PASSWORD:-admin}" --cacert server/docker/caddy-root.crt)
+
+for set in "${sets[@]}"; do git submodule update --init "$fixtures/$set"; done
+
+drive=$(curl "${curl_args[@]}" "$server/graph/v1.0/me/drive" | python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])') || {
+  echo "Could not reach OpenCloud at $server -- is the stack up (docker compose up)?" >&2
+  exit 1
+}
+dav="$server/dav/spaces/$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$drive")"
+
+uploaded=0
+failed=0
+for folder in "${sets[@]}"; do
+  # 201 created, 405 already exists.
+  status=$(curl "${curl_args[@]}" -o /dev/null -w '%{http_code}' -X MKCOL "$dav/$folder")
+  case "$status" in 201 | 405) ;; *) echo "MKCOL $folder failed: HTTP $status" >&2; exit 1 ;; esac
+
+  for file in "$fixtures/$folder"/*; do
+    [ -f "$file" ] || continue
+    name=$(basename "$file")
+    case "$name" in *.yml | README* | LICENSE*) continue ;; esac
+    encoded=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1]))' "$name")
+    status=$(curl "${curl_args[@]}" -o /dev/null -w '%{http_code}' -T "$file" "$dav/$folder/$encoded")
+    case "$status" in
+      201 | 204) uploaded=$((uploaded + 1)) ;;
+      *) failed=$((failed + 1)); echo "  $folder/$name: HTTP $status" >&2 ;;
+    esac
+  done
+done
+
+echo "Uploaded $uploaded files (${sets[*]}); $failed failed"
+[ "$failed" -eq 0 ]

@@ -4,9 +4,11 @@ import {DIALOG, DIALOG_ROUTES, HOME, HOME_TAB_SCREENS, UNAUTHENTICATED_SCREENS} 
 import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 import {logError} from '@plaatfm/core/utils/log';
 import {toUrlDriveAlias} from '@plaatfm/core/utils/drive_alias';
+import {isMediaResource} from '@plaatfm/core/utils/media';
 import {parentPath} from '@plaatfm/core/utils/path';
 import {propsToParams} from '@plaatfm/core/utils/route_params';
 
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import type {AvailableScreens} from '@plaatfm/core/types/screens/navigation';
 
 /**
@@ -223,8 +225,33 @@ export function navigateToFileLink(token: string, target = '') {
     navigateToPath(`/files/link/${token}${target}`.replace(/\/+$/, ''));
 }
 
+/** The read-only viewer: tokens issued for it are read (or secure-view) tokens. */
+export function previewHref(driveAlias: string, path: string) {
+    return `/preview/${toUrlDriveAlias(driveAlias)}${path}`;
+}
+
 export function navigateToPreview(driveAlias: string, path: string) {
-    navigateToPath(`/preview/${toUrlDriveAlias(driveAlias)}${path}`);
+    navigateToPath(previewHref(driveAlias, path));
+}
+
+/**
+ * The editor: `/f/<fileId>`, whose external apps are launched with a write token. The drive and path
+ * ride along as hints so the route does not have to look the file up again.
+ */
+export function navigateToEditor(driveAlias: string, resource: Pick<Resource, 'id' | 'path'>, reset = false) {
+    navigateToPath(`/f/${encodeURIComponent(resource.id)}`, {drive: driveAlias, path: resource.path}, reset);
+}
+
+/**
+ * Where a file opens by default, decided in one place: pictures, video and audio in the read-only
+ * preview, everything else in the editor.
+ */
+export function navigateToFile(driveAlias: string, resource: Pick<Resource, 'id' | 'path' | 'type' | 'mime'>, reset = false) {
+    if (isMediaResource(resource)) {
+        navigateToPath(previewHref(driveAlias, resource.path), undefined, reset);
+    } else {
+        navigateToEditor(driveAlias, resource, reset);
+    }
 }
 
 export function navigateToTextEditor(driveAlias: string, path: string) {

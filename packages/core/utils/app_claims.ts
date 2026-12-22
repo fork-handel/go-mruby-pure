@@ -17,8 +17,20 @@ export function manifestClaims(appInfos: Record<string, {appInfo: ApplicationInf
     return Object.entries(appInfos).flatMap(([id, {appInfo}]) => (appInfo.extensions ?? []).map((claim) => owned(id, claim)));
 }
 
+/**
+ * A regular app -- one with no file behind it -- registers a mime type of this shape with the app
+ * provider, the way an editor registers the types it opens: `application/vnd.plaat.fm+<app-name>`.
+ */
+export const REGULAR_APP_MIME_PREFIX = 'application/vnd.plaat.fm+';
+
+/** The id of the regular app a mime type registers, if it is one. */
+export const regularAppId = (mimeType: string) =>
+    mimeType.startsWith(REGULAR_APP_MIME_PREFIX) ? mimeType.slice(REGULAR_APP_MIME_PREFIX.length) : undefined;
+
 /** The claims `/app/list` reports, as the office app's own. */
-export function officeClaims(mimeTypes: MimeType[]) {
+export function officeClaims(allMimeTypes: MimeType[]) {
+    // A regular app's type names no file to open, so it is not a claim.
+    const mimeTypes = allMimeTypes.filter((mimeType) => !regularAppId(mimeType.mime_type));
     const claims: ApplicationFileExtension[] = [];
     for (const appName of appNames(mimeTypes)) {
         for (const mimeType of mimeTypesForApp(mimeTypes, appName)) {

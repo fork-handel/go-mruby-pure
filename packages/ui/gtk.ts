@@ -281,7 +281,7 @@ export const row = tv({
 });
 
 export const entry = tv({
-    base: 'min-h-[34px] rounded-[9px] border-0 bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-[9px] text-window-fg-color gap-[6px] outline-0 outline-transparent outline-offset-4 [appearance:none]',
+    base: 'min-h-[34px] rounded-[12px] border-0 bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-[9px] text-window-fg-color gap-[6px] outline-0 outline-transparent outline-offset-4 [appearance:none]',
     variants: {
         state: {
             focus: 'focus:outline focus:outline-2 focus:-outline-offset-2 focus:outline-[color:color-mix(in_srgb,var(--color-accent-color)_50%,transparent)]',
@@ -567,7 +567,7 @@ export const actionRow = tv({
 
 export const entryRow = tv({
     slots: {
-        root: 'min-h-[54px] flex-row items-center px-[6px] outline-0 outline-transparent outline-offset-5',
+        root: 'min-h-[54px] flex-row items-center rounded-[12px] px-[6px] outline-0 outline-transparent outline-offset-5',
         prefixes: 'shrink-0 flex-row items-center gap-[6px] pl-[6px]',
         suffixes: 'shrink-0 flex-row items-center gap-[6px] pr-[6px]',
         editable: 'h-[50px] flex-1 justify-center px-[6px]',
@@ -802,7 +802,7 @@ export const windowTitle = tv({
 export const searchBar = tv({
     slots: {
         root: '',
-        field: 'h-10 flex-row items-center gap-2.5 rounded-[10px] border-2 bg-card-bg-color px-3',
+        field: 'h-10 flex-row items-center gap-2.5 rounded-[12px] border-2 bg-card-bg-color px-3',
         icon: 'text-window-fg-color opacity-[var(--dim-opacity)]',
         input: 'h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[15px] text-window-fg-color outline-none',
         filter: 'rounded-full bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-2.5 py-1',

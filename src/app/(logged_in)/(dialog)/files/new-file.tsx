@@ -4,7 +4,9 @@ import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useNameForm} from '@/hooks/name_form';
 import {observeResourcesByParentPath} from '@plaatfm/core/queries/servers/resource';
-import {navigateBack} from '@plaatfm/core/utils/navigation';
+import {navigateBack, navigateToFile} from '@plaatfm/core/utils/navigation';
+import {statResource} from '@plaatfm/core/commands/remote/resource';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {observeFileClaims} from '@plaatfm/core/queries/servers/apps';
 import {creatableClaims} from '@plaatfm/core/utils/file_claims';
 import {dedupeName} from '@plaatfm/core/upload/resolveConflicts';
@@ -26,6 +28,7 @@ type Props = {
 };
 
 function NewFileInner({driveId, path, extension, driveAlias, resourceModels, claims}: Props) {
+    const serverUrl = useServerUrl();
     const claim = creatableClaims(claims).find((candidate) => candidate.extension === extension);
     const siblings = resourceModels.map(resourceModelToResource);
     const form = useNameForm(
@@ -45,9 +48,13 @@ function NewFileInner({driveId, path, extension, driveAlias, resourceModels, cla
             [['file.create-new-file', [driveId, path, fileName, extension]]],
             `»${fileName}« was created successfully`,
         )) as {path?: string; routeName?: string} | undefined;
-        // Same route shape as openDefaultApp: the app's route segment, the drive alias, the file's path.
+        // A file you just made is for editing: the same rule as openDefaultApp, so the editor (or the
+        // preview for media) -- not whatever the claim's route segment would happen to open read-only.
         if (result?.path && result.routeName && driveAlias) {
-            await request('file.navigate', [joinPath(`/${result.routeName}/${driveAlias}`, result.path)]);
+            const stat =
+                result.routeName === 'preview' ? await statResource(serverUrl, driveId, result.path) : undefined;
+            if (stat?.resource) navigateToFile(driveAlias, stat.resource);
+            else await request('file.navigate', [joinPath(`/${result.routeName}/${driveAlias}`, result.path)]);
         }
     }
 

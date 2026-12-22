@@ -8,16 +8,16 @@ import type {MimeType} from '@plaatfm/core/lib/external-app/mime_types';
 import type {ApplicationFileExtension, ApplicationInformation} from '@plaatfm/extension-system/types';
 import type {Database} from '@nozbe/watermelondb';
 
-/** A server-hosted app: where it lives and where its manifest is served. */
+/** A regular app: one the app provider lists by its `application/vnd.plaat.fm+<id>` mime type. */
 export type RegularApp = {
     id: string;
-    url: string;
     allow?: string;
-    /** Where its manifest is served, fetched at entry so menus exist before the frame opens. */
+    /** Only the retired `/api/apps` list carried these; a regular app now is just its id. */
+    url?: string;
     config?: string;
 };
 
-/** What the server told us about apps: `/api/apps`, each manifest, and `/app/list`. */
+/** What the server told us about apps: `/app/list`, and the regular apps that came out of it. */
 export type ServerApps = {
     regularApps: RegularApp[];
     manifests: Record<string, {appInfo: ApplicationInformation; contributions?: unknown[]}>;
@@ -42,11 +42,15 @@ export const registerInternalClaims = (provider: () => ApplicationFileExtension[
     internalClaimsProvider = provider;
 };
 
-/** Every file type some app claims: those declared in code plus what the server told us. */
+/**
+ * Every file type some app claims: what the server told us, then those declared in code. The built-in
+ * apps are the lowest priority, so they come last: the default app is the first claim after
+ * `hasPriority`, and a deployed app that claims a type is the one meant to open it.
+ */
 export const fileClaims = (apps: ServerApps): ApplicationFileExtension[] => [
-    ...internalClaimsProvider(),
     ...manifestClaims(apps.manifests),
     ...officeClaims(apps.mimeTypes),
+    ...internalClaimsProvider(),
 ];
 
 export const getFileClaims = async (database: Database) => fileClaims(await getServerApps(database));

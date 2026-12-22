@@ -14,6 +14,7 @@ apps:
     name: StoreOne
     product: Collabora
     addr: https://store1.localhost:18000
+    manifest: /config.json
     insecure: true
   # StoreTwo is a regular app, not a file editor: no discovery document. It
   # declares the mime type it registers with the app provider here, the way
@@ -23,6 +24,7 @@ apps:
     name: StoreTwo
     product: Collabora
     addr: https://store2.localhost:18000
+    manifest: /config.json
     insecure: true
     mimetypes:
       - application/vnd.plaat.fm+store-two

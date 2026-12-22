@@ -27,7 +27,7 @@ type Contributed = {
     extra?: Record<string, unknown>;
 };
 
-/** One teardown per app, so a closed app leaves nothing registered. */
+/** One teardown per app, so re-registering replaces the set rather than adding to it. */
 const registered = new Map<string, () => void>();
 
 function rehydrate(appId: string, entry: Contributed): Extension {
@@ -35,7 +35,9 @@ function rehydrate(appId: string, entry: Contributed): Extension {
     // An app's contribution is its own unless it says otherwise: a slot like the
     // primary action is shared by every app, so without this each one's button
     // would sit on every other app's screen.
-    const isVisible = entry.isVisible ?? {context: 'app.navigation.app', equals: appId};
+    // ... except the menu entry that gets you to the app, which has to show from every other app.
+    const isVisible =
+        entry.isVisible ?? (entry.type === 'appMenuItem' ? undefined : {context: 'app.navigation.app', equals: appId});
 
     // A component cannot be JSON, so an app fills a component slot by naming one
     // the host owns and sending its props -- Inertia's page object. Behaviour is
@@ -68,31 +70,27 @@ function rehydrate(appId: string, entry: Contributed): Extension {
         ...(entry.priority === undefined ? {} : {priority: entry.priority}),
         ...(entry.activeFor === undefined ? {} : {activeFor: entry.activeFor}),
         isVisible,
-        onPress: press,
+        // The entry that gets you to the app has nobody to tell yet -- the app is not open -- so it
+        // navigates by its href instead of signalling it.
+        ...(entry.type === 'appMenuItem' ? {} : {onPress: press}),
         // The union has a required shape per type and this crossed a channel, so
         // the app's word is taken for it: a malformed entry fails to render rather
         // than corrupting anything.
     } as unknown as Extension;
 }
 
-/** Drops what an app contributed. The host calls this when the app unmounts. */
-export function dropContributions(appId: string) {
-    registered.get(appId)?.();
-    registered.delete(appId);
-}
-
 /**
- * Registers an app's declarations. Called once with the config fetched from
- * the app's own endpoint at boot, which is why its menus and panes exist
- * before the frame has ever been opened. Re-registering replaces the set.
+ * Registers an app's declarations: the config fetched from its own endpoint at boot, which is why its
+ * menu entry and panes exist before the frame has ever been opened. They are never dropped when the app
+ * closes -- each one carries a visibility rule, so leaving the app's screen is what hides them.
+ * Re-registering replaces the set.
  */
 export function registerContributions(appId: string, entries: Contributed[]) {
-    dropContributions(appId);
+    registered.get(appId)?.();
+    registered.delete(appId);
     if (!entries.length) return;
 
-    const unregister = registerExtension(...entries.map((entry) => rehydrate(appId, entry)));
-
-    registered.set(appId, unregister);
+    registered.set(appId, registerExtension(...entries.map((entry) => rehydrate(appId, entry))));
 }
 
 /**

@@ -2,7 +2,7 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useLocalSearchParams} from 'expo-router';
 import type {IconName} from '@plaatfm/ui/GtkImage';
 import {observeServerApps, type ServerApps} from '@plaatfm/core/queries/servers/apps';
-import ExternalApp from '@/components/external-app/ExternalApp';
+import AppHost from '@/components/app-host/AppHost';
 import {openRegularApp} from '@plaatfm/core/commands/remote/external-app';
 import {useServerUrl} from '@plaatfm/core/context/server';
 import GtkBox from '@plaatfm/ui/GtkBox';
@@ -25,7 +25,8 @@ function RegularAppScreen({serverApps}: {serverApps: ServerApps}) {
 
     return (
         <GtkBox className='flex-1'>
-            <ExternalApp
+            <AppHost
+                kind='regular'
                 appId={app.id}
                 name={info?.name ?? app.id}
                 open={() => openRegularApp(serverUrl, app)}

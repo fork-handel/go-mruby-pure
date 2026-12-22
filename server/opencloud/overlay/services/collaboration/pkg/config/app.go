@@ -18,6 +18,12 @@ type App struct {
 	// and needs no discovery document at all.
 	MimeTypes []string `yaml:"mimetypes"`
 
+	// Manifest is where the app publishes its public config, relative to Addr
+	// (e.g. `/config.json`). The app provider list carries the resulting URL so
+	// a client can fetch it. Leave it empty for an app with no config of its own,
+	// such as Collabora, which a client has to be configured for locally.
+	Manifest string `yaml:"manifest"`
+
 	ProofKeys          ProofKeys `yaml:"proofkeys"`
 	LicenseCheckEnable bool      `yaml:"licensecheckenable" env:"COLLABORATION_APP_LICENSE_CHECK_ENABLE" desc:"Enable license checking to edit files. Needs to be enabled when using Microsoft365 with the business flow." introductionVersion:"1.0.0"`
 

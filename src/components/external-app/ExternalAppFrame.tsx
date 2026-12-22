@@ -6,7 +6,6 @@ import GtkLabel from '@plaatfm/ui/GtkLabel';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {pairWebView, type WebViewPairing} from '@/lib/external-app/pair_webview';
-import {dropContributions} from '@/components/external-app/externalContributions';
 import {autoSubmitForm, type ExternalAppFrameProps} from '@/components/external-app/form';
 
 /**
@@ -32,7 +31,6 @@ export default function ExternalAppFrame({appId, name, url, formParameters, view
         return () => {
             pairing.current?.dispose();
             pairing.current = null;
-            dropContributions(appId);
         };
     }, [origin, appId]);
 

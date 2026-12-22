@@ -50,12 +50,22 @@ export function setViewing(close: () => void) {
     };
 }
 
+/**
+ * The app a route belongs to: its first segment -- except for a regular app, which lives under
+ * `/a/<id>` (and `/a/<id>/<view>`), where the app is `<id>`. Everything scoped to the current app
+ * (the switcher's title, a contribution's default visibility) keys off this.
+ */
+export function appIdForRoute(route: string) {
+    const [first = '', second] = route.split('/').filter(Boolean);
+    return first === 'a' && second ? second : first;
+}
+
 export function setRoute(route: string) {
     const prev = subject.value;
     if (prev.route === route) {
         return;
     }
-    const app = route.split('/').filter(Boolean)[0] ?? '';
+    const app = appIdForRoute(route);
     log('setRoute', app);
     // A trace per navigation: every request the new screen makes hangs off
     // this, so one trace is one thing the user did. Only the app is recorded:
