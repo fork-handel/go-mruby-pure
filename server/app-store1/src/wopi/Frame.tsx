@@ -69,6 +69,15 @@ export function Frame({
   );
 }
 
+/** An app that has no file: it still opens only for a launch the host made, with the session that launch left. */
+export function Gate({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<Store | { error: string }>();
+  useEffect(() => void fetchStore().then(setState), []);
+  if (!state) return null;
+  if ('error' in state) return <p style={{ margin: 24, color: '#eee' }}>{state.error}</p>;
+  return <>{children}</>;
+}
+
 export function Button({ children, onClick, primary }: { children: ReactNode; onClick: () => void; primary?: boolean }) {
   return (
     <button

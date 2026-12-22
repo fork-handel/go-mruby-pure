@@ -1,14 +1,13 @@
-// StoreOne: a file editor host. A WOPI client like Collabora -- it publishes a discovery document,
-// OpenCloud's collaboration service launches files into an app's endpoint, and it talks back over WOPI.
-// Each app is a file in apps/.
+// A WOPI client host, as Collabora is one: it publishes a discovery document, OpenCloud's collaboration
+// service launches into an app's endpoint, and it talks back over WOPI. Every app of the host is declared in
+// public/config.json and is a route of the Expo Router project (src/app). An app that declares extensions
+// is a file editor and is given the file; one that declares none is a regular app and is given the token.
 //
-// A Deno + Metro project: this config IS the server. Run it with `deno task serve` (deno run -A npm:metro
-// serve) -- Metro's dev server listens on PORT, bundles each app in apps/, and enhanceMiddleware below adds
-// the WOPI routes in front of Metro's own middleware. Everything else falls through to Metro.
-// Expo's Metro config is the base, so Expo Router's routes (src/app) build under our middleware.
+// A Deno + Expo project: this config IS the server. `deno task serve` runs Expo, whose Metro bundles the
+// routes, and enhanceMiddleware below adds the WOPI routes in front of Metro's own middleware.
 const { getDefaultConfig } = require("expo/metro-config");
 
-const PORT = Number(process.env.PORT ?? "9101");
+const PORT = Number(process.env.PORT ?? "8081");
 const BASE = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
 // The apps this host serves, as Collabora serves writer, calc and impress from one host. The declaration is
@@ -29,7 +28,9 @@ const appFor = (pathname) => APPS.find((app) => pathname === `/${app.id}`);
 // view mode -> CheckFileInfo UserCanWrite, not by a separate `view` action.
 function discovery() {
   const apps = APPS.map((app) => {
-    const actions = app.extensions
+    // An app with no file is listed where a file type would be, under its own id, so the collaboration
+    // service finds its endpoint the way it finds a file's.
+    const actions = (app.extensions.length ? app.extensions : [app.id])
       .map((ext) => `        <action default="true" ext="${ext}" name="edit" urlsrc="${BASE}/${app.id}?"/>`)
       .join("\n");
     return `    <app name="${app.name}" favIconUrl="${BASE}/icon.png">\n${actions}\n    </app>`;
@@ -98,11 +99,22 @@ function createSession(store) {
 // the app URL (WOPISrc and lang in the query string) carrying access_token,
 // access_token_ttl, ui_defaults, css_variables and optionally
 // postmessage_origin / permission. We take form fields over query params.
+function redirect(res, app, sid) {
+  res.writeHead(303, { location: `/${app.id}?s=${sid}`, "cache-control": "no-store" });
+  res.end();
+}
+
 async function openEditor(res, app, params) {
   const src = params.get("WOPISrc") ?? "";
   const token = params.get("access_token") ?? "";
   if (!src || !token) return reply(res, 401, "Not authorized: no WOPISrc/access_token. Open this file from the host app.");
   const [status, infoText] = await wopi(src, token);
+  if (!app.extensions.length) {
+    // A regular app: the token has no file behind it, so a token the host accepts answers "no such file".
+    if (status === 401 || status === 403) return reply(res, 401, `Not authorized: the host refused the access token (${status}).`);
+    if (status !== 200 && status !== 404) return reply(res, 502, `The host could not check the access token: ${status}.`);
+    return redirect(res, app, createSession({ appName: app.name, src, token }));
+  }
   if (status === 401 || status === 403 || status === 404) return reply(res, 401, `Not authorized: the host refused the access token (${status}).`);
   if (status !== 200) return reply(res, 502, `CheckFileInfo failed: ${status} ${infoText.slice(0, 300)}`);
   const info = JSON.parse(infoText);
@@ -161,8 +173,7 @@ async function openEditor(res, app, params) {
       isAnonymousUser: Boolean(info.IsAnonymousUser),
     },
   });
-  res.writeHead(303, { location: `/${app.id}?s=${sid}`, "cache-control": "no-store" });
-  res.end();
+  redirect(res, app, sid);
 }
 
 // UTF-7 modified-base64 for X-WOPI-SuggestedTarget (WOPI requires UTF-7).

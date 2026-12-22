@@ -1,7 +1,7 @@
 {
   "nodeModulesDir": "auto",
   "tasks": {
-    "serve": "sh -c 'CI=1 EXPO_NO_TELEMETRY=1 deno run -A npm:expo start --host lan --port ${PORT:-9101}'"
+    "serve": "sh -c 'CI=1 EXPO_NO_TELEMETRY=1 deno run -A npm:expo start --host lan --port ${PORT:-8081}'"
   },
   "imports": {
     "@expo/ui": "npm:@expo/ui@~58.1.1",

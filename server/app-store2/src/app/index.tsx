@@ -7,7 +7,7 @@ import config from '../../public/config.json';
 export default function Index() {
   return (
     <View style={{ padding: 24, gap: 8 }}>
-      <Text style={{ color: '#eee', fontSize: 24 }}>StoreTwo</Text>
+      <Text style={{ fontSize: 24 }}>Apps</Text>
       {config.apps.map(({ appInfo }) => (
         <Link key={appInfo.id} href={`/${appInfo.id}`} style={{ color: '#4f8cff' }}>
           {appInfo.name}

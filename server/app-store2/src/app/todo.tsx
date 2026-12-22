@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
+import { Gate } from '../wopi/Frame';
+
 type Item = { text: string; done: boolean };
 
 const KEY = 'todo:items';
@@ -14,6 +16,14 @@ function load(): Item[] {
 }
 
 export default function Todo() {
+  return (
+    <Gate>
+      <Items />
+    </Gate>
+  );
+}
+
+function Items() {
   const [items, setItems] = useState<Item[]>([]);
   const [draft, setDraft] = useState('');
 
