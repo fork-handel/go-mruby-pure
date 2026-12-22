@@ -3,7 +3,7 @@ import {navigateToFilesSearch} from '@/utils/navigation';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
 import type {Resource} from '@/api/rest/webdav';
-import {canEditTags} from '@/actions/types';
+import {canEditTags} from '@/utils/resource_permissions';
 import {assignTags, fetchTags, unassignTags} from '@/commands/remote/tag';
 import {useServerUrl} from '@/context/server';
 import useDidMount from '@/hooks/useDidMount';

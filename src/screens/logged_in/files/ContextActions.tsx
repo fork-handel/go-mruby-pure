@@ -9,7 +9,8 @@ import ActionMenuDropItem from '@/screens/logged_in/files/ActionMenuDropItem';
 import ActionMenuItem from '@/screens/logged_in/files/ActionMenuItem';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {useFileClaims} from '@/hooks/apps';
 import {openDefaultApp} from '@/screens/logged_in/files/sheets';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
@@ -31,7 +32,7 @@ export default function ContextActions({
     point = GLOBAL_FILES_CONTEXT_ACTIONS,
     onActionRun,
 }: {
-    context: ActionContext;
+    context: MenuSelection;
     /** The point to read; defaults to `global.files.context-actions`. */
     point?: PointIdOf<'menuItem'>;
     /** Called after any action runs, e.g. to close the menu hosting this. */
@@ -42,6 +43,7 @@ export default function ContextActions({
     const {menuItem: fromPoint} = useExtensionPoint(point);
     const {menuItem: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
     const {request} = useExtensionBus();
+    const claims = useFileClaims();
     const applicable = fromPoint
         .filter((item) => isEnabled(item, context))
         .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100));
@@ -55,7 +57,7 @@ export default function ContextActions({
     // action (shortcut target for .url, else first app claim, else fallback).
     const open = async () => {
         const resource = context.resources[0];
-        if (openDefaultApp(resource, context.drive?.driveAlias, context.driveId)) return;
+        if (openDefaultApp(context.serverUrl, claims, resource, context.drive?.driveAlias, context.driveId)) return;
         const fallback = fallbackActions
             .filter((item) => isEnabled(item, context))
             .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0];

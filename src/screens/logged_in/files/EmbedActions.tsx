@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {Platform} from 'react-native';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {useServerUrl} from '@/context/server';
 import {useActiveSelection} from '@/hooks/selection';
@@ -76,14 +76,11 @@ export default function EmbedActions() {
     const isFilePicker = options.target === 'file';
     const nothingSelected = selected.length < 1;
 
-    const context: ActionContext = {
+    const context: MenuSelection = {
         serverUrl: useServerUrl(),
         driveId: selected[0]?.driveId ?? '',
         path: selected[0]?.path ?? '/',
         resources: selected,
-        navigate: navigateToPath,
-        prompt,
-        confirm,
     };
 
     const onSelect = () => {

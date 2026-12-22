@@ -4,7 +4,7 @@ import {flushSync} from 'react-dom';
 import {Gesture, GestureDetector, MouseButton} from 'react-native-gesture-handler';
 import {setSort} from '@/store/prefs_store';
 import {usePrefs} from '@/hooks/prefs';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import type {Resource} from '@/api/rest/webdav';
 import {GtkColumnViewHeader, type GtkColumn} from '@plaatfm/ui/GtkColumnView';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
@@ -57,8 +57,8 @@ export default function ResourceTable({
     onToggleAll: () => void;
     /** Bulk selection (rubberband). */
     onSelect?: (resources: Resource[]) => void;
-    /** Per-row QuickActions, off unless a caller has an ActionContext to give. */
-    quickActionsContext?: Omit<ActionContext, 'resources'>;
+    /** Per-row QuickActions, off unless a caller has an MenuSelection to give. */
+    quickActionsContext?: Omit<MenuSelection, 'resources'>;
     /** e.g. TrashQuickActions, which reads the trash quick-actions point. */
     QuickActionsComponent?: typeof QuickActions;
     /** ResourceRow's testID prefix. */

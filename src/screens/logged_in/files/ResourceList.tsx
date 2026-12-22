@@ -2,7 +2,7 @@ import {useExtensionPoint, APP_FILES_FOLDER_VIEWS_FOLDER} from '@plaatfm/extensi
 import {useEffect, useState} from 'react';
 import {useIsFocused} from 'expo-router';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import type {Resource} from '@/api/rest/webdav';
 import {usePrefs} from '@/hooks/prefs';
 import {
@@ -52,7 +52,7 @@ export default function ResourceList({
     /** The selection drives the sidebar, which lives above this component. */
     onSelectionChange?: (resources: Resource[]) => void;
     /** Threaded to ResourceTable's rows for per-row QuickActions; no context, no quick actions. */
-    quickActionsContext?: Omit<ActionContext, 'resources'>;
+    quickActionsContext?: Omit<MenuSelection, 'resources'>;
     /** e.g. TrashQuickActions, which reads the trash quick-actions point. */
     QuickActionsComponent?: typeof QuickActions;
     /** The folder-view point whose layouts this view offers. */

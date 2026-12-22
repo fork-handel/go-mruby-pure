@@ -1,8 +1,8 @@
 import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionPoint, APP_FILES_UPLOAD_MENU} from '@plaatfm/extension-system/extension-points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
-import type {ActionContext} from '@/actions';
-import {canCreatePermissions} from '@/actions/types';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {canCreatePermissions} from '@/utils/resource_permissions';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 import GtkPopoverMenu, {GtkPopoverSeparator} from '@plaatfm/ui/GtkPopoverMenu';
@@ -35,7 +35,7 @@ export default function CreateOrUploadMenu({
     /** "files" lists the creatable file types; "other" the folder, shortcut and uploads. */
     section?: 'files' | 'other';
     /** Absent until the route resolves a drive; the create group is empty then. */
-    context?: ActionContext;
+    context?: MenuSelection;
     onUploadFiles?: () => void;
     onUploadFolder?: () => void;
     /** Native only — the camera roll. Absent on web, where the file input covers it. */

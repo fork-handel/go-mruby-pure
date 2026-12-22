@@ -6,8 +6,8 @@ import {useAppBar} from '@/hooks/app_bar';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {enqueue} from '@/upload/queue';
 import {pickFiles, pickMedia} from '@/screens/logged_in/files/ResourceUpload';
-import type {ActionContext} from '@/actions';
-import {canCreatePermissions} from '@/actions/types';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {canCreatePermissions} from '@/utils/resource_permissions';
 import type {Anchor} from '@plaatfm/ui/Popover';
 import {useServerUrl} from '@/context/server';
 import {createFolderPath} from '@/commands/remote/resource';
@@ -17,11 +17,11 @@ import {navigateToPath} from '@/utils/navigation';
  * The FAB's actual drop component (registered in extensions/files.ts in place
  * of the bare CreateOrUploadMenu.tsx): resolves the currently open
  * drive/folder off the route itself — the FAB mounts once at the layout, so it
- * has no ActionContext to be handed — and builds the one the upload-menu
+ * has no MenuSelection to be handed — and builds the one the upload-menu
  * actions run against.
  */
 /**
- * The open folder's ActionContext and the upload handlers. A hook because the
+ * The open folder's MenuSelection and the upload handlers. A hook because the
  * GTK build draws this menu natively (ContentHeaderBar.gtk.tsx) and needs the same
  * context without rendering CreateOrUploadMenu.
  */
@@ -52,7 +52,7 @@ export function useCreateOrUpload() {
         }
     }, [driveId, path, serverUrl]);
 
-    const context: ActionContext | undefined = driveId
+    const context: MenuSelection | undefined = driveId
         ? {
               serverUrl,
               driveId,
@@ -60,9 +60,6 @@ export function useCreateOrUpload() {
               // The upload menu acts on the open folder, never on a selection.
               resources: [],
               folderPermissions,
-              navigate: navigateToPath,
-              prompt,
-              confirm,
           }
         : undefined;
 

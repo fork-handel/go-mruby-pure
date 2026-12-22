@@ -4,7 +4,7 @@ import GtkImage from '@plaatfm/ui/GtkImage';
 import FilesCreateOrUploadMenu from '@/screens/logged_in/files/FilesCreateOrUploadMenu';
 import {useAnchor} from '@plaatfm/ui/Popover';
 import {useAppBar} from '@/hooks/app_bar';
-import {canCreatePermissions} from '@/actions/types';
+import {canCreatePermissions} from '@/utils/resource_permissions';
 
 /**
  * The same action in its floating position, filling

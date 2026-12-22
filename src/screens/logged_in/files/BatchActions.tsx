@@ -7,7 +7,7 @@ import {
 import {useAnchor} from '@plaatfm/ui/Popover';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import AdwSplitButton from '@plaatfm/ui/AdwSplitButton';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
@@ -29,7 +29,7 @@ export default function BatchActions({
     compact = false,
     onActionRun,
 }: {
-    context: ActionContext;
+    context: MenuSelection;
     /** The point to read; defaults to `global.files.batch-actions`. */
     point?: PointIdOf<'menuItem'>;
     compact?: boolean;

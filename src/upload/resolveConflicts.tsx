@@ -1,4 +1,4 @@
-import type {ResolveConflict, ResolveStrategy} from '@/components/logged_in/modals/ResourceConflictModal';
+import type {ResolveConflict, ResolveStrategy} from '@/screens/logged_in/modals/ResourceConflictModal';
 import {Screens} from '@/constants';
 import {openDialogRoute} from '@/store/dialogs_store';
 

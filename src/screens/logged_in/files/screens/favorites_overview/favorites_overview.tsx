@@ -2,7 +2,7 @@ import {APP_FILES_FOLDER_VIEWS_FAVORITES} from '@plaatfm/extension-system/extens
 import {useCallback, useState} from 'react';
 
 import {fetchFavorites} from '@/commands/remote/resource';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import type {Resource} from '@/api/rest/webdav';
 import ErrorScreen from '@/components/ErrorScreen';
 import AppBar from '@/screens/logged_in/files/AppBar';
@@ -19,7 +19,7 @@ import {useSelection} from '@/hooks/selection';
 import {openSideBarPanel} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import {prompt, confirm} from '@/store/dialogs_store';
-import {useKeyboardActions} from '@/actions/keyboard';
+import {useKeyboardActions} from '@/hooks/keyboard_actions';
 import {navigateToPath, navigateToSpace} from '@/utils/navigation';
 
 type Props = {
@@ -57,14 +57,11 @@ export default function FavoritesOverview({resources}: Props) {
     }, [serverUrl]);
 
     const selected = selectionResources[0];
-    const ctx: ActionContext | undefined = selected
+    const ctx: MenuSelection | undefined = selected
         ? {
               ...splitDriveId(selected),
               serverUrl,
               resources: [...selectionResources],
-              navigate: navigateToPath,
-              prompt,
-              confirm,
           }
         : undefined;
     const panels = useSideBarPanels({resources: selectionResources, ctx});

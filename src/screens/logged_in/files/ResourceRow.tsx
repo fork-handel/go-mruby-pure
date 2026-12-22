@@ -2,7 +2,7 @@ import {GLOBAL_FILES_RESOURCE_TABLE_ACTIONS} from '@plaatfm/extension-system/ext
 import {useEffect, useMemo, useRef} from 'react';
 import {Platform} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import type {Resource} from '@/api/rest/webdav';
 import Avatars from '@/components/avatars/Avatars';
 import GtkColumnViewRow from '@plaatfm/ui/GtkColumnViewRow';
@@ -49,7 +49,7 @@ export default function ResourceRow({
     /** useResourceViewDrag.ts's `dragStart` — web only, see the effect below. */
     onDragStart?: (event: DragEvent) => void;
     /** No context, no quick actions — plain row. */
-    quickActionsContext?: Omit<ActionContext, 'resources'>;
+    quickActionsContext?: Omit<MenuSelection, 'resources'>;
     /** e.g. TrashQuickActions, which reads the trash quick-actions point. */
     QuickActionsComponent?: typeof QuickActions;
     /** Kept for callers; rows are identified by resource name alone (testID-only suite). */

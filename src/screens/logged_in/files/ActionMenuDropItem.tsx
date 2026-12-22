@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import ActionMenuItem from '@/screens/logged_in/files/ActionMenuItem';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
@@ -25,7 +25,7 @@ export default function ActionMenuDropItem({
 }: {
     label: string;
     actions: MenuItemExtension[];
-    ctx: ActionContext;
+    ctx: MenuSelection;
     onDone?: () => void;
 }) {
     const [expanded, setExpanded] = useState(false);

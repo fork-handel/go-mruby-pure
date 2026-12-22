@@ -1,7 +1,7 @@
 import {menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 
 /**
@@ -23,7 +23,7 @@ export default function ActionMenuItem({
     onDone,
 }: {
     action: MenuItemExtension;
-    ctx: ActionContext;
+    ctx: MenuSelection;
     onDone?: () => void;
 }) {
     const {request} = useExtensionBus();

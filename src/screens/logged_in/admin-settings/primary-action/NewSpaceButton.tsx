@@ -1,7 +1,7 @@
 import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionPoint, APP_ADMIN_SETTINGS_SPACES_CREATE} from '@plaatfm/extension-system/extension-points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import NewButton from '@/screens/logged_in/admin-settings/primary-action/NewButton';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {useServerUrl} from '@/context/server';
@@ -16,14 +16,11 @@ export default function NewSpaceButton() {
     const {menuItem: actions} = useExtensionPoint(APP_ADMIN_SETTINGS_SPACES_CREATE);
     const {request} = useExtensionBus();
 
-    const ctx: ActionContext = {
+    const ctx: MenuSelection = {
         serverUrl: useServerUrl(),
         driveId: '',
         path: '/',
         resources: [],
-        navigate: navigateToPath,
-        prompt,
-        confirm,
     };
 
     return (

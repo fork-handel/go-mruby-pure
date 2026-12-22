@@ -7,7 +7,7 @@ import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import {cn} from '@plaatfm/ui/cn';
 
 /**
@@ -21,7 +21,7 @@ export default function FileActions({
     isAppActive = false,
     point = APP_FILES_SIDEBAR_ACTIONS,
 }: {
-    ctx: ActionContext;
+    ctx: MenuSelection;
     /** FileActions.vue's `useIsAppActive`. */
     isAppActive?: boolean;
     /** The point to read; defaults to `app.files.sidebar.actions`. */

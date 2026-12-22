@@ -1,8 +1,9 @@
 import type {Resource} from '@/api/rest/webdav';
 import {Screens} from '@/constants';
-import {defaultAppFor} from '@/store/apps_store';
+import {defaultAppFor} from '@/utils/file_claims';
+import type {ApplicationFileExtension} from '@plaatfm/extension-system/types';
 import {navigateToExtensionApp, navigateToScreen} from '@/utils/navigation';
-import {openShortcutResource} from '@/actions/files';
+import {openShortcut} from '@/commands/remote/file';
 
 /**
  * The action menu is a route (see app/actions.tsx) so it gets expo-router's
@@ -26,14 +27,14 @@ export function openActions(driveId: string, path: string, ids: string[]) {
  * Returns false when nothing claimed the resource, so the caller can decide
  * what its own fallback is.
  */
-export function openDefaultApp(resource: Resource, driveAlias: string | undefined, driveId?: string) {
+export function openDefaultApp(serverUrl: string, claims: ApplicationFileExtension[], resource: Resource, driveAlias: string | undefined, driveId?: string) {
     // A .url file opens its target, ahead of any app claim on the extension
     // (web's hasPriority primary action in getAllOpenWithActions).
     if (driveId && resource.type === 'file' && resource.name.toLowerCase().endsWith('.url')) {
-        void openShortcutResource(driveId, resource);
+        void openShortcut(serverUrl, driveId, resource.path);
         return true;
     }
-    const claim = defaultAppFor(resource);
+    const claim = defaultAppFor(claims, resource);
     if (!claim?.routeName || !driveAlias) return false;
     // Extension routes are product-owned and dynamic (routeName is registered at
     // runtime), so this feature builds its own link; the core adapter only knows

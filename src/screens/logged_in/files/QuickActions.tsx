@@ -3,7 +3,7 @@ import {useExtensionPoint, APP_FILES_QUICK_ACTIONS} from '@plaatfm/extension-sys
 import type {Resource} from '@/api/rest/webdav';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import type {PointIdOf} from '@plaatfm/extension-system/extension-points';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
@@ -20,12 +20,12 @@ export default function QuickActions({
     point = APP_FILES_QUICK_ACTIONS,
 }: {
     resource: Resource;
-    /** Everything `ActionContext` needs except `resources`, which is fixed to `[resource]`. */
-    context: Omit<ActionContext, 'resources'>;
+    /** Everything `MenuSelection` needs except `resources`, which is fixed to `[resource]`. */
+    context: Omit<MenuSelection, 'resources'>;
     /** The point the row's buttons come from; the table's own actions use another. */
     point?: PointIdOf<'menuItem'>;
 }) {
-    const ctx: ActionContext = {...context, resources: [resource]};
+    const ctx: MenuSelection = {...context, resources: [resource]};
     const {menuItem: fromPoint} = useExtensionPoint(point);
     const {request} = useExtensionBus();
     const applicable = fromPoint

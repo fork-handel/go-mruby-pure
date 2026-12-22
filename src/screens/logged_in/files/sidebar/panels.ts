@@ -8,7 +8,7 @@ import {createElement, useEffect, useState} from 'react';
 import {Linking} from 'react-native';
 import {distinctUntilChanged, map} from 'rxjs/operators';
 import type {Resource} from '@/api/rest/webdav';
-import type {ActionContext} from '@/actions';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import {useServerUrl} from '@/context/server';
 import {getVersionSource} from '@/api/useWebdavSource';
 import {fetchActivities} from '@/commands/remote/activity';
@@ -42,7 +42,7 @@ export const BUILTIN_PANEL_NAMES: ReadonlySet<string> = new Set([
     'audio-meta',
 ]);
 import {isIncomingShareResource, isSpaceRoot, isTrashResource} from '@/api/domain';
-import {can, Permission} from '@/actions/types';
+import {can, Permission} from '@/utils/resource_permissions';
 import {evaluate} from '@plaatfm/extension-system/visibility';
 import {getAppContext} from '@plaatfm/extension-system/extension-points';
 import {getNavigation} from '@/store/route_store';
@@ -84,7 +84,7 @@ const canListShares = (serverUrl: string, resource: Resource) => {
 const canListVersions = (resource: Resource) => resource.type === 'file' && !isTrashResource(resource);
 
 /** Panels a third party registered at `global.files.sidebar`, next to the builtins below. */
-function useContributedPanels(context: {resources: Resource[]; ctx?: ActionContext}): SideBarPanel[] {
+function useContributedPanels(context: {resources: Resource[]; ctx?: MenuSelection}): SideBarPanel[] {
     const serverUrl = useServerUrl();
     const {sidebarPanel} = useExtensionPoint(GLOBAL_FILES_SIDEBAR);
     return sidebarPanel
@@ -149,7 +149,7 @@ const multipleNodes = (resources: Resource[]) => panelNodes(() => [properties('P
 
 /** FileActions.vue: what the selection can do, each row running it. */
 const actionsNodes = (
-    ctx: ActionContext,
+    ctx: MenuSelection,
     contributed: MenuItemExtension[],
     request: ReturnType<typeof useExtensionBus>['request'],
 ) =>
@@ -371,7 +371,7 @@ export function useSideBarPanels({
     currentUserId,
 }: {
     resources: Resource[];
-    ctx?: ActionContext;
+    ctx?: MenuSelection;
     isTrash?: boolean;
     candidates?: Candidate[];
     currentUserId?: string;

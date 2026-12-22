@@ -29,14 +29,18 @@ export function validateSpaceName(name: string): string | undefined {
 
 export default function CreateSpaceModal({
     initialName = 'New space',
+    withOptions = false,
     onConfirm,
     onCancel,
 }: {
     initialName?: string;
-    onConfirm: (name: string) => Promise<void>;
+    /** Also ask for the options a new, empty space takes. */
+    withOptions?: boolean;
+    onConfirm: (name: string, options?: {subtitle?: string}) => Promise<void>;
     onCancel: () => void;
 }) {
     const [name, setName] = useState(initialName);
+    const [subtitle, setSubtitle] = useState('');
     const [busy, setBusy] = useState(false);
     const errorMessage = validateSpaceName(name);
 
@@ -44,7 +48,7 @@ export default function CreateSpaceModal({
         if (errorMessage || busy) return;
         setBusy(true);
         try {
-            await onConfirm(name);
+            await onConfirm(name, withOptions && subtitle ? {subtitle} : undefined);
         } finally {
             setBusy(false);
         }
@@ -64,6 +68,19 @@ export default function CreateSpaceModal({
                     className={`rounded-md border px-3 py-2 text-sm text-role-on-surface ${errorMessage ? '' : ''}`}
                 />
                 <GtkLabel className='mt-1 min-h-4'>{errorMessage ?? ''}</GtkLabel>
+                {withOptions ? (
+                    <>
+                        <GtkLabel className='mb-2'>Space subtitle</GtkLabel>
+                        <GtkEntry
+                            testID='Space subtitle'
+                            value={subtitle}
+                            onChangeText={setSubtitle}
+                            onSubmitEditing={confirm}
+                            accessibilityLabel='Space subtitle'
+                            className='rounded-md border px-3 py-2 text-sm text-role-on-surface'
+                        />
+                    </>
+                ) : null}
                 <GtkBox className='mt-3 flex-row justify-end gap-2'>
                     <GtkButton accessibilityRole='button' onPress={onCancel} className='px-3 py-1.5'>
                         <GtkLabel className=''>Cancel</GtkLabel>

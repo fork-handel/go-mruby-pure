@@ -4,7 +4,7 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import FilesCreateOrUploadMenu from '@/screens/logged_in/files/FilesCreateOrUploadMenu';
 import {useAnchor} from '@plaatfm/ui/Popover';
 import {useAppBar} from '@/hooks/app_bar';
-import {canCreatePermissions} from '@/actions/types';
+import {canCreatePermissions} from '@/utils/resource_permissions';
 
 /**
  * The files app's "New" split button, filling `APP_RUNTIME_PRIMARY_ACTION`.

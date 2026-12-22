@@ -22,7 +22,7 @@ import XOfficeSpreadsheet from 'expo-icons-papyrus/icons/x-office-spreadsheet';
 import {useState} from 'react';
 import {Image as UniwindImage} from 'expo-image';
 import type {Resource} from '@/api/rest/webdav';
-import {extensionOf} from '@/store/apps_store';
+import {extensionOf} from '@/utils/file_extension';
 import {useIconClaim} from '@/hooks/apps';
 import {usePreviewSource} from '@/queries/usePreviewSource';
 import GtkBox from '@plaatfm/ui/GtkBox';
