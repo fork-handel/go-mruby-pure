@@ -23,8 +23,22 @@ stdenv.mkDerivation (finalAttrs: {
     root = ../../..;
     fileset = lib.fileset.unions [
       ../../../index.js
+      # index.js only registers the root; the App component lives here.
+      ../../../App.js
+      # index.js imports it first; a no-op outside a dev browser.
+      ../../../reactDevtools.js
+      ../../../babel.config.js
+      # tsconfig.json extends it, and the `@/` and `@modules/` aliases live here.
+      ../../../tsconfig.base.json
       ../../../package.json
       ../../../pnpm-lock.yaml
+      # The workspace packages (@plaatfm/ui, @plaatfm/core, the preview
+      # extensions): package.json `workspace:*` deps, and the sources Metro
+      # bundles. expo-icons-papyrus is generated from its own flake input and
+      # copied in below, so it is left out here.
+      (lib.fileset.difference ../../../packages ../../../packages/expo-icons-papyrus)
+      # Turns @plaat-fm/lucide-icons into assets/lucideGlyphMap.ts (see configurePhase).
+      ../../../hack/generate-lucide-glyph-map.mjs
       # patchedDependencies names these, and the frozen-lockfile install
       # applies them -- absent, pnpm fails before it compiles a line.
       ../../../patches
@@ -71,8 +85,8 @@ stdenv.mkDerivation (finalAttrs: {
     cp --no-preserve=mode $pnpmLock pnpm-lock.yaml
     export HOME=$TMPDIR
 
-    # The `workspace:*` expo-icons-papyrus dependency in package.json;
-    # packages/ is not in the filtered src above. Copied rather than symlinked:
+    # The `workspace:*` expo-icons-papyrus dependency in package.json; it is
+    # excluded from the packages/ in the filtered src above. Copied rather than symlinked:
     # Metro resolves a link to its real path, and the store path has no
     # node_modules above it to find react-native-svg and uniwind in.
     mkdir -p packages
@@ -80,6 +94,12 @@ stdenv.mkDerivation (finalAttrs: {
 
     pnpm install --offline --ignore-scripts --frozen-lockfile --trust-lockfile --store-dir "$TMPDIR/pnpm-store"
     patchShebangs node_modules/{*,.*}
+
+    # Gitignored, so absent from the source above: the font and glyph map that
+    # packages/ui/LucideIcon.ts imports, made from @plaat-fm/lucide-icons the
+    # way the ci/import-lucide-icon steps do.
+    cp --no-preserve=mode node_modules/@plaat-fm/lucide-icons/font/lucide-icons.ttf assets/fonts/
+    node hack/generate-lucide-glyph-map.mjs
 
     runHook postConfigure
   '';
