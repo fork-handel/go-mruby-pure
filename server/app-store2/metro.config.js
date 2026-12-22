@@ -7,22 +7,23 @@
 // Metro, which bundles each app in apps/; enhanceMiddleware serves the routes below in
 // front of Metro's own middleware.
 
-const { getDefaultConfig, mergeConfig } = require("metro-config");
+// Expo's Metro config is the base, so Expo Router's routes (src/app) build under our middleware.
+const { getDefaultConfig } = require("expo/metro-config");
 
 const PORT = Number(process.env.PORT ?? "9102");
 const BASE = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
-// The apps this host serves, as Collabora serves writer, calc and impress from one host: every file in
-// apps/ is one. Each declares itself (`exports.app`) -- its endpoint `/<id>` and its discovery entry -- and is
-// itself the client Metro bundles at /apps/<id>.bundle.
+// The apps this host serves, as Collabora serves writer, calc and impress from one host. The declaration is
+// public/config.json -- a public file, served as it is -- and the discovery document and the endpoints
+// (`/<id>`) follow from it.
 const fs = require("node:fs");
 const path = require("node:path");
-const APPS = fs
-  .readdirSync(path.join(__dirname, "apps"))
-  .filter((file) => file.endsWith(".js"))
-  .sort()
-  .map((file) => require(`./apps/${file}`).app);
-
+const CONFIG = fs.readFileSync(path.join(__dirname, "public/config.json"), "utf8");
+const APPS = JSON.parse(CONFIG).apps.map(({ appInfo }) => ({
+  id: appInfo.id,
+  name: appInfo.name,
+  extensions: (appInfo.extensions ?? []).map((claim) => claim.extension),
+}));
 // The discovery document, as the WOPI editors publish theirs. An app with no file is listed where a file
 // type would be, under its own id, so the collaboration service finds its endpoint the way it finds a file's.
 function discovery() {
@@ -44,37 +45,21 @@ function reply(res, code, body, ctype = "text/plain", extra = {}) {
   res.end(body);
 }
 
-// The host's public config: who each app is, and the extensions it contributes. The menu entry is how an
-// app gets into the client's app switcher -- the client is told nothing else about it.
-function config() {
-  return {
-    apps: APPS.map((app) => ({
-      appInfo: { id: app.id, name: app.name, icon: app.icon, extensions: [] },
-      extensions: [
-        {
-          id: `app.${app.id}.menuItem`,
-          type: "appMenuItem",
-          extensionPointIds: ["app.runtime.header.app-menu"],
-          label: app.name,
-          icon: app.icon,
-          href: `/a/${app.id}`,
-        },
-      ],
-    })),
-  };
-}
-
 function replyJson(res, obj) {
   // Public layout with no user data in it, fetched cross-origin by the client.
-  reply(res, 200, JSON.stringify(obj), "application/json", { "access-control-allow-origin": "*" });
+  reply(res, 200, typeof obj === "string" ? obj : JSON.stringify(obj), "application/json", { "access-control-allow-origin": "*" });
 }
 
-function page(app) {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${app.name}</title></head>
-<body style="margin:0;font:14px system-ui;background:#222;color:#eee"><div id="root"></div>
-<script>window.__APP__ = ${JSON.stringify(app).replaceAll("</", "<\\/")};</script>
-<script src="/apps/${app.id}.bundle?platform=web&dev=true&hot=false"></script>
-</body></html>`;
+// What the host says to the token: the WOPI call it was issued for, as the editors make theirs. The WOPI
+// host is OpenCloud behind Caddy's dev root: DENO_CERT points at server/docker/caddy-root.crt.
+async function hostStatus(src, token) {
+  const url = new URL(src);
+  url.searchParams.append("access_token", token);
+  try {
+    return (await fetch(url)).status;
+  } catch {
+    return 0;
+  }
 }
 
 function readBody(req) {
@@ -92,13 +77,21 @@ const enhanceMiddleware = (metroMiddleware) => async (req, res, next) => {
     const pathname = url.pathname;
 
     if (pathname === "/healthz") return reply(res, 200, "ok");
-    if (pathname === "/config.json") return replyJson(res, config());
+    if (pathname === "/config.json") return replyJson(res, CONFIG);
     if (pathname === "/hosting/discovery") return reply(res, 200, discovery(), "application/xml");
-    // An app's endpoint. /app/launch posts the token form here; the page itself is the app.
-    const app = APPS.find((a) => pathname === `/${a.id}`);
-    if (app) {
-      if (req.method === "POST") await readBody(req);
-      return reply(res, 200, page(app), "text/html; charset=utf-8");
+    // An app's endpoint. Like Collabora's, it is only for a launch that carries a token: /app/launch posts the
+    // token form here with WOPISrc in the query, and the host has to accept the token before the app is served.
+    if (APPS.some((a) => pathname === `/${a.id}`)) {
+      if (req.method !== "POST") return reply(res, 401, "Not authorized: no access token. Open this app from the host app.");
+      const form = new URLSearchParams(await readBody(req));
+      const token = form.get("access_token") ?? "";
+      const src = url.searchParams.get("WOPISrc") ?? "";
+      if (!src || !token) return reply(res, 401, "Not authorized: no WOPISrc/access_token. Open this app from the host app.");
+      const status = await hostStatus(src, token);
+      if (status === 401 || status === 403) return reply(res, 401, `Not authorized: the host refused the access token (${status}).`);
+      // The token has no file behind it, so a token the host accepts answers "no such file".
+      if (status !== 200 && status !== 404) return reply(res, 502, `The host could not check the access token: ${status}.`);
+      req.method = "GET";
     }
   } catch (err) {
     return reply(res, 500, String(err?.stack ?? err));
@@ -107,8 +100,8 @@ const enhanceMiddleware = (metroMiddleware) => async (req, res, next) => {
   return metroMiddleware(req, res, next);
 };
 
-// getDefaultConfig is async: merge into its result, don't mutate the promise.
-module.exports = (async () =>
-  mergeConfig(await getDefaultConfig(__dirname), {
-    server: { port: PORT, enhanceMiddleware },
-  }))();
+const config = getDefaultConfig(__dirname);
+// The port is Expo's (`expo start --port`); our middleware goes in front of its own.
+config.server.enhanceMiddleware = enhanceMiddleware;
+
+module.exports = config;

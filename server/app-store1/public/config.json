@@ -1,0 +1,69 @@
+{
+  "apps": [
+    {
+      "appInfo": {
+        "id": "text",
+        "name": "StoreText",
+        "extensions": [
+          {
+            "extension": "txt",
+            "label": "StoreText",
+            "name": "Office",
+            "routeName": "preview",
+            "hasPriority": true
+          },
+          {
+            "extension": "csv",
+            "label": "StoreText",
+            "name": "Office",
+            "routeName": "preview",
+            "hasPriority": true
+          }
+        ]
+      }
+    },
+    {
+      "appInfo": {
+        "id": "image",
+        "name": "StoreImage",
+        "extensions": [
+          {
+            "extension": "png",
+            "label": "StoreImage",
+            "name": "Office",
+            "routeName": "preview",
+            "hasPriority": false
+          },
+          {
+            "extension": "jpg",
+            "label": "StoreImage",
+            "name": "Office",
+            "routeName": "preview",
+            "hasPriority": false
+          },
+          {
+            "extension": "jpeg",
+            "label": "StoreImage",
+            "name": "Office",
+            "routeName": "preview",
+            "hasPriority": false
+          },
+          {
+            "extension": "gif",
+            "label": "StoreImage",
+            "name": "Office",
+            "routeName": "preview",
+            "hasPriority": false
+          },
+          {
+            "extension": "webp",
+            "label": "StoreImage",
+            "name": "Office",
+            "routeName": "preview",
+            "hasPriority": false
+          }
+        ]
+      }
+    }
+  ]
+}

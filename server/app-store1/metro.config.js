@@ -5,21 +5,23 @@
 // A Deno + Metro project: this config IS the server. Run it with `deno task serve` (deno run -A npm:metro
 // serve) -- Metro's dev server listens on PORT, bundles each app in apps/, and enhanceMiddleware below adds
 // the WOPI routes in front of Metro's own middleware. Everything else falls through to Metro.
-const { getDefaultConfig, mergeConfig } = require("metro-config");
+// Expo's Metro config is the base, so Expo Router's routes (src/app) build under our middleware.
+const { getDefaultConfig } = require("expo/metro-config");
 
 const PORT = Number(process.env.PORT ?? "9101");
 const BASE = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
-// The apps this host serves, as Collabora serves writer, calc and impress from one host: every file in
-// apps/ is one. Each declares itself (`exports.app`) -- its endpoint `/<id>`, its discovery entry and the file
-// types it opens -- and is itself the client Metro bundles at /apps/<id>.bundle.
+// The apps this host serves, as Collabora serves writer, calc and impress from one host. The declaration is
+// public/config.json -- a public file, served as it is -- and the discovery document and the endpoints
+// (`/<id>`) follow from it.
 const fs = require("node:fs");
 const path = require("node:path");
-const APPS = fs
-  .readdirSync(path.join(__dirname, "apps"))
-  .filter((file) => file.endsWith(".js"))
-  .sort()
-  .map((file) => require(`./apps/${file}`).app);
+const CONFIG = fs.readFileSync(path.join(__dirname, "public/config.json"), "utf8");
+const APPS = JSON.parse(CONFIG).apps.map(({ appInfo }) => ({
+  id: appInfo.id,
+  name: appInfo.name,
+  extensions: (appInfo.extensions ?? []).map((claim) => claim.extension),
+}));
 const appFor = (pathname) => APPS.find((app) => pathname === `/${app.id}`);
 // Same shape as Collabora's own /hosting/discovery: one default `edit` action
 // per extension. OpenCloud (collaboration service) picks the URL, and whether
@@ -71,27 +73,6 @@ function reply(res, code, body, ctype = "text/plain", extra = {}) {
   res.end(buf);
 }
 
-// The host's public config, which the client finds through the app provider list: each app's file
-// types, and whether it is the one to open them -- ahead of the client's built-in editors. A file is
-// launched as the "Office" provider because that is the provider the collaboration service registers.
-function config() {
-  return {
-    apps: APPS.map((app) => ({
-      appInfo: {
-        id: app.id,
-        name: app.name,
-        extensions: app.extensions.map((extension) => ({
-          extension,
-          label: app.name,
-          name: "Office",
-          routeName: "preview",
-          hasPriority: app.priority === true,
-        })),
-      },
-    })),
-  };
-}
-
 function readBody(req) {
   return new Promise((resolve) => {
     const chunks = [];
@@ -119,7 +100,7 @@ async function openEditor(res, app, params) {
   if (status === 401 || status === 403 || status === 404) return reply(res, 401, `Not authorized: the host refused the access token (${status}).`);
   if (status !== 200) return reply(res, 502, `CheckFileInfo failed: ${status} ${infoText.slice(0, 300)}`);
   const info = JSON.parse(infoText);
-  const [status2, content] = app.binary ? await wopiBase64(src, token, "/contents") : await wopi(src, token, "/contents");
+  const [status2, content] = await wopiBase64(src, token, "/contents");
   if (status2 === 401 || status2 === 403) return reply(res, 401, `Not authorized: the host refused the access token (${status2}).`);
   if (status2 !== 200) return reply(res, 502, `GetFile failed: ${status2} ${content.slice(0, 300)}`);
 
@@ -144,7 +125,7 @@ async function openEditor(res, app, params) {
 
   reply(res, 200, editorPage({
     appName: app.name,
-    encoding: app.binary ? "base64" : "utf8",
+    encoding: "base64",
     lang: params.get("lang") ?? "en",
     fileName: info.BaseFileName ?? "",
     breadcrumbName: info.BreadcrumbDocName ?? info.BaseFileName ?? "",
@@ -279,8 +260,8 @@ const enhanceMiddleware = (metroMiddleware) => async (req, res, next) => {
 
     if (pathname === "/healthz") return reply(res, 200, "ok");
     if (pathname === "/config.json") {
-      // Public and free of user data, fetched cross-origin by the client.
-      return reply(res, 200, JSON.stringify(config()), "application/json", { "access-control-allow-origin": "*" });
+      // The public config, as it is: free of user data, fetched cross-origin by the client.
+      return reply(res, 200, CONFIG, "application/json", { "access-control-allow-origin": "*" });
     }
     if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
     if (pathname === "/") {
@@ -311,8 +292,8 @@ const enhanceMiddleware = (metroMiddleware) => async (req, res, next) => {
   return metroMiddleware(req, res, next);
 };
 
-// getDefaultConfig is async: merge into its result, don't mutate the promise.
-module.exports = (async () =>
-  mergeConfig(await getDefaultConfig(__dirname), {
-    server: { port: PORT, enhanceMiddleware },
-  }))();
+const config = getDefaultConfig(__dirname);
+// The port is Expo's (`expo start --port`); our middleware goes in front of its own.
+config.server.enhanceMiddleware = enhanceMiddleware;
+
+module.exports = config;

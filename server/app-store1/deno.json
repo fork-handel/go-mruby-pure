@@ -2,5 +2,32 @@
   "nodeModulesDir": "auto",
   "tasks": {
     "serve": "sh -c 'deno run -A npm:metro@0.88.1 serve --host 0.0.0.0 --port ${PORT:-9101}'"
+  },
+  "imports": {
+    "@expo/ui": "npm:@expo/ui@~58.1.1",
+    "@types/react": "npm:@types/react@~19.3.0",
+    "expo": "npm:expo@~58.1.2",
+    "expo-constants": "npm:expo-constants@~58.0.16",
+    "expo-device": "npm:expo-device@~58.0.5",
+    "expo-font": "npm:expo-font@~58.0.12",
+    "expo-glass-effect": "npm:expo-glass-effect@~58.0.6",
+    "expo-image": "npm:expo-image@~58.0.19",
+    "expo-linking": "npm:expo-linking@~58.0.17",
+    "expo-router": "npm:expo-router@~58.0.35",
+    "expo-splash-screen": "npm:expo-splash-screen@~58.0.15",
+    "expo-status-bar": "npm:expo-status-bar@~58.0.6",
+    "expo-symbols": "npm:expo-symbols@~58.0.5",
+    "expo-system-ui": "npm:expo-system-ui@~58.0.7",
+    "expo-web-browser": "npm:expo-web-browser@~58.1.0",
+    "react": "npm:react@19.3.0",
+    "react-dom": "npm:react-dom@19.3.0",
+    "react-native": "npm:react-native@0.88.2",
+    "react-native-gesture-handler": "npm:react-native-gesture-handler@~3.3.0",
+    "react-native-reanimated": "npm:react-native-reanimated@4.7.1",
+    "react-native-safe-area-context": "npm:react-native-safe-area-context@~5.11.1",
+    "react-native-screens": "npm:react-native-screens@~4.31.0",
+    "react-native-web": "npm:react-native-web@~0.21.4",
+    "react-native-worklets": "npm:react-native-worklets@0.13.0",
+    "typescript": "npm:typescript@~6.0.3"
   }
 }

@@ -1,0 +1,44 @@
+{
+  "apps": [
+    {
+      "appInfo": {
+        "id": "store-two",
+        "name": "StoreTwo",
+        "icon": "layout-grid",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.store-two.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "StoreTwo",
+          "icon": "layout-grid",
+          "href": "/a/store-two"
+        }
+      ]
+    },
+    {
+      "appInfo": {
+        "id": "todo",
+        "name": "Todo",
+        "icon": "list-todo",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.todo.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Todo",
+          "icon": "list-todo",
+          "href": "/a/todo"
+        }
+      ]
+    }
+  ]
+}

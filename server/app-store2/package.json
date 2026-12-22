@@ -1,8 +1,5 @@
 {
   "name": "app-store2",
   "private": true,
-  "dependencies": {
-    "metro": "0.88.1",
-    "metro-config": "0.88.1"
-  }
+  "main": "expo-router/entry"
 }
