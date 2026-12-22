@@ -50,7 +50,7 @@ function AppSwitcherView({appId, serverApps}: {appId: string; serverApps: Server
                 label: () => info?.name ?? app.id,
                 icon: info?.icon as IconName | undefined,
                 color: info?.color,
-                href: `/${app.id}`,
+                href: `/a/${app.id}`,
             };
         });
 

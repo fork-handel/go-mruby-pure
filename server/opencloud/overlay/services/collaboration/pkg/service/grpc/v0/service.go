@@ -124,11 +124,21 @@ func (s *Service) OpenInApp(
 			return nil, errors.New("neither edit nor view app URL found for " + fileExt)
 		}
 	} else {
-		// app launch (no file): pick first backend (basics)
+		// App launch (no file, e.g. the app switcher): the appprovider's
+		// /launch passes the requested app id in the `app` opaque. Pick that
+		// backend by id/name if it names one, else the first backend.
 		backends := s.appURLs.Backends()
 		if len(backends) > 0 {
 			backend = backends[0].App
-			appURL = backends[0].App.Addr
+			if requested := utils.ReadPlainFromOpaque(req.GetOpaque(), "app"); requested != "" {
+				for _, b := range backends {
+					if strings.EqualFold(b.App.EffectiveID(), requested) || strings.EqualFold(b.App.Name, requested) {
+						backend = b.App
+						break
+					}
+				}
+			}
+			appURL = backend.Addr
 			ok = true
 		}
 		if !ok {

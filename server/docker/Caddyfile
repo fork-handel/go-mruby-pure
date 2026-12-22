@@ -1,0 +1,83 @@
+# The local HTTPS edge (replaces Traefik): https://localhost:18000 plus one
+# subdomain per WOPI backend. Every certificate is issued by the dev root in
+# docker/caddy-root.{crt,key} (committed on purpose, like the old server.key:
+# dev only), so there is ONE file for clients to trust -- Node/Deno/Android/iOS
+# all point at caddy-root.crt. Adding a host is just another site block below;
+# its certificate needs no configuration.
+{
+	admin off
+	https_port 18000
+	# Same entrypoint on IPv4 and IPv6 loopback. `localhost`/`*.localhost`
+	# resolve to ::1 first on this host and not every client falls back to IPv4
+	# (Collabora's WOPI callbacks fail with status 0 against an IPv4-only
+	# listener).
+	default_bind 127.0.0.1 [::1]
+	auto_https disable_redirects
+	skip_install_trust
+	pki {
+		ca local {
+			name "plaat.fm dev"
+			root {
+				cert /certs/caddy-root.crt
+				key /certs/caddy-root.key
+			}
+		}
+	}
+}
+
+# Response headers every proxied site gets.
+#  * Never let the browser see a Basic auth challenge: OpenCloud's proxy adds
+#    `WWW-Authenticate: Basic` on 401s (PROXY_ENABLE_BASIC_AUTH is on for the
+#    e2e support client and font previews) and Chrome turns that into a native
+#    login dialog. Subresources cannot set X-Requested-With, so strip it here.
+#  * expo-sqlite's web build blocks on SharedArrayBuffer, which needs a
+#    cross-origin isolated page: COOP same-origin + COEP credentialless.
+(edge) {
+	reverse_proxy {args[0]} {
+		flush_interval -1
+		header_down -Www-Authenticate
+		header_down Cross-Origin-Opener-Policy same-origin
+		header_down Cross-Origin-Embedder-Policy credentialless
+		{block}
+	}
+}
+
+# The WOPI backends are cross-origin iframes in a COEP page, which refuses a
+# cross-origin frame document that sends no CORP (ERR_BLOCKED_BY_RESPONSE).
+(frame) {
+	import edge {args[0]} {
+		header_down Cross-Origin-Resource-Policy cross-origin
+	}
+}
+
+https://localhost:18000, https://127.0.0.1:18000, https://[::1]:18000 {
+	tls internal
+
+	# Font previews load via <img> (no auth headers possible), so inject the
+	# dev admin credentials server-side; otherwise the proxy's 401 Basic
+	# challenge pops a native browser auth prompt for the subresource.
+	@fontpreview path /collaboration/fonts/preview*
+	handle @fontpreview {
+		request_header Authorization "Basic YWRtaW46YWRtaW4="
+		import edge 127.0.0.1:9200
+	}
+
+	handle {
+		import edge 127.0.0.1:9200
+	}
+}
+
+https://store1.localhost:18000 {
+	tls internal
+	import frame 127.0.0.1:9101
+}
+
+https://store2.localhost:18000 {
+	tls internal
+	import frame 127.0.0.1:9102
+}
+
+https://collabora.localhost:18000 {
+	tls internal
+	import frame 127.0.0.1:9980
+}

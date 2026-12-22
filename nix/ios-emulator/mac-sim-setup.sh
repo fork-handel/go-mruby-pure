@@ -12,4 +12,4 @@ tar cf - -C "$(dirname "$0")/../.." --exclude=node_modules --exclude=./refs --ex
 
 ssh $MAC "cd ~/src/plaat.fm && export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 && PATH=~/.local/bin:\$PATH $NIX develop ~/src/plaat.fm/nix/ios-emulator -c bash -c 'set -o pipefail; (pnpm install && pnpm exec expo prebuild --platform ios && pnpm run test:e2e:ios:build) 2>&1 | tee ~/plaat-build.log'"
 
-ssh $MAC 'xcrun simctl boot "iPhone 17 Pro" || true; xcrun simctl keychain "iPhone 17 Pro" add-root-cert ~/src/plaat.fm/server/docker/server.crt; ~/.local/bin/applesimutils --list --byName "iPhone 17 Pro" --maxResults 1'
+ssh $MAC 'xcrun simctl boot "iPhone 17 Pro" || true; xcrun simctl keychain "iPhone 17 Pro" add-root-cert ~/src/plaat.fm/server/docker/caddy-root.crt; ~/.local/bin/applesimutils --list --byName "iPhone 17 Pro" --maxResults 1'

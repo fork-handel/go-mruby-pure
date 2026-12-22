@@ -163,6 +163,11 @@ policies:
       - endpoint: /graph/
         service: eu.opencloud.web.graph
 
+      # Regular-apps list: fetchApps() reads this at entry, then fetches each
+      # app's config.json manifest (which carries its extensions/claims).
+      # The test stores serve it (app-store1's /api/apps returns both).
+      - endpoint: /api/apps
+        backend: http://localhost:9101
       - endpoint: /api/v0/settings
         service: eu.opencloud.web.settings
       - endpoint: /auth-app/tokens

@@ -1,5 +1,6 @@
-FROM python:3.12-slim
+FROM denoland/deno:2.8.3
 WORKDIR /app
-COPY server.py /app/server.py
+COPY deno.json package.json metro.config.js editor.js ./
+RUN deno install
 EXPOSE 9102
-CMD ["python", "-u", "/app/server.py"]
+CMD ["deno", "task", "serve"]

@@ -1,0 +1,8 @@
+{
+  "name": "app-store1",
+  "private": true,
+  "dependencies": {
+    "metro": "0.88.1",
+    "metro-config": "0.88.1"
+  }
+}

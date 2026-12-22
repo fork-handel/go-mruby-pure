@@ -5,21 +5,25 @@ app:
   product: Collabora
   icon: image-edit
 
+# Each backend is reached the way a browser/WebView reaches it: through
+# Traefik on its own https subdomain. The discovery document each backend
+# serves carries that same origin in its urlsrcs, so the app_url /app/launch
+# hands the client is loadable as-is -- no per-app special-casing client-side.
 apps:
   - id: store-one
     name: StoreOne
     product: Collabora
-    addr: http://127.0.0.1:9101
+    addr: https://store1.localhost:18000
     insecure: true
   - id: store-two
     name: StoreTwo
     product: Collabora
-    addr: http://127.0.0.1:9102
+    addr: https://store2.localhost:18000
     insecure: true
   # Listed last: backends are matched in order, so the stores win for the
   # extensions they share with Collabora (txt, csv, md, rtf).
   - id: collabora
     name: Collabora
     product: Collabora
-    addr: http://127.0.0.1:9980
+    addr: https://collabora.localhost:18000
     insecure: true

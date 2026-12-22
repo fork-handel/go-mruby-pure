@@ -1,0 +1,6 @@
+{
+  "nodeModulesDir": "auto",
+  "tasks": {
+    "serve": "sh -c 'deno run -A npm:metro@0.88.1 serve --host 0.0.0.0 --port ${PORT:-9102}'"
+  }
+}

@@ -21,6 +21,7 @@
       # behind a partition so `nix build .#nixosModules...` does not evaluate
       # the gemsets and devShells.
       partitionedAttrs.packages = "projects";
+      partitionedAttrs.apps = "projects";
       partitionedAttrs.devShells = "projects";
       partitionedAttrs.checks = "projects";
 
@@ -32,6 +33,8 @@
           ./opencloud/flake-module.nix
           ./opencloud-default-apps/flake-module.nix
           ./opencloud-default-wopi/flake-module.nix
+          ./app-store1/flake-module.nix
+          ./app-store2/flake-module.nix
         ];
       };
 

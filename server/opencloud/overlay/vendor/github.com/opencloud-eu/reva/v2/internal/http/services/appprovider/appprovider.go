@@ -243,9 +243,12 @@ func (s *svc) handleLaunch(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		appName := r.Form.Get("app_name")
-		var providerAddr string
+		var providerAddr, firstProviderAddr string
 		for _, mt := range list.MimeTypes {
 			for _, p := range mt.AppProviders {
+				if firstProviderAddr == "" {
+					firstProviderAddr = p.Address
+				}
 				if appName == "" || strings.EqualFold(p.Name, appName) {
 					providerAddr = p.Address
 					break
@@ -254,6 +257,15 @@ func (s *svc) handleLaunch(w http.ResponseWriter, r *http.Request) {
 			if providerAddr != "" {
 				break
 			}
+		}
+		if providerAddr == "" && firstProviderAddr != "" && appName != "" {
+			// No provider registered under this name: it may name a backend
+			// inside a multi-backend provider (e.g. a regular app from
+			// /api/apps launching its store). Call the first provider and
+			// hand it the requested app id in the opaque; it resolves the
+			// backend (or falls back to its first).
+			providerAddr = firstProviderAddr
+			openReq.Opaque = utils.AppendPlainToOpaque(openReq.Opaque, "app", appName)
 		}
 		if providerAddr == "" {
 			writeError(w, r, appErrorNotFound, "no app provider found", nil)

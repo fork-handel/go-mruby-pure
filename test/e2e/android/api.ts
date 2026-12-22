@@ -6,8 +6,8 @@ import {registerMobileApi} from '../cucumber/agent-device';
 
 const run = promisify(execFile);
 const root = path.resolve(__dirname, '../../..');
-// The local server's self-signed CA (traefik on https://localhost:18000).
-const SERVER_CERT = path.join(root, 'server/docker/server.crt');
+// The local server's dev root CA (Caddy on https://localhost:18000).
+const SERVER_CERT = path.join(root, 'server/docker/caddy-root.crt');
 const adb = (...args: string[]) => run('adb', args);
 
 registerMobileApi({
