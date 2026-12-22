@@ -170,6 +170,12 @@ export function isSignInRedirect() {
  * On web the IdP redirects the popup back to `web-oidc-callback`; this hands
  * the result to the opener's pending `promptAsync` and closes the popup.
  */
-export function completeRedirect() {
-    WebBrowser.maybeCompleteAuthSession();
+export function completeRedirect(): {ok: true} | {ok: false; message: string} {
+    // Without an opener `maybeCompleteAuthSession` posts the code to the popup
+    // itself and reports success, so nothing would ever complete.
+    if (!globalThis.opener) {
+        return {ok: false, message: 'This window lost its connection to the app, so sign-in could not be completed.'};
+    }
+    const result = WebBrowser.maybeCompleteAuthSession();
+    return result.type === 'success' ? {ok: true} : {ok: false, message: result.message};
 }
