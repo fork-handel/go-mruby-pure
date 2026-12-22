@@ -81,11 +81,17 @@ function readBody(req) {
   });
 }
 
-function editorPage(store, app) {
-  return `<!doctype html><html lang="${store.lang}"><head><meta charset="utf-8"><title>${app.name}</title></head><body>
-<script>window.__STORE__ = ${JSON.stringify(store).replaceAll("</", "<\\/")};</script>
-<script src="/apps/${app.id}.bundle?platform=web&dev=true&hot=false"></script>
-</body></html>`;
+// What the host handed over for one launch -- the file, its lock and the token -- kept here and given to the
+// route that is the app, over the same origin, under an id only the launch's redirect knows.
+const SESSIONS = new Map();
+const SESSION_TTL = 24 * 60 * 60 * 1000;
+
+function createSession(store) {
+  const now = Date.now();
+  for (const [id, session] of SESSIONS) if (now - session.at > SESSION_TTL) SESSIONS.delete(id);
+  const id = crypto.randomUUID();
+  SESSIONS.set(id, { at: now, store });
+  return id;
 }
 
 // Collabora's launch contract (wsd/FileServer.cpp): the host POSTs a form to
@@ -123,7 +129,7 @@ async function openEditor(res, app, params) {
     }
   }
 
-  reply(res, 200, editorPage({
+  const sid = createSession({
     appName: app.name,
     encoding: "base64",
     lang: params.get("lang") ?? "en",
@@ -154,7 +160,9 @@ async function openEditor(res, app, params) {
       userId: info.UserId ?? "",
       isAnonymousUser: Boolean(info.IsAnonymousUser),
     },
-  }, app), "text/html; charset=utf-8");
+  });
+  res.writeHead(303, { location: `/${app.id}?s=${sid}`, "cache-control": "no-store" });
+  res.end();
 }
 
 // UTF-7 modified-base64 for X-WOPI-SuggestedTarget (WOPI requires UTF-7).
@@ -264,23 +272,28 @@ const enhanceMiddleware = (metroMiddleware) => async (req, res, next) => {
       return reply(res, 200, CONFIG, "application/json", { "access-control-allow-origin": "*" });
     }
     if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
-    if (pathname === "/") {
-      const list = APPS.map((app) => `<li><a href="/${app.id}">${app.name}</a> (${app.extensions.map((e) => "." + e).join(", ")})</li>`).join("");
-      return reply(res, 200,
-        `<!doctype html><title>StoreOne</title><body style="font:14px system-ui;background:#222;color:#eee"><h1>StoreOne</h1><p>Test WOPI apps:</p><ul>${list}</ul></body>`,
-        "text/html; charset=utf-8");
+    if (pathname.startsWith("/session/")) {
+      // Same origin only (no CORS header): this is the file and the token.
+      const session = SESSIONS.get(decodeURIComponent(pathname.slice("/session/".length)));
+      if (!session) return reply(res, 401, "Not authorized: no such session.");
+      return reply(res, 200, JSON.stringify(session.store), "application/json");
     }
     const app = appFor(pathname);
     if (app) {
-      const params = new URLSearchParams(url.search);
+      // An app's endpoint, as Collabora's: only for a launch that carries a token. The launch posts the token
+      // form here; the page the redirect leads to is the app, and it needs the session the launch made.
       if (req.method === "POST") {
+        const params = new URLSearchParams(url.search);
         const body = await readBody(req);
         const form = (req.headers["content-type"] ?? "").includes("json")
           ? new URLSearchParams(Object.entries(JSON.parse(body || "{}")).map(([k, v]) => [k, String(v)]))
           : new URLSearchParams(body);
         for (const [k, v] of form) params.set(k, v);
+        return await openEditor(res, app, params);
       }
-      return await openEditor(res, app, params);
+      if (!SESSIONS.has(url.searchParams.get("s") ?? "")) {
+        return reply(res, 401, "Not authorized: no access token. Open this file from the host app.");
+      }
     }
     if (pathname.startsWith("/wopi/") && req.method === "POST") {
       return await wopiOp(res, pathname.slice("/wopi/".length), JSON.parse((await readBody(req)) || "{}"));
