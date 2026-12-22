@@ -1,88 +1,45 @@
-import {useMemo} from 'react';
+import {useMemo, type ReactNode} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import AddToGroupsModal from '@/screens/logged_in/admin-settings/users/AddToGroupsModal';
-import LoginModal from '@/screens/logged_in/admin-settings/users/LoginModal';
-import RemoveFromGroupsModal from '@/screens/logged_in/admin-settings/users/RemoveFromGroupsModal';
 import {toGroup, toUser} from '@/app/(logged_in)/(home)/admin-settings/users';
-import {fetchUsers} from '@/commands/remote/user';
-import {observeGroups} from '@/queries/servers/group';
-import {observeAllUsers, observeCurrentUser} from '@/queries/servers/user';
-import {useServerUrl} from '@/context/server';
-import {showErrorMessage} from '@/store/messages_store';
-import {navigateBack} from '@/utils/navigation';
+import {observeGroups} from '@plaatfm/core/queries/servers/group';
+import {observeAllUsers, observeCurrentUser} from '@plaatfm/core/queries/servers/user';
 
 import type {Database} from '@nozbe/watermelondb';
-import type GroupModel from '@/database/models/server/group';
-import type UserModel from '@/database/models/server/user';
+import type GroupModel from '@plaatfm/core/database/models/server/group';
+import type UserModel from '@plaatfm/core/database/models/server/user';
+import type {Group, User} from '@plaatfm/core/client/rest/types';
 
-export type UsersBatchKind = 'add' | 'remove' | 'login';
+export type UsersBatchData = {
+    /** The selected users, re-read from the database by id. */
+    users: User[];
+    /** The groups a user can be added to or removed from. */
+    groups: Group[];
+    currentUserId: string;
+};
 
 type Props = {
     userIds: string[];
     userModels: UserModel[];
     groupModels: GroupModel[];
     currentUser?: UserModel;
+    children: (data: UsersBatchData) => ReactNode;
 };
 
 /**
- * Shared body of the add-to-groups / remove-from-groups / login dialog
- * routes: re-reads the selected users (and writable groups) from the
- * observed DB by id, since only ids travel in the route params.
+ * The connector of the batch-user dialogs (add to groups, remove from groups, login): only ids
+ * travel in the route params, so this re-reads the selected users and the writable groups from the
+ * observed database and hands them to the route's container.
  */
-function UsersBatchDialogInner({kind, userIds, userModels, groupModels, currentUser}: Props & {kind: UsersBatchKind}) {
-    const serverUrl = useServerUrl();
+function UsersBatchDialogInner({userIds, userModels, groupModels, currentUser, children}: Props) {
     const users = useMemo(
         () => userModels.map(toUser).filter((u) => !!u.id && userIds.includes(u.id)),
         [userModels, userIds],
     );
-    const groups = useMemo(() => groupModels.map(toGroup), [groupModels]);
-    const writableGroups = groups.filter((g: any) => !g.groupTypes?.includes('ReadOnly'));
-    const close = () => void navigateBack();
-    const refreshUsers = () => {
-        if (serverUrl) void fetchUsers(serverUrl);
-    };
-    const onError = (error: unknown) =>
-        showErrorMessage({
-            title:
-                kind === 'add'
-                    ? 'Failed to add to groups'
-                    : kind === 'remove'
-                      ? 'Failed to remove from groups'
-                      : 'Failed to update login',
-            desc: (error as Error).message,
-        });
-
-    if (kind === 'add') {
-        return (
-            <AddToGroupsModal
-                groups={writableGroups as any}
-                users={users}
-                onClose={close}
-                onDone={() => refreshUsers()}
-                onError={onError}
-            />
-        );
-    }
-    if (kind === 'remove') {
-        return (
-            <RemoveFromGroupsModal
-                groups={writableGroups as any}
-                users={users}
-                onClose={close}
-                onDone={() => refreshUsers()}
-                onError={onError}
-            />
-        );
-    }
-    return (
-        <LoginModal
-            users={users}
-            currentUserId={currentUser ? (toUser(currentUser).id ?? '') : ''}
-            onClose={close}
-            onDone={() => refreshUsers()}
-            onError={onError}
-        />
+    const groups = useMemo(
+        () => groupModels.map(toGroup).filter((g) => !g.groupTypes?.includes('ReadOnly')),
+        [groupModels],
     );
+    return <>{children({users, groups, currentUserId: currentUser ? (toUser(currentUser).id ?? '') : ''})}</>;
 }
 
 const enhance = withObservables([], ({database}: {database: Database}) => ({
@@ -93,6 +50,12 @@ const enhance = withObservables([], ({database}: {database: Database}) => ({
 
 const Enhanced = withDatabase(enhance(UsersBatchDialogInner));
 
-export default function UsersBatchDialog({kind, userIds}: {kind: UsersBatchKind; userIds: string[]}) {
-    return <Enhanced kind={kind} userIds={userIds} />;
+export default function UsersBatchDialog({
+    userIds,
+    children,
+}: {
+    userIds: string[];
+    children: (data: UsersBatchData) => ReactNode;
+}) {
+    return <Enhanced userIds={userIds}>{children}</Enhanced>;
 }

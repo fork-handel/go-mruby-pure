@@ -1,4 +1,4 @@
-import type {Group} from '@/api/rest/types';
+import type {Group} from '@plaatfm/core/client/rest/types';
 import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

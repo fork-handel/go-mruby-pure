@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
 import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
 import GtkBox from '@plaatfm/ui/GtkBox';

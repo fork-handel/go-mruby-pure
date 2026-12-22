@@ -1,8 +1,8 @@
-import type {User} from '@/api/rest/types';
+import type {User} from '@plaatfm/core/client/rest/types';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwAvatar from '@plaatfm/ui/AdwAvatar';
-import {getUserPhotoSource} from '@/api/useWebdavSource';
-import {useServerUrl} from '@/context/server';
+import {getUserPhotoSource} from '@plaatfm/core/client/useWebdavSource';
+import {useServerUrl} from '@plaatfm/core/context/server';
 
 /** Groups/SideBar/MembersRoleSection.vue: one AdwActionRow per member. */
 export default function MembersRoleSection({members}: {members: User[]}) {

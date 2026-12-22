@@ -1,6 +1,6 @@
 import type {PointIdOf} from '@plaatfm/extension-system/extension-points';
 import {useState} from 'react';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import NoContentMessage from '@/components/NoContentMessage';
 import ListInfo from '@/screens/logged_in/files/ListInfo';
 import ResourceList from '@/screens/logged_in/files/ResourceList';

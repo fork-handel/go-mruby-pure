@@ -1,9 +1,6 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
-import {
-    useExtensionPoint,
-    GLOBAL_FILES_BATCH_ACTIONS,
-    type PointIdOf,
-} from '@plaatfm/extension-system/extension-points';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
+import {GLOBAL_FILES_BATCH_ACTIONS, type PointIdOf} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useAnchor} from '@plaatfm/ui/Popover';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';

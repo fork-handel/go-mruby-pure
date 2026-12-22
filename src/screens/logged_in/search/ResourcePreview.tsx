@@ -1,4 +1,4 @@
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
 import ResourceName from '@/screens/logged_in/files/ResourceName';
 import GtkBox from '@plaatfm/ui/GtkBox';

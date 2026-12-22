@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {Platform} from 'react-native';
-import {fetchResourcesByPath} from '@/commands/remote/resource';
+import {fetchResourcesByPath} from '@plaatfm/core/commands/remote/resource';
 import CreateOrUploadMenu from '@/screens/logged_in/files/CreateOrUploadMenu';
 import {useAppBar} from '@/hooks/app_bar';
 import {confirm, prompt} from '@/store/dialogs_store';
@@ -9,9 +9,9 @@ import {pickFiles, pickMedia} from '@/screens/logged_in/files/ResourceUpload';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import {canCreatePermissions} from '@/utils/resource_permissions';
 import type {Anchor} from '@plaatfm/ui/Popover';
-import {useServerUrl} from '@/context/server';
-import {createFolderPath} from '@/commands/remote/resource';
-import {navigateToPath} from '@/utils/navigation';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {createFolderPath} from '@plaatfm/core/commands/remote/resource';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 /**
  * The FAB's actual drop component (registered in extensions/files.ts in place

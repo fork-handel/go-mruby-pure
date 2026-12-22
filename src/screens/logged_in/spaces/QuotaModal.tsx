@@ -1,12 +1,11 @@
-import AdwDialog from '@plaatfm/ui/AdwDialog';
-import {useState} from 'react';
-import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import GtkEntry from '@plaatfm/ui/GtkEntry';
-import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import GtkBox from '@plaatfm/ui/GtkBox';
+import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import GtkButton from '@plaatfm/ui/GtkButton';
+import DialogEntry from '@/components/dialogs/DialogEntry';
+import DialogFields from '@/components/dialogs/DialogFields';
+import FormDialog from '@/components/dialogs/FormDialog';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 
 /**
  * Port of web-pkg/src/components/Spaces/QuotaModal.vue (with QuotaSelect.vue
@@ -24,97 +23,59 @@ const PRESET_GB = [1, 2, 5, 10, 50, 100];
 
 export default function QuotaModal({
     spaceName,
-    initialTotal = 0,
+    total,
+    customInput,
+    customError,
+    saving,
+    error,
+    onSelectTotal,
+    onCustomChange,
+    onSubmit,
     onCancel,
-    onConfirm,
 }: {
     spaceName: string;
     /** Bytes; 0 means "No restriction". */
-    initialTotal?: number;
+    total: number;
+    customInput: string;
+    customError?: string;
+    saving: boolean;
+    error: string;
+    onSelectTotal: (total: number) => void;
+    onCustomChange: (text: string) => void;
+    onSubmit: () => void;
     onCancel: () => void;
-    onConfirm: (total: number) => Promise<void>;
 }) {
-    const [total, setTotal] = useState(initialTotal);
-    const [customInput, setCustomInput] = useState('');
-    const [busy, setBusy] = useState(false);
-
-    const customValue = Number(customInput);
-    const customValid = customInput.trim() !== '' && Number.isFinite(customValue) && customValue > 0;
-
-    async function confirm() {
-        if (busy) return;
-        setBusy(true);
-        try {
-            await onConfirm(total);
-        } finally {
-            setBusy(false);
-        }
-    }
-
     return (
-        <AdwDialog title='Quota' onClose={onCancel} contentWidth={360}>
-            <GtkBox className='gap-3 self-stretch p-4'>
-                <GtkLabel className='mb-2'>Change quota for »{spaceName}«</GtkLabel>
-
-                <GtkBox className='gap-1'>
-                    {PRESET_GB.map((gb) => {
-                        const value = gb * 1_000_000_000;
-                        const selected = total === value;
-                        return (
-                            <GtkButton
-                                key={gb}
-                                onPress={() => {
-                                    setTotal(value);
-                                    setCustomInput('');
-                                }}
-                                className={`flex-row items-center justify-between rounded-md px-2 py-2 ${
-                                    selected ? '' : ''
-                                }`}
-                            >
-                                <GtkLabel>{formatSize(value)}</GtkLabel>
-                                {selected ? <GtkImage name='check' /> : null}
-                            </GtkButton>
-                        );
-                    })}
+        <FormDialog
+            heading='Change quota'
+            body={`Change quota for »${spaceName}«`}
+            confirmLabel='Confirm'
+            saving={saving}
+            error={error}
+            onSubmit={onSubmit}
+            onCancel={onCancel}
+        >
+            <GtkBox className='gap-1'>
+                {[...PRESET_GB.map((gb) => gb * 1_000_000_000), 0].map((value) => (
                     <GtkButton
-                        onPress={() => {
-                            setTotal(0);
-                            setCustomInput('');
-                        }}
-                        className={`flex-row items-center justify-between rounded-md px-2 py-2 ${
-                            total === 0 ? '' : ''
-                        }`}
+                        key={value}
+                        onPress={() => onSelectTotal(value)}
+                        className='flex-row items-center justify-between rounded-md px-2 py-2'
                     >
-                        <GtkLabel>No restriction</GtkLabel>
-                        {total === 0 ? <GtkImage name='check' /> : null}
+                        <GtkLabel>{value === 0 ? 'No restriction' : formatSize(value)}</GtkLabel>
+                        {total === value ? <GtkImage name='check' /> : null}
                     </GtkButton>
-                </GtkBox>
-
-                <GtkLabel className='mb-1 mt-3'>Or enter a custom value in bytes</GtkLabel>
-                <GtkEntry
-                    value={customInput}
-                    onChangeText={(text) => {
-                        setCustomInput(text);
-                        const value = Number(text);
-                        if (text.trim() !== '' && Number.isFinite(value) && value > 0) setTotal(value);
-                    }}
-                    keyboardType='numeric'
-                    placeholder='Bytes'
-                    className='min-h-[34px] w-full rounded-[9px] bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-[9px] text-[13.5px] text-window-fg-color'
-                />
-                {customInput.trim() !== '' && !customValid ? (
-                    <GtkLabel className='mt-1'>Enter a positive number of bytes</GtkLabel>
-                ) : null}
-
-                <GtkBox className='mt-3 flex-row justify-end gap-2'>
-                    <GtkButton accessibilityRole='button' variant='flat' onPress={onCancel}>
-                        <GtkLabel>Cancel</GtkLabel>
-                    </GtkButton>
-                    <GtkButton accessibilityRole='button' variant='suggested-action' disabled={busy} onPress={confirm}>
-                        {busy ? <AdwSpinner /> : <GtkLabel>Confirm</GtkLabel>}
-                    </GtkButton>
-                </GtkBox>
+                ))}
             </GtkBox>
-        </AdwDialog>
+            <DialogFields onSubmit={onSubmit}>
+                <DialogEntry
+                    title='Custom value in bytes'
+                    value={customInput}
+                    onChangeText={onCustomChange}
+                    keyboardType='numeric'
+                    error={customError}
+                />
+            </DialogFields>
+        </FormDialog>
     );
 }

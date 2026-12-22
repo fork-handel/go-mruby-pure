@@ -3,7 +3,7 @@ import {withUniwind} from 'uniwind';
 import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
 import MotionPhotoOverlay from '@/screens/logged_in/files/MotionPhotoOverlay';
 import type {MediaFile} from '@plaatfm/extension-system';
-import {usePreviewSource} from '@/queries/usePreviewSource';
+import {usePreviewSource} from '@plaatfm/core/queries/usePreviewSource';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {cn} from '@plaatfm/ui/cn';

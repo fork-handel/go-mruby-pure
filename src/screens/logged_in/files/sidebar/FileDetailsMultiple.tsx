@@ -1,4 +1,4 @@
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';

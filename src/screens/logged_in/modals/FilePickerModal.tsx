@@ -1,5 +1,5 @@
-import AdwDialog from '@plaatfm/ui/AdwDialog';
-import type {Resource} from '@/api/rest/webdav';
+import PickerDialog from '@/components/dialogs/PickerDialog';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import ResourceList from '@/screens/logged_in/files/ResourceList';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
@@ -44,21 +44,19 @@ export default function FilePickerModal({
     const visibleResources = resources.filter(isPickable);
 
     return (
-        <AdwDialog title={currentFolder.name || '/'} onClose={onCancel} contentWidth={512}>
-            <GtkBox className='h-[480px] flex-col'>
-                <GtkBox className='flex-1'>
-                    <ResourceList
-                        resources={visibleResources}
-                        loading={loading}
-                        activateOnSingleTap
-                        onOpen={(resource) => (resource.type === 'folder' ? onNavigate(resource) : onConfirm(resource))}
-                        onAct={(picked) => {
-                            const file = picked.find((r) => r.type !== 'folder');
-                            if (file) onConfirm(file);
-                        }}
-                    />
-                </GtkBox>
+        <PickerDialog title={currentFolder.name || '/'} width={512} onCancel={onCancel}>
+            <GtkBox className='h-[480px] flex-1'>
+                <ResourceList
+                    resources={visibleResources}
+                    loading={loading}
+                    activateOnSingleTap
+                    onOpen={(resource) => (resource.type === 'folder' ? onNavigate(resource) : onConfirm(resource))}
+                    onAct={(picked) => {
+                        const file = picked.find((r) => r.type !== 'folder');
+                        if (file) onConfirm(file);
+                    }}
+                />
             </GtkBox>
-        </AdwDialog>
+        </PickerDialog>
     );
 }

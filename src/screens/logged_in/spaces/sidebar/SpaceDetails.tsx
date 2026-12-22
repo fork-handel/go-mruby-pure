@@ -1,9 +1,9 @@
 import {APP_FILES_SIDEBAR_SPACE_DETAILS_TABLE} from '@plaatfm/extension-system/extension-points';
-import type {Drive} from '@/api/rest/types';
-import type {Resource} from '@/api/rest/webdav';
+import type {Drive} from '@plaatfm/core/client/rest/types';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
 import SpaceQuota from '@/components/SpaceQuota';
-import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
+import CustomComponentTarget from '@/extensions/CustomComponentTarget';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

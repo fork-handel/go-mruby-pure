@@ -1,9 +1,6 @@
 import {useState} from 'react';
-import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
+import FormDialog from '@/components/dialogs/FormDialog';
 import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
-import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import GtkButton from '@plaatfm/ui/GtkButton';
 
 export type ResolveStrategy = 'KEEP_BOTH' | 'MERGE' | 'REPLACE' | 'SKIP';
 export type ResolveConflict = {strategy: ResolveStrategy; doForAllConflicts: boolean};
@@ -50,19 +47,20 @@ export default function ResourceConflictModal({
     };
 
     return (
-        <AdwAlertDialog
-            heading={isFolder ? 'Folder Already Exists' : 'File Already Exists'}
+        <FormDialog
+            heading={isFolder ? 'Folder already exists' : 'File already exists'}
             body={message}
-            onResponse={(id) => resolve(id as ResolveStrategy)}
-            responses={[
-                {id: 'SKIP', label: 'Skip'},
-                {id: suggestMerge ? 'MERGE' : 'REPLACE', label: secondaryText},
-                {id: 'KEEP_BOTH', label: 'Keep Both', appearance: 'suggested'},
+            cancelLabel='Skip'
+            alternates={[
+                {label: secondaryText, onPress: () => resolve(suggestMerge ? 'MERGE' : 'REPLACE')},
             ]}
+            confirmLabel='Keep Both'
+            onSubmit={() => resolve('KEEP_BOTH')}
+            onCancel={() => resolve('SKIP')}
         >
             {conflictCount > 1 ? (
                 <GtkCheckButton checked={applyToAll} label={checkboxLabel} onPress={() => setApplyToAll((v) => !v)} />
             ) : null}
-        </AdwAlertDialog>
+        </FormDialog>
     );
 }

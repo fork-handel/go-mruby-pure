@@ -3,12 +3,12 @@ import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {FlashList} from '@shopify/flash-list';
 import {RefreshControl} from 'react-native';
 import {Gesture, GestureDetector, MouseButton} from 'react-native-gesture-handler';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import ResourceTile from '@/screens/logged_in/files/ResourceTile';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useIsCoarsePointer} from '@/hooks/pointer';
 import {usePrefs} from '@/hooks/prefs';
-import {resourceCellKey} from '@/utils/resources';
+import {resourceCellKey} from '@plaatfm/core/utils/resources';
 
 const COLUMNS = 4;
 

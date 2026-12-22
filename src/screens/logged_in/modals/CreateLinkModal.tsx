@@ -1,10 +1,11 @@
-import AdwDialog from '@plaatfm/ui/AdwDialog';
-import {useState} from 'react';
-import GtkEntry from '@plaatfm/ui/GtkEntry';
-import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkImage, {type IconName} from '@plaatfm/ui/GtkImage';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import GtkButton from '@plaatfm/ui/GtkButton';
+import AdwComboRow from '@plaatfm/ui/AdwComboRow';
+import type {IconName} from '@plaatfm/ui/GtkImage';
+import DialogEntry from '@/components/dialogs/DialogEntry';
+import DialogFields from '@/components/dialogs/DialogFields';
+import FormDialog from '@/components/dialogs/FormDialog';
+import type {FormErrors} from '@/hooks/form_state';
+
+export type CreateLinkValues = {type: string; password: string; expiry: string};
 
 export type LinkTypeOption = {
     type: string;
@@ -18,118 +19,68 @@ export type LinkTypeOption = {
  * link, with an "advanced" step to pick a role, password and expiry.
  *
  * Simplifications vs. web:
- * - No `LinkRoleDropdown.vue` port (not in scope) — advanced mode lists
- *   `availableLinkTypes` as a plain tap list instead of a dropdown.
- * - No `usePasswordPolicyService` — the password field is a plain text
- *   input with no strength check or generator button; pass `passwordError`
- *   for server-side validation errors (e.g. banned-password 400s).
+ * - The link type is a combo row, not `LinkRoleDropdown.vue`.
+ * - No `usePasswordPolicyService` — the password is a plain entry row with no strength check or
+ *   generator button; a rejection is whatever `onConfirm` throws.
  * - Expiry is a plain `YYYY-MM-DD` text input (see DatePickerModal.tsx for
  *   why — no date-picker library).
- * - No embed-mode branch (`postMessage`) — `onConfirm` always means "copy
- *   the created link(s)"; the caller decides what"confirm" means for it.
+ * - No embed-mode branch (`postMessage`), and no "+ password" copy button.
  */
 export default function CreateLinkModal({
+    values,
+    errors,
     resourceCount,
     availableLinkTypes,
-    selectedType,
-    onSelectedTypeChange,
-    password,
-    onPasswordChange,
-    passwordError,
-    expiry,
-    onExpiryChange,
-    confirmDisabled = false,
-    onConfirm,
+    saving,
+    error,
+    onChange,
+    onSubmit,
     onCancel,
 }: {
+    values: CreateLinkValues;
+    errors: FormErrors<CreateLinkValues>;
     resourceCount: number;
     availableLinkTypes: LinkTypeOption[];
-    selectedType: string;
-    onSelectedTypeChange: (type: string) => void;
-    password: string;
-    onPasswordChange: (value: string) => void;
-    passwordError?: string;
-    /** ISO `YYYY-MM-DD`, or empty for "no expiry". */
-    expiry: string;
-    onExpiryChange: (value: string) => void;
-    confirmDisabled?: boolean;
-    onConfirm: (options?: {copyPassword?: boolean}) => void;
+    saving: boolean;
+    error: string;
+    onChange: <K extends keyof CreateLinkValues>(key: K, value: CreateLinkValues[K]) => void;
+    onSubmit: () => void;
     onCancel: () => void;
 }) {
-    const [advanced, setAdvanced] = useState(false);
-    const selected = availableLinkTypes.find((t) => t.type === selectedType) ?? availableLinkTypes[0];
+    const selected = availableLinkTypes.find((t) => t.type === values.type) ?? availableLinkTypes[0];
 
     return (
-        <AdwDialog title='Share Link' onClose={onCancel} contentWidth={360}>
-            <GtkBox className='gap-3 self-stretch p-4'>
-                <GtkBox className='mb-2 flex-row items-start justify-between'>
-                    <GtkBox className='flex-1 flex-row items-center gap-2'>
-                        <GtkImage name={selected?.icon ?? 'link'} size={18} />
-                        {advanced ? (
-                            <GtkBox className='flex-1 gap-1'>
-                                {availableLinkTypes.map((option) => (
-                                    <GtkButton key={option.type} onPress={() => onSelectedTypeChange(option.type)}>
-                                        <GtkLabel className={option.type === selectedType ? '' : ''}>
-                                            {option.displayName}
-                                        </GtkLabel>
-                                    </GtkButton>
-                                ))}
-                            </GtkBox>
-                        ) : (
-                            <GtkBox className='flex-1'>
-                                <GtkLabel>{selected?.displayName}</GtkLabel>
-                                <GtkLabel>{selected?.description}</GtkLabel>
-                            </GtkBox>
-                        )}
-                    </GtkBox>
-                    {!advanced ? (
-                        <GtkButton onPress={() => setAdvanced(true)}>
-                            <GtkLabel>Options</GtkLabel>
-                        </GtkButton>
-                    ) : null}
-                </GtkBox>
-
-                {advanced ? (
-                    <GtkBox className='ml-7 gap-2 self-stretch'>
-                        <GtkEntry
-                            value={password}
-                            onChangeText={onPasswordChange}
-                            placeholder='Password'
-                            secureTextEntry
-                            className='min-h-[34px] w-full rounded-[9px] bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-[9px] text-[13.5px] text-window-fg-color'
-                        />
-                        {passwordError ? <GtkLabel>{passwordError}</GtkLabel> : null}
-                        <GtkEntry
-                            value={expiry}
-                            onChangeText={onExpiryChange}
-                            placeholder='Expiration date (YYYY-MM-DD)'
-                            className='min-h-[34px] w-full rounded-[9px] bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-[9px] text-[13.5px] text-window-fg-color'
-                        />
-                    </GtkBox>
-                ) : password ? (
-                    <GtkLabel className='ml-7'>Password: {password}</GtkLabel>
-                ) : null}
-
-                <GtkBox className='mt-4 flex-row justify-end gap-2'>
-                    <GtkButton
-                        testID={resourceCount > 1 ? 'Copy links' : 'Copy link'}
-                        variant='suggested-action'
-                        disabled={confirmDisabled}
-                        onPress={() => onConfirm()}
-                    >
-                        <GtkLabel>{resourceCount > 1 ? 'Copy links' : 'Copy link'}</GtkLabel>
-                    </GtkButton>
-                    {password ? (
-                        <GtkButton
-                            variant='flat'
-                            disabled={confirmDisabled}
-                            onPress={() => onConfirm({copyPassword: true})}
-                        >
-                            <GtkLabel>+ password</GtkLabel>
-                        </GtkButton>
-                    ) : null}
-                </GtkBox>
-            </GtkBox>
-        </AdwDialog>
+        <FormDialog
+            heading='Share link'
+            confirmLabel={resourceCount > 1 ? 'Copy links' : 'Copy link'}
+            saving={saving}
+            error={error}
+            onSubmit={onSubmit}
+            onCancel={onCancel}
+        >
+            <DialogFields onSubmit={onSubmit}>
+                <AdwComboRow
+                    title='Link type'
+                    subtitle={selected?.description}
+                    options={availableLinkTypes.map((t) => ({id: t.type, label: t.displayName}))}
+                    selectedId={selected?.type}
+                    onSelect={(type) => onChange('type', type)}
+                />
+                <DialogEntry
+                    secure
+                    title='Password'
+                    value={values.password}
+                    onChangeText={(v) => onChange('password', v)}
+                    error={errors.password}
+                />
+                <DialogEntry
+                    title='Expiration date'
+                    value={values.expiry}
+                    onChangeText={(v) => onChange('expiry', v)}
+                    placeholder='YYYY-MM-DD'
+                    error={errors.expiry}
+                />
+            </DialogFields>
+        </FormDialog>
     );
 }

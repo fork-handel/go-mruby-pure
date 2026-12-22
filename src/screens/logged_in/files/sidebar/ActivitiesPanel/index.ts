@@ -1,6 +1,6 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
-import {observeActivities} from '@/queries/servers/activity';
+import {observeActivities} from '@plaatfm/core/queries/servers/activity';
 
 import ActivitiesPanel from '@/screens/logged_in/files/sidebar/ActivitiesPanel/activities_panel';
 

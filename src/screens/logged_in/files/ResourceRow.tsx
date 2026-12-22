@@ -3,7 +3,7 @@ import {useEffect, useMemo, useRef} from 'react';
 import {Platform} from 'react-native';
 import {Gesture, GestureDetector} from 'react-native-gesture-handler';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import Avatars from '@/components/avatars/Avatars';
 import GtkColumnViewRow from '@plaatfm/ui/GtkColumnViewRow';
 import ContextActions from '@/screens/logged_in/files/ContextActions';

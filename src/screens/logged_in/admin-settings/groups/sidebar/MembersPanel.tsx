@@ -1,4 +1,4 @@
-import type {User} from '@/api/rest/types';
+import type {User} from '@plaatfm/core/client/rest/types';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';

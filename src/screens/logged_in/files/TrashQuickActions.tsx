@@ -1,6 +1,6 @@
 import {APP_FILES_TRASH_QUICK_ACTIONS} from '@plaatfm/extension-system/extension-points';
 import QuickActions from '@/screens/logged_in/files/QuickActions';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 
 /**

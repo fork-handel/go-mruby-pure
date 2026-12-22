@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 

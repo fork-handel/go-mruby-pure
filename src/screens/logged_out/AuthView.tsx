@@ -4,7 +4,7 @@ import AdwButtonRow from '@plaatfm/ui/AdwButtonRow';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkImage from '@plaatfm/ui/GtkImage';
-import {BRAND_RUST} from '@/constants';
+import {BRAND_RUST} from '@plaatfm/core/constants';
 
 type Mode = 'waiting' | 'completing' | 'error';
 

@@ -3,9 +3,9 @@ import NoContentMessage from '@/components/NoContentMessage';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {getActiveServerUrl} from '@/queries/app/servers';
-import {deleteAcceptedScienceMeshUser, fetchAcceptedScienceMeshUsers} from '@/commands/remote/sciencemesh';
-import type {ScienceMeshRemoteUser} from '@/api/rest/sciencemesh';
+import {getActiveServerUrl} from '@plaatfm/core/queries/app/servers';
+import {deleteAcceptedScienceMeshUser, fetchAcceptedScienceMeshUsers} from '@plaatfm/core/commands/remote/sciencemesh';
+import type {ScienceMeshRemoteUser} from '@plaatfm/core/client/rest/sciencemesh';
 
 export default function ConnectionsPanel() {
     const [users, setUsers] = useState<ScienceMeshRemoteUser[]>([]);

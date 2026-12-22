@@ -1,8 +1,8 @@
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {FlashList} from '@shopify/flash-list';
 import {RefreshControl} from 'react-native';
-import type {Drive} from '@/api/rest/types';
-import type {Resource} from '@/api/rest/webdav';
+import type {Drive} from '@plaatfm/core/client/rest/types';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
 import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
 import {formatSize} from '@/screens/logged_in/files/ResourceSize';

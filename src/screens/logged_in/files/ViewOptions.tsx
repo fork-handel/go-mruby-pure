@@ -1,4 +1,5 @@
-import {APP_FILES_FOLDER_VIEWS_FOLDER, useExtensionPoint} from '@plaatfm/extension-system/extension-points';
+import {APP_FILES_FOLDER_VIEWS_FOLDER} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useAnchor} from '@plaatfm/ui/Popover';
 import AdwSplitButton from '@plaatfm/ui/AdwSplitButton';
 import GtkBox from '@plaatfm/ui/GtkBox';

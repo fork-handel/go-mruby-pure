@@ -1,7 +1,7 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {Redirect} from 'expo-router';
 
-import {observeMyAbilityRules, type MyAbilityRules} from '@/queries/servers/role';
+import {observeMyAbilityRules, type MyAbilityRules} from '@plaatfm/core/queries/servers/role';
 
 import type {AbilityAction, AbilitySubject} from '@/store/abilities_store';
 import type {Database} from '@nozbe/watermelondb';

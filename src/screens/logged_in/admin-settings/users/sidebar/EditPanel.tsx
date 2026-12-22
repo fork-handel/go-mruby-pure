@@ -1,9 +1,9 @@
 import {useEffect, useState} from 'react';
-import {addGroupMember, removeGroupMember} from '@/commands/remote/group';
-import {updateDrive} from '@/commands/remote/drive';
-import {assignUserRole, fetchUserById, fetchUserByUsername, updateUser} from '@/commands/remote/user';
-import {useServerUrl} from '@/context/server';
-import type {Group, User} from '@/api/rest/types';
+import {addGroupMember, removeGroupMember} from '@plaatfm/core/commands/remote/group';
+import {updateDrive} from '@plaatfm/core/commands/remote/drive';
+import {assignUserRole, fetchUserById, fetchUserByUsername, updateUser} from '@plaatfm/core/commands/remote/user';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import type {Group, User} from '@plaatfm/core/client/rest/types';
 import GroupSelect from '@/screens/logged_in/admin-settings/users/GroupSelect';
 import type {Role} from '@/screens/logged_in/admin-settings/users/UsersList';
 import UserInfoBox from '@/screens/logged_in/admin-settings/users/sidebar/UserInfoBox';

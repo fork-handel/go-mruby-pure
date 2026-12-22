@@ -1,9 +1,5 @@
-import {
-    useExtensionPoint,
-    APP_FILES_FOLDER_VIEWS_FOLDER,
-    APP_HEADER_END,
-    APP_HEADER_LOCATION,
-} from '@plaatfm/extension-system/extension-points';
+import {APP_FILES_FOLDER_VIEWS_FOLDER, APP_HEADER_END, APP_HEADER_LOCATION} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useCallback, useEffect, useRef, type ComponentType, type ReactNode} from 'react';
 import {useIsFocused} from 'expo-router';
 import {Portal} from '@rn-primitives/portal';

@@ -1,11 +1,12 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
-import {useExtensionPoint, APP_ADMIN_SETTINGS_SPACES_CREATE} from '@plaatfm/extension-system/extension-points';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
+import {APP_ADMIN_SETTINGS_SPACES_CREATE} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import NewButton from '@/screens/logged_in/admin-settings/primary-action/NewButton';
 import {confirm, prompt} from '@/store/dialogs_store';
-import {useServerUrl} from '@/context/server';
-import {navigateToPath} from '@/utils/navigation';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 /**
  * Spaces.vue's create row. Unlike Users and Groups this was already a point --

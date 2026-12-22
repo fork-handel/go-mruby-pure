@@ -1,104 +1,71 @@
-import {useMemo, useState} from 'react';
-import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
-import AdwPasswordEntryRow from '@plaatfm/ui/AdwPasswordEntryRow';
-import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
-import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
+import DialogEntry from '@/components/dialogs/DialogEntry';
+import DialogFields from '@/components/dialogs/DialogFields';
+import FormDialog from '@/components/dialogs/FormDialog';
+import type {FormErrors} from '@/hooks/form_state';
 
-/**
- * Port of web-runtime/src/components/EditPasswordModal.vue, as the
- * AdwAlertDialog it is: a heading, the three fields as the dialog's `child`,
- * and Cancel / Change Password as its responses.
- *
- * Uses AdwPasswordEntryRow (same Adwaita entry-row family as the logged-out
- * server screen uses AdwEntryRow), inside an AdwPreferencesGroup for the
- * boxed-list border/separators, matching Adwaita's password entry row.
- */
+export type EditPasswordValues = {
+    current: string;
+    next: string;
+    repeated: string;
+};
+
+/** Port of web-runtime/src/components/EditPasswordModal.vue. The route holds the values and the request. */
 export default function EditPasswordModal({
+    values,
+    errors,
+    canSave,
+    saving,
+    error,
+    onChange,
     onSubmit,
-    onClose,
+    onCancel,
 }: {
-    onSubmit: (currentPassword: string, newPassword: string) => Promise<void>;
-    onClose: () => void;
+    values: EditPasswordValues;
+    errors: FormErrors<EditPasswordValues>;
+    canSave: boolean;
+    saving: boolean;
+    error: string;
+    onChange: <K extends keyof EditPasswordValues>(key: K, value: EditPasswordValues[K]) => void;
+    onSubmit: () => void;
+    onCancel: () => void;
 }) {
-    const [currentPassword, setCurrentPassword] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [newPasswordConfirm, setNewPasswordConfirm] = useState('');
-    const [submitError, setSubmitError] = useState('');
-    const [submitting, setSubmitting] = useState(false);
-
-    const newPasswordError = useMemo(() => {
-        if (!currentPassword.trim() || !newPassword.trim()) return '';
-        if (currentPassword.trim() !== newPassword.trim()) return '';
-        return 'New password must be different from current password';
-    }, [currentPassword, newPassword]);
-
-    const confirmError = useMemo(() => {
-        if (!newPassword.trim() || !newPasswordConfirm.trim()) return '';
-        if (newPassword.trim() === newPasswordConfirm.trim()) return '';
-        return 'Password and password confirmation must be identical';
-    }, [newPassword, newPasswordConfirm]);
-
-    const disabled =
-        submitting ||
-        !currentPassword.trim() ||
-        !newPassword.trim() ||
-        newPassword.trim() !== newPasswordConfirm.trim() ||
-        currentPassword.trim() === newPassword.trim();
-
-    async function submit() {
-        if (disabled) return;
-        setSubmitError('');
-        setSubmitting(true);
-        try {
-            await onSubmit(currentPassword.trim(), newPassword.trim());
-        } catch (e) {
-            setSubmitError(e instanceof Error ? e.message : 'Failed to change password');
-        } finally {
-            setSubmitting(false);
-        }
-    }
-
     return (
-        <AdwAlertDialog
-            heading='Change Password'
-            closeResponse='cancel'
-            onResponse={(id) => (id === 'cancel' ? onClose() : void submit())}
-            responses={[
-                {id: 'cancel', label: 'Cancel'},
-                {id: 'change', label: 'Change Password', appearance: 'suggested', enabled: !disabled},
-            ]}
+        <FormDialog
+            heading='Change password'
+            confirmLabel='Change Password'
+            canSave={canSave}
+            saving={saving}
+            error={error}
+            onSubmit={onSubmit}
+            onCancel={onCancel}
         >
-            <GtkBox className='w-full gap-2 self-stretch'>
-                <AdwPreferencesGroup>
-                    <AdwPasswordEntryRow
-                        title='Current password'
-                        testID='current password'
-                        value={currentPassword}
-                        onChangeText={setCurrentPassword}
-                    />
-                    <AdwPasswordEntryRow
-                        title='New password'
-                        testID='new password'
-                        value={newPassword}
-                        onChangeText={setNewPassword}
-                        error={newPasswordError || undefined}
-                    />
-                    <AdwPasswordEntryRow
-                        title='Repeat new password'
-                        testID='new password repeat'
-                        value={newPasswordConfirm}
-                        onChangeText={setNewPasswordConfirm}
-                        error={confirmError || undefined}
-                        onSubmitEditing={submit}
-                    />
-                </AdwPreferencesGroup>
-                {submitError ? (
-                    <GtkLabel testID='Error' className='px-3 text-[12.5px] text-destructive-color'>
-                        {submitError}
-                    </GtkLabel>
-                ) : null}
-            </GtkBox>
-        </AdwAlertDialog>
+            <DialogFields onSubmit={onSubmit}>
+                <DialogEntry
+                    secure
+                    title='Current password'
+                    testID='current password'
+                    value={values.current}
+                    onChangeText={(v) => onChange('current', v)}
+                    autoFocus
+                    error={errors.current}
+                />
+                <DialogEntry
+                    secure
+                    title='New password'
+                    testID='new password'
+                    value={values.next}
+                    onChangeText={(v) => onChange('next', v)}
+                    error={errors.next}
+                />
+                <DialogEntry
+                    secure
+                    title='Repeat new password'
+                    testID='new password repeat'
+                    value={values.repeated}
+                    onChangeText={(v) => onChange('repeated', v)}
+                    error={errors.repeated}
+                />
+            </DialogFields>
+        </FormDialog>
     );
 }

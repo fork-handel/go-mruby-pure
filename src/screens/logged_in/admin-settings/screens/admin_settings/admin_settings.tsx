@@ -1,6 +1,6 @@
 import {Redirect} from 'expo-router';
 
-import type {MyAbilityRules} from '@/queries/servers/role';
+import type {MyAbilityRules} from '@plaatfm/core/queries/servers/role';
 
 type Props = {
     ability: MyAbilityRules;

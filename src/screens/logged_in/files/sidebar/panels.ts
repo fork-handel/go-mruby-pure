@@ -1,23 +1,20 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
-import {
-    useExtensionPoint,
-    APP_FILES_SIDEBAR_ACTIONS,
-    GLOBAL_FILES_SIDEBAR,
-} from '@plaatfm/extension-system/extension-points';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
+import {APP_FILES_SIDEBAR_ACTIONS, GLOBAL_FILES_SIDEBAR} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {createElement, useEffect, useState} from 'react';
 import {Linking} from 'react-native';
 import {distinctUntilChanged, map} from 'rxjs/operators';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
-import {useServerUrl} from '@/context/server';
-import {getVersionSource} from '@/api/useWebdavSource';
-import {fetchActivities} from '@/commands/remote/activity';
-import {observeActivitiesForServer} from '@/queries/servers/activity';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {getVersionSource} from '@plaatfm/core/client/useWebdavSource';
+import {fetchActivities} from '@plaatfm/core/commands/remote/activity';
+import {observeActivitiesForServer} from '@plaatfm/core/queries/servers/activity';
 import {canCreatePublicLinks, canShare} from '@/store/capabilities_store';
 import {openSideBarPanel} from '@/store/side_bar_store';
-import {fetchFileVersions, restoreFileVersion} from '@/commands/remote/version';
-import type {FileVersion} from '@/api/rest/versions';
-import {fetchResourcesByPath} from '@/commands/remote/resource';
+import {fetchFileVersions, restoreFileVersion} from '@plaatfm/core/commands/remote/version';
+import type {FileVersion} from '@plaatfm/core/client/rest/versions';
+import {fetchResourcesByPath} from '@plaatfm/core/commands/remote/resource';
 import type {SideBarPanel} from '@/components/shell/SideBar';
 import {
     actionRow,
@@ -41,10 +38,10 @@ export const BUILTIN_PANEL_NAMES: ReadonlySet<string> = new Set([
     'exif',
     'audio-meta',
 ]);
-import {isIncomingShareResource, isSpaceRoot, isTrashResource} from '@/api/domain';
+import {isIncomingShareResource, isSpaceRoot, isTrashResource} from '@plaatfm/core/client/domain';
 import {can, Permission} from '@/utils/resource_permissions';
 import {evaluate} from '@plaatfm/extension-system/visibility';
-import {getAppContext} from '@plaatfm/extension-system/extension-points';
+import {getAppContext} from '@/extensions/points';
 import {getNavigation} from '@/store/route_store';
 import type {Candidate} from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
 import FileActions from '@/screens/logged_in/files/sidebar/FileActions';
@@ -61,11 +58,11 @@ import {multipleRows} from '@/screens/logged_in/files/sidebar/FileDetailsMultipl
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
 import {formatSize} from '@/screens/logged_in/files/ResourceSize';
-import {parentPath} from '@/utils/path';
-import {fetchPermissions} from '@/commands/remote/share';
-import {observeSharesForResourceForServer, shareToPermission} from '@/queries/servers/share';
-import type {Activity, Permission as SharePermission} from '@/api/rest/types';
-import type ShareModel from '@/database/models/server/share';
+import {parentPath} from '@plaatfm/core/utils/path';
+import {fetchPermissions} from '@plaatfm/core/commands/remote/share';
+import {observeSharesForResourceForServer, shareToPermission} from '@plaatfm/core/queries/servers/share';
+import type {Activity, Permission as SharePermission} from '@plaatfm/core/client/rest/types';
+import type ShareModel from '@plaatfm/core/database/models/server/share';
 
 const hasEntries = (record: Record<string, unknown> | undefined) => !!record && Object.keys(record).length > 0;
 

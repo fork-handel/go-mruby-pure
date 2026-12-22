@@ -1,5 +1,5 @@
 import Drop from '@plaatfm/ui/Drop';
-import type {ShareRole} from '@/api/rest/types';
+import type {ShareRole} from '@plaatfm/core/client/rest/types';
 import RoleItem from '@/screens/logged_in/files/sidebar/shared/RoleItem';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';

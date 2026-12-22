@@ -1,10 +1,6 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
-import {
-    useExtensionPoint,
-    GLOBAL_FILES_CONTEXT_ACTIONS,
-    GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,
-    type PointIdOf,
-} from '@plaatfm/extension-system/extension-points';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
+import {GLOBAL_FILES_CONTEXT_ACTIONS, GLOBAL_FILES_DEFAULT_ACTION_FALLBACK, type PointIdOf} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import ActionMenuDropItem from '@/screens/logged_in/files/ActionMenuDropItem';
 import ActionMenuItem from '@/screens/logged_in/files/ActionMenuItem';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';

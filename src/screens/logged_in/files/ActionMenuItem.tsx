@@ -1,4 +1,4 @@
-import {menuArgs} from '@plaatfm/extension-system/menuItem';
+import {menuArgs} from '@/extensions/menuItem';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';

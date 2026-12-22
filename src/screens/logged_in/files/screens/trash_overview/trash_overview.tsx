@@ -1,7 +1,7 @@
 import {useCallback, useState} from 'react';
 
-import {fetchDrives} from '@/commands/remote/drive';
-import type {Space} from '@/api/domain';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import type {Space} from '@plaatfm/core/client/domain';
 import ErrorScreen from '@/components/ErrorScreen';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
@@ -9,11 +9,11 @@ import DetailsPane from '@/components/shell/DetailsPane';
 import SideBar, {type SideBarPanel} from '@/components/shell/SideBar';
 import ProjectsList from '@/screens/logged_in/spaces/ProjectsList';
 import SpaceNoSelection from '@/screens/logged_in/spaces/sidebar/SpaceNoSelection';
-import {useServerUrl} from '@/context/server';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {APP_FILES_FOLDER_VIEWS_TRASH_OVERVIEW} from '@plaatfm/extension-system/extension-points';
 import AppBar from '@/screens/logged_in/files/AppBar';
-import useDidMount from '@/hooks/useDidMount';
-import {navigateToTrash} from '@/utils/navigation';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {navigateToTrash} from '@plaatfm/core/utils/navigation';
 
 type Props = {
     /** From the connector (index.ts): the drives in the server database. */

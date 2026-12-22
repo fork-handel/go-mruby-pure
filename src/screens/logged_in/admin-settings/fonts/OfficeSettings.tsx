@@ -10,8 +10,8 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
 
 /**
  * Ported from web-app-office-settings/src/App.vue: the font preview/delete

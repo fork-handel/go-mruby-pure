@@ -1,4 +1,4 @@
-import type {Permission, ShareRole} from '@/api/rest/types';
+import type {Permission, ShareRole} from '@plaatfm/core/client/rest/types';
 import ExpirationDateIndicator from '@/screens/logged_in/files/sidebar/shared/ExpirationDateIndicator';
 import RoleDropdown from '@/screens/logged_in/files/sidebar/collaborators/RoleDropdown';
 import EditDropdown from '@/screens/logged_in/files/sidebar/collaborators/EditDropdown';
@@ -7,8 +7,8 @@ import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {useServerUrl} from '@/context/server';
-import {getUserPhotoSource} from '@/api/useWebdavSource';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {getUserPhotoSource} from '@plaatfm/core/client/useWebdavSource';
 
 /**
  * web-app-files/src/components/SideBar/Shares/Collaborators/ListItem.vue: one

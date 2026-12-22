@@ -2,8 +2,8 @@ import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {useEffect, useMemo, useState} from 'react';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
-import type {Resource} from '@/api/rest/webdav';
-import type {ShareRole} from '@/api/rest/types';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {ShareRole} from '@plaatfm/core/client/rest/types';
 import RoleDropdown from '@/screens/logged_in/files/sidebar/collaborators/RoleDropdown';
 import AutocompleteItem from '@/screens/logged_in/files/sidebar/collaborators/invite/AutocompleteItem';
 import RecipientContainer from '@/screens/logged_in/files/sidebar/collaborators/invite/RecipientContainer';
@@ -15,12 +15,12 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {cn} from '@plaatfm/ui/cn';
-import {useServerUrl} from '@/context/server';
-import {invite as inviteAction} from '@/commands/remote/share';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {invite as inviteAction} from '@plaatfm/core/commands/remote/share';
 import {showErrorMessage} from '@/store/messages_store';
-import {getFullErrorMessage} from '@/utils/errors';
-import {searchUsers} from '@/commands/remote/user';
-import {searchGroups} from '@/commands/remote/group';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
+import {searchUsers} from '@plaatfm/core/commands/remote/user';
+import {searchGroups} from '@plaatfm/core/commands/remote/group';
 
 /**
  * A user or group that can be invited. The generated LibreGraph client's

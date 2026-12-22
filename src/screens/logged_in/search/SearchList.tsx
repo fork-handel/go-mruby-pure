@@ -4,7 +4,7 @@ import {RefreshControl} from 'react-native';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import ResourcePreview from '@/screens/logged_in/search/ResourcePreview';
 import Pagination from '@/components/Pagination';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

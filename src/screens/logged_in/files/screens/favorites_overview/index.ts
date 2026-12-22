@@ -1,13 +1,13 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {distinctUntilChanged, map} from 'rxjs/operators';
 
-import {observeFavoriteResources} from '@/queries/servers/resource';
-import {resourceModelToResource} from '@/utils/resources';
+import {observeFavoriteResources} from '@plaatfm/core/queries/servers/resource';
+import {resourceModelToResource} from '@plaatfm/core/utils/resources';
 
 import FavoritesOverview from '@/screens/logged_in/files/screens/favorites_overview/favorites_overview';
 
 import type {Database} from '@nozbe/watermelondb';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 type WithDatabaseArgs = {database: Database};
 

@@ -1,4 +1,4 @@
-import type {Permission} from '@/api/rest/types';
+import type {Permission} from '@plaatfm/core/client/rest/types';
 import ExpirationDateIndicator from '@/screens/logged_in/files/sidebar/shared/ExpirationDateIndicator';
 import CopyLink from '@/screens/logged_in/files/sidebar/links/CopyLink';
 import EditDropdown from '@/screens/logged_in/files/sidebar/links/EditDropdown';

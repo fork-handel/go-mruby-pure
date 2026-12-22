@@ -1,18 +1,18 @@
 import {useState} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
-import {fetchDrives} from '@/commands/remote/drive';
-import type {Space} from '@/api/domain';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import type {Space} from '@plaatfm/core/client/domain';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
-import {observeSpaces} from '@/queries/servers/drive';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
 import {showErrorMessage} from '@/store/messages_store';
 import {unlockVault} from '@/store/vault_store';
-import {navigateToCancel} from '@/utils/navigation';
+import {navigateToCancel} from '@plaatfm/core/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';
 

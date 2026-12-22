@@ -1,6 +1,6 @@
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
-import type {Group} from '@/api/rest/types';
+import type {Group} from '@plaatfm/core/client/rest/types';
 import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
 import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';

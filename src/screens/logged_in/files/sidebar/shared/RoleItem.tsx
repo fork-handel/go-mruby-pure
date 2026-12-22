@@ -1,4 +1,4 @@
-import type {ShareRole} from '@/api/rest/types';
+import type {ShareRole} from '@plaatfm/core/client/rest/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

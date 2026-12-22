@@ -1,9 +1,9 @@
-import type {Resource} from '@/api/rest/webdav';
-import {Screens} from '@/constants';
-import {defaultAppFor} from '@/utils/file_claims';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import {Screens} from '@plaatfm/core/constants';
+import {defaultAppFor} from '@plaatfm/core/utils/file_claims';
 import type {ApplicationFileExtension} from '@plaatfm/extension-system/types';
-import {navigateToExtensionApp, navigateToScreen} from '@/utils/navigation';
-import {openShortcut} from '@/commands/remote/file';
+import {navigateToExtensionApp, navigateToScreen} from '@plaatfm/core/utils/navigation';
+import {openShortcut} from '@plaatfm/core/commands/remote/file';
 
 /**
  * The action menu is a route (see app/actions.tsx) so it gets expo-router's

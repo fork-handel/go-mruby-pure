@@ -3,7 +3,7 @@ import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkButton from '@plaatfm/ui/GtkButton';
 
 /**
@@ -33,7 +33,7 @@ export default function FileVersions({
     onDownload?: (version: FileVersion) => void;
 }) {
     if (!versions.length) {
-        return <GtkLabel className='p-2'>No versions available for this file</GtkLabel>;
+        return <AdwStatusPage compact icon='history' title='No versions available for this file' />;
     }
 
     return (

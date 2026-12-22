@@ -1,8 +1,8 @@
-import AdwDialog from '@plaatfm/ui/AdwDialog';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
+import PickerDialog from '@/components/dialogs/PickerDialog';
 
 /**
  * Port of web-pkg/src/components/Modals/EmojiPickerModal.vue (used e.g. to
@@ -47,29 +47,29 @@ const EMOJI = [
 ];
 
 export default function EmojiPickerModal({
-    onConfirm,
+    error,
+    onSelect,
     onCancel,
 }: {
-    onConfirm: (emoji: string) => void;
+    error?: string;
+    onSelect: (emoji: string) => void;
     onCancel: () => void;
 }) {
     return (
-        <AdwDialog title='Pick an Icon' onClose={onCancel} contentWidth={320}>
-            <GtkBox className='gap-3 self-stretch p-4'>
-                <GtkScrolledWindow>
-                    <GtkBox className='flex-row flex-wrap gap-1'>
-                        {EMOJI.map((emoji) => (
-                            <GtkButton
-                                key={emoji}
-                                onPress={() => onConfirm(emoji)}
-                                className='size-10 items-center justify-center'
-                            >
-                                <GtkLabel className=''>{emoji}</GtkLabel>
-                            </GtkButton>
-                        ))}
-                    </GtkBox>
-                </GtkScrolledWindow>
-            </GtkBox>
-        </AdwDialog>
+        <PickerDialog title='Pick an icon' width={320} error={error} onCancel={onCancel}>
+            <GtkScrolledWindow>
+                <GtkBox className='flex-row flex-wrap gap-1'>
+                    {EMOJI.map((emoji) => (
+                        <GtkButton
+                            key={emoji}
+                            onPress={() => onSelect(emoji)}
+                            className='size-10 items-center justify-center'
+                        >
+                            <GtkLabel>{emoji}</GtkLabel>
+                        </GtkButton>
+                    ))}
+                </GtkBox>
+            </GtkScrolledWindow>
+        </PickerDialog>
     );
 }

@@ -1,111 +1,62 @@
-import AdwDialog from '@plaatfm/ui/AdwDialog';
-import {useState} from 'react';
-import GtkEntry from '@plaatfm/ui/GtkEntry';
-import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import GtkButton from '@plaatfm/ui/GtkButton';
+import DialogEntry from '@/components/dialogs/DialogEntry';
+import DialogFields from '@/components/dialogs/DialogFields';
+import FormDialog from '@/components/dialogs/FormDialog';
 
 /**
- * Ported from web-app-external/src/components/FileNameModal.vue — the "new
- * file name" prompt used when creating a file from an external app template.
- * Drops the web-pkg `Modal` chrome/`useIsResourceNameValid` composable and
- * the duplicate-name lookup against the parent folder (`webdav.listFiles`) —
- * validation is surfaced as a plain `validate` callback the caller wires up
- * however it likes (e.g. against a resource list it already has), and
- * duplicate-suffix resolution isn't ported since there's no equivalent util
- * available outside web-client.
- *
- * `FileNameField` below is the input+validation piece on its own, without the
- * `Modal`/Cancel-Confirm chrome — for a caller that already owns a modal and
- * a submit button of its own (LocationPickerModal.tsx's save-as file-name
- * step). `FileNameModal` wraps it for callers that want the whole prompt
- * (CreateFolderModal.tsx, configured with a folder-name validator).
+ * A dialog with one text entry: name a file, folder, link or space, or give a passphrase. Callers
+ * differ only in words; the route holds the value, validates on submit and makes the request.
  */
-export function FileNameField({
-    label = 'File name',
-    name,
-    onChangeText,
-    errorMessage,
-    onSubmitEditing,
-}: {
-    label?: string;
-    name: string;
-    onChangeText: (name: string) => void;
-    errorMessage?: string;
-    onSubmitEditing?: () => void;
-}) {
-    return (
-        <GtkBox className='gap-1.5 self-stretch'>
-            <GtkLabel className='text-[13.5px] opacity-[var(--dim-opacity)]'>{label}</GtkLabel>
-            <GtkEntry
-                value={name}
-                onChangeText={onChangeText}
-                onSubmitEditing={onSubmitEditing}
-                autoFocus
-                accessibilityLabel={label}
-                className='min-h-[34px] w-full rounded-[9px] bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-[9px] text-[13.5px] text-window-fg-color'
-            />
-            {errorMessage ? (
-                <GtkLabel className='min-h-4 text-[12.5px] text-destructive-color'>{errorMessage}</GtkLabel>
-            ) : null}
-        </GtkBox>
-    );
-}
-
 export default function FileNameModal({
-    initialName,
+    heading,
     label = 'File name',
     confirmLabel = 'Confirm',
-    validate,
-    onConfirm,
+    secure = false,
+    placeholder,
+    name,
+    fieldError,
+    canSave,
+    saving,
+    error,
+    onChange,
+    onSubmit,
     onCancel,
 }: {
-    initialName: string;
+    heading: string;
     label?: string;
     confirmLabel?: string;
-    /** Returns an error message, or undefined when the name is valid. */
-    validate?: (name: string) => string | undefined;
-    onConfirm: (name: string) => Promise<void>;
+    secure?: boolean;
+    placeholder?: string;
+    name: string;
+    fieldError?: string;
+    canSave: boolean;
+    saving: boolean;
+    error: string;
+    onChange: (name: string) => void;
+    onSubmit: () => void;
     onCancel: () => void;
 }) {
-    const [name, setName] = useState(initialName);
-    const [busy, setBusy] = useState(false);
-    const errorMessage = validate?.(name);
-
-    async function confirm() {
-        if (errorMessage || busy) return;
-        setBusy(true);
-        try {
-            await onConfirm(name);
-        } finally {
-            setBusy(false);
-        }
-    }
-
     return (
-        <AdwDialog onClose={onCancel} contentWidth={360}>
-            <GtkBox className='gap-3 self-stretch p-4'>
-                <FileNameField
-                    label={label}
-                    name={name}
-                    onChangeText={setName}
-                    errorMessage={errorMessage}
-                    onSubmitEditing={confirm}
+        <FormDialog
+            heading={heading}
+            confirmLabel={confirmLabel}
+            canSave={canSave}
+            saving={saving}
+            error={error}
+            onSubmit={onSubmit}
+            onCancel={onCancel}
+        >
+            <DialogFields onSubmit={onSubmit}>
+                <DialogEntry
+                    secure={secure}
+                    title={label}
+                    testID={label}
+                    value={name}
+                    onChangeText={onChange}
+                    placeholder={placeholder}
+                    autoFocus
+                    error={fieldError}
                 />
-                <GtkBox className='mt-3 flex-row justify-end gap-2 self-stretch'>
-                    <GtkButton accessibilityRole='button' variant='flat' onPress={onCancel}>
-                        <GtkLabel>Cancel</GtkLabel>
-                    </GtkButton>
-                    <GtkButton
-                        accessibilityRole='button'
-                        variant='suggested-action'
-                        disabled={!!errorMessage || busy}
-                        onPress={confirm}
-                    >
-                        <GtkLabel>{confirmLabel}</GtkLabel>
-                    </GtkButton>
-                </GtkBox>
-            </GtkBox>
-        </AdwDialog>
+            </DialogFields>
+        </FormDialog>
     );
 }

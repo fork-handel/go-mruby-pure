@@ -4,26 +4,26 @@ import {
 } from '@plaatfm/extension-system/extension-points';
 import {useCallback, useEffect, useState} from 'react';
 import {showAlert} from '@/store/dialogs_store';
-import type {Resource} from '@/api/rest/webdav';
-import {allows, GraphSharePermission} from '@/api/domain';
-import type {UnifiedRoleDefinition} from '@/api/rest/types';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import {allows, GraphSharePermission} from '@plaatfm/core/client/domain';
+import type {UnifiedRoleDefinition} from '@plaatfm/core/client/rest/types';
 import type {Database} from '@nozbe/watermelondb';
-import type ShareModel from '@/database/models/server/share';
+import type ShareModel from '@plaatfm/core/database/models/server/share';
 import CollaboratorListItem from '@/screens/logged_in/files/sidebar/collaborators/ListItem';
 import InviteCollaboratorForm, {
     type Candidate,
 } from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
-import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
+import CustomComponentTarget from '@/extensions/CustomComponentTarget';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import Pagination from '@/components/Pagination';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {useServerUrl} from '@/context/server';
-import {deletePermission, fetchPermissions, updatePermission} from '@/commands/remote/share';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {deletePermission, fetchPermissions, updatePermission} from '@plaatfm/core/commands/remote/share';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import {fetchRoleDefinitions} from '@/commands/remote/role';
-import {observeRoleDefinitions} from '@/queries/servers/role';
-import {observeSharesForDrive, observeSharesForResource, shareToPermission} from '@/queries/servers/share';
+import {fetchRoleDefinitions} from '@plaatfm/core/commands/remote/role';
+import {observeRoleDefinitions} from '@plaatfm/core/queries/servers/role';
+import {observeSharesForDrive, observeSharesForResource, shareToPermission} from '@plaatfm/core/queries/servers/share';
 
 /** FileShares.vue's `useLocalPagination({ items: collaborators, perPage: 10 })`. */
 const PER_PAGE = 10;
@@ -132,16 +132,13 @@ function FileSharesInner({
     // goes through the app's dialog system (`showAlert`, the adw_alert_dialog
     // port) — the same replacement admin-settings routes already make.
     async function deleteShareConfirmation(id: string) {
-        const response = await showAlert({
+        const confirmed = await showAlert({
             heading: 'Remove share',
             body: 'Are you sure you want to remove this share?',
-            closeResponse: 'cancel',
-            responses: [
-                {id: 'cancel', label: 'Cancel'},
-                {id: 'remove', label: 'Remove', appearance: 'destructive'},
-            ],
+            confirmLabel: 'Remove',
+            destructive: true,
         });
-        if (response === 'remove') {
+        if (confirmed) {
             await handleRemove(id);
         }
     }

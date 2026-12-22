@@ -1,21 +1,21 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useEffect, useMemo, useState} from 'react';
 
-import {fetchResourcesByPath} from '@/commands/remote/resource';
-import type {Resource} from '@/api/rest/webdav';
-import {useServerUrl} from '@/context/server';
+import {fetchResourcesByPath} from '@plaatfm/core/commands/remote/resource';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {usePrefs} from '@/hooks/prefs';
 import {usePickerState} from '@/hooks/pickers';
-import {observeResourceByPath, observeResourcesByParentPath} from '@/queries/servers/resource';
-import {Screens} from '@/constants';
-import {navigateToScreen} from '@/utils/navigation';
-import {sortResources} from '@/utils/resources';
+import {observeResourceByPath, observeResourcesByParentPath} from '@plaatfm/core/queries/servers/resource';
+import {Screens} from '@plaatfm/core/constants';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
+import {sortResources} from '@plaatfm/core/utils/resources';
 import FilePickerModal from '@/screens/logged_in/modals/FilePickerModal';
 import LocationPickerModal from '@/screens/logged_in/modals/LocationPickerModal';
 import SaveAsModal from '@/screens/logged_in/modals/SaveAsModal';
 
 import type {Database} from '@nozbe/watermelondb';
-import type ResourceModel from '@/database/models/server/resource';
+import type ResourceModel from '@plaatfm/core/database/models/server/resource';
 
 /**
  * Watches the picker store and navigates to the picker dialog route when
@@ -108,15 +108,25 @@ function LocationPickerView({
     children,
     onNavigate,
     submitButtonTitle,
+    saving,
+    error,
     onConfirm,
     onCancel,
-}: ObservedBrowseProps & {submitButtonTitle?: string; onConfirm: (folder: Resource) => void; onCancel: () => void}) {
+}: ObservedBrowseProps & {
+    submitButtonTitle?: string;
+    saving?: boolean;
+    error?: string;
+    onConfirm: (folder: Resource) => void;
+    onCancel: () => void;
+}) {
     const browse = useBrowseSync(driveId, path, self, children);
     return (
         <LocationPickerModal
             {...browse}
             onNavigate={onNavigate}
             submitButtonTitle={submitButtonTitle}
+            saving={saving}
+            error={error}
             onConfirm={onConfirm}
             onCancel={onCancel}
         />
@@ -183,7 +193,13 @@ const withBrowseObservables = (Component: any) =>
     );
 
 const ObservedLocationPickerView = withBrowseObservables(LocationPickerView) as React.ComponentType<
-    BrowseViewBaseProps & {submitButtonTitle?: string; onConfirm: (folder: Resource) => void; onCancel: () => void}
+    BrowseViewBaseProps & {
+        submitButtonTitle?: string;
+        saving?: boolean;
+        error?: string;
+        onConfirm: (folder: Resource) => void;
+        onCancel: () => void;
+    }
 >;
 const ObservedFilePickerView = withBrowseObservables(FilePickerView) as React.ComponentType<
     BrowseViewBaseProps & {allowedFileTypes: string[]; onConfirm: (file: Resource) => void; onCancel: () => void}
@@ -212,12 +228,16 @@ export function LocationPickerController({
     driveId,
     initialPath,
     submitButtonTitle,
+    saving,
+    error,
     onConfirm,
     onCancel,
 }: {
     driveId: string;
     initialPath: string;
     submitButtonTitle?: string;
+    saving?: boolean;
+    error?: string;
     onConfirm: (folder: Resource) => void;
     onCancel: () => void;
 }) {
@@ -228,6 +248,8 @@ export function LocationPickerController({
             path={path}
             onNavigate={(folder) => setPath(folder.path)}
             submitButtonTitle={submitButtonTitle}
+            saving={saving}
+            error={error}
             onConfirm={onConfirm}
             onCancel={onCancel}
         />

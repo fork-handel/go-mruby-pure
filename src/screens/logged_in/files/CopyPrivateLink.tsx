@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {showErrorMessage, showMessage} from '@/store/messages_store';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';

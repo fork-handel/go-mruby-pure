@@ -1,8 +1,8 @@
 import Drop from '@plaatfm/ui/Drop';
 import ContextMenuItem from '@/screens/logged_in/files/sidebar/links/ContextMenuItem';
 import ExpirationDatepicker from '@/screens/logged_in/files/sidebar/collaborators/invite/ExpirationDatepicker';
-import {Screens} from '@/constants';
-import {navigateToScreen} from '@/utils/navigation';
+import {Screens} from '@plaatfm/core/constants';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

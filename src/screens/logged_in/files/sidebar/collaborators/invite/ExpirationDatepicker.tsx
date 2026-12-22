@@ -1,4 +1,4 @@
-import {Screens} from '@/constants';
+import {Screens} from '@plaatfm/core/constants';
 import {openDialogRoute} from '@/store/dialogs_store';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

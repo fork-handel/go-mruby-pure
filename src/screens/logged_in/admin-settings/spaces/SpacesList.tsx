@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {Drive} from '@/api/rest/types';
+import type {Drive} from '@plaatfm/core/client/rest/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkColumnView, {type GtkColumn} from '@plaatfm/ui/GtkColumnView';

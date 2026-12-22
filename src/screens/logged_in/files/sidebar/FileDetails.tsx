@@ -1,14 +1,14 @@
 import {APP_FILES_SIDEBAR_FILE_DETAILS_TABLE} from '@plaatfm/extension-system/extension-points';
 import {Image as UniwindImage} from 'expo-image';
 import {useEffect, useState} from 'react';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {canTag} from '@/store/capabilities_store';
 import {usePrefs} from '@/hooks/prefs';
 import ContextualHelper from '@/components/ContextualHelper';
 import {tagsHelp} from '@/screens/logged_in/files/sidebar/contextualHelpers';
-import {fetchFileVersions} from '@/commands/remote/version';
-import type {FileVersion} from '@/api/rest/versions';
-import {usePreviewSource} from '@/queries/usePreviewSource';
+import {fetchFileVersions} from '@plaatfm/core/commands/remote/version';
+import type {FileVersion} from '@plaatfm/core/client/rest/versions';
+import {usePreviewSource} from '@plaatfm/core/queries/usePreviewSource';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
@@ -18,14 +18,15 @@ import ResourceStatusIndicators from '@/screens/logged_in/files/ResourceStatusIn
 import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import WebDavDetails from '@/screens/logged_in/files/sidebar/WebDavDetails';
 import TagsSelect from '@/screens/logged_in/files/sidebar/TagsSelect';
-import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
+import CustomComponentTarget from '@/extensions/CustomComponentTarget';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {cn} from '@plaatfm/ui/cn';
-import {useServerUrl} from '@/context/server';
-import {getSource} from '@/api/useWebdavSource';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {getSource} from '@plaatfm/core/client/useWebdavSource';
 
 /** web-app-files/src/components/SideBar/Details/FileDetails.vue's `hasDeletionDate`. */
 function deletedAt(resource: Resource): string | undefined {
@@ -195,7 +196,7 @@ export default function FileDetails({
         !!deletedAt(resource);
 
     if (!hasContent) {
-        return <GtkLabel className={cn('p-2')}>No information to display</GtkLabel>;
+        return <AdwStatusPage compact icon='info' title='No information to display' />;
     }
 
     return (

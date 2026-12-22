@@ -5,21 +5,21 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useIsFocused} from 'expo-router';
 import {createLinkFlow} from '@/screens/logged_in/files/sidebar/links/CreateLinkFlow';
 import ListItem from '@/screens/logged_in/files/sidebar/links/ListItem';
-import {isLinkPermission} from '@/api/rest/shares';
+import {isLinkPermission} from '@plaatfm/core/client/rest/shares';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {useServerUrl} from '@/context/server';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {
     createLink as createLinkAction,
     deletePermission,
     fetchPermissions,
     updatePermission,
-} from '@/commands/remote/share';
-import {observeSharesForDrive, observeSharesForResource, shareToPermission} from '@/queries/servers/share';
+} from '@plaatfm/core/commands/remote/share';
+import {observeSharesForDrive, observeSharesForResource, shareToPermission} from '@plaatfm/core/queries/servers/share';
 
 import type {Database} from '@nozbe/watermelondb';
-import type ShareModel from '@/database/models/server/share';
+import type ShareModel from '@plaatfm/core/database/models/server/share';
 
 /**
  * web-app-files/src/components/SideBar/Shares/FileLinks.vue: "Public links"
@@ -74,16 +74,13 @@ function FileLinksInner({
     // react-native-web's Alert.alert is a no-op stub (see FileShares.tsx):
     // confirm through the app's dialog system instead.
     async function deleteLinkConfirmation(id: string) {
-        const response = await showAlert({
+        const confirmed = await showAlert({
             heading: 'Delete link',
             body: 'Are you sure you want to delete this link? Recreating the same link again is not possible.',
-            closeResponse: 'cancel',
-            responses: [
-                {id: 'cancel', label: 'Cancel'},
-                {id: 'delete', label: 'Delete', appearance: 'destructive'},
-            ],
+            confirmLabel: 'Delete',
+            destructive: true,
         });
-        if (response === 'delete') {
+        if (confirmed) {
             await handleRemove(id);
         }
     }

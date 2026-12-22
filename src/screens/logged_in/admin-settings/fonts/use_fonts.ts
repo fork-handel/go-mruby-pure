@@ -1,6 +1,6 @@
 import {useState} from 'react';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {getFontsState, subject, type FontsState} from '@/screens/logged_in/admin-settings/fonts/fonts_store';
 
 export const useFonts = () => {

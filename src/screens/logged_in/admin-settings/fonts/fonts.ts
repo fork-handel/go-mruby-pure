@@ -1,9 +1,9 @@
-import {getBaseUrl, getRequestHeaders} from '@/api/useWebdavSource';
+import {getBaseUrl, getRequestHeaders} from '@plaatfm/core/client/useWebdavSource';
 
 /**
  * The Collaboration service's font management endpoints, behind the Office
  * admin settings screen — ported from web-app-office-settings/src/App.vue.
- * The requests themselves live in `@/commands/remote/office`; this module only
+ * The requests themselves live in `@plaatfm/core/commands/remote/office`; this module only
  * describes the data and builds the preview source.
  */
 export type Font = {

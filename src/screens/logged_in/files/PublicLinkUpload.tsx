@@ -6,7 +6,7 @@ import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {linkAuthHeaders, listLink, putToLink} from '@/api/rest/public_link';
+import {linkAuthHeaders, listLink, putToLink} from '@plaatfm/core/client/rest/public_link';
 
 type Props = {
     serverUrl: string;
@@ -120,19 +120,15 @@ export default function PublicLinkUpload({serverUrl, token, password}: Props) {
     const owner = data?.self?.owner?.displayName;
 
     return (
-        <GtkBox className='flex-1 items-center justify-center p-8'>
+        <>
             {uploaded > 0 || failed > 0 ? (
-                <GtkBox className='items-center'>
-                    <GtkLabel className=''>
-                        {uploaded} file{uploaded === 1 ? '' : 's'} uploaded
-                    </GtkLabel>
-                    {failed > 0 ? (
-                        <GtkLabel className='mt-2'>
-                            {failed} file{failed === 1 ? '' : 's'} failed to upload
-                        </GtkLabel>
-                    ) : null}
+                <AdwStatusPage
+                    icon={failed > 0 ? 'triangle-alert' : 'circle-check'}
+                    title={`${uploaded} file${uploaded === 1 ? '' : 's'} uploaded`}
+                    description={failed > 0 ? `${failed} file${failed === 1 ? '' : 's'} failed to upload` : undefined}
+                >
                     <GtkButton
-                        className='mt-8 px-6 py-3'
+                        className='px-6 py-3'
                         onPress={() => {
                             setUploaded(0);
                             setFailed(0);
@@ -140,18 +136,18 @@ export default function PublicLinkUpload({serverUrl, token, password}: Props) {
                     >
                         <GtkLabel className=''>Upload more files</GtkLabel>
                     </GtkButton>
-                </GtkBox>
+                </AdwStatusPage>
             ) : (
-                <GtkBox className='items-center'>
-                    <GtkLabel className='text-center'>{owner ? `Upload files to ${owner}` : 'Upload files'}</GtkLabel>
-                    <GtkLabel className='mt-2 max-w-md text-center'>
-                        Drop files here to upload or select files below.
-                    </GtkLabel>
-                    <GtkButton disabled={Platform.OS !== 'web'} className='mt-8 px-6 py-3' onPress={triggerUpload}>
+                <AdwStatusPage
+                    icon='upload'
+                    title={owner ? `Upload files to ${owner}` : 'Upload files'}
+                    description='Drop files here to upload or select files below.'
+                >
+                    <GtkButton disabled={Platform.OS !== 'web'} className='px-6 py-3' onPress={triggerUpload}>
                         <GtkLabel className=''>Select files</GtkLabel>
                     </GtkButton>
-                </GtkBox>
+                </AdwStatusPage>
             )}
-        </GtkBox>
+        </>
     );
 }

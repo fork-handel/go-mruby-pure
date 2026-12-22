@@ -8,14 +8,14 @@ import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {cn} from '@plaatfm/ui/cn';
-import type {Activity} from '@/api/rest/types';
-import type {Resource} from '@/api/rest/webdav';
-import {useServerUrl} from '@/context/server';
-import {getUserPhotoSource} from '@/api/useWebdavSource';
-import {fetchActivities} from '@/commands/remote/activity';
-import useDidMount from '@/hooks/useDidMount';
+import type {Activity} from '@plaatfm/core/client/rest/types';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {getUserPhotoSource} from '@plaatfm/core/client/useWebdavSource';
+import {fetchActivities} from '@plaatfm/core/commands/remote/activity';
+import useDidMount from '@plaatfm/ui/useDidMount';
 
-import type ActivityModel from '@/database/models/server/activity';
+import type ActivityModel from '@plaatfm/core/database/models/server/activity';
 
 /**
  * ActivitiesPanel.vue — the timeline of what happened to a resource. The

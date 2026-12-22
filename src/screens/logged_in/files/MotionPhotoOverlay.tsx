@@ -1,6 +1,6 @@
 import {useEffect, useRef, type ReactNode} from 'react';
 import {Platform} from 'react-native';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import MotionPhotoPlayer from '@/screens/logged_in/files/MotionPhotoPlayer';
 import {isMotionOrLivePhoto, useMotionPhoto} from '@plaatfm/preview-extension-motion-photo/queries/useMotionPhoto';
 import GtkBox from '@plaatfm/ui/GtkBox';

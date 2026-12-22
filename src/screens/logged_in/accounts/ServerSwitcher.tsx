@@ -1,13 +1,13 @@
-import {switchToServer} from '@/commands/app/server';
-import {logout} from '@/commands/remote/session';
+import {switchToServer} from '@plaatfm/core/commands/app/server';
+import {logout} from '@plaatfm/core/commands/remote/session';
 import {useSavedAccounts} from '@/hooks/saved_accounts';
-import {useServerUrl} from '@/context/server';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {navigateToAppRoot} from '@/utils/navigation';
-import AdwDialog from '@plaatfm/ui/AdwDialog';
+import {navigateToAppRoot} from '@plaatfm/core/utils/navigation';
+import PickerDialog from '@/components/dialogs/PickerDialog';
 
 /**
  * Ported from mattermost-mobile's servers list
@@ -26,8 +26,8 @@ export default function ServerSwitcher({onClose}: {onClose: () => void}) {
     };
 
     return (
-        <AdwDialog title='Servers' onClose={onClose} contentWidth={360}>
-            <GtkBox className='gap-1 p-4'>
+        <PickerDialog title='Servers' onCancel={onClose}>
+            <GtkBox className='gap-1'>
                 {accounts.map((account) => {
                     const active = account.serverUrl === activeServerUrl;
                     return (
@@ -91,6 +91,6 @@ export default function ServerSwitcher({onClose}: {onClose: () => void}) {
                     <GtkLabel className=''>Add server</GtkLabel>
                 </GtkButton>
             </GtkBox>
-        </AdwDialog>
+        </PickerDialog>
     );
 }

@@ -2,10 +2,10 @@ import {useEffect, useRef, useState} from 'react';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {Screens} from '@/constants';
-import {getActiveServerUrl} from '@/queries/app/servers';
-import {acceptScienceMeshInvite} from '@/commands/remote/sciencemesh';
-import {navigateToScreen} from '@/utils/navigation';
+import {Screens} from '@plaatfm/core/constants';
+import {getActiveServerUrl} from '@plaatfm/core/queries/app/servers';
+import {acceptScienceMeshInvite} from '@plaatfm/core/commands/remote/sciencemesh';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 export default function InvitationAcceptanceModal({token, providerDomain}: {token?: string; providerDomain?: string}) {
     const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');

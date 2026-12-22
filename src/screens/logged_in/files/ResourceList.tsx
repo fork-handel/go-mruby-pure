@@ -1,9 +1,10 @@
-import {useExtensionPoint, APP_FILES_FOLDER_VIEWS_FOLDER} from '@plaatfm/extension-system/extension-points';
+import {APP_FILES_FOLDER_VIEWS_FOLDER} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useEffect, useState} from 'react';
 import {useIsFocused} from 'expo-router';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {usePrefs} from '@/hooks/prefs';
 import {
     publishAvailable,

@@ -1,10 +1,11 @@
 import {useCallback, useEffect, useState} from 'react';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {getActiveServerUrl} from '@/queries/app/servers';
-import {fetchScienceMeshInvites, generateScienceMeshInvite} from '@/commands/remote/sciencemesh';
-import type {ScienceMeshInviteToken} from '@/api/rest/sciencemesh';
+import {getActiveServerUrl} from '@plaatfm/core/queries/app/servers';
+import {fetchScienceMeshInvites, generateScienceMeshInvite} from '@plaatfm/core/commands/remote/sciencemesh';
+import type {ScienceMeshInviteToken} from '@plaatfm/core/client/rest/sciencemesh';
 
 export default function OutgoingInvitations() {
     const [tokens, setTokens] = useState<ScienceMeshInviteToken[]>([]);
@@ -73,7 +74,7 @@ export default function OutgoingInvitations() {
                 {loading ? (
                     <GtkLabel className=''>Loading invites…</GtkLabel>
                 ) : tokens.length === 0 ? (
-                    <GtkLabel className=''>No invite tokens yet.</GtkLabel>
+                    <AdwStatusPage compact icon='mail' title='No invite tokens yet.' />
                 ) : (
                     tokens.map((t) => (
                         <GtkBox key={t.token} className='p-3'>

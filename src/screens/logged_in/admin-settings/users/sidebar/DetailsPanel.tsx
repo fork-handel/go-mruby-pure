@@ -1,4 +1,4 @@
-import type {User} from '@/api/rest/types';
+import type {User} from '@plaatfm/core/client/rest/types';
 import {roleDisplayName, type Role} from '@/screens/logged_in/admin-settings/users/UsersList';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';

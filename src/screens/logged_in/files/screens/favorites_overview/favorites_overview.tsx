@@ -1,9 +1,9 @@
 import {APP_FILES_FOLDER_VIEWS_FAVORITES} from '@plaatfm/extension-system/extension-points';
 import {useCallback, useState} from 'react';
 
-import {fetchFavorites} from '@/commands/remote/resource';
+import {fetchFavorites} from '@plaatfm/core/commands/remote/resource';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import ErrorScreen from '@/components/ErrorScreen';
 import AppBar from '@/screens/logged_in/files/AppBar';
 import BatchActions from '@/screens/logged_in/files/BatchActions';
@@ -12,15 +12,15 @@ import SideBar from '@/components/shell/SideBar';
 import DetailsPane from '@/components/shell/DetailsPane';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useSideBarPanels} from '@/screens/logged_in/files/sidebar/panels';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {clearSelection} from '@/store/selection_store';
 import {useSelection} from '@/hooks/selection';
 import {openSideBarPanel} from '@/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import {prompt, confirm} from '@/store/dialogs_store';
 import {useKeyboardActions} from '@/hooks/keyboard_actions';
-import {navigateToPath, navigateToSpace} from '@/utils/navigation';
+import {navigateToPath, navigateToSpace} from '@plaatfm/core/utils/navigation';
 
 type Props = {
     resources: Resource[];

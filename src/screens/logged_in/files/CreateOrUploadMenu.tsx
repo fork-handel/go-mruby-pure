@@ -1,5 +1,6 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
-import {useExtensionPoint, APP_FILES_UPLOAD_MENU} from '@plaatfm/extension-system/extension-points';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
+import {APP_FILES_UPLOAD_MENU} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import {canCreatePermissions} from '@/utils/resource_permissions';

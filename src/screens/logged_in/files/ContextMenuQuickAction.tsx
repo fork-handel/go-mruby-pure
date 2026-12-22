@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import Drop from '@plaatfm/ui/Drop';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 /**
  * Ported from web-pkg/src/components/ContextActions/ContextMenuQuickAction.vue:

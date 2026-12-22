@@ -1,4 +1,4 @@
-import type {Group} from '@/api/rest/types';
+import type {Group} from '@plaatfm/core/client/rest/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

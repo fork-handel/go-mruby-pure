@@ -7,11 +7,11 @@ import AdwClamp from '@plaatfm/ui/AdwClamp';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwButtonRow from '@plaatfm/ui/AdwButtonRow';
 import GtkImage from '@plaatfm/ui/GtkImage';
-import {switchToServer} from '@/commands/app/server';
-import {logout} from '@/commands/remote/session';
+import {switchToServer} from '@plaatfm/core/commands/app/server';
+import {logout} from '@plaatfm/core/commands/remote/session';
 import {useSavedAccounts, type SavedAccount} from '@/hooks/saved_accounts';
-import {Screens} from '@/constants';
-import {navigateToPath, navigateToScreen} from '@/utils/navigation';
+import {Screens} from '@plaatfm/core/constants';
+import {navigateToPath, navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 // mattermost-mobile servers_list/server_item: `server_list.server_item.<display name, spaces to _, lowercased>`.
 const serverItemTestId = (acc: SavedAccount) =>

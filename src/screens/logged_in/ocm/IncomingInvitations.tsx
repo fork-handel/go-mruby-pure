@@ -3,8 +3,8 @@ import GtkEntry from '@plaatfm/ui/GtkEntry';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {getActiveServerUrl} from '@/queries/app/servers';
-import {acceptScienceMeshInvite} from '@/commands/remote/sciencemesh';
+import {getActiveServerUrl} from '@plaatfm/core/queries/app/servers';
+import {acceptScienceMeshInvite} from '@plaatfm/core/commands/remote/sciencemesh';
 
 export default function IncomingInvitations() {
     const [inviteToken, setInviteToken] = useState('');

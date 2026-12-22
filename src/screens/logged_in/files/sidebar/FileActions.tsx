@@ -1,5 +1,6 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
-import {useExtensionPoint, APP_FILES_SIDEBAR_ACTIONS, type PointIdOf} from '@plaatfm/extension-system/extension-points';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
+import {APP_FILES_SIDEBAR_ACTIONS, type PointIdOf} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {Image as UniwindImage} from 'expo-image';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';

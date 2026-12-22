@@ -4,9 +4,9 @@ import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {useServerUrl} from '@/context/server';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {cn} from '@plaatfm/ui/cn';
-import {getUserPhotoSource} from '@/api/useWebdavSource';
+import {getUserPhotoSource} from '@plaatfm/core/client/useWebdavSource';
 
 /** AutocompleteItem.vue's `highlight`: the matched run, in bold. */
 function Highlighted({text, term}: {text: string; term?: string}) {

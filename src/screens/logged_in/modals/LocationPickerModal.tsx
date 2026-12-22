@@ -1,12 +1,11 @@
 import {useState} from 'react';
-import AdwDialog from '@plaatfm/ui/AdwDialog';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import ResourceList from '@/screens/logged_in/files/ResourceList';
-import {FileNameField} from '@/screens/logged_in/modals/FileNameModal';
-import {validateResourceName} from '@/screens/logged_in/files/modals/CreateFolderModal';
+import DialogEntry from '@/components/dialogs/DialogEntry';
+import DialogFields from '@/components/dialogs/DialogFields';
+import {validateResourceName} from '@/utils/validation/resource';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import GtkButton from '@plaatfm/ui/GtkButton';
+import PickerDialog from '@/components/dialogs/PickerDialog';
 
 /**
  * Port of web-pkg/src/components/Modals/LocationPickerModal.vue: pick a
@@ -20,16 +19,17 @@ import GtkButton from '@plaatfm/ui/GtkButton';
  * *currently open* folder via the "Select this location" button, mirroring
  * `embed-submit-button-title`.
  *
- * The `chooseFileName` step (save-as) goes through FileNameField
- * (external/FileNameModal.tsx's input-only piece) instead of a bare
- * `TextInput`, so it gets the same name validation as CreateFolderModal.tsx
- * — against the resources already displayed in the open folder.
+ * The `chooseFileName` step (save-as) is an entry row with the same name
+ * validation as CreateFolderModal.tsx, against the resources already
+ * displayed in the open folder.
  */
 export default function LocationPickerModal({
     resources,
     loading,
     currentFolder,
     submitButtonTitle = 'Select this location',
+    saving = false,
+    error,
     chooseFileName = false,
     chooseFileNameSuggestion = '',
     onNavigate,
@@ -42,6 +42,8 @@ export default function LocationPickerModal({
     /** The folder that "Select this location" will confirm. */
     currentFolder: Resource;
     submitButtonTitle?: string;
+    saving?: boolean;
+    error?: string;
     /** Save-as flows ask for a file name alongside the destination folder. */
     chooseFileName?: boolean;
     chooseFileNameSuggestion?: string;
@@ -50,40 +52,52 @@ export default function LocationPickerModal({
     onCancel: () => void;
 }) {
     const [fileName, setFileName] = useState(chooseFileNameSuggestion);
-    const fileNameError = chooseFileName ? validateResourceName(fileName, resources) : undefined;
+    const [fileNameError, setFileNameError] = useState<string>();
+
+    // Validation runs on submit.
+    function submit() {
+        if (chooseFileName) {
+            const found = validateResourceName(fileName.trim(), resources);
+            setFileNameError(found);
+            if (found) return;
+        }
+        onConfirm(currentFolder, chooseFileName ? {fileName: fileName.trim()} : undefined);
+    }
 
     return (
-        <AdwDialog title={currentFolder.name || '/'} onClose={onCancel} contentWidth={512}>
-            <GtkBox className='flex-col'>
-                <GtkBox className='h-[380px] flex-1'>
-                    <ResourceList
-                        resources={resources.filter((r) => r.type === 'folder')}
-                        loading={loading}
-                        testIDPrefix='picker'
-                        activateOnSingleTap
-                        onOpen={(resource) => onNavigate(resource)}
-                        onAct={(picked) => picked[0] && onNavigate(picked[0])}
-                    />
-                </GtkBox>
-                <GtkBox className='gap-2 border-t p-3'>
-                    {chooseFileName ? (
-                        <FileNameField name={fileName} onChangeText={setFileName} errorMessage={fileNameError} />
-                    ) : null}
-                    <GtkButton
-                        accessibilityRole='button'
-                        accessibilityLabel={submitButtonTitle}
-                        testID={submitButtonTitle}
-                        variant='suggested-action'
-                        disabled={chooseFileName && (!fileName.trim() || !!fileNameError)}
-                        onPress={() =>
-                            onConfirm(currentFolder, chooseFileName ? {fileName: fileName.trim()} : undefined)
-                        }
-                        className='items-center px-3 py-2'
-                    >
-                        <GtkLabel className=''>{submitButtonTitle}</GtkLabel>
-                    </GtkButton>
-                </GtkBox>
+        <PickerDialog
+            title={currentFolder.name || '/'}
+            width={512}
+            confirmLabel={submitButtonTitle}
+            canSave={!chooseFileName || !!fileName.trim()}
+            saving={saving}
+            error={error}
+            onSubmit={submit}
+            onCancel={onCancel}
+        >
+            <GtkBox className='h-[380px] flex-1'>
+                <ResourceList
+                    resources={resources.filter((r) => r.type === 'folder')}
+                    loading={loading}
+                    testIDPrefix='picker'
+                    activateOnSingleTap
+                    onOpen={(resource) => onNavigate(resource)}
+                    onAct={(picked) => picked[0] && onNavigate(picked[0])}
+                />
             </GtkBox>
-        </AdwDialog>
+            {chooseFileName ? (
+                <DialogFields onSubmit={submit}>
+                    <DialogEntry
+                        title='File name'
+                        value={fileName}
+                        onChangeText={(v) => {
+                            setFileName(v);
+                            setFileNameError(undefined);
+                        }}
+                        error={fileNameError}
+                    />
+                </DialogFields>
+            ) : null}
+        </PickerDialog>
     );
 }

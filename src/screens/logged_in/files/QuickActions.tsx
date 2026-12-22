@@ -1,6 +1,7 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
-import {useExtensionPoint, APP_FILES_QUICK_ACTIONS} from '@plaatfm/extension-system/extension-points';
-import type {Resource} from '@/api/rest/webdav';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
+import {APP_FILES_QUICK_ACTIONS} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';

@@ -5,7 +5,7 @@ import {Gesture, GestureDetector, MouseButton} from 'react-native-gesture-handle
 import {setSort} from '@/store/prefs_store';
 import {usePrefs} from '@/hooks/prefs';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {GtkColumnViewHeader, type GtkColumn} from '@plaatfm/ui/GtkColumnView';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {FlashList} from '@shopify/flash-list';
@@ -14,7 +14,7 @@ import ResourceRow from '@/screens/logged_in/files/ResourceRow';
 import QuickActions from '@/screens/logged_in/files/QuickActions';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useIsCoarsePointer} from '@/hooks/pointer';
-import {resourceCellKey} from '@/utils/resources';
+import {resourceCellKey} from '@plaatfm/core/utils/resources';
 
 import {debug} from '@plaatfm/ui/debug';
 

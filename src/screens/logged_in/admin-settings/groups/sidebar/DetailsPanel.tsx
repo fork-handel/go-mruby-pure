@@ -1,4 +1,4 @@
-import type {Group} from '@/api/rest/types';
+import type {Group} from '@plaatfm/core/client/rest/types';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';

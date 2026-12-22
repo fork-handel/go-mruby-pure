@@ -1,13 +1,14 @@
-import {useExtensionPoint, GLOBAL_FILES_RESOURCE_INDICATOR} from '@plaatfm/extension-system/extension-points';
-import type {Resource} from '@/api/rest/webdav';
+import {GLOBAL_FILES_RESOURCE_INDICATOR} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage, {type IconName} from '@plaatfm/ui/GtkImage';
 import {evaluate} from '@plaatfm/extension-system/visibility';
-import {getAppContext} from '@plaatfm/extension-system/extension-points';
-import {isInsideVault} from '@plaatfm/extension-system/vault';
+import {getAppContext} from '@/extensions/points';
+import {isInsideVault} from '@/extensions/vault';
 import {getVaultRoot} from '@/store/vault_store';
 import {useVault} from '@/hooks/vault';
-import {useServerUrl} from '@/context/server';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import GtkButton from '@plaatfm/ui/GtkButton';
 
 import {debug} from '@plaatfm/ui/debug';

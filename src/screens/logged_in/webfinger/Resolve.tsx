@@ -1,11 +1,10 @@
 import {useEffect, useState} from 'react';
 import {Linking} from 'react-native';
-import {resolveWebfinger} from '@/commands/remote/webfinger';
-import {useServerUrl} from '@/context/server';
-import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {getFullErrorMessage} from '@/utils/errors';
-import {logError} from '@/utils/log';
+import {resolveWebfinger} from '@plaatfm/core/commands/remote/webfinger';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
+import {logError} from '@plaatfm/core/utils/log';
 
 const OPENCLOUD_REL = 'http://webfinger.opencloud/rel/server-instance';
 
@@ -50,13 +49,10 @@ export default function Resolve() {
     }, [serverUrl]);
 
     return (
-        <GtkBox className='flex-1 items-center justify-center p-8'>
-            <GtkBox className='w-full max-w-sm items-center gap-2 p-6'>
-                <GtkLabel className=''>{hasError ? 'Sorry!' : 'One moment please…'}</GtkLabel>
-                <GtkLabel className='text-center'>
-                    {hasError ? 'We could not resolve the destination.' : 'You are being redirected.'}
-                </GtkLabel>
-            </GtkBox>
-        </GtkBox>
+        <AdwStatusPage
+            icon={hasError ? 'triangle-alert' : 'link'}
+            title={hasError ? 'Sorry!' : 'One moment please…'}
+            description={hasError ? 'We could not resolve the destination.' : 'You are being redirected.'}
+        />
     );
 }

@@ -1,4 +1,4 @@
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import LocationPickerModal from '@/screens/logged_in/modals/LocationPickerModal';
 
 /**

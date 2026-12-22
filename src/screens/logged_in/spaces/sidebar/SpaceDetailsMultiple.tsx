@@ -1,4 +1,4 @@
-import type {Drive} from '@/api/rest/types';
+import type {Drive} from '@plaatfm/core/client/rest/types';
 import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';

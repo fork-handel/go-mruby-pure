@@ -4,12 +4,12 @@ import GtkEntry from '@plaatfm/ui/GtkEntry';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import {confirm, prompt} from '@/store/dialogs_store';
-import {useServerUrl} from '@/context/server';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {useActiveSelection} from '@/hooks/selection';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {navigateToPath} from '@/utils/navigation';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 type EmbedOptions = {
     enabled: boolean;

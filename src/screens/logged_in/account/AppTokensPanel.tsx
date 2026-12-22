@@ -3,12 +3,12 @@ import {useIsFocused} from 'expo-router';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AppTokens, {type AppToken} from '@/screens/logged_in/account/AppTokens';
-import {useServerUrl} from '@/context/server';
-import {deleteAppToken, fetchAppTokens} from '@/commands/remote/app_token';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {deleteAppToken, fetchAppTokens} from '@plaatfm/core/commands/remote/app_token';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
-import {Screens} from '@/constants';
-import {navigateToScreen} from '@/utils/navigation';
+import {Screens} from '@plaatfm/core/constants';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 function isNotFound(error: unknown) {
     return (
