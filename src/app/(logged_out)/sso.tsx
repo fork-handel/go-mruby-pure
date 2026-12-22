@@ -5,7 +5,7 @@ import {ssoLoginWithOidcTokens} from '@plaatfm/core/commands/remote/session';
 import AuthView from '@/screens/logged_out/AuthView';
 import {Screens} from '@plaatfm/core/constants';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {OidcCancelledError, authorize} from '@plaatfm/core/utils/oidc';
+import {authorize} from '@plaatfm/core/utils/oidc';
 import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 type Mode = 'waiting' | 'completing' | 'error';
@@ -44,16 +44,7 @@ export default function SsoRoute() {
         const pass = redirectUrl ? {redirectUrl} : undefined;
         setSigningIn(true);
         try {
-            let tokens;
-            try {
-                tokens = await authorize(serverUrl);
-            } catch (e) {
-                if (e instanceof OidcCancelledError) {
-                    navigateToScreen(Screens.SERVER, {server: serverUrl, ...pass}, true);
-                    return;
-                }
-                throw e;
-            }
+            const tokens = await authorize(serverUrl);
 
             const {error: loginError, failed} = await ssoLoginWithOidcTokens(
                 serverUrl,

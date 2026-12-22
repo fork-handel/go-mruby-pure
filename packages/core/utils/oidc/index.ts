@@ -25,10 +25,14 @@ export type OidcTokens = {
 
 export class OidcCancelledError extends Error {
     constructor() {
-        super('Sign-in was cancelled');
+        super('The sign-in window closed before sign-in finished.');
         this.name = 'OidcCancelledError';
     }
 }
+
+// A sign-in that is still open after this is abandoned: the popup is closed and
+// the user is told, rather than left looking at a spinner.
+const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
 
 const SCOPES = ['openid', 'profile', 'email', 'offline_access'];
 
@@ -89,8 +93,21 @@ export async function authorize(serverUrl: string): Promise<OidcTokens> {
 
     // Android: open the sign-in custom tab in the app's own task rather than a new one, so
     // it is part of the app (no separate recents entry) and the app stays the foreground app.
-    const result = await request.promptAsync(discovery, {createTask: false});
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+            void WebBrowser.dismissBrowser();
+            reject(new Error('Sign-in timed out. Try again.'));
+        }, SIGN_IN_TIMEOUT_MS);
+    });
+    let result;
+    try {
+        result = await Promise.race([request.promptAsync(discovery, {createTask: false}), timeout]);
+    } finally {
+        clearTimeout(timer);
+    }
     if (result.type !== 'success') {
+        void WebBrowser.dismissBrowser();
         if (result.type === 'error') {
             throw new Error(result.error?.description || result.error?.message || 'Sign-in failed');
         }
