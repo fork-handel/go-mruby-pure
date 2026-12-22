@@ -2,13 +2,15 @@ name: OpenCloud image
 
 # Builds the production OpenCloud image (upstream's Dockerfile.multiarch recipe,
 # same flags/layout as the public image) from the pinned upstream tag with
-# server/opencloud/overlay copied over it, and pushes it to GHCR.
+# server/opencloud/overlay and the branded idp UI (server/idp/overlay) copied
+# over it, and pushes it to GHCR.
 
 on:
   push:
     branches: [main, random]
     paths:
       - server/opencloud/overlay/**
+      - server/idp/overlay/**
       - server/opencloud/Dockerfile.production
       - .github/workflows/opencloud-image.yml
   workflow_dispatch:
@@ -45,6 +47,8 @@ jobs:
           git clone --depth 1 --branch "$OPENCLOUD_VERSION" https://github.com/opencloud-eu/opencloud.git upstream
           # overlay/Dockerfile is the dev-compose Dockerfile; this workflow builds Dockerfile.production instead
           cp -a overlay/. upstream/
+          # the branded idp UI: same upstream tag, so it lays over the same tree
+          cp -a ../idp/overlay/. upstream/
           rm -rf upstream/.git
 
       - name: Image name

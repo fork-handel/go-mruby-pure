@@ -1,9 +1,22 @@
 # syntax=docker/dockerfile:1
 # Production image: upstream's opencloud/docker/Dockerfile.multiarch (the one
-# behind the public opencloudeu/opencloud image), minus the web UI: the idp and
-# web assets are not built in. They are supplied at run time through
-# IDP_ASSET_PATH and WEB_ASSET_CORE_PATH. Build context is the upstream tree
-# with ./overlay already copied over it (see .github/workflows/opencloud-image.yml).
+# behind the public opencloudeu/opencloud image), with our branded idp UI built
+# in and the web UI left out: the web assets are supplied at run time through
+# WEB_ASSET_CORE_PATH. Build context is the upstream tree with ./overlay and
+# ../idp/overlay already copied over it (see .github/workflows/opencloud-image.yml).
+
+# The idp UI is a node build, and its output is architecture-independent.
+FROM --platform=$BUILDPLATFORM quay.io/opencloudeu/nodejs-ci:24 AS idp
+WORKDIR /idp
+COPY services/idp/package.json services/idp/pnpm-lock.yaml services/idp/pnpm-workspace.yaml ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    --mount=type=cache,target=/root/.cache \
+    pnpm install --frozen-lockfile
+COPY services/idp ./
+RUN --mount=type=cache,target=/root/.cache \
+    pnpm build && \
+    mkdir -p assets/identifier/static && \
+    cp src/images/favicon.svg src/images/icon-lilac.svg public/static/wordmark.svg assets/identifier/static/
 
 FROM quay.io/opencloudeu/golang-ci:1.26 AS build
 ARG TARGETOS
@@ -17,9 +30,8 @@ RUN apk add --no-cache pkgconf vips-dev
 
 COPY ./ /build/
 WORKDIR /build
-# services/idp embeds assets/*, which the tree only has once its node build has
-# run; a file keeps the pattern matching without building a UI nobody serves.
-RUN touch services/idp/assets/placeholder
+# services/idp embeds assets/*: the branded UI built above.
+COPY --from=idp /idp/assets /build/services/idp/assets
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache \
     make -C opencloud go-generate && \
