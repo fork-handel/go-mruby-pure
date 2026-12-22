@@ -12,6 +12,7 @@ import {logout} from '@plaatfm/core/commands/remote/session';
 import {useSavedAccounts, type SavedAccount} from '@/hooks/saved_accounts';
 import {Screens} from '@plaatfm/core/constants';
 import {navigateToPath, navigateToScreen} from '@plaatfm/core/utils/navigation';
+import {getOriginServerUrl} from '@/utils/origin_server';
 
 // mattermost-mobile servers_list/server_item: `server_list.server_item.<display name, spaces to _, lowercased>`.
 const serverItemTestId = (acc: SavedAccount) =>
@@ -19,6 +20,7 @@ const serverItemTestId = (acc: SavedAccount) =>
 
 export default function ChooserView({onUseDifferent, redirectUrl}: {onUseDifferent: () => void; redirectUrl?: string}) {
     const list = useSavedAccounts();
+    const originServer = getOriginServerUrl();
     const [busyId, setBusyId] = useState<string | null>(null);
 
     // linux ChooserPage#select_known_account: switch to the saved session, no sign-in.
@@ -72,7 +74,7 @@ export default function ChooserView({onUseDifferent, redirectUrl}: {onUseDiffere
                                         key={acc.serverUrl}
                                         testID={serverItemTestId(acc)}
                                         title={acc.displayName || acc.serverUrl}
-                                        subtitle={acc.serverUrl}
+                                        subtitle={originServer ? undefined : acc.serverUrl}
                                         onPress={() => onSelect(acc)}
                                         suffix={<GtkImage name='chevron-right' size={18} className='' />}
                                         trailingAction={
