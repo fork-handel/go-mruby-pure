@@ -3,6 +3,7 @@
   "include": [
     "src",
     "modules",
+    "packages/core",
     "packages/extension-*",
     "packages/preview-extension-*",
     "packages/preview-extension-*/**/*.d.ts",

@@ -71,7 +71,7 @@ config.resolver.assetExts = [...config.resolver.assetExts, "wasm"];
 // under Node). That driver opens SQLite through sqlite-node/Database.js, which
 // wraps better-sqlite3; on web it gets the same class backed by expo-sqlite.
 const watermelonSqliteDriver = path.join("adapters", "sqlite", "sqlite-node", "DatabaseDriver.js");
-const webSqliteDatabase = path.resolve(__dirname, "src/database/sqlite-web/Database.web.ts");
+const webSqliteDatabase = path.resolve(__dirname, "packages/core/database/sqlite-web/Database.web.ts");
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (moduleName === "@excalidraw/excalidraw/index.css") {
