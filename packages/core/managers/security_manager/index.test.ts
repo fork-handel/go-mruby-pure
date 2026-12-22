@@ -61,7 +61,7 @@ jest.mock('@/init/managed_app', () => ({
     __esModule: true,
     default: {enabled: true, inAppPinCode: false, cacheConfig: undefined},
 }));
-jest.mock('@/init/credentials', () => ({getServerCredentials: jest.fn().mockResolvedValue({token: 'token'})}));
+jest.mock('@plaatfm/core/utils/credentials', () => ({getServerCredentials: jest.fn().mockResolvedValue({token: 'token'})}));
 jest.mock('@plaatfm/core/database/manager', () => ({
     getActiveServerUrl: jest.fn(),
     getServerDatabaseAndOperator: jest.fn(),

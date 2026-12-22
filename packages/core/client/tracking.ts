@@ -2,7 +2,7 @@ import {inject, trace} from '@/lib/traces';
 
 import * as ClientConstants from '@plaatfm/core/client/constants';
 import ClientError from '@plaatfm/core/client/error';
-import {setServerCredentials} from '@/init/credentials';
+import {setServerCredentials} from '@plaatfm/core/utils/credentials';
 import {cleanUrlForLogging} from '@plaatfm/core/utils/url';
 
 import type {APIClientInterface, ClientResponse} from '@plaatfm/core/client/network_client';

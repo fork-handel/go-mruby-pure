@@ -1,5 +1,5 @@
 import {BehaviorSubject} from 'rxjs';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 export type PickerRequest =
     | {kind: 'location'; driveId: string; initialPath: string; submitButtonTitle?: string}

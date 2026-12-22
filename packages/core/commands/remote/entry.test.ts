@@ -7,7 +7,7 @@ import {logDebug} from '@plaatfm/core/utils/log';
 
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import {fetchMyAbilities, fetchRoleDefinitions} from '@plaatfm/core/commands/remote/role';
-import {loadWebConfig} from '@/store/web_config_store';
+import {loadWebConfig} from '@plaatfm/core/utils/web_config_store';
 import {fetchAppEntryData, loginEntry} from '@plaatfm/core/commands/remote/entry';
 
 import type ServerDataOperator from '@plaatfm/core/database/operator/server_data_operator';
@@ -15,12 +15,12 @@ import type {Database} from '@nozbe/watermelondb';
 
 jest.mock('@plaatfm/core/utils/log');
 jest.mock('@plaatfm/core/utils/errors');
-jest.mock('@/store/web_config_store', () => ({loadWebConfig: jest.fn(async () => {})}));
+jest.mock('@plaatfm/core/utils/web_config_store', () => ({loadWebConfig: jest.fn(async () => {})}));
 jest.mock('@plaatfm/core/commands/remote/role', () => ({
     fetchMyAbilities: jest.fn(async () => ({})),
     fetchRoleDefinitions: jest.fn(async () => ({})),
 }));
-jest.mock('@/init/credentials', () => ({
+jest.mock('@plaatfm/core/utils/credentials', () => ({
     getServerCredentials: jest.fn(async () => ({token: 'token'})),
 }));
 jest.mock('@plaatfm/core/managers/security_manager', () => ({

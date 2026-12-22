@@ -1,4 +1,4 @@
-import {getWebConfig, getWebConfigSubject, loadWebConfig, setWebConfig} from '@/store/web_config_store';
+import {getWebConfig, getWebConfigSubject, loadWebConfig, setWebConfig} from '@plaatfm/core/utils/web_config_store';
 
 const A = 'https://a.example';
 const B = 'https://b.example';

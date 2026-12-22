@@ -16,7 +16,7 @@ import {getCurrentUser} from '@plaatfm/core/queries/servers/user';
 import {getFullErrorMessage, isErrorWithStatusCode, isErrorWithUrl} from '@plaatfm/core/utils/errors';
 import {logDebug, logError, logWarning} from '@plaatfm/core/utils/log';
 import {getCSRFFromCookie} from '@plaatfm/core/utils/security';
-import {getServerCredentials, removeServerCredentials, setServerCredentials} from '@/init/credentials';
+import {getServerCredentials, removeServerCredentials, setServerCredentials} from '@plaatfm/core/utils/credentials';
 
 import type {Client} from '@plaatfm/core/client/rest';
 import type {OidcTokens} from '@plaatfm/core/utils/oidc';

@@ -1,7 +1,5 @@
-import type {ComponentType, ReactNode} from 'react';
-import type {AlertResponse} from '@plaatfm/ui/AdwAlertDialog';
-import {Screens} from '@/constants';
-import {navigateToScreen} from '@/utils/navigation';
+import {Screens} from '@plaatfm/core/constants';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 import type {AvailableScreens} from '@/types/screens/navigation';
 
@@ -18,15 +16,12 @@ import type {AvailableScreens} from '@/types/screens/navigation';
  * has no API for — so the pending request lives here and the route resolves it.
  */
 
-/** What `showAlert` puts in an AdwAlertDialog -- `adw_alert_dialog_choose`. */
+/** What `showAlert` puts in a ConfirmDialog. */
 export type AlertRequest = {
-    heading?: ReactNode;
-    body?: ReactNode;
-    responses: AlertResponse[];
-    /** The id Escape and the backdrop answer with. Without one they do nothing. */
-    closeResponse?: string;
-    /** The `child` Adwaita puts under the body -- a checkbox or a small form. */
-    child?: ComponentType;
+    heading: string;
+    body?: string;
+    confirmLabel: string;
+    destructive?: boolean;
 };
 
 type Request = {
@@ -35,7 +30,7 @@ type Request = {
     title: string;
     input: boolean;
     initial: string;
-    /** showAlert: the route renders an AdwAlertDialog from this. */
+    /** showAlert: the route renders a ConfirmDialog from this. */
     alert: AlertRequest | null;
     resolve: (value: unknown) => void;
 };
@@ -98,13 +93,9 @@ export function settleDialogRoute(id: number | undefined, value: unknown) {
     resolve(value ?? null);
 }
 
-/**
- * `adw_alert_dialog_choose`: puts the question up and answers with the id of
- * the response chosen, or null if it was dismissed without choosing one and
- * no `closeResponse` says what that means.
- */
-export function showAlert(alert: AlertRequest) {
-    return open({title: '', input: false, initial: '', alert}) as Promise<string | null>;
+/** Puts a confirmation up and answers whether the confirm button was chosen. */
+export async function showAlert(alert: AlertRequest) {
+    return (await open({title: '', input: false, initial: '', alert})) !== null;
 }
 
 export const prompt = (title: string, initial = '') =>

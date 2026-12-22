@@ -3,7 +3,7 @@
 
 import {GLOBAL_IDENTIFIERS} from '@plaatfm/core/constants/database';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getActiveServerUrl} from '@/init/credentials';
+import {getActiveServerUrl} from '@plaatfm/core/utils/credentials';
 import {logError} from '@plaatfm/core/utils/log';
 
 export const storeGlobal = async (id: string, value: unknown, prepareRecordsOnly = false) => {

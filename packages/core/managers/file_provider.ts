@@ -4,7 +4,7 @@ import FileProviderDomain from '@modules/file-provider';
 import {APP_GROUP, CLIENT_ID} from '@plaatfm/core/constants';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {subscribeActiveServers} from '@plaatfm/core/database/subscription/servers';
-import {clearCachedServerCredentials, getServerCredentials} from '@/init/credentials';
+import {clearCachedServerCredentials, getServerCredentials} from '@plaatfm/core/utils/credentials';
 import type ServersModel from '@plaatfm/core/database/models/app/servers';
 
 let store: ExtensionStorage | null = null;

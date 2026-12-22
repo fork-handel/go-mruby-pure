@@ -1,6 +1,9 @@
-import {forwardRef, useEffect, useState} from 'react';
+import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
+import {forwardRef} from 'react';
 
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import {fetchMe} from '@plaatfm/core/commands/remote/user';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {observeCurrentUser} from '@plaatfm/core/queries/servers/user';
 import useDidMount from '@plaatfm/ui/useDidMount';
 
 import TextEditor from '@plaatfm/preview-extension-text-editor/components/TextEditor/text_editor';
@@ -8,22 +11,21 @@ import type {
     TextEditorHandle,
     TextEditorProps,
 } from '@plaatfm/preview-extension-text-editor/components/TextEditor/text_editor';
+import type {Database} from '@nozbe/watermelondb';
 
+type WithDatabaseArgs = {database: Database};
 type Props = Omit<TextEditorProps, 'me' | 'innerRef'>;
 
-/**
- * Wiring only: the current user arrives over the bus (`user.changed`,
- * bridged host-side from the users query) instead of a database
- * observable imported from the app, and `user.me` refreshes it.
- */
+const Enhanced = withDatabase(withObservables([], ({database}: WithDatabaseArgs) => ({
+    me: observeCurrentUser(database),
+}))(TextEditor));
+
 const Connected = forwardRef<TextEditorHandle, Props>(function ConnectedTextEditor(props, ref) {
-    const { subscribe, request } = useExtensionBus();
-    const [me, setMe] = useState<{displayName?: string} | undefined>(undefined);
-    useEffect(() => subscribe("user.changed", setMe), []);
+    const serverUrl = useServerUrl();
     useDidMount(() => {
-        void request("user.fetch-me", []);
+        void fetchMe(serverUrl);
     });
-    return <TextEditor {...props} me={me} innerRef={ref}/>;
+    return <Enhanced {...props} innerRef={ref}/>;
 });
 
 export type {TextEditorHandle};

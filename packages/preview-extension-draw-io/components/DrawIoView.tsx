@@ -1,5 +1,8 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
+import { fetchResourcesByPath } from "@plaatfm/core/commands/remote/resource";
+import { fetchFileContent, saveFileContent } from "@plaatfm/core/commands/remote/file";
+import { openDialogRoute } from "@plaatfm/core/utils/dialogs_store";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import {useLocalSearchParams} from 'expo-router';
 import {
@@ -19,7 +22,7 @@ import type {Space} from '@plaatfm/extension-system/types';
 
 
 export default function DrawIoView({driveId, driveAlias, path, resource, onClose: shellClose, setChrome}: PreviewViewProps) {
-    const { request } = useExtensionBus();
+    const serverUrl = useServerUrl();
     const [content, setContent] = useState<string | undefined>();
     const [contentLoading, setContentLoading] = useState(false);
     const [contentError, setContentError] = useState<unknown>();
@@ -31,9 +34,9 @@ export default function DrawIoView({driveId, driveAlias, path, resource, onClose
         setContentLoading(true);
         setContentError(undefined);
         try {
-            const res = await request("file.fetch-content", [driveId, path]);
-            if (res.error) {throw res.error;}
-            setContent(res.content ?? '');
+            const {content: next, error} = await fetchFileContent(serverUrl, driveId, path);
+            if (error) {throw error;}
+            setContent(next ?? '');
         } catch (e) {
             setContentError(e);
         } finally {
@@ -57,10 +60,10 @@ export default function DrawIoView({driveId, driveAlias, path, resource, onClose
     }, [content]);
 
     async function save(xml: string) {
-        const res = await request("file.save-content", [driveId, path, xml, self?.mime ?? 'application/octet-stream', {etag: self?.etag}]);
-        if (res.error) {throw res.error;}
+        const {error} = await saveFileContent(serverUrl, driveId, path, xml, self?.mime ?? 'application/octet-stream', {etag: self?.etag});
+        if (error) {throw error;}
+        await fetchResourcesByPath(serverUrl, driveId, path);
         setDirty(false);
-        await request("file.fetch-resources", [driveId, path.replace(/\/[^/]*$/, '') || '/']);
         await loadContent();
     }
 
@@ -70,8 +73,7 @@ export default function DrawIoView({driveId, driveAlias, path, resource, onClose
 
     async function requestClose() {
         if (!dirty) {close(); return;}
-        const choiceRes = await request("dialog.open", {screen: "files/unsaved-changes"});
-        const choice = choiceRes;
+        const choice = await openDialogRoute<string>("files/unsaved-changes");
         if (choice === 'save') { if (currentContent !== null) {await save(currentContent);} close(); }
         else if (choice === 'discard') { close(); }
     }

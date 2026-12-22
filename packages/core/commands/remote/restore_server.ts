@@ -11,7 +11,7 @@ import {fetchMe} from '@plaatfm/core/commands/remote/user';
 import {Events, Launch} from '@plaatfm/core/constants';
 import {HTTP_UNAUTHORIZED} from '@plaatfm/core/constants/network';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 import {determineRouteFromLaunchProps} from '@/init/launch';
 import {getFullErrorMessage, isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';

@@ -1,8 +1,8 @@
 import {ref} from '@vue/reactivity';
 
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 import {subscribeActiveServers} from '@plaatfm/core/database/subscription/servers';
-import {getWebConfig} from '@/store/web_config_store';
+import {getWebConfig} from '@plaatfm/core/utils/web_config_store';
 
 /**
  * What useYjsSession.ts reaches for outside itself. The file is a verbatim

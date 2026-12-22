@@ -4,7 +4,7 @@ import {handleFirstConnect} from '@plaatfm/core/commands/websocket';
 import {handleServerEvent} from '@plaatfm/core/commands/websocket/event';
 import {getAbilitiesState, setPermissions} from '@/store/abilities_store';
 import {getCapabilitiesState, setCapabilitiesState} from '@/store/capabilities_store';
-import {getWebConfig, setWebConfig} from '@/store/web_config_store';
+import {getWebConfig, setWebConfig} from '@plaatfm/core/utils/web_config_store';
 import {getNotificationsState, setNotifications} from '@/store/notifications_store';
 
 import ServerEventsManager from '@plaatfm/core/managers/server_events_manager';

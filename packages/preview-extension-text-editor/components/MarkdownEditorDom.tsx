@@ -13,7 +13,7 @@ import { createActionStateBridge, createRunActionBridge, describeGroups } from "
 import type { ActionGroupDescriptor } from "@plaatfm/extension-system/types";
 import { useTextEditor } from "@plaatfm/preview-extension-text-editor/editor/useTextEditor";
 import { useDomRootHeight } from "@plaatfm/ui/rootHeight";
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
 import { debug } from "@plaatfm/ui/debug";
 import { resolveStrategy } from "@plaatfm/preview-extension-text-editor/editor/strategies";
 import { makeTiptapYjsAdapter } from "@plaatfm/preview-extension-text-editor/editor/yjsAdapter";
@@ -102,14 +102,12 @@ export default function MarkdownEditorDom({
   // the one path that declares it for both passes.
   dom?: import("expo/build/dom/dom.types").DOMProps;
 }) {
-  const { subscribe } = useExtensionBus();
   const [mounted, setMounted] = useState(false);
   // The link panel lives in plain (non-reactive) editor state, so closing it
   // has to ask for a render.
   const [, setLinkPanelTick] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
-  const [serverUrl, setServerUrl] = useState<string>("");
-  useEffect(() => subscribe("server.changed", setServerUrl), []);
+  const serverUrl = useServerUrl();
   const collaborative = !!yjsServerUrl && !!accessToken && !!documentName;
 
   useDomRootHeight();

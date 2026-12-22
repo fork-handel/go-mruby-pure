@@ -16,7 +16,7 @@ import {logout, scheduleSessionNotification} from '@plaatfm/core/commands/remote
 import {Events, Launch} from '@plaatfm/core/constants';
 import {getDefaultThemeByAppearance} from '@plaatfm/core/utils/theme/default';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getAllServerCredentials} from '@/init/credentials';
+import {getAllServerCredentials} from '@plaatfm/core/utils/credentials';
 import {determineRouteFromLaunchProps} from '@/init/launch';
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import SessionAttributesManager from '@plaatfm/core/managers/session_attributes_manager';

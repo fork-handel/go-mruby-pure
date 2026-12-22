@@ -1,4 +1,4 @@
-import {getPickerRequest, getPickerState, pickLocation, settlePicker, subject} from '@/store/pickers_store';
+import {getPickerRequest, getPickerState, pickLocation, settlePicker, subject} from '@plaatfm/core/utils/pickers_store';
 
 describe('pickers_store', () => {
     beforeEach(() => {

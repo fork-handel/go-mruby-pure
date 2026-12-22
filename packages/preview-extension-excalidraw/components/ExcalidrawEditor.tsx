@@ -13,7 +13,9 @@ import GtkLabel from "@plaatfm/ui/GtkLabel";
 import { cn } from "@plaatfm/ui/cn";
 import ExcalidrawCanvas from "@plaatfm/preview-extension-excalidraw/components/ExcalidrawCanvas";
 import { debug } from "@plaatfm/ui/debug";
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
+import { useWebConfig } from "@plaatfm/core/utils/web_config";
+import { getServerCredentials } from "@plaatfm/core/utils/credentials";
 import type {Resource} from "@plaatfm/extension-system/types";
 
 
@@ -33,23 +35,23 @@ export default function ExcalidrawEditor({
   isReadOnly,
   onUpdateContent,
 }: ExcalidrawEditorProps) {
-  const { subscribe, request } = useExtensionBus();
   const scheme = useColorScheme();
-  const [yjsServerUrl, setYjsServerUrl] = useState<string | undefined>(undefined);
-  useEffect(
-    () => subscribe("webConfig.changed", (cfg) => setYjsServerUrl(cfg?.yjsServerUrl)),
-    [],
-  );
+  const serverUrl = useServerUrl();
+  const { yjsServerUrl } = useWebConfig(serverUrl);
   // Read the fresh token from keychain (not a React session snapshot) so a
   // rotated 5-minute token is picked up on mount/reconnect. See specs/02 R1.
   const [accessToken, setAccessToken] = useState<string | undefined>();
   useEffect(() => {
-    void request("session.credentials", undefined).then((res) => {
-      if (res?.token) {
-        setAccessToken(res.token);
+    if (!serverUrl) {
+      return;
+    }
+    void (async () => {
+      const credential = await getServerCredentials(serverUrl);
+      if (credential?.token) {
+        setAccessToken(credential.token);
       }
-    });
-  }, []);
+    })().catch(() => undefined);
+  }, [serverUrl]);
   const [status, setStatus] = useState<string | null>(null);
   /** The box the WebView fills, for measureInWindow. */
   const domViewRef = useRef<React.ComponentRef<typeof View>>(null);

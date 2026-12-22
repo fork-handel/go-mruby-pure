@@ -13,7 +13,7 @@ jest.mock('@plaatfm/core/managers/network_manager', () => ({
     __esModule: true,
     default: {getClient: jest.fn()},
 }));
-jest.mock('@/init/credentials', () => ({getServerCredentials: jest.fn()}));
+jest.mock('@plaatfm/core/utils/credentials', () => ({getServerCredentials: jest.fn()}));
 jest.mock('@/init/token_refresh', () => ({
     onRefreshFailed: jest.fn(),
     refreshServerToken: jest.fn(),
@@ -22,7 +22,7 @@ jest.mock('@/init/token_refresh', () => ({
 import {parseSseBuffer, subscribeToServerEvents} from '@plaatfm/core/client/rest/sse';
 import {advanceTimers, disableFakeTimers, enableFakeTimers} from '@test/timer_helpers';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 
 describe('parseSseBuffer', () => {
     it('parses a typed event with JSON data', () => {

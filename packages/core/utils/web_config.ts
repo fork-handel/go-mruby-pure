@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
-import {getWebConfigSubject, type WebConfigState} from '@/store/web_config_store';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {getWebConfigSubject, type WebConfigState} from '@plaatfm/core/utils/web_config_store';
 
 /**
  * Narrows the whole state by value before `setState`, the shape of

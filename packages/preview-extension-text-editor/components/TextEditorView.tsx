@@ -1,5 +1,10 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
+import { fetchResourcesByPath } from "@plaatfm/core/commands/remote/resource";
+import { fetchFileContent, saveFileContent } from "@plaatfm/core/commands/remote/file";
+import { pickSaveAs } from "@plaatfm/core/utils/pickers_store";
+import { navigateToTextEditor } from "@plaatfm/core/utils/navigation";
+import { openDialogRoute } from "@plaatfm/core/utils/dialogs_store";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import {useLocalSearchParams} from 'expo-router';
 import {
@@ -19,7 +24,7 @@ import type {Space} from '@plaatfm/extension-system/types';
 
 
 export default function TextEditorView({driveId, driveAlias, path, resource, onClose: shellClose, setChrome}: PreviewViewProps) {
-    const { request } = useExtensionBus();
+    const serverUrl = useServerUrl();
     const [content, setContent] = useState<string | undefined>();
     const [contentLoading, setContentLoading] = useState(false);
     const [contentError, setContentError] = useState<unknown>();
@@ -33,9 +38,9 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
         setContentLoading(true);
         setContentError(undefined);
         try {
-            const res = await request("file.fetch-content", [driveId, path]);
-            if (res.error) {throw res.error;}
-            setContent(res.content ?? '');
+            const {content: next, error} = await fetchFileContent(serverUrl, driveId, path);
+            if (error) {throw error;}
+            setContent(next ?? '');
         } catch (e) {
             setContentError(e);
         } finally {
@@ -57,10 +62,10 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
     const [dirty, setDirty] = useState(false);
 
     async function onSave(next: string) {
-        const res = await request("file.save-content", [driveId, path, next, self?.mime ?? 'text/plain', {etag: self?.etag}]);
-        if (res.error) {throw res.error;}
+        const {error} = await saveFileContent(serverUrl, driveId, path, next, self?.mime ?? 'text/plain', {etag: self?.etag});
+        if (error) {throw error;}
+        await fetchResourcesByPath(serverUrl, driveId, path);
         // Re-fetch the resource so the DB (and etag) reflects the save.
-        await request("file.fetch-resources", [driveId, path.replace(/\/[^/]*$/, '') || '/']);
         await loadContent();
     }
 
@@ -73,8 +78,7 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
             close();
             return;
         }
-        const choiceRes = await request("dialog.open", {screen: "files/unsaved-changes"});
-        const choice = choiceRes;
+        const choice = await openDialogRoute<string>("files/unsaved-changes");
         if (choice === 'save') {
             await editorRef.current?.save();
             close();
@@ -87,16 +91,15 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
         if (!self) {
             return;
         }
-        const pickRes = await request("picker.saveAs", {driveId, path: path.replace(/\/[^/]*$/, '') || '/', defaultName: self.name});
-        const picked = pickRes;
+        const picked = await pickSaveAs(driveId, path.replace(/\/[^/]*$/, '') || '/', self.name);
         if (!picked) {
             return;
         }
         const targetPath = `${picked.path}/${picked.fileName}`.replace(/\/+/g, '/');
-        const res = await request("file.save-content", [driveId, targetPath, editorRef.current?.getContent() ?? '', self.mime ?? 'text/plain', {overwrite: true}]);
-        if (res.error) {throw res.error;};
+        const {error} = await saveFileContent(serverUrl, driveId, targetPath, editorRef.current?.getContent() ?? '', self.mime ?? 'text/plain', {overwrite: true});
+        if (error) {throw error;}
         if (driveAlias) {
-            void request("file.navigate", [`/preview/${driveAlias}${targetPath}`]);
+            navigateToTextEditor(driveAlias, targetPath);
         }
     }
 

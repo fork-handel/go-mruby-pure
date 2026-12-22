@@ -1,4 +1,4 @@
-import {Screens} from '@/constants';
+import {Screens} from '@plaatfm/core/constants';
 import {
     confirm,
     currentRequest,
@@ -7,11 +7,11 @@ import {
     settle,
     settleDialogRoute,
     showAlert,
-} from '@/store/dialogs_store';
-import {navigateToScreen} from '@/utils/navigation';
+} from '@plaatfm/core/utils/dialogs_store';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 import {getLastCall} from '@test/mock_helpers';
 
-jest.mock('@/utils/navigation', () => ({
+jest.mock('@plaatfm/core/utils/navigation', () => ({
     navigateToScreen: jest.fn(),
 }));
 
@@ -44,19 +44,16 @@ describe('dialogs_store', () => {
         await expect(dismissed).resolves.toBe(false);
     });
 
-    it('showAlert resolves with the chosen response id', async () => {
-        const response = showAlert({
-            heading: 'Heading',
-            responses: [
-                {id: 'cancel', label: 'Cancel'},
-                {id: 'discard', label: 'Discard'},
-            ],
-            closeResponse: 'cancel',
-        });
+    it('showAlert resolves with whether the confirm button was chosen', async () => {
+        const request = {heading: 'Heading', confirmLabel: 'Discard', destructive: true};
 
-        settle(currentRequest()?.id, 'discard');
+        const confirmed = showAlert(request);
+        settle(currentRequest()?.id, 'confirm');
+        await expect(confirmed).resolves.toBe(true);
 
-        await expect(response).resolves.toBe('discard');
+        const dismissed = showAlert(request);
+        settle(currentRequest()?.id, null);
+        await expect(dismissed).resolves.toBe(false);
     });
 
     it('openDialogRoute navigates to the route and resolves via settleDialogRoute', async () => {

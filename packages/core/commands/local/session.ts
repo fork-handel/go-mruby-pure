@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getAllServerCredentials, removeServerCredentials} from '@/init/credentials';
+import {getAllServerCredentials, removeServerCredentials} from '@plaatfm/core/utils/credentials';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {logWarning} from '@plaatfm/core/utils/log';
 

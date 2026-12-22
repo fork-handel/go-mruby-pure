@@ -1,5 +1,7 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
+import { fetchResourcesByPath } from "@plaatfm/core/commands/remote/resource";
+import { fetchFileBytes } from "@plaatfm/core/commands/remote/file";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import {useLocalSearchParams} from 'expo-router';
 import {useCallback, useEffect, useState} from 'react';
@@ -25,7 +27,7 @@ import type {Space} from '@plaatfm/extension-system/types';
 const CONTENTS_BREAKPOINT = 900;
 
 export default function EpubReaderView({driveId, driveAlias, path, resource, onClose: shellClose, setChrome}: PreviewViewProps) {
-    const { request } = useExtensionBus();
+    const serverUrl = useServerUrl();
     const [error, setError] = useState<unknown>();
     const [bytes, setBytes] = useState<ArrayBuffer | undefined>();
 
@@ -34,12 +36,10 @@ export default function EpubReaderView({driveId, driveAlias, path, resource, onC
     useEffect(() => {
         if (!self) {return;}
         let cancelled = false;
-        request("file.fetch-bytes", [driveId, path]).then((res) => {
+        fetchFileBytes(serverUrl, driveId, path).then(({bytes: data, error}) => {
             if (cancelled) {return;}
-            if (res.error) {throw res.error;}
-            if (res.bytes) {setBytes(res.bytes);}
-        }).catch((error) => {
-            if (!cancelled) {setError(error);}
+            if (error) {setError(error);}
+            else if (data) {setBytes(data);}
         });
         return () => { cancelled = true; };
     }, [driveId, path, self?.id ]);

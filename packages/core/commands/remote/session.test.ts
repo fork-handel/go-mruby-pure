@@ -4,7 +4,7 @@ import {SYSTEM_IDENTIFIERS} from '@plaatfm/core/constants/database';
 import {Events} from '@plaatfm/core/constants';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import TestHelper from '@test/test_helper';
-import {removeServerCredentials, setServerCredentials} from '@/init/credentials';
+import {removeServerCredentials, setServerCredentials} from '@plaatfm/core/utils/credentials';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {getUserById} from '@plaatfm/core/queries/servers/user';
 import {getFullErrorMessage, isErrorWithStatusCode, isErrorWithUrl} from '@plaatfm/core/utils/errors';
@@ -25,7 +25,7 @@ import {
 
 jest.mock('@plaatfm/core/utils/log');
 jest.mock('@plaatfm/core/utils/errors');
-jest.mock('@/init/credentials', () => ({
+jest.mock('@plaatfm/core/utils/credentials', () => ({
     getServerCredentials: jest.fn(async () => null),
     removeServerCredentials: jest.fn(async () => undefined),
     setServerCredentials: jest.fn(async () => undefined),

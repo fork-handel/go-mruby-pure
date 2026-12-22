@@ -1,5 +1,5 @@
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 import {getCurrentUserId} from '@plaatfm/core/queries/servers/system';
 import {getUserById} from '@plaatfm/core/queries/servers/user';
 

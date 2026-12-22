@@ -23,8 +23,8 @@ import {computed, markRaw, ref, unref} from '@plaatfm/preview-extension-text-edi
 import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 import {Screens} from '@plaatfm/core/constants';
-import {openDialogRoute, prompt} from '@/store/dialogs_store';
-import {pickFile} from '@/store/pickers_store';
+import {openDialogRoute, prompt} from '@plaatfm/core/utils/dialogs_store';
+import {pickFile} from '@plaatfm/core/utils/pickers_store';
 import {parentPath} from '@plaatfm/core/utils/path';
 import {arrayBufferToDataUrl} from '@plaatfm/preview-extension-text-editor/editor/helpers/dataUrl';
 import EphemeralStore from '@/store/ephemeral_store';

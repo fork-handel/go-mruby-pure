@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import {getConfig} from '@plaatfm/core/queries/servers/system';
 import {logDebug} from '@plaatfm/core/utils/log';
@@ -17,7 +17,7 @@ import {fetchTags} from '@plaatfm/core/commands/remote/tag';
 import {fetchCapabilities} from '@plaatfm/core/commands/remote/capability';
 import {fetchMyAbilities, fetchRoleDefinitions} from '@plaatfm/core/commands/remote/role';
 import {fetchApps} from '@plaatfm/core/commands/remote/external-app';
-import {loadWebConfig} from '@/store/web_config_store';
+import {loadWebConfig} from '@plaatfm/core/utils/web_config_store';
 
 export async function fetchAppEntryData(serverUrl: string, fetchOnly = false) {
     try {

@@ -11,6 +11,15 @@ export const getSource = (serverUrl: string, driveId: string, path: string): Aut
     }
 };
 
+/** The PUT counterpart of `getSource`: where and how to write a file's bytes. */
+export const getUploadSource = (serverUrl: string, driveId: string, path: string): AuthedSource => {
+    try {
+        return NetworkManager.getClient(serverUrl).uploadSource(driveId, path);
+    } catch {
+        return undefined;
+    }
+};
+
 export const getPreviewSource = (
     serverUrl: string,
     driveId: string,

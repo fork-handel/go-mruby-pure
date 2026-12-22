@@ -11,7 +11,7 @@ import {fetchMe} from '@plaatfm/core/commands/remote/user';
 import {Events} from '@plaatfm/core/constants';
 import Launch from '@plaatfm/core/constants/launch';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 import {determineRouteFromLaunchProps} from '@/init/launch';
 import {getFullErrorMessage, isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
@@ -38,7 +38,7 @@ jest.mock('@plaatfm/core/commands/remote/entry', () => ({
 jest.mock('@plaatfm/core/commands/remote/user', () => ({
     fetchMe: jest.fn(),
 }));
-jest.mock('@/init/credentials', () => ({
+jest.mock('@plaatfm/core/utils/credentials', () => ({
     getServerCredentials: jest.fn(),
 }));
 jest.mock('@/init/launch', () => ({

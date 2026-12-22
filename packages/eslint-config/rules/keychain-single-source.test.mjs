@@ -11,7 +11,7 @@ ruleTester.run("keychain-single-source", rule, {
     },
     {
       filename: "src/init/credentials.ts",
-      code: `import * as KeyChain from '@/utils/keychain';`,
+      code: `import * as KeyChain from '@plaatfm/core/utils/keychain';`,
     },
     {
       filename: "src/components/server.tsx",

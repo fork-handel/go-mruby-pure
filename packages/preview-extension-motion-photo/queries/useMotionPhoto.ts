@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import {canPlayMotionPhoto} from '@plaatfm/core/client/rest/motionPhoto';
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {revokeVideoBytesUri, videoBytesUri} from '@plaatfm/core/queries/videoBytesUri';
 import type {Resource} from '@plaatfm/extension-system/types';
@@ -26,9 +26,7 @@ const cache = new Map<string, string>();
  * clip is on hand and the caller renders a player for it.
  */
 export function useMotionPhoto(driveId: string | undefined, resource: Resource | undefined) {
-    const { subscribe } = useExtensionBus();
-    const [serverUrl, setServerUrl] = useState<string | undefined>(undefined);
-    useEffect(() => subscribe("server.changed", setServerUrl), []);
+  const serverUrl = useServerUrl();
     const [isPlaying, setIsPlaying] = useState(false);
     const [uri, setUri] = useState<string>();
     const [isFetching, setIsFetching] = useState(false);

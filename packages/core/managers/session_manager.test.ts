@@ -7,14 +7,14 @@ import {cancelAllSessionNotifications, terminateSession} from '@plaatfm/core/com
 import {logout, scheduleSessionNotification} from '@plaatfm/core/commands/remote/session';
 import {Events} from '@plaatfm/core/constants';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getAllServerCredentials} from '@/init/credentials';
+import {getAllServerCredentials} from '@plaatfm/core/utils/credentials';
 import {determineRouteFromLaunchProps} from '@/init/launch';
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import SessionAttributesManager from '@plaatfm/core/managers/session_attributes_manager';
 import {getAllServers, getServerDisplayName} from '@plaatfm/core/queries/app/servers';
 import EphemeralStore from '@/store/ephemeral_store';
 import {getNotificationsState, removeNotifications, setNotifications} from '@/store/notifications_store';
-import {getWebConfig, setWebConfig} from '@/store/web_config_store';
+import {getWebConfig, setWebConfig} from '@plaatfm/core/utils/web_config_store';
 
 (globalThis as any).requestAnimationFrame = (cb: () => void) => {
     cb();
@@ -63,7 +63,7 @@ jest.mock('@plaatfm/core/database/manager', () => ({
         serverDatabases: {},
     },
 }));
-jest.mock('@/init/credentials', () => ({getAllServerCredentials: jest.fn()}));
+jest.mock('@plaatfm/core/utils/credentials', () => ({getAllServerCredentials: jest.fn()}));
 jest.mock('@/init/launch', () => ({determineRouteFromLaunchProps: jest.fn()}));
 jest.mock('@plaatfm/core/managers/session_attributes_manager', () => ({
     __esModule: true,

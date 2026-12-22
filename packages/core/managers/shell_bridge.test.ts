@@ -1,5 +1,5 @@
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 import {getCurrentUserId} from '@plaatfm/core/queries/servers/system';
 import {getUserById} from '@plaatfm/core/queries/servers/user';
 
@@ -10,7 +10,7 @@ jest.mock('@plaatfm/core/database/manager', () => ({
     default: {serverDatabases: {} as Record<string, {database: unknown}>},
 }));
 
-jest.mock('@/init/credentials', () => ({
+jest.mock('@plaatfm/core/utils/credentials', () => ({
     getServerCredentials: jest.fn(),
 }));
 

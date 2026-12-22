@@ -2,11 +2,11 @@
 // See LICENSE.txt for license information.
 
 import {Platform} from 'react-native';
-import * as KeyChain from '@/utils/keychain';
+import * as KeyChain from '@plaatfm/core/utils/keychain';
 
-import DatabaseManager from '@/database/manager';
-import {getFullErrorMessage} from '@/utils/errors';
-import {logDebug, logWarning} from '@/utils/log';
+import DatabaseManager from '@plaatfm/core/database/manager';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
+import {logDebug, logWarning} from '@plaatfm/core/utils/log';
 
 type OidcCredentialFields = Pick<ServerCredential, 'refreshToken' | 'expiresAt' | 'clientId'>;
 
@@ -198,7 +198,7 @@ export const setServerCredentials = async (
         // when this server is the active one; a background token refresh must
         // not replace the active shell session. Dynamic import avoids a cycle:
         // shell_bridge reads credentials from this module.
-        void import('@/managers/shell_bridge')
+        void import('@plaatfm/core/managers/shell_bridge')
             .then(async ({publishSession}) => {
                 const active = await getActiveServerUrl();
                 if (active === serverUrl) {
@@ -219,7 +219,7 @@ export const removeServerCredentials = async (serverUrl: string) => {
     // Keep the GTK shell's MCP gateway in sync (specs/02 R2). Only clear the
     // published session when the removed server is the active one; forgetting a
     // non-active saved account must not log out the active shell session.
-    void import('@/managers/shell_bridge')
+    void import('@plaatfm/core/managers/shell_bridge')
         .then(async ({publishSession}) => {
             const active = await getActiveServerUrl();
             if (!active || active === serverUrl) {

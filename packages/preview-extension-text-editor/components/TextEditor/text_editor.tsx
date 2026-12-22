@@ -20,7 +20,9 @@ import type { ActionGroupDescriptor } from "@plaatfm/extension-system/types";
 import { useBridgeState, useBridgeStateStore } from "@plaatfm/preview-extension-text-editor/bridge/useBridgeState";
 import {extensionOf} from '@plaatfm/core/utils/file_extension';
 import type { ContentType } from "@plaatfm/extension-system/types";
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
+import { useWebConfig } from "@plaatfm/core/utils/web_config";
+import { getServerCredentials } from "@plaatfm/core/utils/credentials";
 import type {Resource} from '@plaatfm/extension-system/types';
 
 
@@ -77,22 +79,22 @@ function colorFor(name: string) {
 export default function TextEditor(
   { initialContent, resource, driveId, isReadOnly = false, onSave, onDirtyChange, me, innerRef }: Props,
 ) {
-  const { subscribe, request } = useExtensionBus();
-  const [yjsServerUrl, setYjsServerUrl] = useState<string | undefined>(undefined);
-  useEffect(
-    () => subscribe("webConfig.changed", (cfg) => setYjsServerUrl(cfg?.yjsServerUrl)),
-    [],
-  );
+  const serverUrl = useServerUrl();
+  const { yjsServerUrl } = useWebConfig(serverUrl);
   // Read the fresh token from keychain (not a React session snapshot) so a
   // rotated 5-minute token is picked up on mount/reconnect. See specs/02 R1.
   const [accessToken, setAccessToken] = useState<string | undefined>();
   useEffect(() => {
-    void request("session.credentials", undefined).then((res) => {
-      if (res?.token) {
-        setAccessToken(res.token);
+    if (!serverUrl) {
+      return;
+    }
+    void (async () => {
+      const credential = await getServerCredentials(serverUrl);
+      if (credential?.token) {
+        setAccessToken(credential.token);
       }
-    });
-  }, []);
+    })().catch(() => undefined);
+  }, [serverUrl]);
   const dark = useColorScheme() === "dark";
 
   const content = useRef(initialContent);

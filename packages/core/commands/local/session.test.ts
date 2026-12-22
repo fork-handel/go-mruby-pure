@@ -2,13 +2,13 @@
 // See LICENSE.txt for license information.
 
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getAllServerCredentials, removeServerCredentials} from '@/init/credentials';
+import {getAllServerCredentials, removeServerCredentials} from '@plaatfm/core/utils/credentials';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {cancelAllSessionNotifications, terminateSession} from '@plaatfm/core/commands/local/session';
 import {getServer} from '@plaatfm/core/queries/app/servers';
 import {logWarning} from '@plaatfm/core/utils/log';
 
-jest.mock('@/init/credentials', () => ({
+jest.mock('@plaatfm/core/utils/credentials', () => ({
     getAllServerCredentials: jest.fn(async () => []),
     removeServerCredentials: jest.fn(async () => undefined),
 }));

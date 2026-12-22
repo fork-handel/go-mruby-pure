@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import type {RefObject} from 'react';
 import {getHlsSource} from '@plaatfm/core/client/useWebdavSource';
-import { useExtensionBus } from "@plaatfm/extension-system/bus";
+import { useServerUrl } from "@plaatfm/core/context/server";
 import {useVideoSource} from '@plaatfm/core/queries/useFileSource';
 import type {VideoStream, VideoViewHandle} from './useVideoStream.types';
 import type {Resource} from '@plaatfm/extension-system/types';
@@ -26,9 +26,7 @@ export function useVideoStream(
     resource: Pick<Resource, 'path' | 'etag' | 'downloadURL'> | undefined,
     _viewRef: RefObject<VideoViewHandle | null>,
 ): VideoStream {
-    const { subscribe } = useExtensionBus();
-    const [serverUrl, setServerUrl] = useState<string | undefined>(undefined);
-  useEffect(() => subscribe("server.changed", setServerUrl), []);
+  const serverUrl = useServerUrl();
     const progressive = useVideoSource(driveId, resource);
     const manifest =
         serverUrl && driveId && resource?.path

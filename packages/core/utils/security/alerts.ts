@@ -9,7 +9,7 @@
 import {Alert, Platform, type AlertButton} from 'react-native';
 
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {getServerCredentials} from '@/init/credentials';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 import {queryAllActiveServers} from '@plaatfm/core/queries/app/servers';
 import {getConfigValue} from '@plaatfm/core/queries/servers/system';
 import Emm from '@plaatfm/core/utils/emm';
