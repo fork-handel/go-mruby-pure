@@ -8,6 +8,9 @@
       ],
       "@/assets/*": [
         "./assets/*"
+      ],
+      "@plaatfm/ui/*": [
+        "../../packages/ui/*"
       ]
     }
   },

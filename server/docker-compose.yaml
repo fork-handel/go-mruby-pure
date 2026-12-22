@@ -51,6 +51,7 @@ services:
       COLLABORATION_APP_PROOF_DISABLE: "true"
       COLLABORATION_CS3API_DATAGATEWAY_INSECURE: "true"
       PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud/csp.yaml
+      IDP_ASSET_PATH: /idp-assets
     # No volumes: every container start is a fresh `opencloud init`, so the
     # admin password is always IDM_ADMIN_PASSWORD. tmpfs because the image
     # has no dirs uid 1000 can write.
@@ -62,6 +63,8 @@ services:
       - ./docker/proxy.yaml:/etc/opencloud/proxy.yaml:ro
       - ./docker/csp.yaml:/etc/opencloud/csp.yaml:ro
       - ./docker/collaboration.yaml:/etc/opencloud/collaboration.yaml:ro
+      # The branded idp UI; `rake build` in ./idp writes it.
+      - ./idp/dist:/idp-assets:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9200/health"]
       interval: 10s
@@ -99,12 +102,19 @@ services:
     volumes:
       # The project itself: a change is picked up by restarting the service, no image rebuild.
       - ./app-store1:/app
+      # The UI kit and the icon font it imports (../../assets from packages/ui): beside /app, as they sit in the repo.
+      - ../packages/ui:/packages/ui:ro
+      # Tailwind resolves the kit's `@import "tailwindcss"` from the kit's own folder: give it this project's modules.
+      - ./app-store1/node_modules:/packages/ui/node_modules:ro
+      - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     environment:
       PORT: "9101"
       # Public origin (through Caddy): this is what discovery puts in its
       # urlsrcs, i.e. what /app/launch returns and the WebView/browser loads.
       BASE_URL: https://store1.localhost:18000
+      # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
+      WOPI_HOSTS: localhost
       # The WOPI host is OpenCloud behind Caddy's dev root.
       DENO_CERT: /certs/caddy-root.crt
     healthcheck:
@@ -122,10 +132,17 @@ services:
     volumes:
       # The project itself: a change is picked up by restarting the service, no image rebuild.
       - ./app-store2:/app
+      # The UI kit and the icon font it imports (../../assets from packages/ui): beside /app, as they sit in the repo.
+      - ../packages/ui:/packages/ui:ro
+      # Tailwind resolves the kit's `@import "tailwindcss"` from the kit's own folder: give it this project's modules.
+      - ./app-store2/node_modules:/packages/ui/node_modules:ro
+      - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     environment:
       PORT: "9102"
       BASE_URL: https://store2.localhost:18000
+      # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
+      WOPI_HOSTS: localhost
       # The WOPI host is OpenCloud behind Caddy's dev root.
       DENO_CERT: /certs/caddy-root.crt
     healthcheck:

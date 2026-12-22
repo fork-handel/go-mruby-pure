@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+desc "clone"
+task :clone do
+  sh "git clone --depth 1 --branch v8.1.0 https://github.com/opencloud-eu/opencloud.git upstream"
+end
+
+desc "build"
+task :build do
+  rm_rf "dist"
+  sh "cp -a overlay/. upstream/"
+  sh "docker build --output type=local,dest=dist upstream/services/idp"
+  # The output dir is 0700 and opencloud's uid 1000 cannot read it.
+  sh "chmod 755 dist"
+end

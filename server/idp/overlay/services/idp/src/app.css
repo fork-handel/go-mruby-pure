@@ -1,0 +1,356 @@
+/*
+ * plaat.fm sign-in: the app's own screen, value for value.
+ *
+ * Reference: the app's server screen. A 420px column on the brand ground
+ * (24px page padding, 24px under the logo, 16px between blocks), a group
+ * title (13px bold), then each field its own card (rounded-xl, card-bg): a 54px
+ * entry row with a floating 12px accent label over a 15px value, and a 40px accent button, 12px radius, 15px bold. Colours are the
+ * app's dark Adwaita tokens (packages/ui/global.css). Replaces upstream's
+ * stylesheet wholesale.
+ */
+:root {
+    color-scheme: dark;
+    --ground: #1e1e20;
+    --accent-bg-color: #c84117;
+    --accent-fg-color: #fff;
+    --accent-color: oklab(from var(--accent-bg-color) max(l, .85) a b);
+    --error-bg-color: #c01c28;
+    --error-color: oklab(from var(--error-bg-color) max(l, .85) a b);
+    --window-fg-color: white;
+    --card-bg-color: #ffffff14;
+    --card-fg-color: white;
+    --card-shade-color: #0000065c;
+    --dim-opacity: .55;
+    --disabled-opacity: .5;
+    --ui-font: -webkit-system-font, system-ui, sans-serif;
+}
+
+/* Text selection in the brand rust. Two rules: a browser drops a whole
+   selector list if it does not know one of the pseudo-elements. */
+::selection {
+    background: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    text-shadow: none;
+}
+
+::-moz-selection {
+    background: var(--accent-bg-color);
+    color: var(--accent-fg-color);
+    text-shadow: none;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    background: var(--ground);
+    color: var(--window-fg-color) !important;
+    font-size: 16px;
+}
+
+body,
+button,
+input,
+.MuiTypography-root {
+    font-family: var(--ui-font) !important;
+}
+
+strong {
+    font-weight: 700;
+}
+
+#root {
+    display: flex;
+    min-height: 100%;
+}
+
+#loader {
+    color: var(--window-fg-color);
+}
+
+/* Screen: flex-1 items-center justify-center px-6 py-6, the column max 420. */
+.oc-login-bg {
+    display: flex;
+    width: 100%;
+    background: var(--ground);
+    color: var(--window-fg-color);
+}
+
+.oc-login-bg > .MuiGrid-root {
+    flex: 1;
+    width: 100%;
+    min-height: 100%;
+    padding: 0;
+}
+
+.oc-login-bg-image {
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.oc-login-bg-icon {
+    display: none;
+}
+
+.oc-login-bg .MuiGrid-root > div:first-child {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 24px;
+}
+
+.oc-login-bg .MuiGrid-root > div:first-child > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 420px;
+}
+
+/* Logo: 220x29, gap-6 above the form. */
+.oc-logo-container {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 24px;
+}
+
+.oc-logo {
+    display: block;
+    width: 220px;
+    height: 29px;
+}
+
+/* No card around the form: the app puts the group straight on the ground. */
+.oc-card {
+    display: block;
+    width: 100%;
+    background: none;
+    border: 0;
+}
+
+.oc-card-body {
+    width: 100%;
+    padding: 0;
+}
+
+.oc-card-body .MuiDialogContent-root {
+    padding: 0;
+}
+
+/* The page heading stays for screen readers; each field carries its own title. */
+.oc-card-body h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.oc-card-body p,
+.oc-card-body .MuiTypography-body2 {
+    margin: 0 0 16px;
+    padding: 0 12px;
+    font-size: 13px;
+    line-height: 140%;
+}
+
+/* gap-4 between the card and the button. */
+.oc-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.oc-login-form div:not(:last-of-type) {
+    margin-bottom: 0;
+}
+
+/* Fields are gap-4 apart. */
+.oc-group-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.oc-group-card > div {
+    margin: 0;
+}
+
+/* One field: title row (px-3, 13px bold) over its card, flex-col gap-1.5. */
+.oc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* The field's card: min-h-[54px] items-center rounded-[12px] px-[6px]. */
+.oc-row {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 6px;
+    border-radius: 12px;
+    background: var(--card-bg-color);
+    color: var(--card-fg-color);
+    outline: 0 solid transparent;
+}
+
+.oc-row:focus-within {
+    outline: 2px solid var(--accent-bg-color);
+    outline-offset: -2px;
+}
+
+/* Field title: text-[13px] font-bold, px-3. */
+.oc-label {
+    display: block;
+    margin: 0;
+    padding: 0 12px;
+    color: var(--window-fg-color);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: normal;
+}
+
+/* The value: min-h-[34px], 15px, pt-[18px] under the label. */
+.oc-input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    margin: 0;
+    padding: 0 6px;
+    background: transparent;
+    color: var(--window-fg-color);
+    border: 0;
+    border-radius: 12px;
+    font-size: 15px;
+    appearance: none;
+    outline: none;
+}
+
+.oc-input::placeholder {
+    color: color-mix(in srgb, currentColor 55%, transparent);
+    opacity: 1;
+}
+
+.oc-input + .oc-input {
+    margin-top: 0;
+}
+
+.oc-input.error {
+    color: var(--error-color);
+}
+
+.oc-login-error-message,
+.MuiTypography-colorError {
+    color: var(--error-color) !important;
+    font-size: 13px;
+}
+
+/* Button: min-h-[40px] rounded-[12px] px-3 bg-accent, label 15px bold. */
+.oc-button,
+.oc-button-primary,
+.oc-button-secondary {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: normal !important;
+    text-transform: none !important;
+    transition: background-color 0.2s;
+}
+
+.oc-button-primary {
+    background: var(--accent-bg-color) !important;
+    color: var(--accent-fg-color) !important;
+}
+
+.oc-button-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent-fg-color) 10%, var(--accent-bg-color)) !important;
+}
+
+.oc-button-primary:active:not(:disabled) {
+    background: color-mix(in srgb, rgb(0 0 6) 20%, var(--accent-bg-color)) !important;
+}
+
+.oc-button-primary.Mui-disabled,
+.oc-button-primary:disabled {
+    opacity: var(--disabled-opacity);
+}
+
+.oc-button-secondary {
+    background: var(--card-bg-color) !important;
+    color: var(--window-fg-color) !important;
+}
+
+.oc-card-body a {
+    color: var(--accent-color);
+}
+
+.oc-progress {
+    width: 100px;
+    height: 4px;
+    background-color: var(--card-bg-color) !important;
+}
+
+.oc-progress > div {
+    background-color: var(--accent-bg-color) !important;
+}
+
+.MuiTouchRipple-root {
+    display: none !important;
+}
+
+.oc-footer-message {
+    padding: 0 24px 24px;
+    color: var(--window-fg-color);
+    font-size: 12px;
+    line-height: 140%;
+    opacity: var(--dim-opacity);
+    text-align: center;
+}
+
+/* Helpers */
+.oc-font-weight-light {
+    font-weight: 300;
+}
+
+.oc-mt-l {
+    margin-top: 0 !important;
+}
+
+.oc-mb-m {
+    margin-bottom: 16px !important;
+}
+
+.oc-invisible-sr {
+    border: 0 !important;
+    clip: rect(1px, 1px, 1px, 1px) !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    position: absolute !important;
+    top: 0;
+    white-space: nowrap;
+    width: 1px !important;
+}

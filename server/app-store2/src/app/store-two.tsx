@@ -1,14 +1,7 @@
-import { Text, View } from 'react-native';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 
-import { Gate } from '../wopi/Frame';
+import { Launch } from '../wopi';
 
 export default function StoreTwo() {
-  return (
-    <Gate>
-      <View style={{ padding: 24 }}>
-        <Text style={{ fontSize: 28, fontWeight: 'bold', marginBottom: 8 }}>StoreTwo</Text>
-        <Text>A regular app (store-two).</Text>
-      </View>
-    </Gate>
-  );
+  return <Launch>{() => <AdwStatusPage title='StoreTwo' description='A regular app (store-two).' />}</Launch>;
 }

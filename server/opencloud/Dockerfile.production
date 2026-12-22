@@ -1,23 +1,9 @@
 # syntax=docker/dockerfile:1
 # Production image: upstream's opencloud/docker/Dockerfile.multiarch (the one
-# behind the public opencloudeu/opencloud image) with the generate steps its
-# CI runs beforehand folded in as a stage. Build context is the upstream tree
+# behind the public opencloudeu/opencloud image), minus the web UI: the idp and
+# web assets are not built in. They are supplied at run time through
+# IDP_ASSET_PATH and WEB_ASSET_CORE_PATH. Build context is the upstream tree
 # with ./overlay already copied over it (see .github/workflows/opencloud-image.yml).
-
-FROM --platform=$BUILDPLATFORM quay.io/opencloudeu/nodejs-ci:24 AS generate
-
-COPY ./ /opencloud/
-WORKDIR /opencloud
-
-# Same as overlay/Dockerfile: the root Makefile's node-generate-prod loop is
-# not reachable from here, and web's download-assets needs .git.
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    --mount=type=cache,target=/root/.cache \
-    --mount=type=cache,target=/root/.npm \
-    make -C services/idp node-generate-prod && \
-    WEB_ASSETS_VERSION=$(sed -n 's/^WEB_ASSETS_VERSION = //p' services/web/Makefile) && \
-    curl --fail -sSL "https://github.com/opencloud-eu/web/releases/download/${WEB_ASSETS_VERSION}/web.tar.gz" \
-      | tar xzf - -C services/web/assets/core/
 
 FROM quay.io/opencloudeu/golang-ci:1.26 AS build
 ARG TARGETOS
@@ -29,8 +15,11 @@ ARG EDITION="dev"
 # golang-ci:1.26 lacks pkg-config and vips headers, needed by ENABLE_VIPS=true.
 RUN apk add --no-cache pkgconf vips-dev
 
-COPY --from=generate /opencloud /build
+COPY ./ /build/
 WORKDIR /build
+# services/idp embeds assets/*, which the tree only has once its node build has
+# run; a file keeps the pattern matching without building a UI nobody serves.
+RUN touch services/idp/assets/placeholder
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache \
     make -C opencloud go-generate && \
@@ -45,7 +34,7 @@ ARG VERSION
 ARG REVISION
 ARG TARGETARCH
 
-RUN apk add --no-cache attr bash ca-certificates curl imagemagick \
+RUN apk add --no-cache attr bash ca-certificates curl ffmpeg imagemagick \
                        inotify-tools libc6-compat mailcap tree vips \
 		       vips-magick patch && \
     echo 'hosts: files dns' >| /etc/nsswitch.conf
