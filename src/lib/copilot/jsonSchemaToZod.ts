@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import type {JsonSchema} from '@/copilot/ocisToolTypes';
+import type {JsonSchema} from '@/lib/copilot/ocisToolTypes';
 
 /**
  * The generated schemas come from Go structs, so only the handful of shapes

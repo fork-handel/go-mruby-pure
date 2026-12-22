@@ -62,7 +62,7 @@ export default [
       "kremlin/hook-subscriptions-narrow": ["error", { allowWholeState: [
         "prefs_store", "app_bar_store", "route_store", "search_bar_store",
         "side_bar_store", "vault_store", "clipboard_store", "messages_store",
-        "pickers_store", "uploads_store", "apps_store", "iframe_apps_store",
+        "pickers_store", "uploads_store", "apps_store", "regular_apps_store",
         "abilities_store", "capabilities_store", "header_content_store", "web_config_store",
       ] }],
       "kremlin/selection-store-ownership": "error",
@@ -88,6 +88,15 @@ export default [
       "kremlin/local-actions-tests-canonical-shape": "error",
       "kremlin/component-tests-canonical-shape": "error",
     },
+  },
+  // Rules scoped to packages/** below need the plugin registered there too.
+  {
+    files: ["packages/**/*.{ts,tsx}"],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { ecmaFeatures: { jsx: true }, sourceType: "module" },
+    },
+    plugins: { kremlin },
   },
   // An extension index says up front what it registers.
   {
