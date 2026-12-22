@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
-import CreateLinkModal from '@/components/logged_in/modals/CreateLinkModal';
-import {LINK_TYPE_OPTIONS, type LinkCreateOptions} from '@/components/logged_in/files/sidebar/links/CreateLinkFlow';
+import CreateLinkModal from '@/screens/logged_in/modals/CreateLinkModal';
+import {LINK_TYPE_OPTIONS, type LinkCreateOptions} from '@/screens/logged_in/files/sidebar/links/CreateLinkFlow';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {settleDialogRoute} from '@/store/dialogs_store';
 import {navigateBack} from '@/utils/navigation';

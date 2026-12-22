@@ -1,4 +1,4 @@
-import {LocationPickerController} from '@/components/logged_in/files/LocationPicker';
+import {LocationPickerController} from '@/screens/logged_in/files/LocationPicker';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useSubmit, type Submission} from '@/hooks/use_submit';
 import {confirm} from '@/store/dialogs_store';

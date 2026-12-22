@@ -1,5 +1,5 @@
 import {useEffect} from 'react';
-import UnsavedChangesModal from '@/components/logged_in/modals/UnsavedChangesModal';
+import UnsavedChangesModal from '@/screens/logged_in/modals/UnsavedChangesModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {settleDialogRoute} from '@/store/dialogs_store';
 import {navigateBack} from '@/utils/navigation';

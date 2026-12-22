@@ -3,7 +3,7 @@ import {
     FilePickerController,
     LocationPickerController,
     SaveAsController,
-} from '@/components/logged_in/files/LocationPicker';
+} from '@/screens/logged_in/files/LocationPicker';
 import {usePickerState} from '@/hooks/pickers';
 import {getPickerRequest, settlePicker, type PickerResult} from '@/store/pickers_store';
 import {navigateBack} from '@/utils/navigation';

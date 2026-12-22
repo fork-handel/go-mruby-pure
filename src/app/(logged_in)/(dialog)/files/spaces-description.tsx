@@ -1,4 +1,4 @@
-import FileNameModal from '@/components/logged_in/modals/FileNameModal';
+import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useSubmit} from '@/hooks/use_submit';
 import {navigateBack} from '@/utils/navigation';

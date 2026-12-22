@@ -1,30 +1,27 @@
-import {useEffect, useState} from 'react';
-import CreateShortcutModal from '@/components/logged_in/modals/CreateShortcutModal';
+import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
+import {useState} from 'react';
+import CreateShortcutModal from '@/screens/logged_in/modals/CreateShortcutModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useSubmit} from '@/hooks/use_submit';
 import {joinPath} from '@/utils/path';
 import {navigateBack} from '@/utils/navigation';
 import {getShortcutUrl} from '@/utils/shortcut';
-import {validateResourceName} from '@/components/logged_in/files/modals/CreateFolderModal';
-import {fetchSiblingNames, resolveDuplicate} from '@/actions/newFile';
+import {validateResourceName} from '@/screens/logged_in/files/modals/CreateFolderModal';
+import {observeResourcesByParentPath} from '@/queries/servers/resource';
+import {dedupeName} from '@/upload/resolveConflicts';
+import {resourceModelToResource} from '@/utils/resources';
 
-export default function CreateShortcut() {
-    const {driveId, path} = usePropsFromParams<{driveId: string; path: string}>();
+import type {Database} from '@nozbe/watermelondb';
+import type ResourceModel from '@/database/models/server/resource';
+
+type Props = {driveId: string; path: string; resourceModels: ResourceModel[]};
+
+function CreateShortcutInner({driveId, path, resourceModels}: Props) {
     const submit = useSubmit();
     const [url, setUrl] = useState('');
     const [name, setName] = useState('');
     const [filenameEdited, setFilenameEdited] = useState(false);
-    const [siblingNames, setSiblingNames] = useState<string[]>([]);
-
-    useEffect(() => {
-        let cancelled = false;
-        fetchSiblingNames(driveId, path).then((names) => {
-            if (!cancelled) setSiblingNames(names);
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [driveId, path]);
+    const siblingNames = resourceModels.map((model) => resourceModelToResource(model).name);
 
     const shortcutUrl = getShortcutUrl(url);
 
@@ -34,7 +31,7 @@ export default function CreateShortcut() {
         if (filenameEdited) return;
         setName(
             suggested && siblingNames.includes(`${suggested}.url`)
-                ? resolveDuplicate(suggested, 'url', new Set(siblingNames)).slice(0, -4)
+                ? dedupeName(`${suggested}.url`, new Set(siblingNames)).slice(0, -4)
                 : suggested,
         );
     };
@@ -91,4 +88,15 @@ export default function CreateShortcut() {
             onCancel={() => void navigateBack()}
         />
     );
+}
+
+const enhance = withObservables(['driveId', 'path'], ({database, driveId, path}: {database: Database; driveId: string; path: string}) => ({
+    resourceModels: observeResourcesByParentPath(database, driveId, path),
+}));
+
+const Enhanced = withDatabase(enhance(CreateShortcutInner));
+
+export default function CreateShortcut() {
+    const {driveId, path} = usePropsFromParams<{driveId: string; path: string}>();
+    return <Enhanced driveId={driveId} path={path} />;
 }

@@ -1,4 +1,4 @@
-import ConfirmModal from '@/components/logged_in/modals/ConfirmModal';
+import ConfirmModal from '@/screens/logged_in/modals/ConfirmModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useSubmit} from '@/hooks/use_submit';
 import {navigateBack} from '@/utils/navigation';

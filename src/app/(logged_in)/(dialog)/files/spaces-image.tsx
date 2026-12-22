@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import SpaceImageModal from '@/components/logged_in/spaces/SpaceImageModal';
+import SpaceImageModal from '@/screens/logged_in/spaces/SpaceImageModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {errorMessage} from '@/api/error';
@@ -82,7 +82,7 @@ function SpaceImageInner({driveId, mode, sourceDriveId, sourcePath, resourceName
             onCancel={close}
             onConfirm={async (selected: File) => {
                 await submit(
-                    [['space.set-image', [driveId, selected, selected.type, selected.name]]],
+                    [['space.set-image', [driveId, selected]]],
                     'Failed to set space image',
                     'Space image was set successfully',
                 );

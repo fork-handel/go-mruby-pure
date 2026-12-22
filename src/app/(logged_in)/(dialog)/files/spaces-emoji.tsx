@@ -1,5 +1,5 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import EmojiPickerModal from '@/components/logged_in/modals/EmojiPickerModal';
+import EmojiPickerModal from '@/screens/logged_in/modals/EmojiPickerModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useSubmit} from '@/hooks/use_submit';

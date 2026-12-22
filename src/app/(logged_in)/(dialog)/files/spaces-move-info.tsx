@@ -1,5 +1,5 @@
 import {useEffect} from 'react';
-import SpaceMoveInfoModal from '@/components/logged_in/modals/SpaceMoveInfoModal';
+import SpaceMoveInfoModal from '@/screens/logged_in/modals/SpaceMoveInfoModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {settleDialogRoute} from '@/store/dialogs_store';
 import {navigateBack} from '@/utils/navigation';

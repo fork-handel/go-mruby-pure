@@ -1,5 +1,5 @@
 import {useEffect} from 'react';
-import DatePickerModal from '@/components/logged_in/modals/DatePickerModal';
+import DatePickerModal from '@/screens/logged_in/modals/DatePickerModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {settleDialogRoute} from '@/store/dialogs_store';
 import {navigateBack} from '@/utils/navigation';

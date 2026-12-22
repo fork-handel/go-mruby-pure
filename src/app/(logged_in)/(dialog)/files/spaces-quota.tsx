@@ -1,5 +1,5 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import QuotaModal from '@/components/logged_in/spaces/QuotaModal';
+import QuotaModal from '@/screens/logged_in/spaces/QuotaModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useSubmit} from '@/hooks/use_submit';
