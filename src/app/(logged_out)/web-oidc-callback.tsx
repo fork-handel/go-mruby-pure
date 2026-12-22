@@ -1,5 +1,8 @@
 import {useLocalSearchParams} from 'expo-router';
 import {useEffect} from 'react';
+import AdwButtonRow from '@plaatfm/ui/AdwButtonRow';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import GtkBox from '@plaatfm/ui/GtkBox';
 import AppLoadingSpinner from '@/components/AppLoadingSpinner';
 import PlainCard from '@/components/PlainCard';
 import PlainShell from '@/components/PlainShell';
@@ -30,15 +33,19 @@ export default function WebOidcCallback() {
 
     if (failure) {
         return (
-            <PlainShell title='Sign-in failed'>
-                <PlainCard
-                    title='Sign-in failed'
-                    description={`${failure} This window will close.`}
-                    icon='triangle-alert'
+            <GtkBox className='flex-1 px-6 py-6'>
+                <AdwStatusPage
+                    icon='circle-alert'
+                    title='Could not sign in'
+                    description={`${failure} This window will close shortly.`}
                 >
-                    {null}
-                </PlainCard>
-            </PlainShell>
+                    <GtkBox className='w-full gap-3 pt-2'>
+                        <GtkBox className='w-full overflow-hidden'>
+                            <AdwButtonRow title='Close this window' onPress={() => window.close()} suggested />
+                        </GtkBox>
+                    </GtkBox>
+                </AdwStatusPage>
+            </GtkBox>
         );
     }
 
