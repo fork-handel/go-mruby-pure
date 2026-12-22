@@ -21,7 +21,6 @@ module.exports = {
         '^@test/(.*)$': '<rootDir>/test/$1',
         '^@/(.*)$': '<rootDir>/src/$1',
         '^@modules/(.*)$': '<rootDir>/modules/$1',
-        '^@plaatfm/(.*)$': '<rootDir>/packages/$1',
     },
     transformIgnorePatterns: [
         'node_modules/(?!(?:\\.pnpm/.*node_modules/)?' +

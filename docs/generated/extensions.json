@@ -960,8 +960,8 @@
       "declaredAt": "packages/extension-system/extension-points.ts:98",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/files/screens/favorites_overview/favorites_overview.tsx:91",
-        "src/components/logged_in/files/screens/favorites_overview/favorites_overview.tsx:101"
+        "src/screens/favorites_overview/favorites_overview.tsx:91",
+        "src/screens/favorites_overview/favorites_overview.tsx:101"
       ],
       "referencedAt": [
         "src/extensions/files.ts:151",
@@ -1037,7 +1037,7 @@
       "declaredAt": "packages/extension-system/extension-points.ts:101",
       "doc": null,
       "readBy": [
-        "src/components/logged_in/files/screens/trash_overview/trash_overview.tsx:72"
+        "src/screens/trash_overview/trash_overview.tsx:72"
       ],
       "referencedAt": [
         "src/extensions/files.ts:154",

@@ -94,3 +94,6 @@ export function evaluate(rule: Rule | undefined, context: unknown): boolean {
   if (process.env.NODE_ENV !== "production") throw new Error(`no operator on ${rule.context}`);
   return false;
 }
+
+/** Whether `item` shows in `context`: its `isVisible` rule passes. No rule means always. */
+export const isVisible = (item: { readonly isVisible?: Rule }, context: unknown) => evaluate(item.isVisible, context);

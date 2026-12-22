@@ -1,7 +1,7 @@
 import {forwardRef, useEffect, useState} from 'react';
 
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 
 import TextEditor from '@plaatfm/preview-extension-text-editor/components/TextEditor/text_editor';
 import type {
@@ -21,7 +21,7 @@ const Connected = forwardRef<TextEditorHandle, Props>(function ConnectedTextEdit
     const [me, setMe] = useState<{displayName?: string} | undefined>(undefined);
     useEffect(() => subscribe("user.changed", setMe), []);
     useDidMount(() => {
-        void request("user.me", undefined);
+        void request("user.fetch-me", []);
     });
     return <TextEditor {...props} me={me} innerRef={ref}/>;
 });

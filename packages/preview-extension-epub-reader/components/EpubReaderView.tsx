@@ -8,19 +8,13 @@ import {useColorScheme} from 'react-native';
 
 import AdwOverlaySplitView from '@plaatfm/ui/AdwOverlaySplitView';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import AppWrapper from '@/components/logged_in/shell/AppWrapper';
-import ViewerDetails from '@/components/logged_in/shell/ViewerDetails';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import ChapterList from '@plaatfm/preview-extension-epub-reader/components/ChapterList';
 import ReaderProgressBar from '@plaatfm/preview-extension-epub-reader/components/ReaderProgressBar';
 import ReaderTextSearch from '@plaatfm/preview-extension-epub-reader/components/ReaderTextSearch';
 import ReaderTools from '@plaatfm/preview-extension-epub-reader/components/ReaderTools';
 import ReaderView from '@plaatfm/preview-extension-epub-reader/components/ReaderView';
 import {useEpubBook} from '@plaatfm/preview-extension-epub-reader/useEpubBook';
-import useDidMount from '@/hooks/useDidMount';
-import {resolveDriveAlias} from '@/utils/drive_alias';
-import {folderHref} from '@/utils/navigation';
-import {resourceModelToResource} from '@/utils/resources';
+import useDidMount from '@plaatfm/ui/useDidMount';
 
 import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
@@ -40,9 +34,10 @@ export default function EpubReaderView({driveId, driveAlias, path, resource, onC
     useEffect(() => {
         if (!self) {return;}
         let cancelled = false;
-        request("file.readBytes", {driveId, path}).then((bytes) => {
+        request("file.fetch-bytes", [driveId, path]).then((res) => {
             if (cancelled) {return;}
-            if (bytes) {setBytes(bytes);}
+            if (res.error) {throw res.error;}
+            if (res.bytes) {setBytes(res.bytes);}
         }).catch((error) => {
             if (!cancelled) {setError(error);}
         });

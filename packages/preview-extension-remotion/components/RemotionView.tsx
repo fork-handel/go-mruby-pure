@@ -9,14 +9,8 @@ import {
   useState,
 } from 'react';
 
-import AppWrapper from '@/components/logged_in/shell/AppWrapper';
-import ViewerDetails from '@/components/logged_in/shell/ViewerDetails';
 import RemotionEditor, {type RemotionEditorHandle} from '@plaatfm/preview-extension-remotion/components/RemotionEditor';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
-import useDidMount from '@/hooks/useDidMount';
-import {Screens} from '@/constants';
-import {resolveDriveAlias} from '@/utils/drive_alias';
-import {resourceModelToResource} from '@/utils/resources';
+import useDidMount from '@plaatfm/ui/useDidMount';
 
 import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
@@ -39,8 +33,9 @@ export default function RemotionView({driveId, driveAlias, path, resource, onClo
         setContentLoading(true);
         setContentError(undefined);
         try {
-            const res = await request("file.readText", {driveId, path});
-            setContent(res ?? '');
+            const res = await request("file.fetch-content", [driveId, path]);
+            if (res.error) {throw res.error;}
+            setContent(res.content ?? '');
         } catch (e) {
             setContentError(e);
         } finally {
@@ -62,8 +57,9 @@ export default function RemotionView({driveId, driveAlias, path, resource, onClo
     const [dirty, setDirty] = useState(false);
 
     async function onSave(next: string) {
-        const res = await request("file.writeText", {driveId, path: path, content: next, mime: self?.mime ?? 'application/json', etag: self?.etag});
-        await request("file.refresh", {driveId, path});
+        const res = await request("file.save-content", [driveId, path, next, self?.mime ?? 'application/json', {etag: self?.etag}]);
+        if (res.error) {throw res.error;}
+        await request("file.fetch-resources", [driveId, path.replace(/\/[^/]*$/, '') || '/']);
         await loadContent();
     }
 
@@ -76,7 +72,7 @@ export default function RemotionView({driveId, driveAlias, path, resource, onClo
             close();
             return;
         }
-        const choiceRes = await request("dialog.open", {screen: Screens.UNSAVED_CHANGES});
+        const choiceRes = await request("dialog.open", {screen: "files/unsaved-changes"});
         const choice = choiceRes;
         if (choice === 'save') {
             await editorRef.current?.save();

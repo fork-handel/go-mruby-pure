@@ -1,0 +1,14 @@
+export {default as SystemSchema} from '@plaatfm/core/database/schema/server/table_schemas/system';
+export {default as ConfigSchema} from '@plaatfm/core/database/schema/server/table_schemas/config';
+export {default as UserSchema} from '@plaatfm/core/database/schema/server/table_schemas/user';
+export {default as DriveSchema} from '@plaatfm/core/database/schema/server/table_schemas/drive';
+export {default as ResourceSchema} from '@plaatfm/core/database/schema/server/table_schemas/resource';
+export {default as ShareSchema} from '@plaatfm/core/database/schema/server/table_schemas/share';
+export {default as TagSchema} from '@plaatfm/core/database/schema/server/table_schemas/tag';
+export {default as ResourceTagSchema} from '@plaatfm/core/database/schema/server/table_schemas/resource_tag';
+export {default as ActivitySchema} from '@plaatfm/core/database/schema/server/table_schemas/activity';
+export {default as GroupSchema} from '@plaatfm/core/database/schema/server/table_schemas/group';
+export {default as GroupMembershipSchema} from '@plaatfm/core/database/schema/server/table_schemas/group_membership';
+export {default as ApplicationSchema} from '@plaatfm/core/database/schema/server/table_schemas/application';
+export {default as PreferenceSchema} from '@plaatfm/core/database/schema/server/table_schemas/preference';
+export {default as RoleSchema} from '@plaatfm/core/database/schema/server/table_schemas/role';

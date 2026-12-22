@@ -9,14 +9,8 @@ import {
   useState,
 } from 'react';
 
-import AppWrapper from '@/components/logged_in/shell/AppWrapper';
-import ViewerDetails from '@/components/logged_in/shell/ViewerDetails';
 import ExcalidrawEditor from '@plaatfm/preview-extension-excalidraw/components/ExcalidrawEditor';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
-import useDidMount from '@/hooks/useDidMount';
-import {Screens} from '@/constants';
-import {resolveDriveAlias} from '@/utils/drive_alias';
-import {resourceModelToResource} from '@/utils/resources';
+import useDidMount from '@plaatfm/ui/useDidMount';
 
 import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
@@ -39,8 +33,9 @@ export default function ExcalidrawView({driveId, driveAlias, path, resource, onC
         setContentLoading(true);
         setContentError(undefined);
         try {
-            const res = await request("file.readText", {driveId, path});
-            setContent(res ?? '');
+            const res = await request("file.fetch-content", [driveId, path]);
+            if (res.error) {throw res.error;}
+            setContent(res.content ?? '');
         } catch (e) {
             setContentError(e);
         } finally {
@@ -71,9 +66,10 @@ export default function ExcalidrawView({driveId, driveAlias, path, resource, onC
     }, [content]);
 
     async function save(json: string) {
-        const res = await request("file.writeText", {driveId, path: path, content: json, mime: self?.mime ?? 'application/json', etag: self?.etag});
+        const res = await request("file.save-content", [driveId, path, json, self?.mime ?? 'application/json', {etag: self?.etag}]);
+        if (res.error) {throw res.error;}
         setDirty(false);
-        await request("file.refresh", {driveId, path});
+        await request("file.fetch-resources", [driveId, path.replace(/\/[^/]*$/, '') || '/']);
         await loadContent();
     }
 
@@ -86,7 +82,7 @@ export default function ExcalidrawView({driveId, driveAlias, path, resource, onC
             close();
             return;
         }
-        const choiceRes = await request("dialog.open", {screen: Screens.UNSAVED_CHANGES});
+        const choiceRes = await request("dialog.open", {screen: "files/unsaved-changes"});
         const choice = choiceRes;
         if (choice === 'save') {
             if (currentContent !== null) {

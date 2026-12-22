@@ -4,5 +4,17 @@
   "private": true,
   "description": "The extension system: points, registry, internal/external loaders and the iframe/WOPI channels. Extracted from packages/extension-system/.",
   "main": "index.ts",
-  "types": "index.ts"
+  "types": "index.ts",
+  "dependencies": {
+    "@plaatfm/core": "workspace:*",
+    "@plaatfm/ui": "workspace:*",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@plaatfm/eslint-config": "workspace:*",
+    "@testing-library/react-native": "^14.1.1"
+  },
+  "peerDependencies": {
+    "react": "*"
+  }
 }

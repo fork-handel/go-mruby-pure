@@ -1,8 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
 import type {RefObject} from 'react';
-import {getHlsSource} from '@/api/useWebdavSource';
+import {getHlsSource} from '@plaatfm/core/client/useWebdavSource';
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
-import {useVideoSource} from '@/queries/useFileSource';
+import {useVideoSource} from '@plaatfm/core/queries/useFileSource';
 import type {VideoStream, VideoViewHandle} from './useVideoStream.types';
 import type {Resource} from '@plaatfm/extension-system/types';
 

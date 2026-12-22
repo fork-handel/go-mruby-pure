@@ -57,8 +57,6 @@ config.resolver.alias = {
   ...(config.resolver.alias ?? {}),
   "@": path.resolve(__dirname, "src"),
   "@modules": path.resolve(__dirname, "modules"),
-  // Internal extension apps, each its own workspace package under packages/extension-<name>.
-  "@plaatfm": path.resolve(__dirname, "packages"),
 };
 
 // The GTK shell draws the chrome itself in an Adwaita HeaderBar, so its bundle

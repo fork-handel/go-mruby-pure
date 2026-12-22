@@ -123,7 +123,7 @@ export const excalidrawAdapter: YjsAdapter = {
         parsed = JSON.parse(content) as ExcalidrawWireFormat
       } catch (e) {
         // Refuse the file rather than opening a blank canvas: the user would draw on it and
-        // the next save would silently overwrite whatever was in there. AppWrapper turns a
+        // the next save would silently overwrite whatever was in there. The shell turns a
         // throwing hydration into a locked editor with an error.
         throw new Error(`"${content.slice(0, 32)}..." is not a valid Excalidraw file`, { cause: e })
       }
@@ -188,7 +188,7 @@ export const excalidrawAdapter: YjsAdapter = {
 }
 
 /**
- * Handed to AppWrapper via the route's `yjs` option. The adapter is stateless,
+ * Handed to the shell via the route's `yjs` option. The adapter is stateless,
  * so the resource from the context is not needed here.
  */
 export function makeExcalidrawAdapter(): YjsAdapter {

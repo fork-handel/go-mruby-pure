@@ -2,7 +2,19 @@
   "name": "@plaatfm/preview-extension-audio",
   "version": "0.0.0",
   "private": true,
-  "description": "Preview handler extension: audio. Scaffold \u2014 code split from extension-preview pending.",
+  "description": "Preview handler extension: audio. Scaffold — code split from extension-preview pending.",
   "main": "index.ts",
-  "types": "index.ts"
+  "types": "index.ts",
+  "dependencies": {
+    "@plaatfm/core": "workspace:*",
+    "@plaatfm/extension-system": "workspace:*",
+    "@plaatfm/ui": "workspace:*",
+    "expo-audio": "^58.0.12"
+  },
+  "peerDependencies": {
+    "react": "*"
+  },
+  "devDependencies": {
+    "@plaatfm/eslint-config": "workspace:*"
+  }
 }

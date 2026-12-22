@@ -489,11 +489,6 @@ export const alertDialog = tv({
         heading: 'text-center text-[17px] font-bold text-dialog-fg-color',
         body: 'text-center text-[13.5px] leading-[1.4] text-dialog-fg-color',
         child: 'w-full self-stretch',
-        entry: 'min-h-[34px] w-full self-stretch rounded-[9px] bg-[color-mix(in_srgb,var(--color-window-fg-color)_10%,transparent)] px-[9px] text-[13.5px] text-dialog-fg-color',
-        form: 'w-full gap-3 self-stretch',
-        field: 'w-full gap-1.5 self-stretch',
-        fieldLabel: 'text-[13.5px] text-dialog-fg-color opacity-[var(--dim-opacity)]',
-        fieldError: 'text-[12.5px] text-destructive-color',
         responseArea: 'w-full self-stretch',
         // Layout/metrics only; visual appearance comes from GtkButton variant (default/suggested-action/destructive-action).
         response: 'min-h-[24px] min-w-[60px] rounded-[12px] px-5 py-[10px]',
@@ -591,28 +586,6 @@ export const entryRow = tv({
         },
         hasError: {true: {title: 'text-destructive-color'}},
         disabled: {true: {root: 'opacity-[var(--disabled-opacity)]', input: 'opacity-[var(--disabled-opacity)]'}},
-    },
-});
-
-export const passwordEntryRow = tv({
-    slots: {
-        root: 'min-h-[54px] flex-row items-center px-[6px]',
-        editable: 'h-[54px] flex-1 justify-center px-[6px]',
-        title: 'absolute left-[6px] right-[6px] text-[12px] text-window-fg-color opacity-[var(--dim-opacity)] transition-all duration-150',
-        input: 'w-full min-w-0 border-0 bg-transparent p-0 pt-[18px] text-[15px] text-window-fg-color outline-none',
-        toggle: 'size-8 shrink-0 items-center justify-center rounded-full p-0 hover:bg-[color-mix(in_srgb,var(--color-window-fg-color)_4%,transparent)] active:bg-[color-mix(in_srgb,var(--color-window-fg-color)_8%,transparent)]',
-        toggleIcon: 'text-window-fg-color opacity-[var(--dim-opacity)]',
-        error: 'px-3 pb-2 pt-1 text-[12px] text-destructive-color',
-    },
-    variants: {
-        focused: {
-            true: {
-                root: 'bg-transparent outline outline-2 -outline-offset-2 outline-accent-bg-color',
-                title: 'text-accent-color',
-            },
-        },
-        hasError: {true: {title: 'text-destructive-color'}},
-        disabled: {true: {root: 'opacity-[var(--disabled-opacity)]'}},
     },
 });
 

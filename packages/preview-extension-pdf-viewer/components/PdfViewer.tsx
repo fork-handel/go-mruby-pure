@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import AdwSpinner from "@plaatfm/ui/AdwSpinner";
 import Pdf from "react-native-pdf";
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
-import { getSource } from "@/api/useWebdavSource";
+import { getSource } from "@plaatfm/core/client/useWebdavSource";
 import GtkBox from "@plaatfm/ui/GtkBox";
-import GtkImage from "@plaatfm/ui/GtkImage";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
+import AdwStatusPage from "@plaatfm/ui/AdwStatusPage";
 import GtkButton from "@plaatfm/ui/GtkButton";
 import type {Resource} from "@plaatfm/extension-system/types";
 
@@ -40,12 +40,11 @@ export default function PdfViewer({
 
   if (!authed || error) {
     return (
-      <GtkBox className="size-full items-center justify-center gap-4 p-8">
-        <GtkImage name="file-text" className="" />
-        <GtkLabel className="text-center">{resource.name}</GtkLabel>
-        <GtkLabel className="text-center">
-          {error ?? "No active server."}
-        </GtkLabel>
+      <AdwStatusPage
+        icon="file-text"
+        title={resource.name}
+        description={error ?? "No active server."}
+      >
         {authed ? (
           <GtkButton
             accessibilityRole="button"
@@ -56,7 +55,7 @@ export default function PdfViewer({
             <GtkLabel className="">Open PDF</GtkLabel>
           </GtkButton>
         ) : null}
-      </GtkBox>
+      </AdwStatusPage>
     );
   }
 

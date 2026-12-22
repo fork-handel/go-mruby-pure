@@ -3,5 +3,22 @@
   "compilerOptions": {
     "moduleSuffixes": [".native", ""]
   },
+  // Only what resolves differently from the web run in tsconfig.json: the *.native files and the
+  // files that import a module having one. Add an importer here when a new *.native file appears.
+  "include": [
+    "src/**/*.native.ts",
+    "src/**/*.native.tsx",
+    "packages/**/*.native.ts",
+    "packages/**/*.native.tsx",
+    "src/managers/network_manager.ts",
+    "src/actions/files.ts",
+    "src/init/actions.ts",
+    "src/commands/remote/download.ts",
+    "packages/preview-extension-motion-photo/queries/useMotionPhoto.ts",
+    "src/types/*.d.ts",
+    "packages/preview-extension-*/**/*.d.ts",
+    "packages/extension-*/**/*.d.ts",
+    "packages/ui/*.d.ts"
+  ],
   "exclude": ["**/*.web.ts", "**/*.web.tsx", "server"]
 }

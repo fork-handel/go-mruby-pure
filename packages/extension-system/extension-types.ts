@@ -1,7 +1,7 @@
 import {BehaviorSubject} from 'rxjs';
 import type {ComponentType} from 'react';
 import type { IconName } from "@plaatfm/ui/GtkImage";
-import type { Dispatch, Node } from "@plaatfm/extension-system/external-apps/nodes";
+import type { Dispatch, Node } from "@plaatfm/extension-system/types";
 import type { Rule } from "@plaatfm/extension-system/visibility";
 
 import { debug } from "@plaatfm/ui/debug";

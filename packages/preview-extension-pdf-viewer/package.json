@@ -4,5 +4,18 @@
   "private": true,
   "description": "Internal extension app 'pdf-viewer' (copied from packages/preview-extension-pdf-viewer; still bundled, loaded through INTERNAL_APPS).",
   "main": "index.ts",
-  "types": "index.ts"
+  "types": "index.ts",
+  "dependencies": {
+    "@plaatfm/core": "workspace:*",
+    "@plaatfm/extension-system": "workspace:*",
+    "@plaatfm/ui": "workspace:*",
+    "react-native-pdf": "^7.0.5"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@plaatfm/eslint-config": "workspace:*"
+  }
 }

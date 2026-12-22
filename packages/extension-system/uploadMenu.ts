@@ -1,5 +1,6 @@
-import { creatableClaims } from "@/store/apps_store";
-import { FILES_UPLOAD_ACTION_PREFIX } from "@/constants";
+import type { ApplicationFileExtension } from "@plaatfm/extension-system/types";
+import { creatableClaims } from "@plaatfm/core/utils/file_claims";
+import { FILES_UPLOAD_ACTION_PREFIX } from "@plaatfm/core/constants";
 import {
   APP_FILES_UPLOAD_MENU,
   APP_FILES_WHITESPACE_CONTEXT_ACTIONS,
@@ -11,7 +12,7 @@ import { registerExtension, type Extension } from "@plaatfm/extension-system/ext
  * /app/list has answered, so they cannot be static. The office app re-runs
  * this when the server's app list lands.
  */
-export function registerUploadMenu() {
+export function registerUploadMenu(claims: ApplicationFileExtension[]) {
   return registerExtension(
     {
       id: `${FILES_UPLOAD_ACTION_PREFIX}create-new-folder`,
@@ -24,7 +25,7 @@ export function registerUploadMenu() {
       priority: 1,
       isEnabled: {context: "folder.canCreate", isTrue: true},
     },
-    ...creatableClaims().map(
+    ...creatableClaims(claims).map(
       (claim): Extension => ({
         id: `${FILES_UPLOAD_ACTION_PREFIX}create-new-file-${claim.extension}`,
         type: "menuItem",

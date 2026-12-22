@@ -17,8 +17,8 @@ import MarkdownEditorDom from "@plaatfm/preview-extension-text-editor/components
 import { debug } from "@plaatfm/ui/debug";
 import type { EditorDomHandle } from "@plaatfm/preview-extension-text-editor/components/MarkdownEditorDom";
 import type { ActionGroupDescriptor } from "@plaatfm/extension-system/types";
-import { useBridgeState, useBridgeStateStore } from "@/lib/bridge/useBridgeState";
-import {extensionOf} from '@/store/apps_store';
+import { useBridgeState, useBridgeStateStore } from "@plaatfm/preview-extension-text-editor/bridge/useBridgeState";
+import {extensionOf} from '@plaatfm/core/utils/file_extension';
 import type { ContentType } from "@plaatfm/extension-system/types";
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
 import type {Resource} from '@plaatfm/extension-system/types';

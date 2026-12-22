@@ -289,3 +289,31 @@ export type ApplicationInformation = {
 };
 
 export type AppConfig = Record<string, unknown>;
+
+export type Handler = string | { action: string; target?: unknown } | { write: string };
+
+export type Dispatch = (action: string, target?: unknown) => void;
+
+export type Node = {
+  /** A key of ALLOWED. Anything else renders nothing. */
+  component: string;
+  /**
+   * JSON only. A prop named `on*` is an action rather than a function -- either
+   * a bare name, or a name with the argument to send:
+   *
+   *   onPress: "tasks.new"
+   *   onPress: { action: "contacts.open", target: "ada" }
+   *
+   * With no explicit target the handler's own first argument is sent, which is
+   * what carries the text out of `GtkSearchBar.onChangeText`.
+   */
+  props?: Record<string, unknown>;
+  /** Nodes for the props that take elements -- prefix, suffix, filter, children. */
+  children?: Record<string, Node[]>;
+  /**
+   * One row's layout, Blueprint's `template ListItem`. Declared once and never
+   * re-sent: what changes is the model it is rendered against, so a filter
+   * result rebinds rows instead of rebuilding the pane.
+   */
+  template?: Node;
+};

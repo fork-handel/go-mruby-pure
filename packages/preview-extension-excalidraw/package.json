@@ -4,5 +4,24 @@
   "private": true,
   "description": "Internal extension app 'excalidraw' (copied from packages/preview-extension-excalidraw; still bundled, loaded through INTERNAL_APPS).",
   "main": "index.ts",
-  "types": "index.ts"
+  "types": "index.ts",
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "@hocuspocus/provider": "^4.7.1",
+    "@nozbe/watermelondb": "0.28.1-0",
+    "@plaatfm/extension-system": "workspace:*",
+    "@plaatfm/ui": "workspace:*",
+    "expo": "~58.1.1",
+    "expo-router": "~58.0.34",
+    "fractional-indexing": "^4.0.0",
+    "y-excalidraw": "^2.0.12",
+    "yjs": "^13.6.33"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@plaatfm/eslint-config": "workspace:*"
+  }
 }

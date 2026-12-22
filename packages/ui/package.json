@@ -6,8 +6,22 @@
   "main": "index.ts",
   "types": "index.ts",
   "dependencies": {
+    "@react-native-vector-icons/lucide": "^13.1.4",
+    "@rn-primitives/portal": "^1.5.3",
+    "@shopify/flash-list": "^2.3.2",
     "clsx": "^2.1.1",
+    "expo-image": "^58.0.19",
+    "react-native-safe-area-context": "~5.11.1",
     "tailwind-merge": "^3.7.0",
-    "@rn-primitives/portal": "^1.5.3"
+    "tailwind-variants": "^3.3.1",
+    "uniwind": "~1.13.0"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@plaatfm/eslint-config": "workspace:*",
+    "@testing-library/react-native": "^14.1.1"
   }
 }

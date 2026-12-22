@@ -4,7 +4,7 @@ import type { AudioMode } from "expo-audio";
 import type { MediaFile } from "@plaatfm/extension-system";
 import GtkBox from "@plaatfm/ui/GtkBox";
 import GtkImage from "@plaatfm/ui/GtkImage";
-import { useAudioSource } from "@/queries/useFileSource";
+import { useAudioSource } from "@plaatfm/core/queries/useFileSource";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import GtkButton from "@plaatfm/ui/GtkButton";
 

@@ -11,7 +11,7 @@ import excalidrawAdapter, {
   readAppState,
   writeAppState,
 } from "@plaatfm/preview-extension-excalidraw/excalidrawAdapter";
-import { useDomRootHeight } from "@/lib/dom/rootHeight";
+import { useDomRootHeight } from "@plaatfm/ui/rootHeight";
 import { debug } from "@plaatfm/ui/debug";
 
 const log = debug("plaat:excalidraw");

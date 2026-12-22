@@ -4,9 +4,8 @@ import AdwStatusPage from "@plaatfm/ui/AdwStatusPage";
 import { Image } from "expo-image";
 import { withUniwind } from "uniwind";
 import type { MediaFile } from "@plaatfm/extension-system";
-import { useImageSource } from "@/queries/useFileSource";
+import { useImageSource } from "@plaatfm/core/queries/useFileSource";
 import { usePreviewDimensions } from "@plaatfm/preview-extension-image/components/usePreviewDimensions";
-import {isInsideVault} from '@plaatfm/extension-system/vault';
 import GtkBox from "@plaatfm/ui/GtkBox";
 
 const UniwindImage = withUniwind(Image);
@@ -39,7 +38,7 @@ export default function MediaImage({
   // cannot render, and an SVG has no raster to scale. Everything else would
   // otherwise pull the full-size original to fill a window-sized box.
   const dimensions = usePreviewDimensions();
-  const full = isInsideVault(file.resource.path) || file.mimeType === "image/svg+xml";
+  const full = file.resource.isInVault || file.mimeType === "image/svg+xml";
   const imageSource = useImageSource(driveId, file.resource, full ? undefined : dimensions);
   // Keyed by the file, so stepping to the next image clears the error
   // without an effect to undo it.

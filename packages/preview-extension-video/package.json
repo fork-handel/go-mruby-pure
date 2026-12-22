@@ -2,7 +2,21 @@
   "name": "@plaatfm/preview-extension-video",
   "version": "0.0.0",
   "private": true,
-  "description": "Preview handler extension: video. Scaffold \u2014 code split from extension-preview pending.",
+  "description": "Preview handler extension: video. Scaffold — code split from extension-preview pending.",
   "main": "index.ts",
-  "types": "index.ts"
+  "types": "index.ts",
+  "dependencies": {
+    "@plaatfm/core": "workspace:*",
+    "@plaatfm/extension-system": "workspace:*",
+    "@plaatfm/ui": "workspace:*",
+    "expo-video": "^58.0.14",
+    "hls.js": "^1.7.4",
+    "uniwind": "~1.13.0"
+  },
+  "peerDependencies": {
+    "react": "*"
+  },
+  "devDependencies": {
+    "@plaatfm/eslint-config": "workspace:*"
+  }
 }

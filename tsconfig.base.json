@@ -39,9 +39,6 @@
       ],
       "@modules/*": [
         "./modules/*"
-      ],
-      "@plaatfm/*": [
-        "./packages/*"
       ]
     }
   }

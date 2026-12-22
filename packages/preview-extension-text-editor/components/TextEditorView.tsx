@@ -9,14 +9,8 @@ import {
   useState,
 } from 'react';
 
-import AppWrapper from '@/components/logged_in/shell/AppWrapper';
-import ViewerDetails from '@/components/logged_in/shell/ViewerDetails';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
 import TextEditorComponent, {type TextEditorHandle} from '@plaatfm/preview-extension-text-editor/components/TextEditor';
-import useDidMount from '@/hooks/useDidMount';
-import {Screens} from '@/constants';
-import {resolveDriveAlias} from '@/utils/drive_alias';
-import {resourceModelToResource} from '@/utils/resources';
+import useDidMount from '@plaatfm/ui/useDidMount';
 
 import type {Database} from '@nozbe/watermelondb';
 import type { PreviewViewProps } from "@plaatfm/extension-system";
@@ -39,8 +33,9 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
         setContentLoading(true);
         setContentError(undefined);
         try {
-            const res = await request("file.readText", {driveId, path});
-            setContent(res ?? '');
+            const res = await request("file.fetch-content", [driveId, path]);
+            if (res.error) {throw res.error;}
+            setContent(res.content ?? '');
         } catch (e) {
             setContentError(e);
         } finally {
@@ -62,9 +57,10 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
     const [dirty, setDirty] = useState(false);
 
     async function onSave(next: string) {
-        const res = await request("file.writeText", {driveId, path: path, content: next, mime: self?.mime ?? 'text/plain', etag: self?.etag});
+        const res = await request("file.save-content", [driveId, path, next, self?.mime ?? 'text/plain', {etag: self?.etag}]);
+        if (res.error) {throw res.error;}
         // Re-fetch the resource so the DB (and etag) reflects the save.
-        await request("file.refresh", {driveId, path});
+        await request("file.fetch-resources", [driveId, path.replace(/\/[^/]*$/, '') || '/']);
         await loadContent();
     }
 
@@ -77,7 +73,7 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
             close();
             return;
         }
-        const choiceRes = await request("dialog.open", {screen: Screens.UNSAVED_CHANGES});
+        const choiceRes = await request("dialog.open", {screen: "files/unsaved-changes"});
         const choice = choiceRes;
         if (choice === 'save') {
             await editorRef.current?.save();
@@ -97,9 +93,10 @@ export default function TextEditorView({driveId, driveAlias, path, resource, onC
             return;
         }
         const targetPath = `${picked.path}/${picked.fileName}`.replace(/\/+/g, '/');
-        const res = await request("file.writeText", {driveId, path: targetPath, content: editorRef.current?.getContent() ?? '', mime: self.mime ?? 'text/plain', overwrite: true});
+        const res = await request("file.save-content", [driveId, targetPath, editorRef.current?.getContent() ?? '', self.mime ?? 'text/plain', {overwrite: true}]);
+        if (res.error) {throw res.error;};
         if (driveAlias) {
-            void request("navigate.preview", {driveAlias, path: targetPath});
+            void request("file.navigate", [`/preview/${driveAlias}${targetPath}`]);
         }
     }
 

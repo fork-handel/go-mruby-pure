@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import AdwSpinner from "@plaatfm/ui/AdwSpinner";
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
-import { getSource } from "@/api/useWebdavSource";
-import { useFileObjectUrl } from "@/queries/useFileSource";
+import { getSource } from "@plaatfm/core/client/useWebdavSource";
+import { useFileObjectUrl } from "@plaatfm/core/queries/useFileSource";
 import GtkBox from "@plaatfm/ui/GtkBox";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 import GtkButton from "@plaatfm/ui/GtkButton";

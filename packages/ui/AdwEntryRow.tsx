@@ -85,7 +85,21 @@ const AdwEntryRow = forwardRef<TextInput, AdwEntryRowProps>(function AdwEntryRow
     if (!showApplyButton && textChanged) setTextChanged(false);
     const styles = entryRow({focused, hasError: !!error, disabled});
     const before = prefixWidget ?? prefix;
-    const after = suffixWidget ?? suffix;
+    const [revealed, setRevealed] = useState(false);
+    const isPassword = secureTextEntry ?? visibility === false;
+    const isSecure = isPassword && !revealed;
+    const toggle = isPassword ? (
+        <GtkButton
+            accessibilityRole='button'
+            accessibilityLabel={revealed ? 'Hide password' : 'Show password'}
+            onPress={() => setRevealed((v) => !v)}
+            disabled={disabled}
+            className='size-8 items-center justify-center rounded-full p-0'
+        >
+            <GtkImage name={revealed ? 'eye-off' : 'eye'} size={16} />
+        </GtkButton>
+    ) : null;
+    const after = toggle ?? suffixWidget ?? suffix;
     const setRefs = useCallback(
         (node: TextInput | null) => {
             (inputRef as any).current = node;
@@ -115,7 +129,6 @@ const AdwEntryRow = forwardRef<TextInput, AdwEntryRowProps>(function AdwEntryRow
         top: anim.interpolate({inputRange: [0, 1], outputRange: [15, 6]}),
         fontSize: anim.interpolate({inputRange: [0, 1], outputRange: [15, 12]}),
     } as const;
-    const isSecure = secureTextEntry ?? visibility === false;
     return (
         <View className={className}>
             <Pressable

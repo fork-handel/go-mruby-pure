@@ -1,10 +1,5 @@
 import {useMemo, useSyncExternalStore} from "react";
-import {useServerUrl} from "@/context/server";
 import {extensionState} from "@plaatfm/extension-system/extension-types";
-import {evaluate} from "@plaatfm/extension-system/visibility";
-import {getAbilitiesState, getAbilitiesSubject} from "@/store/abilities_store";
-import {observeRoute, getNavigation} from "@/store/route_store";
-import {subject as vaultSubject, getVaultRoot, isVaultUnlocked} from "@/store/vault_store";
 import type {
   AccountExtension,
   AppMenuItemExtension,
@@ -28,7 +23,7 @@ import {debug} from "@plaatfm/ui/debug";
  * What each kind of extension hands its host. Where the extension wraps a
  * payload, the host gets the payload; where it is the payload, it gets itself.
  */
-type Payloads = {
+export type Payloads = {
   folderView: FolderViewExtension["folderView"];
   sidebarPanel: SidebarPanelExtension["panel"];
   search: SearchExtension["searchProvider"];
@@ -208,19 +203,10 @@ const PAYLOAD_FIELD: Partial<Record<ExtensionType, string>> = {
   vault: "vault",
 };
 
-export const getAppContext = (serverUrl?: string) => ({
-  navigation: getNavigation(),
-  vault: {unlocked: isVaultUnlocked(), root: getVaultRoot()},
-  abilities: getAbilitiesState(serverUrl),
-});
-
-const matching = (id: string, items: readonly Filterable[], serverUrl?: string) => {
+/** The extensions filling a point. Whether each one shows is the caller's to decide: `isVisible(extension, context)` from visibility.ts. */
+export const registered = (id: string): readonly Filterable[] => {
   const type = getExtensionPointById(id)?.extensionType;
-  const app = getAppContext(serverUrl);
-  return items.filter(
-    (e) =>
-      e.type === type && e.extensionPointIds.includes(id) && evaluate(e.isVisible, {app}),
-  );
+  return extensionState.value.filter((e) => e.type === type && e.extensionPointIds.includes(id));
 };
 
 const subscribeExtensions = (onChange: () => void) => {
@@ -229,56 +215,16 @@ const subscribeExtensions = (onChange: () => void) => {
 };
 const getExtensionsSnapshot = () => extensionState.value;
 
-const subscribeApp = (serverUrl: string) => (onChange: () => void) => {
-  const subs = [
-    observeRoute().subscribe(onChange),
-    getAbilitiesSubject(serverUrl).subscribe(onChange),
-    vaultSubject.subscribe(onChange),
-  ];
-  return () => subs.forEach((sub) => sub.unsubscribe());
-};
+/** `registered`, as a hook: re-renders when an extension is registered. */
+export function useRegistered(id: string): readonly Filterable[] {
+  const items = useSyncExternalStore(subscribeExtensions, getExtensionsSnapshot, getExtensionsSnapshot);
+  const type = getExtensionPointById(id)?.extensionType;
+  return useMemo(() => items.filter((e) => e.type === type && e.extensionPointIds.includes(id)), [items, type, id]);
+}
 
 /** The payload a point hands out, which for most kinds is the extension itself. */
-const payload = (id: string, e: Filterable) => {
+export const payload = (id: string, e: Filterable) => {
   const type = getExtensionPointById(id)?.extensionType;
   const field = type && PAYLOAD_FIELD[type];
   return field ? (e as unknown as Record<string, unknown>)[field] : e;
 };
-
-/**
- * What is registered at a point, keyed by the point's own extension type:
- * `const { action } = useExtensionPoint(GLOBAL_FILES_CONTEXT_ACTIONS)`.
- */
-export function useExtensionPoint<I extends PointId>(id: I) {
-  const serverUrl = useServerUrl();
-  const items = useSyncExternalStore(subscribeExtensions, getExtensionsSnapshot, getExtensionsSnapshot);
-  const type = getExtensionPointById(id)!.extensionType;
-  const here = useMemo(
-    () => items.filter((e) => e.type === type && e.extensionPointIds.includes(id)),
-    [items, type, id],
-  );
-  const subscribe = useMemo(() => subscribeApp(serverUrl), [serverUrl]);
-
-  // What is subscribed to is the rules' verdict, not the state behind it: this
-  // hook runs once per row, and snapshotting the store tree there allocated all
-  // of it on every write. A point whose extensions carry no rule reads nothing.
-  const passing = useSyncExternalStore(subscribe, () => {
-    const app = getAppContext(serverUrl);
-    return here.filter((e) => evaluate(e.isVisible, {app})).map((e) => e.id).join("\u0000");
-  });
-  log("useExtensionPoint", id, passing ? passing.split("\u0000").length : 0, "of", items.length);
-
-  return useMemo(() => {
-    const visible = new Set(passing ? passing.split("\u0000") : []);
-    return { [type]: here.filter((e) => visible.has(e.id)).map((e) => payload(id, e)) };
-  }, [id, type, here, passing]) as {
-    [K in PointType<I>]: Payloads[K][];
-  };
-}
-
-/** The same, for code that is not a component. */
-export function extensionPoint<I extends PointId>(id: I, serverUrl?: string) {
-  return { [getExtensionPointById(id)!.extensionType]: matching(id, extensionState.value, serverUrl).map((e) => payload(id, e)) } as {
-    [K in PointType<I>]: Payloads[K][];
-  };
-}

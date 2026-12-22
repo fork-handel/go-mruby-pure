@@ -8,7 +8,7 @@ import GtkSeparator from "@plaatfm/ui/GtkSeparator";
 import GtkToggleButton from "@plaatfm/ui/GtkToggleButton";
 import { useAnchor } from "@plaatfm/ui/Popover";
 import { cn } from "@plaatfm/ui/cn";
-import { ICON_FOR } from "@/lib/editor/components/editorIcons";
+import { ICON_FOR } from "@plaatfm/preview-extension-text-editor/editor/components/editorIcons";
 import type { ActionDescriptor, ActionGroupDescriptor } from "@plaatfm/extension-system/types";
 
 /**

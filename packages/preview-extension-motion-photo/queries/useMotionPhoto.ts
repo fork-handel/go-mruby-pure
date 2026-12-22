@@ -1,8 +1,8 @@
 import {useCallback, useEffect, useState} from 'react';
-import {canPlayMotionPhoto} from '@/api/rest/motionPhoto';
+import {canPlayMotionPhoto} from '@plaatfm/core/client/rest/motionPhoto';
 import { useExtensionBus } from "@plaatfm/extension-system/bus";
-import NetworkManager from '@/managers/network_manager';
-import {revokeVideoBytesUri, videoBytesUri} from '@/queries/videoBytesUri';
+import NetworkManager from '@plaatfm/core/managers/network_manager';
+import {revokeVideoBytesUri, videoBytesUri} from '@plaatfm/core/queries/videoBytesUri';
 import type {Resource} from '@plaatfm/extension-system/types';
 
 
@@ -11,7 +11,7 @@ export {
     isMotionOrLivePhoto,
     isMotionPhoto,
     stillTimestampSeconds,
-} from '@/api/rest/motionPhoto';
+} from '@plaatfm/core/client/rest/motionPhoto';
 
 // Cached by resource id (staleTime: Infinity) so a hover and a tap don't fetch
 // the clip twice. Entries are revoked and dropped when the resource changes or

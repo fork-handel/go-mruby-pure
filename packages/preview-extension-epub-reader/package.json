@@ -4,5 +4,20 @@
   "private": true,
   "description": "Internal extension app 'epub-reader' (copied from packages/preview-extension-epub-reader; still bundled, loaded through INTERNAL_APPS).",
   "main": "index.ts",
-  "types": "index.ts"
+  "types": "index.ts",
+  "dependencies": {
+    "@nozbe/watermelondb": "0.28.1-0",
+    "@plaatfm/extension-system": "workspace:*",
+    "@plaatfm/ui": "workspace:*",
+    "@shopify/flash-list": "^2.3.2",
+    "epubjs": "^0.3.93",
+    "expo-router": "~58.0.34"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@plaatfm/eslint-config": "workspace:*"
+  }
 }
