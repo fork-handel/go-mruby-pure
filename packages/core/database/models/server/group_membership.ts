@@ -4,9 +4,9 @@ import {field, immutableRelation, text} from '@nozbe/watermelondb/decorators';
 
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 
-import type GroupModel from '@/types/database/models/server/group';
-import type GroupMembershipModelInterface from '@/types/database/models/server/group_membership';
-import type UserModel from '@/types/database/models/server/user';
+import type GroupModel from '@plaatfm/core/types/database/models/server/group';
+import type GroupMembershipModelInterface from '@plaatfm/core/types/database/models/server/group_membership';
+import type UserModel from '@plaatfm/core/types/database/models/server/user';
 
 const {GROUP, GROUP_MEMBERSHIP, USER} = MM_TABLES.SERVER;
 

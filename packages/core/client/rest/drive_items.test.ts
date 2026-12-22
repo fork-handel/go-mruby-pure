@@ -1,4 +1,4 @@
-jest.mock('@/lib/traces', () => ({
+jest.mock('@plaatfm/core/lib/traces', () => ({
     inject: (headers: Record<string, string>) => headers,
     trace: async (_name: string, _attrs: any, fn: any) => fn({set: jest.fn()}),
 }));

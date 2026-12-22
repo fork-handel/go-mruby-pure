@@ -5,7 +5,7 @@ import {SYSTEM_IDENTIFIERS} from '@plaatfm/core/constants/database';
 import {setUserRoles} from '@plaatfm/core/commands/local/user';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
-import {rulesFor, setPermissions, setRole} from '@/store/abilities_store';
+import {rulesFor, setPermissions, setRole} from '@plaatfm/core/store/abilities_store';
 import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
 

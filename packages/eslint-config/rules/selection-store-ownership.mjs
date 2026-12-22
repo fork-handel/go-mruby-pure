@@ -4,7 +4,7 @@
 // does not import the selection store at all (its navigation state is local),
 // and the only whole-subject importer is the selector hook.
 
-const STORE = "src/store/selection_store.ts";
+const STORE = "packages/core/store/selection_store.ts";
 const HOOK = "src/hooks/selection.ts";
 const RAW = new Set(["subject", "setSelection", "setAvailable", "getSelection"]);
 const PICKER = /(LocationPicker|FilePicker|SaveAsModal|PickerHost)/;

@@ -10,7 +10,7 @@ import path from "node:path";
 
 import { propertyNamed } from "./extension-point-nodes.mjs";
 
-const SOURCES = [path.join("src", "constants", "index.ts"), path.join("packages", "extension-system", "extension-points.ts")];
+const SOURCES = [path.join("packages", "core", "constants", "index.ts"), path.join("packages", "extension-system", "extension-points.ts")];
 // Both quote styles: the formatter decides which one a file uses.
 const DECL = /export const ([A-Z0-9_]+)(?::[^=]+)?\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 

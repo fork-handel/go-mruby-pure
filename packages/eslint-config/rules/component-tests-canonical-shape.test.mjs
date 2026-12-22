@@ -20,7 +20,7 @@ ruleTester.run("component-tests-canonical-shape", rule, {
     },
     // .ts test files are out of scope (no JSX surface).
     {
-      filename: "src/store/ephemeral_store.test.ts",
+      filename: "packages/core/store/ephemeral_store.test.ts",
       code: `import {render} from '@testing-library/react-native';`,
     },
   ],

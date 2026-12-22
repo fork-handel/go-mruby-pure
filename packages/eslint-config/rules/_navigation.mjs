@@ -8,7 +8,7 @@ import path from "node:path";
 export const ADAPTER = "packages/core/utils/navigation.ts";
 
 /** Path of the store that mirrors the navigator (specs/11 N9 / P9). */
-export const NAVIGATION_STORE = "src/store/navigation_store.ts";
+export const NAVIGATION_STORE = "packages/core/store/navigation_store.ts";
 
 /**
  * `context.filename` (ESLint 9+) or the legacy getter, as a repo-relative

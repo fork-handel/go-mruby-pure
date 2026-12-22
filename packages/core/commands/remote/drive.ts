@@ -15,7 +15,7 @@ import {defaultAppFor} from '@plaatfm/core/utils/file_claims';
 import {navigateToExtensionApp} from '@plaatfm/core/utils/navigation';
 import {invite} from '@plaatfm/core/commands/remote/share';
 import {isProjectDrive, spaceSpecial} from '@plaatfm/core/client/rest/drives';
-import {dedupeName} from '@/upload/resolveConflicts';
+import {dedupeName} from '@plaatfm/core/upload/resolveConflicts';
 import type {Drive} from '@plaatfm/core/client/rest/types';
 import type {Resource} from '@plaatfm/core/client/rest/webdav';
 

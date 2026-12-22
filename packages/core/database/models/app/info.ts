@@ -3,7 +3,7 @@ import {field, text} from '@nozbe/watermelondb/decorators';
 
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 
-import type InfoModelInterface from '@/types/database/models/app/info';
+import type InfoModelInterface from '@plaatfm/core/types/database/models/app/info';
 
 const {INFO} = MM_TABLES.APP;
 

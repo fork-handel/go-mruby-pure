@@ -27,7 +27,7 @@ import {openDialogRoute, prompt} from '@plaatfm/core/utils/dialogs_store';
 import {pickFile} from '@plaatfm/core/utils/pickers_store';
 import {parentPath} from '@plaatfm/core/utils/path';
 import {arrayBufferToDataUrl} from '@plaatfm/preview-extension-text-editor/editor/helpers/dataUrl';
-import EphemeralStore from '@/store/ephemeral_store';
+import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import EmojiPicker from '@plaatfm/preview-extension-text-editor/editor/components/EmojiPicker';
 import TextEditorSearchAndReplacePanel from '@plaatfm/preview-extension-text-editor/editor/components/TextEditorSearchAndReplacePanel';

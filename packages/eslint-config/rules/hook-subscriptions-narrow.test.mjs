@@ -32,7 +32,7 @@ ruleTester.run("hook-subscriptions-narrow", rule, {
       filename,
       options: [{ allowWholeState: ["prefs_store"] }],
       code: `
-        import {subject} from "@/store/prefs_store";
+        import {subject} from "@plaatfm/core/store/prefs_store";
         useDidMount(() => {
           const sub = subject.pipe(distinctUntilChanged(shallowEqual)).subscribe(setPrefs);
           return () => sub.unsubscribe();
@@ -44,7 +44,7 @@ ruleTester.run("hook-subscriptions-narrow", rule, {
       filename,
       options: [{ allowWholeState: ["abilities_store"] }],
       code: `
-        import {getAbilitiesSubject} from "@/store/abilities_store";
+        import {getAbilitiesSubject} from "@plaatfm/core/store/abilities_store";
         const subject = getAbilitiesSubject(serverUrl);
         useDidMount(() => {
           const sub = subject.pipe(distinctUntilChanged(sameAbilities)).subscribe(setState);
@@ -59,7 +59,7 @@ ruleTester.run("hook-subscriptions-narrow", rule, {
     },
     // Outside src/hooks the rule does not apply.
     {
-      filename: "src/store/thing.ts",
+      filename: "packages/core/store/thing.ts",
       code: `subject.subscribe(setState);`,
     },
   ],
@@ -99,7 +99,7 @@ ruleTester.run("hook-subscriptions-narrow", rule, {
       filename,
       options: [{ allowWholeState: ["prefs_store"] }],
       code: `
-        import {subject} from "@/store/selection_store";
+        import {subject} from "@plaatfm/core/store/selection_store";
         useDidMount(() => {
           const sub = subject.pipe(distinctUntilChanged(shallowEqual)).subscribe(setSelectionState);
           return () => sub.unsubscribe();

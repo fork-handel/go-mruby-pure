@@ -6,7 +6,7 @@ const ruleTester = createRuleTester();
 ruleTester.run("test-helper-usage", rule, {
   valid: [
     {
-      filename: "src/store/ephemeral_store.test.ts",
+      filename: "packages/core/store/ephemeral_store.test.ts",
       code: `
         import {advanceTimers, disableFakeTimers, enableFakeTimers} from '@test/timer_helpers';
         enableFakeTimers();
@@ -57,14 +57,14 @@ ruleTester.run("test-helper-usage", rule, {
     },
     {
       // Non-test files are out of scope.
-      filename: "src/store/ephemeral_store.ts",
+      filename: "packages/core/store/ephemeral_store.ts",
       code: `jest.useFakeTimers();`,
     },
   ],
 
   invalid: [
     {
-      filename: "src/store/ephemeral_store.test.ts",
+      filename: "packages/core/store/ephemeral_store.test.ts",
       code: `jest.useFakeTimers({doNotFake: ['nextTick']});`,
       errors: [{ messageId: "directTimerCall", data: { method: "useFakeTimers" } }],
     },

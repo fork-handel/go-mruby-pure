@@ -14,7 +14,7 @@ jest.mock('expo-router', () => ({
 import {router} from 'expo-router';
 
 import {Screens} from '@plaatfm/core/constants';
-import {NavigationStore} from '@/store/navigation_store';
+import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 import {
     closeEditor,
     dismissAllRoutesAndPopToScreen,

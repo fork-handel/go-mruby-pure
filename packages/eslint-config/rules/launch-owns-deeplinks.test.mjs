@@ -39,9 +39,9 @@ export default function Layout() {
     },
     {
       filename: "src/app/(logged_out)/_layout.tsx",
-      code: `import {setPendingRedirect} from '@/store/pending_redirect';
+      code: `import {setPendingRedirect} from '@plaatfm/core/store/pending_redirect';
 setPendingRedirect('/f/abc');`,
-      errors: [{ messageId: "redirectStore", data: { source: "@/store/pending_redirect" } }],
+      errors: [{ messageId: "redirectStore", data: { source: "@plaatfm/core/store/pending_redirect" } }],
     },
   ],
 });

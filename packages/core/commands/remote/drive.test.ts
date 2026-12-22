@@ -34,11 +34,6 @@ import type {Database} from '@nozbe/watermelondb';
 import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 
-jest.mock('@/extensions/claims', () => ({
-    internalClaims: () => [],
-    manifestClaims: () => [],
-    officeClaims: () => [],
-}));
 jest.mock('@plaatfm/core/utils/log');
 jest.mock('@plaatfm/core/commands/remote/share');
 jest.mock('@plaatfm/core/utils/file_claims');

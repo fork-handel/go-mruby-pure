@@ -14,11 +14,6 @@ import {
     saveFileContent,
 } from '@plaatfm/core/commands/remote/file';
 
-jest.mock('@/extensions/claims', () => ({
-    internalClaims: () => [],
-    manifestClaims: () => [],
-    officeClaims: () => [],
-}));
 jest.mock('@plaatfm/core/utils/log');
 jest.mock('@plaatfm/core/utils/errors');
 jest.mock('@plaatfm/core/utils/url');

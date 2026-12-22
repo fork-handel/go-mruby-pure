@@ -3,11 +3,6 @@ import DatabaseManager from '@plaatfm/core/database/manager';
 import {getServerApps, type ServerApps} from '@plaatfm/core/queries/servers/apps';
 import {registerUploadMenu} from '@plaatfm/extension-system/uploadMenu';
 
-jest.mock('@/extensions/claims', () => ({
-    internalClaims: () => [],
-    manifestClaims: () => [],
-    officeClaims: () => [],
-}));
 jest.mock('@plaatfm/core/utils/log', () => ({logError: jest.fn()}));
 jest.mock('@plaatfm/extension-system/uploadMenu', () => ({registerUploadMenu: jest.fn()}));
 jest.mock('@/components/external-app/externalContributions', () => ({registerContributions: jest.fn()}));

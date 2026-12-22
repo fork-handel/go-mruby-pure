@@ -4,7 +4,7 @@ import {json} from '@nozbe/watermelondb/decorators';
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type GlobalModelInterface from '@/types/database/models/app/global';
+import type GlobalModelInterface from '@plaatfm/core/types/database/models/app/global';
 
 const {GLOBAL} = MM_TABLES.APP;
 

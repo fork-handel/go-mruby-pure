@@ -4,9 +4,9 @@ import {immutableRelation, text} from '@nozbe/watermelondb/decorators';
 
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 
-import type ResourceModel from '@/types/database/models/server/resource';
-import type ResourceTagModelInterface from '@/types/database/models/server/resource_tag';
-import type TagModel from '@/types/database/models/server/tag';
+import type ResourceModel from '@plaatfm/core/types/database/models/server/resource';
+import type ResourceTagModelInterface from '@plaatfm/core/types/database/models/server/resource_tag';
+import type TagModel from '@plaatfm/core/types/database/models/server/tag';
 
 const {RESOURCE, RESOURCE_TAG, TAG} = MM_TABLES.SERVER;
 

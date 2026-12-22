@@ -1,8 +1,8 @@
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {castResource} from '@/lib/cast/cast';
-import {getActiveOwner, replaceSelection} from '@/store/selection_store';
-import {openSideBar, openSideBarPanel} from '@/store/side_bar_store';
-import {lockVault as lockVaultStore, unlockVault as unlockVaultStore} from '@/store/vault_store';
+import {getActiveOwner, replaceSelection} from '@plaatfm/core/store/selection_store';
+import {openSideBar, openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
+import {lockVault as lockVaultStore, unlockVault as unlockVaultStore} from '@plaatfm/core/store/vault_store';
 import {logError} from '@plaatfm/core/utils/log';
 import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
@@ -20,9 +20,9 @@ import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 
 jest.mock('@/lib/cast/cast', () => ({castResource: jest.fn()}));
-jest.mock('@/store/selection_store');
-jest.mock('@/store/side_bar_store');
-jest.mock('@/store/vault_store');
+jest.mock('@plaatfm/core/store/selection_store');
+jest.mock('@plaatfm/core/store/side_bar_store');
+jest.mock('@plaatfm/core/store/vault_store');
 jest.mock('@plaatfm/core/utils/log');
 jest.mock('@plaatfm/core/utils/navigation');
 

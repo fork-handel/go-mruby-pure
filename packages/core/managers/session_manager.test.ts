@@ -12,8 +12,8 @@ import {determineRouteFromLaunchProps} from '@/init/launch';
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import SessionAttributesManager from '@plaatfm/core/managers/session_attributes_manager';
 import {getAllServers, getServerDisplayName} from '@plaatfm/core/queries/app/servers';
-import EphemeralStore from '@/store/ephemeral_store';
-import {getNotificationsState, removeNotifications, setNotifications} from '@/store/notifications_store';
+import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
+import {getNotificationsState, removeNotifications, setNotifications} from '@plaatfm/core/store/notifications_store';
 import {getWebConfig, setWebConfig} from '@plaatfm/core/utils/web_config_store';
 
 (globalThis as any).requestAnimationFrame = (cb: () => void) => {
@@ -77,7 +77,7 @@ jest.mock('@plaatfm/core/queries/app/servers', () => ({
     getAllServers: jest.fn(),
     getServerDisplayName: jest.fn(),
 }));
-jest.mock('@/store/ephemeral_store', () => ({
+jest.mock('@plaatfm/core/store/ephemeral_store', () => ({
     __esModule: true,
     default: {
         setTheme: jest.fn(),

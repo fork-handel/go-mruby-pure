@@ -2,7 +2,7 @@ jest.mock('uniwind', () => ({
     Uniwind: {setTheme: jest.fn()},
 }));
 
-jest.mock('@/store/ephemeral_store', () => ({
+jest.mock('@plaatfm/core/store/ephemeral_store', () => ({
     __esModule: true,
     default: {
         getTheme: jest.fn(),

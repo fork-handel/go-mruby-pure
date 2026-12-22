@@ -4,7 +4,7 @@ import {field, json, text} from '@nozbe/watermelondb/decorators';
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type ApplicationModelInterface from '@/types/database/models/server/application';
+import type ApplicationModelInterface from '@plaatfm/core/types/database/models/server/application';
 
 const {APPLICATION} = MM_TABLES.SERVER;
 

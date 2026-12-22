@@ -3,9 +3,9 @@
 
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {castResource} from '@/lib/cast/cast';
-import {getActiveOwner, replaceSelection} from '@/store/selection_store';
-import {openSideBar, openSideBarPanel} from '@/store/side_bar_store';
-import {lockVault as lockVaultStore, unlockVault as unlockVaultStore} from '@/store/vault_store';
+import {getActiveOwner, replaceSelection} from '@plaatfm/core/store/selection_store';
+import {openSideBar, openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
+import {lockVault as lockVaultStore, unlockVault as unlockVaultStore} from '@plaatfm/core/store/vault_store';
 import {navigateToPath} from '@plaatfm/core/utils/navigation';
 import {logError} from '@plaatfm/core/utils/log';
 import type {Resource} from '@plaatfm/core/client/rest/webdav';

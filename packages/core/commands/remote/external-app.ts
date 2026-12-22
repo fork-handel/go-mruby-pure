@@ -4,7 +4,7 @@ import {logDebug} from '@plaatfm/core/utils/log';
 
 import {storeApps} from '@plaatfm/core/commands/local/app';
 import type {RegularApp, ServerApps} from '@plaatfm/core/queries/servers/apps';
-import type {MimeType} from '@/lib/external-app/mime_types';
+import type {MimeType} from '@plaatfm/core/lib/external-app/mime_types';
 import type {ApplicationInformation} from '@plaatfm/extension-system/types';
 
 /**

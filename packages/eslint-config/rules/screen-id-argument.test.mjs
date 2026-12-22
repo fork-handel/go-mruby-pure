@@ -5,7 +5,7 @@ const ruleTester = createRuleTester();
 
 const imports = `import {Screens} from '@plaatfm/core/constants';
 import {navigateToScreen, navigateToScreenWithBaseRoute, dismissAllRoutesAndPopToScreen} from '@plaatfm/core/utils/navigation';
-import {NavigationStore} from '@/store/navigation_store';`;
+import {NavigationStore} from '@plaatfm/core/store/navigation_store';`;
 
 ruleTester.run("screen-id-argument", rule, {
   valid: [

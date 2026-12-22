@@ -5,9 +5,9 @@ import {children, field, json, lazy, text} from '@nozbe/watermelondb/decorators'
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type GroupModelInterface from '@/types/database/models/server/group';
-import type GroupMembershipModel from '@/types/database/models/server/group_membership';
-import type UserModel from '@/types/database/models/server/user';
+import type GroupModelInterface from '@plaatfm/core/types/database/models/server/group';
+import type GroupMembershipModel from '@plaatfm/core/types/database/models/server/group_membership';
+import type UserModel from '@plaatfm/core/types/database/models/server/user';
 
 const {GROUP, GROUP_MEMBERSHIP, USER} = MM_TABLES.SERVER;
 

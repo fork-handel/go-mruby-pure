@@ -8,7 +8,7 @@ import {loginEntry} from '@plaatfm/core/commands/remote/entry';
 import {Database, Events} from '@plaatfm/core/constants';
 import {HTTP_UNAUTHORIZED} from '@plaatfm/core/constants/network';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import EphemeralStore from '@/store/ephemeral_store';
+import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {getServerDisplayName} from '@plaatfm/core/queries/app/servers';
 import {getCurrentUserId} from '@plaatfm/core/queries/servers/system';

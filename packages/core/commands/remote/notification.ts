@@ -1,6 +1,6 @@
 import type {Notification, NotificationAction} from '@plaatfm/core/client/rest/ocs';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
-import {setNotifications, setNotificationsState} from '@/store/notifications_store';
+import {setNotifications, setNotificationsState} from '@plaatfm/core/store/notifications_store';
 import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
 

@@ -5,7 +5,7 @@ import {Q} from '@nozbe/watermelondb';
 
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {dedupeName} from '@/upload/resolveConflicts';
+import {dedupeName} from '@plaatfm/core/upload/resolveConflicts';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {
     getResourceById,

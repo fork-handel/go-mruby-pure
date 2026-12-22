@@ -1,5 +1,5 @@
 const mockTraceAttributes = jest.fn();
-jest.mock('@/lib/traces', () => ({
+jest.mock('@plaatfm/core/lib/traces', () => ({
     inject: (headers: Record<string, string>) => headers,
     trace: async (_name: string, attrs: any, fn: any) => {
         mockTraceAttributes(attrs);

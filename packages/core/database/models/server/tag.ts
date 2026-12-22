@@ -4,8 +4,8 @@ import {children, field, text} from '@nozbe/watermelondb/decorators';
 
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 
-import type ResourceTagModel from '@/types/database/models/server/resource_tag';
-import type TagModelInterface from '@/types/database/models/server/tag';
+import type ResourceTagModel from '@plaatfm/core/types/database/models/server/resource_tag';
+import type TagModelInterface from '@plaatfm/core/types/database/models/server/tag';
 
 const {RESOURCE_TAG, TAG} = MM_TABLES.SERVER;
 

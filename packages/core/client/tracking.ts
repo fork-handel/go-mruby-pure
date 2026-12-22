@@ -1,4 +1,4 @@
-import {inject, trace} from '@/lib/traces';
+import {inject, trace} from '@plaatfm/core/lib/traces';
 
 import * as ClientConstants from '@plaatfm/core/client/constants';
 import ClientError from '@plaatfm/core/client/error';

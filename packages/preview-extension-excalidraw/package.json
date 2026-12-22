@@ -9,6 +9,7 @@
     "@excalidraw/excalidraw": "^0.18.1",
     "@hocuspocus/provider": "^4.7.1",
     "@nozbe/watermelondb": "0.28.1-0",
+    "@plaatfm/core": "workspace:*",
     "@plaatfm/extension-system": "workspace:*",
     "@plaatfm/ui": "workspace:*",
     "expo": "~58.1.1",

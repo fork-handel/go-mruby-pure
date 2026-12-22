@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import type {Resource} from '@plaatfm/core/client/rest/webdav';
-import {downloadToDevice} from '@/download';
+import {downloadToDevice} from '@plaatfm/core/download';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';

@@ -7,12 +7,12 @@ ruleTester.run("navigation-store-single-writer", rule, {
   valid: [
     {
       filename: "src/app/_layout.tsx",
-      code: `import {NavigationStore} from '@/store/navigation_store';
+      code: `import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 NavigationStore.updateFromNavigationState(state);`,
     },
     {
       filename: "packages/core/utils/navigation.ts",
-      code: `import {NavigationStore} from '@/store/navigation_store';
+      code: `import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 NavigationStore.isScreenInStack('dialog');`,
     },
     {
@@ -23,13 +23,13 @@ const {route, viewing} = useNavigation();`,
     },
     {
       // Tests may construct the store directly.
-      filename: "src/store/navigation_store.test.ts",
-      code: `import {NavigationStore} from '@/store/navigation_store';
+      filename: "packages/core/store/navigation_store.test.ts",
+      code: `import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 NavigationStore.reset();`,
     },
     {
       // The mirror itself exports only navigator state.
-      filename: "src/store/navigation_store.ts",
+      filename: "packages/core/store/navigation_store.ts",
       code: `export const NavigationStore = {};
 export function useCurrentScreen() {}`,
     },
@@ -38,22 +38,22 @@ export function useCurrentScreen() {}`,
   invalid: [
     {
       filename: "src/components/thing.tsx",
-      code: `import {NavigationStore} from '@/store/navigation_store';
+      code: `import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 NavigationStore.isModalOpen();`,
       errors: [{ messageId: "importer" }],
     },
     {
-      filename: "src/store/navigation_store.ts",
+      filename: "packages/core/store/navigation_store.ts",
       code: `export function setRoute(route) {}`,
       errors: [{ messageId: "export", data: { name: "setRoute" } }],
     },
     {
-      filename: "src/store/navigation_store.ts",
+      filename: "packages/core/store/navigation_store.ts",
       code: `export const viewerClose = {};`,
       errors: [{ messageId: "export", data: { name: "viewerClose" } }],
     },
     {
-      filename: "src/store/navigation_store.ts",
+      filename: "packages/core/store/navigation_store.ts",
       code: `function getNavigation() {}
 export {getNavigation};`,
       errors: [{ messageId: "export", data: { name: "getNavigation" } }],

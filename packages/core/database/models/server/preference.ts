@@ -4,8 +4,8 @@ import {field, immutableRelation} from '@nozbe/watermelondb/decorators';
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 
 import type {Relation} from '@nozbe/watermelondb';
-import type PreferenceModelInterface from '@/types/database/models/server/preference';
-import type UserModel from '@/types/database/models/server/user';
+import type PreferenceModelInterface from '@plaatfm/core/types/database/models/server/preference';
+import type UserModel from '@plaatfm/core/types/database/models/server/user';
 
 const {PREFERENCE, USER} = MM_TABLES.SERVER;
 

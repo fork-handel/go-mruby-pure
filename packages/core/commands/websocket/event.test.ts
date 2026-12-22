@@ -9,7 +9,7 @@ import {
 } from '@plaatfm/core/commands/remote/resource';
 import {logout} from '@plaatfm/core/commands/remote/session';
 import {handleServerEvent} from '@plaatfm/core/commands/websocket/event';
-import {showMessage} from '@/store/messages_store';
+import {showMessage} from '@plaatfm/core/store/messages_store';
 import TestHelper from '@test/test_helper';
 
 import type ServerDataOperator from '@plaatfm/core/database/operator/server_data_operator';
@@ -27,7 +27,7 @@ jest.mock('@plaatfm/core/commands/remote/resource', () => ({
     fetchTrash: jest.fn(async () => ({})),
 }));
 jest.mock('@plaatfm/core/commands/remote/session', () => ({logout: jest.fn(async () => ({}))}));
-jest.mock('@/store/messages_store', () => ({showMessage: jest.fn()}));
+jest.mock('@plaatfm/core/store/messages_store', () => ({showMessage: jest.fn()}));
 
 // The real sse module pulls in the native network client, which jest cannot
 // load; the message-type strings are the wire contract with the server.

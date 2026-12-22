@@ -8,7 +8,8 @@
   "dependencies": {
     "@plaatfm/core": "workspace:*",
     "@plaatfm/ui": "workspace:*",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@plaatfm/eslint-config": "workspace:*",

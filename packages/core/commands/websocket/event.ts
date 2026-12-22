@@ -14,7 +14,7 @@ import {MESSAGE_TYPE, type ServerEvent} from '@plaatfm/core/client/rest/sse';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {getDriveById, queryDrivesByType} from '@plaatfm/core/queries/servers/drive';
 import {getResourceByRemoteId} from '@plaatfm/core/queries/servers/resource';
-import {showMessage} from '@/store/messages_store';
+import {showMessage} from '@plaatfm/core/store/messages_store';
 import {logDebug} from '@plaatfm/core/utils/log';
 
 /** The file-event payload fields (opencloud-web's `sseEventSchema`). */

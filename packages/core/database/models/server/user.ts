@@ -5,11 +5,11 @@ import {children, field, json, lazy, text} from '@nozbe/watermelondb/decorators'
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type DriveModel from '@/types/database/models/server/drive';
-import type GroupModel from '@/types/database/models/server/group';
-import type GroupMembershipModel from '@/types/database/models/server/group_membership';
-import type PreferenceModel from '@/types/database/models/server/preference';
-import type UserModelInterface from '@/types/database/models/server/user';
+import type DriveModel from '@plaatfm/core/types/database/models/server/drive';
+import type GroupModel from '@plaatfm/core/types/database/models/server/group';
+import type GroupMembershipModel from '@plaatfm/core/types/database/models/server/group_membership';
+import type PreferenceModel from '@plaatfm/core/types/database/models/server/preference';
+import type UserModelInterface from '@plaatfm/core/types/database/models/server/user';
 
 const {DRIVE, GROUP, GROUP_MEMBERSHIP, PREFERENCE, USER} = MM_TABLES.SERVER;
 

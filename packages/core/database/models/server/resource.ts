@@ -6,10 +6,10 @@ import {children, field, immutableRelation, json, text} from '@nozbe/watermelond
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type DriveModel from '@/types/database/models/server/drive';
-import type ResourceModelInterface from '@/types/database/models/server/resource';
-import type ResourceTagModel from '@/types/database/models/server/resource_tag';
-import type ShareModel from '@/types/database/models/server/share';
+import type DriveModel from '@plaatfm/core/types/database/models/server/drive';
+import type ResourceModelInterface from '@plaatfm/core/types/database/models/server/resource';
+import type ResourceTagModel from '@plaatfm/core/types/database/models/server/resource_tag';
+import type ShareModel from '@plaatfm/core/types/database/models/server/share';
 
 const {DRIVE, RESOURCE, RESOURCE_TAG, SHARE} = MM_TABLES.SERVER;
 

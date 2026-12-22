@@ -79,7 +79,7 @@ export default {
             }
           }
         }
-        if (node.source.value === "@/store/navigation_store") {
+        if (node.source.value === "@plaatfm/core/store/navigation_store") {
           for (const spec of node.specifiers) {
             if (spec.type !== "ImportSpecifier") continue;
             const imported = spec.imported.name ?? spec.imported.value;

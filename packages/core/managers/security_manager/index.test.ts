@@ -15,7 +15,7 @@ import SecurityManager from '@plaatfm/core/managers/security_manager/index';
 
 import type {Query} from '@nozbe/watermelondb';
 type ServerDatabase = any;
-import type ServersModel from '@/types/database/models/app/servers';
+import type ServersModel from '@plaatfm/core/types/database/models/app/servers';
 
 jest.mock('@plaatfm/core/utils/emm', () => ({
     __esModule: true,

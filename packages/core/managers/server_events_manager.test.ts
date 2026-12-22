@@ -2,10 +2,10 @@ import {subscribeToServerEvents} from '@plaatfm/core/client/rest/sse';
 import {subscribeActiveServers} from '@plaatfm/core/database/subscription/servers';
 import {handleFirstConnect} from '@plaatfm/core/commands/websocket';
 import {handleServerEvent} from '@plaatfm/core/commands/websocket/event';
-import {getAbilitiesState, setPermissions} from '@/store/abilities_store';
-import {getCapabilitiesState, setCapabilitiesState} from '@/store/capabilities_store';
+import {getAbilitiesState, setPermissions} from '@plaatfm/core/store/abilities_store';
+import {getCapabilitiesState, setCapabilitiesState} from '@plaatfm/core/store/capabilities_store';
 import {getWebConfig, setWebConfig} from '@plaatfm/core/utils/web_config_store';
-import {getNotificationsState, setNotifications} from '@/store/notifications_store';
+import {getNotificationsState, setNotifications} from '@plaatfm/core/store/notifications_store';
 
 import ServerEventsManager from '@plaatfm/core/managers/server_events_manager';
 

@@ -1,5 +1,5 @@
 import NetworkManager from '@plaatfm/core/managers/network_manager';
-import {setCapabilitiesState} from '@/store/capabilities_store';
+import {setCapabilitiesState} from '@plaatfm/core/store/capabilities_store';
 import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
 

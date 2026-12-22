@@ -3,7 +3,7 @@ import {field, text} from '@nozbe/watermelondb/decorators';
 
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 
-import type {default as ServersModelInterface, PersistenceFlag} from '@/types/database/models/app/servers';
+import type {default as ServersModelInterface, PersistenceFlag} from '@plaatfm/core/types/database/models/app/servers';
 
 export type {PersistenceFlag};
 

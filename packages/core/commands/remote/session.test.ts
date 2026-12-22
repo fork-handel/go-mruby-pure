@@ -35,7 +35,7 @@ jest.mock('@plaatfm/core/commands/remote/entry', () => ({
     fetchAppEntryData: jest.fn(async () => ({})),
 }));
 jest.mock('@plaatfm/core/commands/local/session', () => ({}));
-jest.mock('@/store/ephemeral_store', () => ({
+jest.mock('@plaatfm/core/store/ephemeral_store', () => ({
     __esModule: true,
     default: {setSilentLogout: jest.fn(), clearSilentLogout: jest.fn(), isSilentLogout: jest.fn(() => false)},
 }));

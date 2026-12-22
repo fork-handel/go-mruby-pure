@@ -37,11 +37,11 @@ ruleTester.run("no-relative-imports", rule, {
     },
     {
       code: `import type User from '@typings/database/models/servers/user';`,
-      output: `import type User from '@/types/database/models/servers/user';`,
+      output: `import type User from '@plaatfm/core/types/database/models/servers/user';`,
       errors: [
         {
           messageId: "longAlias",
-          data: { alias: "@/types/database/models/servers/user", value: "@typings/database/models/servers/user" },
+          data: { alias: "@plaatfm/core/types/database/models/servers/user", value: "@typings/database/models/servers/user" },
         },
       ],
     },

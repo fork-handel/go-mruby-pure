@@ -5,9 +5,9 @@ import {field, immutableRelation, json, text} from '@nozbe/watermelondb/decorato
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type DriveModel from '@/types/database/models/server/drive';
-import type ResourceModel from '@/types/database/models/server/resource';
-import type ShareModelInterface from '@/types/database/models/server/share';
+import type DriveModel from '@plaatfm/core/types/database/models/server/drive';
+import type ResourceModel from '@plaatfm/core/types/database/models/server/resource';
+import type ShareModelInterface from '@plaatfm/core/types/database/models/server/share';
 
 const {DRIVE, RESOURCE, SHARE} = MM_TABLES.SERVER;
 

@@ -3,7 +3,7 @@ import {field} from '@nozbe/watermelondb/decorators';
 
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 
-import type ConfigModelInterface from '@/types/database/models/server/config';
+import type ConfigModelInterface from '@plaatfm/core/types/database/models/server/config';
 
 const {CONFIG} = MM_TABLES.SERVER;
 

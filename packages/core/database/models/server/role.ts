@@ -4,7 +4,7 @@ import {field, json} from '@nozbe/watermelondb/decorators';
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type RoleModelInterface from '@/types/database/models/server/role';
+import type RoleModelInterface from '@plaatfm/core/types/database/models/server/role';
 
 const {ROLE} = MM_TABLES.SERVER;
 

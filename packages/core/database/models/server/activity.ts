@@ -4,7 +4,7 @@ import {field, json, text} from '@nozbe/watermelondb/decorators';
 import {MM_TABLES} from '@plaatfm/core/constants/database';
 import {safeParseJSON} from '@plaatfm/core/utils/helpers';
 
-import type ActivityModelInterface from '@/types/database/models/server/activity';
+import type ActivityModelInterface from '@plaatfm/core/types/database/models/server/activity';
 
 const {ACTIVITY} = MM_TABLES.SERVER;
 

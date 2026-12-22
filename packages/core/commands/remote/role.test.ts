@@ -6,7 +6,7 @@ import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
 
 import {setUserRoles} from '@plaatfm/core/commands/local/user';
-import {rulesFor, setPermissions, setRole} from '@/store/abilities_store';
+import {rulesFor, setPermissions, setRole} from '@plaatfm/core/store/abilities_store';
 import {fetchMyAbilities, fetchRoleDefinitions} from '@plaatfm/core/commands/remote/role';
 
 import type ServerDataOperator from '@plaatfm/core/database/operator/server_data_operator';
@@ -15,7 +15,7 @@ import type {Database} from '@nozbe/watermelondb';
 jest.mock('@plaatfm/core/utils/log');
 jest.mock('@plaatfm/core/utils/errors');
 jest.mock('@plaatfm/core/commands/local/user', () => ({__esModule: true, setUserRoles: jest.fn(async () => {})}));
-jest.mock('@/store/abilities_store', () => ({
+jest.mock('@plaatfm/core/store/abilities_store', () => ({
     __esModule: true,
     rulesFor: jest.fn(() => ['read-all']),
     setPermissions: jest.fn(),

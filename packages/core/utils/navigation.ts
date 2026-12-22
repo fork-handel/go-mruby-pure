@@ -1,7 +1,7 @@
 import {router} from 'expo-router';
 
 import {DIALOG, DIALOG_ROUTES, HOME, HOME_TAB_SCREENS, UNAUTHENTICATED_SCREENS} from '@plaatfm/core/constants/screens';
-import {NavigationStore} from '@/store/navigation_store';
+import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 import {logError} from '@plaatfm/core/utils/log';
 import {toUrlDriveAlias} from '@plaatfm/core/utils/drive_alias';
 import {parentPath} from '@plaatfm/core/utils/path';

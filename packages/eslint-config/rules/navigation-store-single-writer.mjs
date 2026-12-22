@@ -30,9 +30,9 @@ export default {
     schema: [],
     messages: {
       importer:
-        "`@/store/navigation_store` is for the root layout and the adapter; use `@/store/route_store` (`useNavigation`) for shell state.",
+        "`@plaatfm/core/store/navigation_store` is for the root layout and the adapter; use `@plaatfm/core/store/route_store` (`useNavigation`) for shell state.",
       export:
-        "`{{name}}` is shell/UI state; export it from `@/store/route_store`, not the navigator mirror.",
+        "`{{name}}` is shell/UI state; export it from `@plaatfm/core/store/route_store`, not the navigator mirror.",
     },
   },
 
@@ -42,7 +42,7 @@ export default {
 
     return {
       ImportDeclaration(node) {
-        if (node.source.value !== "@/store/navigation_store") return;
+        if (node.source.value !== "@plaatfm/core/store/navigation_store") return;
         if (ALLOWED_IMPORTERS.has(filename)) return;
         context.report({ node, messageId: "importer" });
       },

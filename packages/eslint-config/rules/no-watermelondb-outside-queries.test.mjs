@@ -42,7 +42,7 @@ ruleTester.run("no-watermelondb-outside-queries", rule, {
     },
     // Type subpaths carry no query builder.
     {
-      filename: "src/types/database/models/server/group.ts",
+      filename: "packages/core/types/database/models/server/group.ts",
       code: `import type {Associations} from '@nozbe/watermelondb/Model';`,
     },
     // Test files are fixtures.

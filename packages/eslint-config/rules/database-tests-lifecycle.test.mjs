@@ -49,7 +49,7 @@ ruleTester.run("database-tests-lifecycle", rule, {
     },
     // Non-test files and files that never init are out of scope.
     {
-      filename: "src/store/ephemeral_store.test.ts",
+      filename: "packages/core/store/ephemeral_store.test.ts",
       code: `it('x', () => {});`,
     },
   ],

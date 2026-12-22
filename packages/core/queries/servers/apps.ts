@@ -2,8 +2,9 @@ import {distinctUntilChanged, map} from 'rxjs/operators';
 
 import {SYSTEM_IDENTIFIERS} from '@plaatfm/core/constants/database';
 import {getSystemValue, observeSystemValue} from '@plaatfm/core/queries/servers/system';
+import {manifestClaims, officeClaims} from '@plaatfm/core/utils/app_claims';
 
-import type {MimeType} from '@/lib/external-app/mime_types';
+import type {MimeType} from '@plaatfm/core/lib/external-app/mime_types';
 import type {ApplicationFileExtension, ApplicationInformation} from '@plaatfm/extension-system/types';
 import type {Database} from '@nozbe/watermelondb';
 
@@ -31,16 +32,22 @@ export const getServerApps = async (database: Database) =>
 export const observeServerApps = (database: Database) =>
     observeSystemValue<ServerApps>(database, SYSTEM_IDENTIFIERS.APPS).pipe(map((value) => value ?? EMPTY_SERVER_APPS));
 
+let internalClaimsProvider: () => ApplicationFileExtension[] = () => [];
+
 /**
- * Every file type some app claims: those declared in code plus what the server
- * told us. The claims in code come from every internal app, whose components
- * need the native runtime, so they are only loaded when claims are asked for.
+ * The app registers the claims it declares in code (its internal apps), which
+ * core cannot import: they pull in every app's components and the native runtime.
  */
-export const fileClaims = (apps: ServerApps): ApplicationFileExtension[] => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const {internalClaims, manifestClaims, officeClaims} = require('@/extensions/claims') as typeof import('@/extensions/claims');
-    return [...internalClaims(), ...manifestClaims(apps.manifests), ...officeClaims(apps.mimeTypes)];
+export const registerInternalClaims = (provider: () => ApplicationFileExtension[]) => {
+    internalClaimsProvider = provider;
 };
+
+/** Every file type some app claims: those declared in code plus what the server told us. */
+export const fileClaims = (apps: ServerApps): ApplicationFileExtension[] => [
+    ...internalClaimsProvider(),
+    ...manifestClaims(apps.manifests),
+    ...officeClaims(apps.mimeTypes),
+];
 
 export const getFileClaims = async (database: Database) => fileClaims(await getServerApps(database));
 
