@@ -112,7 +112,8 @@ func (a *AggregatedAppURLs) GetMimeTypes() []string {
 	seen := map[string]bool{}
 	out := []string{}
 	for _, b := range a.Backends() {
-		for _, m := range b.URLs.GetMimeTypes() {
+		// what its discovery lists, then what the app declares in the config
+		for _, m := range append(b.URLs.GetMimeTypes(), b.App.MimeTypes...) {
 			if !seen[m] {
 				seen[m] = true
 				out = append(out, m)

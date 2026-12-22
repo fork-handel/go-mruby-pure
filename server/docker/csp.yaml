@@ -26,7 +26,7 @@ directives:
     # Expo's dev client fetches its source map as http://<page origin>, i.e. the
     # scheme it assumes a dev server has, not the https one Traefik terminated.
     - "http://localhost:18000"
-    # App manifests (config.json from /api/apps): fetched cross-origin from
+    # Regular apps' public config.json: fetched cross-origin from
     # each app server at boot, before any frame opens.
     - "https://*.localhost:18000"
   font-src:

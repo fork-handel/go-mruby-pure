@@ -101,8 +101,6 @@ services:
     environment:
       PORT: "9101"
       APP_NAME: StoreOne
-      APP_ID: store-one
-      APPS_JSON: '[{"id":"store-one","url":"https://store1.localhost:18000","config":"https://store1.localhost:18000/config.json"},{"id":"store-two","url":"https://store2.localhost:18000","config":"https://store2.localhost:18000/config.json"}]'
       # Public origin (through Caddy): this is what discovery puts in its
       # urlsrcs, i.e. what /app/launch returns and the WebView/browser loads.
       BASE_URL: https://store1.localhost:18000
@@ -121,17 +119,9 @@ services:
       context: ./app-store2
     network_mode: host
     restart: unless-stopped
-    volumes:
-      - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     environment:
       PORT: "9102"
-      APP_NAME: StoreTwo
-      APP_ID: store-two
-      APPS_JSON: '[{"id":"store-one","url":"https://store1.localhost:18000","config":"https://store1.localhost:18000/config.json"},{"id":"store-two","url":"https://store2.localhost:18000","config":"https://store2.localhost:18000/config.json"}]'
       BASE_URL: https://store2.localhost:18000
-      EXTENSIONS: "md,rtf"
-      # The WOPI host is OpenCloud behind Caddy's dev root.
-      DENO_CERT: /certs/caddy-root.crt
     healthcheck:
       test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:9102/healthz'); if (!r.ok) Deno.exit(1)"]
       interval: 10s

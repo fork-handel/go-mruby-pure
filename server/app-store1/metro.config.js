@@ -1,4 +1,9 @@
-// StoreOne as a Deno + Metro project: this config IS the server. Run it
+// StoreOne: a file editor host. A WOPI client like Collabora -- it publishes a
+// discovery document, OpenCloud's collaboration service launches files into
+// /edit, and it talks back over WOPI. It is not a regular app: it has no
+// manifest and is not in /api/apps (that is app-store2's job).
+//
+// A Deno + Metro project: this config IS the server. Run it
 // with `deno task serve` (deno run -A npm:metro serve) -- Metro's dev
 // server listens on PORT, bundles editor.js, and enhanceMiddleware below
 // adds the WOPI routes in front of Metro's own middleware. Everything
@@ -7,20 +12,11 @@ const { getDefaultConfig, mergeConfig } = require("metro-config");
 
 const PORT = Number(process.env.PORT ?? "9101");
 const NAME = process.env.APP_NAME ?? "StoreOne";
-const APP_ID = process.env.APP_ID ?? "store-one";
 const BASE = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
 const EXTS = (process.env.EXTENSIONS ?? "txt,csv")
   .split(",")
   .map((e) => e.trim().replace(/^\./, ""))
   .filter(Boolean);
-const APPS = process.env.APPS_JSON
-  ? JSON.parse(process.env.APPS_JSON)
-  : [
-      { id: "store-one", url: "https://store1.localhost:18000", config: "https://store1.localhost:18000/config.json" },
-      { id: "store-two", url: "https://store2.localhost:18000", config: "https://store2.localhost:18000/config.json" },
-    ];
-const MIME = { txt: "text/plain", csv: "text/csv", md: "text/markdown", rtf: "text/rtf" };
-
 // Same shape as Collabora's own /hosting/discovery: one default `edit` action
 // per extension. OpenCloud (collaboration service) picks the URL, and whether
 // the file opens read-only or writable is then decided by the WOPI token's
@@ -37,34 +33,6 @@ ${actions}
     </app>
   </net-zone>
 </wopi-discovery>`;
-}
-
-function manifest() {
-  // The .json config fetchApps loads for this app: appInfo (who we are,
-  // including the file claims in appInfo.extensions) plus contributions.
-  // Claims carry hasPriority so this app wins preview dispatch for its
-  // extensions over the built-in text editor, and name=Office so the
-  // generic external preview launches via /app/launch against the one
-  // registered provider -- the collaboration service routes to this
-  // backend by extension server-side.
-  return {
-    appInfo: {
-      id: APP_ID,
-      name: NAME,
-      icon: "image-edit",
-      extensions: EXTS.map((ext) => ({
-        extension: ext,
-        label: `${ext.toUpperCase()} file`,
-        name: "Office",
-        icon: "image-edit",
-        mimeType: MIME[ext] ?? "application/octet-stream",
-        routeName: "preview",
-        hasPriority: true,
-        secureView: true,
-      })),
-    },
-    extensions: [],
-  };
 }
 
 // One WOPI call. Returns [status, bodyText]; never throws on HTTP errors.
@@ -87,11 +55,6 @@ function reply(res, code, body, ctype = "text/plain", extra = {}) {
   const buf = typeof body === "string" ? Buffer.from(body) : body;
   res.writeHead(code, { "Content-Type": ctype, "Content-Length": buf.length, ...extra });
   res.end(buf);
-}
-
-function replyJson(res, obj) {
-  // Public layout, no user data: fetched cross-origin from the app host.
-  reply(res, 200, JSON.stringify(obj), "application/json", { "Access-Control-Allow-Origin": "*" });
 }
 
 function readBody(req) {
@@ -286,8 +249,6 @@ module.exports = (async () =>
 
         if (pathname === "/healthz") return reply(res, 200, "ok");
         if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
-        if (pathname === "/config.json") return replyJson(res, manifest());
-        if (pathname === "/api/apps") return replyJson(res, { apps: APPS });
         if (pathname === "/") {
           // App-switcher launch landing page (/app/launch with no file posts
           // the token form here): no file context, so just say who we are.

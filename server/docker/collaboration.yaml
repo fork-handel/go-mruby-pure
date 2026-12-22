@@ -15,13 +15,19 @@ apps:
     product: Collabora
     addr: https://store1.localhost:18000
     insecure: true
+  # StoreTwo is a regular app, not a file editor: no discovery document. It
+  # declares the mime type it registers with the app provider here, the way
+  # an editor's discovery declares its extensions; /app/list then lists it and
+  # /app/launch?app_name=store-two launches it.
   - id: store-two
     name: StoreTwo
     product: Collabora
     addr: https://store2.localhost:18000
     insecure: true
-  # Listed last: backends are matched in order, so the stores win for the
-  # extensions they share with Collabora (txt, csv, md, rtf).
+    mimetypes:
+      - application/vnd.plaat.fm+store-two
+  # Listed last: backends are matched in order, so StoreOne wins for the
+  # extensions it shares with Collabora (txt, csv).
   - id: collabora
     name: Collabora
     product: Collabora

@@ -12,6 +12,12 @@ type App struct {
 	Addr     string `yaml:"addr" env:"COLLABORATION_APP_ADDR" desc:"The URL where the WOPI app is located, such as https://127.0.0.1:8080." introductionVersion:"1.0.0"`
 	Insecure bool   `yaml:"insecure" env:"COLLABORATION_APP_INSECURE" desc:"Skip TLS certificate verification when connecting to the WOPI app" introductionVersion:"1.0.0"`
 
+	// MimeTypes are registered with the app provider as this app's, on top of what
+	// its discovery document lists. An app with no file-based editor -- a regular
+	// app, e.g. `application/vnd.plaat.fm+<app-name>` -- declares its types here
+	// and needs no discovery document at all.
+	MimeTypes []string `yaml:"mimetypes"`
+
 	ProofKeys          ProofKeys `yaml:"proofkeys"`
 	LicenseCheckEnable bool      `yaml:"licensecheckenable" env:"COLLABORATION_APP_LICENSE_CHECK_ENABLE" desc:"Enable license checking to edit files. Needs to be enabled when using Microsoft365 with the business flow." introductionVersion:"1.0.0"`
 

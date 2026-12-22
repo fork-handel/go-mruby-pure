@@ -1,0 +1,6 @@
+[submodule "test/e2e/cucumber/fixtures/media-samples"]
+	path = test/e2e/cucumber/fixtures/media-samples
+	url = https://github.com/plaat-fm/media-samples
+[submodule "test/e2e/cucumber/fixtures/test_images"]
+	path = test/e2e/cucumber/fixtures/test_images
+	url = https://github.com/plaat-fm/test_images

@@ -86,7 +86,12 @@ func Server(cfg *config.Config) *cobra.Command {
 						urls := helpers.NewAppURLs()
 						v, err := helpers.GetAppURLs(app, cfg.Wopi.DisabledExtensions, logger)
 						if err != nil {
-							logger.Warn().Err(err).Str("app", app.EffectiveID()).Msg("Failed to get app URLs")
+							// an app that declares its own mime types need not publish a discovery document
+							if len(app.MimeTypes) > 0 {
+								logger.Debug().Err(err).Str("app", app.EffectiveID()).Msg("No app URLs from discovery")
+							} else {
+								logger.Warn().Err(err).Str("app", app.EffectiveID()).Msg("Failed to get app URLs")
+							}
 							v = make(map[string]map[string]string)
 						}
 						urls.Store(v)
