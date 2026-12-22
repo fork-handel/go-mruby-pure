@@ -1,21 +1,18 @@
 import type {TextProps} from 'react-native';
-import {Lucide} from '@react-native-vector-icons/lucide';
 import {useCSSVariable, withUniwind} from 'uniwind';
 import {cn} from '@plaatfm/ui/cn';
 import {image} from '@plaatfm/ui/gtk';
+import LucideIcon, {type LucideIconName} from '@plaatfm/ui/LucideIcon';
 
-/**
- * The package's own `LucideIconName` widens to `string` through its source
- * entry, so name it off the glyph map instead — a type-only import, so nothing
- * of the map is bundled, and every `name` in the app is checked at compile time.
- */
-export type IconName = keyof typeof import('@react-native-vector-icons/lucide/glyphmaps/Lucide.json');
+/** Every `name` in the app is checked at compile time against the generated glyph map. */
+export type IconName = LucideIconName;
 
-const UniwindIcon = withUniwind(Lucide);
+const UniwindIcon = withUniwind(LucideIcon);
 
 export {image};
 /**
- * Lucide stands in for web's remixicon set (@expo/vector-icons is deprecated,
+ * Lucide (our own @plaat-fm/lucide-icons font, see LucideIcon) stands in for
+ * web's remixicon set (@expo/vector-icons is deprecated,
  * see https://expo.dev/blog/moving-away-from-expo-vector-icons).
  *
  * Colour comes from `className` (`text-role-*`), exactly like the emoji `<Text>`

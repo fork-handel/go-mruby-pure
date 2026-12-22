@@ -14,10 +14,21 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/brand/apple-touch-icon.png",
-          "imageWidth": 120,
+          "image": "./assets/plaat-fm/splash_screen/ios/SplashIcon.imageset/SplashIcon@3x.png",
+          "imageWidth": 96,
           "resizeMode": "contain",
-          "backgroundColor": "#1e1e20"
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/plaat-fm/splash_screen/ios/SplashIcon.imageset/SplashIcon_Dark@3x.png",
+            "backgroundColor": "#090A0B"
+          }
+        }
+      ],
+      [
+        "./plugins/withSplashBackground",
+        {
+          "image": "./assets/plaat-fm/splash_screen/ios/SplashBackground.imageset/SplashBackground@3x.png",
+          "dark": "./assets/plaat-fm/splash_screen/ios/SplashBackground.imageset/SplashBackgroundDark@3x.png"
         }
       ],
       "expo-status-bar",
@@ -38,7 +49,6 @@
           "photosPermission": "Allow plaat.fm to access your photos so you can upload them."
         }
       ],
-      "@react-native-vector-icons/lucide",
       [
         "react-native-google-cast",
         {

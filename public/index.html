@@ -31,13 +31,21 @@
         html, body, #root { background-color: #1e1e20; }
       }
 
-      /* Boot spinner: sits in #root until React's first render replaces it.
-         Sized and timed like react-native-web's large ActivityIndicator. */
+      /* Boot spinner: a sibling of #root, never inside it, so React owns an
+         empty container. src/lib/boot_splash.ts removes it once the app is
+         ready. Sized and timed like react-native-web's large ActivityIndicator. */
       #boot-splash {
-        flex: 1;
+        position: absolute;
+        inset: 0;
+        z-index: 10000;
+        background-color: #fafafa;
         display: flex;
         align-items: center;
         justify-content: center;
+        transition: opacity 250ms;
+      }
+      @media (prefers-color-scheme: dark) {
+        #boot-splash { background-color: #1e1e20; }
       }
       #boot-splash::after {
         content: "";
@@ -86,6 +94,7 @@
 
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"><div id="boot-splash" role="progressbar" aria-label="Loading"></div></div>
+    <div id="root"></div>
+    <div id="boot-splash" role="progressbar" aria-label="Loading"></div>
   </body>
 </html>

@@ -20,6 +20,7 @@ import {startFileProviderSync} from '@plaatfm/core/managers/file_provider';
 import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 import {isSignInRedirect} from '@plaatfm/core/utils/oidc';
 import {cleanup, initialize} from '@/init/app';
+import {hideBootSplash} from '@/lib/boot_splash';
 import '@/init/actions';
 import '@/init/vault';
 
@@ -78,6 +79,7 @@ export default function RootLayout() {
     useEffect(() => {
         if (appReady) {
             SplashScreen.hideAsync();
+            hideBootSplash();
         }
     }, [appReady]);
 

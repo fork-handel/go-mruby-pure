@@ -62,7 +62,6 @@
     "@preeternal/react-native-cookie-manager": "6.3.2",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-native-community/netinfo": "12.0.1",
-    "@react-native-vector-icons/lucide": "^13.1.4",
     "@react-native-webview-rpc/native": "^1.2.0",
     "@rn-primitives/portal": "^1.5.3",
     "@shopify/flash-list": "^2.3.2",
