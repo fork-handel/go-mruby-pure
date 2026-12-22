@@ -1,5 +1,4 @@
-import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 
 /**
  * FilesDrop.vue is reached with a public-link token (`/s/{token}`-style route
@@ -7,9 +6,5 @@ import GtkLabel from '@plaatfm/ui/GtkLabel';
  * `[token].tsx` — this bare `/files/upload` is just the "no link" fallback.
  */
 export default function Upload() {
-    return (
-        <GtkBox className='flex-1 items-center justify-center p-8'>
-            <GtkLabel className='text-center'>This upload link is missing its token.</GtkLabel>
-        </GtkBox>
-    );
+    return <AdwStatusPage icon='link' title='This upload link is missing its token.' />;
 }

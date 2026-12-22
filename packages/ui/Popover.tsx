@@ -1,11 +1,12 @@
 import {Portal} from '@rn-primitives/portal';
 import {cn} from '@plaatfm/ui/cn';
-import {useEffect, useId, useRef, useState, type ReactNode, type ComponentRef} from 'react';
+import {useContext, useEffect, useId, useRef, useState, type ReactNode, type ComponentRef} from 'react';
 import {Platform, Pressable, StyleSheet, useWindowDimensions} from 'react-native';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {popoverPanel} from '@plaatfm/ui/gtk';
+import {PortalBridgeContext} from '@plaatfm/ui/PortalBridge';
 
 export type Anchor = {x: number; y: number; width: number; height: number};
 
@@ -52,6 +53,7 @@ export function PopoverPanel({
 }) {
     const win = useWindowDimensions();
     const name = `popover-${useId()}`;
+    const Bridge = useContext(PortalBridgeContext);
 
     useEffect(() => {
         if (Platform.OS !== 'web' || !anchor) return;
@@ -85,7 +87,9 @@ export function PopoverPanel({
                 }}
                 className={cn(styles.root(), className)}
             >
-                <GtkScrolledWindow>{children}</GtkScrolledWindow>
+                <GtkScrolledWindow>
+                    <Bridge>{children}</Bridge>
+                </GtkScrolledWindow>
             </Pressable>
         </Portal>
     );

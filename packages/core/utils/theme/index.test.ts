@@ -1,7 +1,7 @@
-import {Preferences} from '@/constants';
-import EphemeralStore from '@/store/ephemeral_store';
+import {Preferences} from '@plaatfm/core/constants';
+import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
 
-import {updateThemeIfNeeded} from '@/utils/theme';
+import {updateThemeIfNeeded} from '@plaatfm/core/utils/theme';
 
 const themes = Preferences.THEMES;
 

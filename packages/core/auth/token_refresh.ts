@@ -1,11 +1,11 @@
 import {DeviceEventEmitter} from 'react-native';
 
-import {Events} from '@/constants';
-import {getServerCredentials, setServerCredentials} from '@/init/credentials';
-import {shellAccessToken} from '@/init/shell_auth';
-import {getFullErrorMessage} from '@/utils/errors';
-import {logDebug, logWarning} from '@/utils/log';
-import {isRefreshTokenRejected, isUserLookupFailure, refresh} from '@/utils/oidc';
+import {Events} from '@plaatfm/core/constants';
+import {getServerCredentials, setServerCredentials} from '@plaatfm/core/utils/credentials';
+import {shellAccessToken} from '@plaatfm/core/auth/shell_auth';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
+import {logDebug, logWarning} from '@plaatfm/core/utils/log';
+import {isRefreshTokenRejected, isUserLookupFailure, refresh} from '@plaatfm/core/utils/oidc';
 
 // OpenCloud access tokens live 5 minutes; mattermost-mobile's session tokens
 // don't expire, so it has no counterpart to this. The REST client calls

@@ -1,9 +1,9 @@
 import {useLocalSearchParams} from 'expo-router';
-import VaultSetup from '@/components/logged_in/vault/VaultSetup';
+import VaultSetup from '@/screens/logged_in/vault/VaultSetup';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {navigateBack} from '@/utils/navigation';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 /**
  * Hosts VaultSetup.tsx the same way unlock.tsx hosts UnlockVault.tsx. In web

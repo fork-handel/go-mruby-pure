@@ -2,10 +2,10 @@ import {useLocalSearchParams} from 'expo-router';
 import AppLoadingSpinner from '@/components/AppLoadingSpinner';
 import PlainCard from '@/components/PlainCard';
 import PlainShell from '@/components/PlainShell';
-import {completeRedirect} from '@/utils/oidc';
+import {completeRedirect} from '@plaatfm/core/utils/oidc';
 
 // Runs when the IdP redirects the sign-in popup here: hands the code to the
-// opener's pending `promptAsync` (`@/utils/oidc` `authorize`) and closes the popup.
+// opener's pending `promptAsync` (`@plaatfm/core/utils/oidc` `authorize`) and closes the popup.
 completeRedirect();
 
 /**

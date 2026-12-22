@@ -1,5 +1,5 @@
 import {useLocalSearchParams} from 'expo-router';
-import UnlockVault from '@/components/logged_in/vault/UnlockVault';
+import UnlockVault from '@/screens/logged_in/vault/UnlockVault';
 
 export default function RcloneUnlock() {
     const {spaceId, vaultRoot, redirectUrl, cancelUrl} = useLocalSearchParams<{

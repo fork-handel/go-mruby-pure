@@ -3,8 +3,8 @@ import GtkButton from '@plaatfm/ui/GtkButton';
 import {cn} from '@plaatfm/ui/cn';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import {useSearchBar} from '@/hooks/search_bar';
-import {navigateToFilesSearch} from '@/utils/navigation';
-import {closeSearch, getSearchBar, toggleSearch} from '@/store/search_bar_store';
+import {navigateToFilesSearch} from '@plaatfm/core/utils/navigation';
+import {closeSearch, getSearchBar, toggleSearch} from '@plaatfm/core/store/search_bar_store';
 
 export {
     closeSearch,
@@ -12,7 +12,7 @@ export {
     openSearch,
     setSearchTerm,
     toggleSearch,
-} from '@/store/search_bar_store';
+} from '@plaatfm/core/store/search_bar_store';
 
 export function submitSearch() {
     const term = getSearchBar().term.trim();

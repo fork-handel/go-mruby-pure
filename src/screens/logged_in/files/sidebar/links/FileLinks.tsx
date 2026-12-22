@@ -1,5 +1,5 @@
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
-import {showAlert} from '@/store/dialogs_store';
+import {showAlert} from '@plaatfm/core/utils/dialogs_store';
 import {useEffect} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useIsFocused} from 'expo-router';

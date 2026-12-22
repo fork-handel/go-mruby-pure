@@ -1,7 +1,7 @@
-import ChooserView from '@/components/logged-out/ChooserView';
-import {Screens} from '@/constants';
+import ChooserView from '@/screens/logged_out/ChooserView';
+import {Screens} from '@plaatfm/core/constants';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {navigateToScreen} from '@/utils/navigation';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 import {getOriginServerUrl} from '@/utils/origin_server';
 
 /** The initial view: logo, saved accounts or a sign-in button. */

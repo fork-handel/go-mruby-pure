@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import type {ImageSource} from 'expo-image';
 import type {Resource} from '@plaatfm/core/client/rest/webdav';
-import {createQueue} from '@/lib/queue';
+import {createQueue} from '@plaatfm/core/lib/queue';
 import {useImageSource} from '@plaatfm/core/queries/useFileSource';
 
 /**

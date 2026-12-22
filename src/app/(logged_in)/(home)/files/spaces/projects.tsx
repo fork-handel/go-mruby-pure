@@ -1,4 +1,5 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import ErrorScreen from '@/components/ErrorScreen';
 import {
     APP_FILES_FOLDER_VIEWS_PROJECT_SPACES,
@@ -8,34 +9,33 @@ import {
 } from '@plaatfm/extension-system/extension-points';
 import {useCallback, useState} from 'react';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import AppBar from '@/components/logged_in/files/AppBar';
-import BatchActions from '@/components/logged_in/files/BatchActions';
-import FileActions from '@/components/logged_in/files/sidebar/FileActions';
-import SharesPanel from '@/components/logged_in/files/sidebar/SharesPanel';
-import ProjectsList from '@/components/logged_in/spaces/ProjectsList';
-import SideBar, {type SideBarPanel} from '@/components/logged_in/shell/SideBar';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
-import SpaceDetails from '@/components/logged_in/spaces/sidebar/SpaceDetails';
-import SpaceDetailsMultiple from '@/components/logged_in/spaces/sidebar/SpaceDetailsMultiple';
-import SpaceInfo from '@/components/logged_in/spaces/sidebar/SpaceInfo';
-import SpaceNoSelection from '@/components/logged_in/spaces/sidebar/SpaceNoSelection';
-import {openSideBar, openSideBarPanel} from '@/store/side_bar_store';
-import {prompt, confirm} from '@/store/dialogs_store';
-import {canShare} from '@/store/capabilities_store';
-import type {ActionContext} from '@/actions/types';
-import {isDriveDisabled, isProjectDrive} from '@/api/rest/drives';
-import type {Drive} from '@/api/rest/types';
-import type {Space} from '@/api/domain';
-import type {Resource} from '@/api/rest/webdav';
+import AppBar from '@/screens/logged_in/files/AppBar';
+import BatchActions from '@/screens/logged_in/files/BatchActions';
+import FileActions from '@/screens/logged_in/files/sidebar/FileActions';
+import SharesPanel from '@/screens/logged_in/files/sidebar/SharesPanel';
+import ProjectsList from '@/screens/logged_in/spaces/ProjectsList';
+import SideBar, {type SideBarPanel} from '@/components/shell/SideBar';
+import DetailsPane from '@/components/shell/DetailsPane';
+import SpaceDetails from '@/screens/logged_in/spaces/sidebar/SpaceDetails';
+import SpaceDetailsMultiple from '@/screens/logged_in/spaces/sidebar/SpaceDetailsMultiple';
+import SpaceInfo from '@/screens/logged_in/spaces/sidebar/SpaceInfo';
+import SpaceNoSelection from '@/screens/logged_in/spaces/sidebar/SpaceNoSelection';
+import {openSideBar, openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
+import {prompt, confirm} from '@plaatfm/core/utils/dialogs_store';
+import {canShare} from '@plaatfm/core/store/capabilities_store';
+import {isDriveDisabled, isProjectDrive} from '@plaatfm/core/client/rest/drives';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useSideBar} from '@/hooks/side_bar';
-import {fetchDrives} from '@/commands/remote/drive';
-import {navigateToPath, navigateToSpace} from '@/utils/navigation';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
-import {observeSpaces} from '@/queries/servers/drive';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import {navigateToPath, navigateToSpace} from '@plaatfm/core/utils/navigation';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
 
 import type {Database} from '@nozbe/watermelondb';
+import type {Drive} from '@plaatfm/core/client/rest/types';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {Space} from '@plaatfm/core/client/domain';
 
 type Props = {
     drives: Space[];
@@ -95,7 +95,7 @@ function FilesProjects({drives}: Props) {
 
     const navigate = (href: string) => navigateToPath(href);
 
-    const spaceCtx: ActionContext | undefined =
+    const spaceCtx: MenuSelection | undefined =
         selected.length === 1 && selected[0].id
             ? {
                   serverUrl,
@@ -105,20 +105,14 @@ function FilesProjects({drives}: Props) {
                   // The selected space itself, which is what the space actions gate on
                   // (`spaceOf` reads ctx.drive; without it every action was disabled).
                   drive: selected[0],
-                  navigate,
-                  prompt,
-                  confirm,
               }
             : undefined;
 
-    const createCtx: ActionContext = {
+    const createCtx: MenuSelection = {
         serverUrl,
         driveId: '',
         path: '/',
         resources: [],
-        navigate,
-        prompt,
-        confirm,
     };
 
     const panels: SideBarPanel[] =

@@ -12,10 +12,10 @@
 // case there is nothing to do yet — re-arm for the new expiry instead.
 import {Platform} from 'react-native';
 
-import {getServerCredentials} from '@/init/credentials';
-import {isShellHost} from '@/init/shell_auth';
-import {onRefreshFailed, refreshServerToken} from '@/init/token_refresh';
-import {logDebug} from '@/utils/log';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
+import {isShellHost} from '@plaatfm/core/auth/shell_auth';
+import {onRefreshFailed, refreshServerToken} from '@plaatfm/core/auth/token_refresh';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 /** Renew this long before the access token expires. */
 const THRESHOLD_MS = 30_000;

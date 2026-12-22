@@ -1,6 +1,6 @@
 import { APP_RUNTIME_HEADER_RIGHT } from "@plaatfm/extension-system/extension-points";
-import CopilotLauncher from "@/components/logged_in/shell/copilot/CopilotLauncher";
-import { COPILOT_LAUNCHER } from "@/constants";
+import CopilotLauncher from "@/components/shell/copilot/CopilotLauncher";
+import { COPILOT_LAUNCHER } from "@plaatfm/core/constants";
 import { registerExtension } from "@plaatfm/extension-system/extension-types";
 
 /**

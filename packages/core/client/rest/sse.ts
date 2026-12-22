@@ -2,7 +2,7 @@ import NetInfo from '@react-native-community/netinfo';
 
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {getServerCredentials} from '@plaatfm/core/utils/credentials';
-import {onRefreshFailed, refreshServerToken} from '@/init/token_refresh';
+import {onRefreshFailed, refreshServerToken} from '@plaatfm/core/auth/token_refresh';
 
 export type ParsedSseEvent = {type: string; data: unknown; id?: string};
 

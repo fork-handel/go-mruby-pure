@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {shallowEqual} from '@/lib/shallow_equal';
-import {subject, type AppBarState} from '@/store/app_bar_store';
+import {subject, type AppBarState} from '@plaatfm/core/store/app_bar_store';
 
 export const useAppBar = () => {
     const [state, setState] = useState<AppBarState>(subject.value);

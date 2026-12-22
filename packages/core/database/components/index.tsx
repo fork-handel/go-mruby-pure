@@ -1,6 +1,7 @@
 import {DatabaseProvider} from '@nozbe/watermelondb/react';
-import React, {type ComponentType, useEffect, useState} from 'react';
+import React, {type ComponentType, type ReactNode, useEffect, useMemo, useState} from 'react';
 
+import {PortalBridgeContext} from '@plaatfm/ui/PortalBridge';
 import ServerProvider from '@plaatfm/core/context/server';
 import ThemeProvider from '@plaatfm/core/context/theme';
 import DatabaseManager from '@plaatfm/core/database/manager';
@@ -53,7 +54,23 @@ export function withServerDatabase<T extends React.JSX.IntrinsicAttributes>(
             };
         }, []);
 
-        if (!state?.database) {
+        // Popovers portal into a host above these providers; hand them a wrapper that
+        // restores the database/server context for whatever they render.
+        const bridge = useMemo(() => {
+            if (!state) return undefined;
+            const {database, serverUrl, serverDisplayName} = state;
+            return function Bridge({children}: {children: ReactNode}) {
+                return (
+                    <DatabaseProvider database={database}>
+                        <ServerProvider server={{displayName: serverDisplayName, url: serverUrl}}>
+                            {children}
+                        </ServerProvider>
+                    </DatabaseProvider>
+                );
+            };
+        }, [state]);
+
+        if (!state?.database || !bridge) {
             return null;
         }
 
@@ -66,7 +83,9 @@ export function withServerDatabase<T extends React.JSX.IntrinsicAttributes>(
             <DatabaseProvider database={state.database} key={dbKey}>
                 <ServerProvider server={{displayName: state.serverDisplayName, url: state.serverUrl}}>
                     <ThemeProvider database={state.database}>
-                        <Component {...props} />
+                        <PortalBridgeContext.Provider value={bridge}>
+                            <Component {...props} />
+                        </PortalBridgeContext.Provider>
                     </ThemeProvider>
                 </ServerProvider>
             </DatabaseProvider>

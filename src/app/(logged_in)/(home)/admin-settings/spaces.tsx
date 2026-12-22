@@ -1,46 +1,44 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
+import {type MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
 import ErrorScreen from '@/components/ErrorScreen';
 import {
-    useExtensionPoint,
     APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS,
     APP_ADMIN_SETTINGS_SPACES_CONTEXT_ACTIONS,
     APP_ADMIN_SETTINGS_SPACES_SIDEBAR_ACTIONS,
 } from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useEffect, useState} from 'react';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import {confirm, prompt} from '@/store/dialogs_store';
+import {confirm, prompt} from '@plaatfm/core/utils/dialogs_store';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import type {ActionContext} from '@/actions';
-import type {Drive, UnifiedRoleDefinition} from '@/api/rest/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
-import AppTemplate from '@/components/logged_in/admin-settings/AppTemplate';
-import RequireAbility from '@/components/logged_in/admin-settings/RequireAbility';
-import ContextMenuOverlay from '@/components/logged_in/admin-settings/ContextMenuOverlay';
-import ContextActions from '@/components/logged_in/admin-settings/spaces/ContextActions';
-import SpacesList from '@/components/logged_in/admin-settings/spaces/SpacesList';
-import ActionsPanel, {type SpaceAction} from '@/components/logged_in/admin-settings/spaces/sidebar/ActionsPanel';
-import MembersPanel, {
-    type SpaceMemberWithRole,
-} from '@/components/logged_in/admin-settings/spaces/sidebar/MembersPanel';
-import AdminSideBar, {type AdminSideBarPanel} from '@/components/logged_in/admin-settings/SideBar';
+import AppTemplate from '@/screens/logged_in/admin-settings/AppTemplate';
+import RequireAbility from '@/screens/logged_in/admin-settings/RequireAbility';
+import ContextMenuOverlay from '@/screens/logged_in/admin-settings/ContextMenuOverlay';
+import ContextActions from '@/screens/logged_in/admin-settings/spaces/ContextActions';
+import SpacesList from '@/screens/logged_in/admin-settings/spaces/SpacesList';
+import ActionsPanel, {type SpaceAction} from '@/screens/logged_in/admin-settings/spaces/sidebar/ActionsPanel';
+import MembersPanel, {type SpaceMemberWithRole} from '@/screens/logged_in/admin-settings/spaces/sidebar/MembersPanel';
+import AdminSideBar, {type AdminSideBarPanel} from '@/screens/logged_in/admin-settings/SideBar';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import {fetchAllDrives} from '@/commands/remote/drive';
-import {fetchPermissions} from '@/commands/remote/share';
-import {fetchRoleDefinitions} from '@/commands/remote/role';
-import {observeSpaces} from '@/queries/servers/drive';
-import {observeRoleDefinitions} from '@/queries/servers/role';
-import {observeSharesForDrive, shareToPermission} from '@/queries/servers/share';
-import {useServerUrl} from '@/context/server';
-import {navigateToPath, navigateToSpace} from '@/utils/navigation';
-import useDidMount from '@/hooks/useDidMount';
-import type {Space} from '@/api/domain';
+import {fetchAllDrives} from '@plaatfm/core/commands/remote/drive';
+import {fetchPermissions} from '@plaatfm/core/commands/remote/share';
+import {fetchRoleDefinitions} from '@plaatfm/core/commands/remote/role';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
+import {observeRoleDefinitions} from '@plaatfm/core/queries/servers/role';
+import {observeSharesForDrive, shareToPermission} from '@plaatfm/core/queries/servers/share';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {navigateToPath, navigateToSpace} from '@plaatfm/core/utils/navigation';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import type {Database} from '@nozbe/watermelondb';
-import type ShareModel from '@/database/models/server/share';
-import {isProjectDrive} from '@/api/rest/drives';
+import type ShareModel from '@plaatfm/core/database/models/server/share';
+import {isProjectDrive} from '@plaatfm/core/client/rest/drives';
+import type {Drive, UnifiedRoleDefinition} from '@plaatfm/core/client/rest/types';
+import type {Space} from '@plaatfm/core/client/domain';
 
 /**
  * Spaces.vue: the project-spaces table, its selection and the actions/members
@@ -122,16 +120,13 @@ function AdminSpaces({drives, roleDefinitions: roles}: {drives: Space[]; roleDef
         select(selectedIds.includes(id) ? selectedIds.filter((i) => i !== id) : [...selectedIds, id]);
     };
 
-    function ctxFor(space?: Drive): ActionContext {
+    function ctxFor(space?: Drive): MenuSelection {
         return {
             serverUrl,
             driveId: space?.id ?? '',
             path: '/',
             resources: [],
             drive: space,
-            navigate: navigateToPath,
-            prompt,
-            confirm,
         };
     }
 

@@ -1,8 +1,8 @@
 import {useLocalSearchParams} from 'expo-router';
 
-import PublicLinkUpload from '@/components/logged_in/files/PublicLinkUpload';
+import PublicLinkUpload from '@/screens/logged_in/files/PublicLinkUpload';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {useServerUrl} from '@/context/server';
+import {useServerUrl} from '@plaatfm/core/context/server';
 
 /**
  * The authenticated upload route. The UI lives in PublicLinkUpload so the

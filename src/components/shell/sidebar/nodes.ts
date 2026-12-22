@@ -1,4 +1,4 @@
-import type {FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
+import type {FlatNode} from '@/lib/external-app/flatten';
 import type {IconName} from '@plaatfm/ui/GtkImage';
 
 /**

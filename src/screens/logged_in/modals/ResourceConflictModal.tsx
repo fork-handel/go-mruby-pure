@@ -2,8 +2,7 @@ import {useState} from 'react';
 import FormDialog from '@/components/dialogs/FormDialog';
 import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
 
-export type ResolveStrategy = 'KEEP_BOTH' | 'MERGE' | 'REPLACE' | 'SKIP';
-export type ResolveConflict = {strategy: ResolveStrategy; doForAllConflicts: boolean};
+import type {ResolveConflict, ResolveStrategy} from '@plaatfm/core/types/upload/resolve_conflict';
 
 /**
  * Port of web-pkg/src/components/Modals/ResourceConflictModal.vue: "a file
@@ -51,9 +50,7 @@ export default function ResourceConflictModal({
             heading={isFolder ? 'Folder already exists' : 'File already exists'}
             body={message}
             cancelLabel='Skip'
-            alternates={[
-                {label: secondaryText, onPress: () => resolve(suggestMerge ? 'MERGE' : 'REPLACE')},
-            ]}
+            alternates={[{label: secondaryText, onPress: () => resolve(suggestMerge ? 'MERGE' : 'REPLACE')}]}
             confirmLabel='Keep Both'
             onSubmit={() => resolve('KEEP_BOTH')}
             onCancel={() => resolve('SKIP')}

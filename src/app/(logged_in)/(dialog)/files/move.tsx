@@ -1,10 +1,10 @@
 import {LocationPickerController} from '@/screens/logged_in/files/LocationPicker';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {useSubmit, type Submission} from '@/hooks/use_submit';
-import {confirm} from '@/store/dialogs_store';
+import {useFormRequest, type Submission} from '@/hooks/form_request';
+import {confirm} from '@plaatfm/core/utils/dialogs_store';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
-import {navigateBack} from '@/utils/navigation';
-import {joinPath} from '@/utils/path';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
+import {joinPath} from '@plaatfm/core/utils/path';
 
 export default function Move() {
     const {driveId, path, paths, names} = usePropsFromParams<{
@@ -14,12 +14,14 @@ export default function Move() {
         names: string[];
     }>();
     const {request} = useExtensionBus();
-    const submit = useSubmit();
+    const form = useFormRequest();
 
     return (
         <LocationPickerController
             driveId={driveId}
             initialPath={path}
+            saving={form.saving}
+            error={form.error}
             submitButtonTitle='Move here'
             onConfirm={async (folder) => {
                 const submissions: Submission[] = [];
@@ -33,7 +35,7 @@ export default function Move() {
                     }
                     submissions.push(['file.move', [driveId, from, to, overwrite]]);
                 }
-                await submit(submissions, 'Failed to move');
+                if (submissions.length) await form.send(submissions);
             }}
             onCancel={() => void navigateBack()}
         />

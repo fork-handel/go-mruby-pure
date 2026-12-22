@@ -7,12 +7,14 @@ import {
     showMembers,
     showShares,
     unlockVault,
-} from '@/commands/local/ui';
+} from '@plaatfm/core/commands/local/ui';
 import {
+    addSpace,
     createDrive,
     createDriveFromResources,
     deleteDrive,
     deleteSpaceImage,
+    editSpaceReadme,
     disableDrive,
     duplicateDrive,
     fetchImageFile,
@@ -21,11 +23,12 @@ import {
     setSpaceImage,
     setSpaceReadme,
     updateDrive,
-} from '@/commands/remote/drive';
-import {downloadArchive, downloadFile} from '@/commands/remote/download';
-import {createFileFromClaim, fetchFileContent, saveFileContent} from '@/commands/remote/file';
+} from '@plaatfm/core/commands/remote/drive';
+import {downloadArchive, downloadFile} from '@plaatfm/core/commands/remote/download';
+import {createFileFromClaim, openShortcut, saveFileContent} from '@plaatfm/core/commands/remote/file';
 import {
     copyResource,
+    duplicateResource,
     copyResourceAcrossDrives,
     createFolder,
     deleteResource,
@@ -36,10 +39,10 @@ import {
     resourceExists,
     restoreResource,
     unfollowDriveItem,
-} from '@/commands/remote/resource';
-import {createLink, mountShare, setShareHidden, unmountShare} from '@/commands/remote/share';
-import DatabaseManager from '@/database/manager';
-import {trace} from '@/lib/traces';
+} from '@plaatfm/core/commands/remote/resource';
+import {createLink, mountShare, setShareHidden, unmountShare} from '@plaatfm/core/commands/remote/share';
+import DatabaseManager from '@plaatfm/core/database/manager';
+import {trace} from '@plaatfm/core/lib/traces';
 import {handle} from '@plaatfm/extension-system/bus';
 
 // biome-ignore lint/suspicious/noExplicitAny: a command takes whatever arguments it takes.
@@ -60,6 +63,7 @@ function registerAction({id}: {id: string}, command: Command) {
 }
 
 registerAction({id: 'file.copy'}, copyResource);
+registerAction({id: 'file.duplicate'}, duplicateResource);
 registerAction({id: 'file.move'}, moveResource);
 registerAction({id: 'file.exists'}, resourceExists);
 registerAction({id: 'file.rename'}, moveResource);
@@ -72,15 +76,15 @@ registerAction({id: 'file.create-new-file'}, createFileFromClaim);
 registerAction({id: 'file.create-new-shortcut'}, saveFileContent);
 registerAction({id: 'file.create-new-folder'}, createFolder);
 registerAction({id: 'file.create-link'}, createLink);
-registerAction({id: 'file.open-shortcut'}, fetchFileContent);
+registerAction({id: 'file.open-shortcut'}, openShortcut);
 
-registerAction({id: 'space.create'}, createDrive);
+registerAction({id: 'space.create'}, addSpace);
 registerAction({id: 'space.rename'}, updateDrive);
 registerAction({id: 'space.edit-description'}, updateDrive);
 registerAction({id: 'space.edit-quota'}, updateDrive);
 registerAction({id: 'space.set-icon'}, setSpaceIcon);
 registerAction({id: 'space.set-image'}, setSpaceImage);
-registerAction({id: 'space.edit-readme'}, setSpaceReadme);
+registerAction({id: 'space.edit-readme'}, editSpaceReadme);
 registerAction({id: 'file.fetch-image'}, fetchImageFile);
 registerAction({id: 'space.delete-image'}, deleteSpaceImage);
 registerAction({id: 'space.disable'}, disableDrive);

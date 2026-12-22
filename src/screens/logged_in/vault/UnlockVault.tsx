@@ -10,8 +10,8 @@ import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {useServerUrl} from '@plaatfm/core/context/server';
 import useDidMount from '@plaatfm/ui/useDidMount';
 import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
-import {showErrorMessage} from '@/store/messages_store';
-import {unlockVault} from '@/store/vault_store';
+import {showErrorMessage} from '@plaatfm/core/store/messages_store';
+import {unlockVault} from '@plaatfm/core/store/vault_store';
 import {navigateToCancel} from '@plaatfm/core/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';

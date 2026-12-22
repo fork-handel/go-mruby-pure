@@ -1,8 +1,8 @@
 import {useEffect} from 'react';
 import SpaceMoveInfoModal from '@/screens/logged_in/modals/SpaceMoveInfoModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {settleDialogRoute} from '@/store/dialogs_store';
-import {navigateBack} from '@/utils/navigation';
+import {settleDialogRoute} from '@plaatfm/core/utils/dialogs_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function SpaceMoveInfo() {
     const {dialogRequestId} = usePropsFromParams<{dialogRequestId?: number}>();

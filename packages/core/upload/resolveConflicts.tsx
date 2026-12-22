@@ -1,4 +1,4 @@
-import type {ResolveConflict, ResolveStrategy} from '@/screens/logged_in/modals/ResourceConflictModal';
+import type {ResolveConflict, ResolveStrategy} from '@plaatfm/core/types/upload/resolve_conflict';
 import {Screens} from '@plaatfm/core/constants';
 import {openDialogRoute} from '@plaatfm/core/utils/dialogs_store';
 

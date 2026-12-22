@@ -1,7 +1,7 @@
-import SuccessView from '@/components/logged-out/SuccessView';
-import {Screens} from '@/constants';
+import SuccessView from '@/screens/logged_out/SuccessView';
+import {Screens} from '@plaatfm/core/constants';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {navigateToPath, navigateToScreen} from '@/utils/navigation';
+import {navigateToPath, navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 export default function SuccessRoute() {
     const {redirectUrl} = usePropsFromParams<{redirectUrl?: string}>();

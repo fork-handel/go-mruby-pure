@@ -1,42 +1,44 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
+import {type MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import {useExtensionPoint, APP_PREVIEW_TOOLBAR_ACTIONS} from '@plaatfm/extension-system/extension-points';
+import {APP_PREVIEW_TOOLBAR_ACTIONS} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Platform} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
-import type {ActionContext} from '@/actions';
-import {confirm, prompt} from '@/store/dialogs_store';
-import type {AppTopBarAction} from '@/components/logged_in/shell/AppTopBar';
-import AppWrapper from '@/components/logged_in/shell/AppWrapper';
-import CanvasTools from '@/components/logged_in/preview/CanvasTools';
-import Filmstrip from '@/components/logged_in/preview/Filmstrip';
+import {confirm, prompt} from '@plaatfm/core/utils/dialogs_store';
+import type {AppTopBarAction} from '@plaatfm/core/types/components/app_top_bar';
+import AppWrapper from '@/components/shell/AppWrapper';
+import CanvasTools from '@/screens/logged_in/preview/CanvasTools';
+import Filmstrip from '@/screens/logged_in/preview/Filmstrip';
 import MediaAudio from '@plaatfm/preview-extension-audio/components/MediaAudio';
 import MediaImage from '@plaatfm/preview-extension-image/components/MediaImage';
 import MediaMotionPhoto from '@plaatfm/preview-extension-motion-photo/components/MediaMotionPhoto';
 import MediaVideo from '@plaatfm/preview-extension-video/components/MediaVideo';
-import {defaultAppFor} from '@/store/apps_store';
+import {useFileClaims} from '@/hooks/apps';
+import {defaultAppFor} from '@plaatfm/core/utils/file_claims';
 import type {MediaFile, PreviewHandlerChrome} from '@plaatfm/extension-system';
+import {ExternalPreview} from '@/app/(logged_in)/(home)/f/[fileId]';
 import {getPreviewHandler} from '@plaatfm/extension-system/previewHandlers';
-import ExternalPreviewApp from '@plaatfm/extension-system/external-preview/components/ExternalPreviewApp';
 import {isMotionOrLivePhoto, useMotionPhoto} from '@plaatfm/preview-extension-motion-photo/queries/useMotionPhoto';
-import {parentPath} from '@/utils/path';
-import ViewerDetails from '@/components/logged_in/shell/ViewerDetails';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import {parentPath} from '@plaatfm/core/utils/path';
+import ViewerDetails from '@/components/shell/ViewerDetails';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {fetchDrives} from '@/commands/remote/drive';
-import {fetchResourcesByPath} from '@/commands/remote/resource';
-import type {Space} from '@/api/domain';
-import type ResourceModel from '@/database/models/server/resource';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
-import {observeSpaces} from '@/queries/servers/drive';
-import {observeResourcesByParentPath} from '@/queries/servers/resource';
-import {resolveDriveAlias} from '@/utils/drive_alias';
-import {folderHref, navigateToPath, navigateToPreview} from '@/utils/navigation';
-import {resourceModelToResource} from '@/utils/resources';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import {fetchResourcesByPath} from '@plaatfm/core/commands/remote/resource';
+import type ResourceModel from '@plaatfm/core/database/models/server/resource';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
+import {observeResourcesByParentPath} from '@plaatfm/core/queries/servers/resource';
+import {resolveDriveAlias} from '@plaatfm/core/utils/drive_alias';
+import {folderHref, navigateToPath, navigateToPreview} from '@plaatfm/core/utils/navigation';
+import {resourceModelToResource} from '@plaatfm/core/utils/resources';
 
 import type {Database} from '@nozbe/watermelondb';
+import type {Space} from '@plaatfm/core/client/domain';
 
 type WithDatabaseArgs = {database: Database};
 type RouteProps = {drives: Space[]};
@@ -189,9 +191,10 @@ function PreviewForDriveInner({
     // view in this same shell, registering save actions / tools / its
     // unsaved-changes guard through `setChrome`.
     const requestedResource = resources.find((r) => r.path === path) ?? activeFile?.resource;
+    const claims = useFileClaims();
     const claim = useMemo(
-        () => (requestedResource ? defaultAppFor(requestedResource) : undefined),
-        [requestedResource],
+        () => (requestedResource ? defaultAppFor(claims, requestedResource) : undefined),
+        [claims, requestedResource],
     );
     const [handlerChrome, setHandlerChrome] = useState<PreviewHandlerChrome>({});
     useEffect(() => {
@@ -315,7 +318,7 @@ function PreviewForDriveInner({
     toolbarActionsRef.current = toolbarActions;
     const toolbarKey = toolbarActions.map((action) => action.id).join('\u0000');
 
-    const ctx = useMemo<ActionContext | undefined>(
+    const ctx = useMemo<MenuSelection | undefined>(
         () =>
             activeFile
                 ? {
@@ -422,7 +425,7 @@ function PreviewForDriveInner({
         handlerProps && Handler ? (
             <Handler {...handlerProps} claim={claim} />
         ) : handlerProps && claim ? (
-            <ExternalPreviewApp {...handlerProps} claim={claim} />
+            <ExternalPreview {...handlerProps} claim={claim} />
         ) : null;
 
     return (

@@ -1,98 +1,94 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useState} from 'react';
-import CreateShortcutModal from '@/screens/logged_in/modals/CreateShortcutModal';
+import CreateShortcutModal, {type CreateShortcutValues} from '@/screens/logged_in/modals/CreateShortcutModal';
+import {isValid, useFormState} from '@/hooks/form_state';
+import {useFormRequest} from '@/hooks/form_request';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {useSubmit} from '@/hooks/use_submit';
-import {joinPath} from '@/utils/path';
-import {navigateBack} from '@/utils/navigation';
+import {joinPath} from '@plaatfm/core/utils/path';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 import {getShortcutUrl} from '@/utils/shortcut';
-import {validateResourceName} from '@/screens/logged_in/files/modals/CreateFolderModal';
-import {observeResourcesByParentPath} from '@/queries/servers/resource';
-import {dedupeName} from '@/upload/resolveConflicts';
-import {resourceModelToResource} from '@/utils/resources';
+import {validateResourceName} from '@/utils/validation/resource';
+import {observeResourcesByParentPath} from '@plaatfm/core/queries/servers/resource';
+import {dedupeName} from '@plaatfm/core/upload/resolveConflicts';
+import {resourceModelToResource} from '@plaatfm/core/utils/resources';
 
 import type {Database} from '@nozbe/watermelondb';
-import type ResourceModel from '@/database/models/server/resource';
+import type ResourceModel from '@plaatfm/core/database/models/server/resource';
 
 type Props = {driveId: string; path: string; resourceModels: ResourceModel[]};
 
 function CreateShortcutInner({driveId, path, resourceModels}: Props) {
-    const submit = useSubmit();
-    const [url, setUrl] = useState('');
-    const [name, setName] = useState('');
-    const [filenameEdited, setFilenameEdited] = useState(false);
+    const {values, errors, set, setErrors} = useFormState<CreateShortcutValues>({url: '', name: ''});
+    const [nameEdited, setNameEdited] = useState(false);
+    const request = useFormRequest();
     const siblingNames = resourceModels.map((model) => resourceModelToResource(model).name);
 
-    const shortcutUrl = getShortcutUrl(url);
-
-    // web CreateShortcutModal.suggestFilename: derive the name from the URL
-    // host (or a picked target) unless the user edited it manually.
-    const suggestFilename = (suggested: string) => {
-        if (filenameEdited) return;
-        setName(
+    // web CreateShortcutModal.suggestFilename: derive the name from the URL host unless the user edited it.
+    const onChange: <K extends keyof CreateShortcutValues>(key: K, value: CreateShortcutValues[K]) => void = (
+        key,
+        value,
+    ) => {
+        set(key, value);
+        if (key === 'name') return setNameEdited(true);
+        if (nameEdited) return;
+        const normalized = getShortcutUrl(value);
+        const suggested = normalized ? new URL(normalized).host : '';
+        set(
+            'name',
             suggested && siblingNames.includes(`${suggested}.url`)
                 ? dedupeName(`${suggested}.url`, new Set(siblingNames)).slice(0, -4)
                 : suggested,
         );
     };
 
-    const onInputUrlChange = (value: string) => {
-        setUrl(value);
-        const normalized = getShortcutUrl(value);
-        suggestFilename(normalized ? new URL(normalized).host : '');
-    };
-
-    const onInputFilenameChange = (value: string) => {
-        setFilenameEdited(true);
-        setName(value);
-    };
-
-    const fileNameError = name
-        ? validateResourceName(
-              `${name}.url`,
-              siblingNames.map((n) => ({name: n})),
-          )
-        : undefined;
-    const urlError = url.trim() && !shortcutUrl ? 'Please enter a valid http or https URL' : undefined;
-
-    const create = () => {
-        const fileName = name.endsWith('.url') ? name : `${name}.url`;
-        void submit(
+    async function submit() {
+        const shortcutUrl = getShortcutUrl(values.url);
+        const fileName = values.name.endsWith('.url') ? values.name : `${values.name}.url`;
+        const next = {
+            url: shortcutUrl ? undefined : 'Please enter a valid http or https URL',
+            name: validateResourceName(
+                fileName,
+                siblingNames.map((n) => ({name: n})),
+            ),
+        };
+        setErrors(next);
+        if (!isValid(next)) return;
+        await request.send(
             [
                 [
                     'file.create-new-shortcut',
                     [
                         driveId,
                         joinPath(path, fileName),
-                        `[InternetShortcut]\nURL=${shortcutUrl ?? ''}\n`,
+                        `[InternetShortcut]\nURL=${shortcutUrl}\n`,
                         'application/internet-shortcut',
                     ],
                 ],
             ],
-            'Failed to create shortcut',
             'Shortcut was created successfully',
         );
-    };
+    }
 
     return (
         <CreateShortcutModal
-            inputUrl={url}
-            onInputUrlChange={onInputUrlChange}
-            urlError={urlError}
-            inputFilename={name}
-            onInputFilenameChange={onInputFilenameChange}
-            fileNameError={fileNameError}
-            onPickResult={() => {}}
-            confirmDisabled={!shortcutUrl || !name || !!fileNameError}
-            onConfirm={create}
+            values={values}
+            errors={errors}
+            canSave={values.url.trim() !== '' && values.name.trim() !== ''}
+            saving={request.saving}
+            error={request.error}
+            onChange={onChange}
+            onSubmit={() => void submit()}
             onCancel={() => void navigateBack()}
         />
     );
 }
 
-const enhance = withObservables(['driveId', 'path'], ({database, driveId, path}: {database: Database; driveId: string; path: string}) => ({
-    resourceModels: observeResourcesByParentPath(database, driveId, path),
-}));
+const enhance = withObservables(
+    ['driveId', 'path'],
+    ({database, driveId, path}: {database: Database; driveId: string; path: string}) => ({
+        resourceModels: observeResourcesByParentPath(database, driveId, path),
+    }),
+);
 
 const Enhanced = withDatabase(enhance(CreateShortcutInner));
 

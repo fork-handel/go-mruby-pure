@@ -1,8 +1,9 @@
 import {useEffect} from 'react';
-import ResourceConflictModal, {type ResolveConflict} from '@/screens/logged_in/modals/ResourceConflictModal';
+import ResourceConflictModal from '@/screens/logged_in/modals/ResourceConflictModal';
+import type {ResolveConflict} from '@plaatfm/core/types/upload/resolve_conflict';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {settleDialogRoute} from '@/store/dialogs_store';
-import {navigateBack} from '@/utils/navigation';
+import {settleDialogRoute} from '@plaatfm/core/utils/dialogs_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function UploadConflict() {
     const {resourceName, conflictCount, dialogRequestId} = usePropsFromParams<{

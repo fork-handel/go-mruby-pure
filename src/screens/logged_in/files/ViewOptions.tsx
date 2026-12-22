@@ -7,7 +7,7 @@ import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 import GtkPopoverMenu, {GtkPopoverSeparator} from '@plaatfm/ui/GtkPopoverMenu';
 import GtkPopoverMenuSection from '@plaatfm/ui/GtkPopoverMenuSection';
 import type {PointIdOf} from '@plaatfm/extension-system/extension-points';
-import {setSort, setViewMode, toggleHiddenFiles, type Prefs, type ViewMode} from '@/store/prefs_store';
+import {setSort, setViewMode, toggleHiddenFiles, type Prefs, type ViewMode} from '@plaatfm/core/store/prefs_store';
 import {usePrefs} from '@/hooks/prefs';
 
 const SORT_OPTIONS: {id: Prefs['sortBy']; label: string}[] = [

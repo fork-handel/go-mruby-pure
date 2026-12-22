@@ -1,16 +1,58 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
+import {useState} from 'react';
 import QuotaModal from '@/screens/logged_in/spaces/QuotaModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {useSubmit} from '@/hooks/use_submit';
-import {observeSpaces} from '@/queries/servers/drive';
+import {useFormRequest} from '@/hooks/form_request';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {navigateBack} from '@/utils/navigation';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';
-import type {Space} from '@/api/domain';
+import type {Space} from '@plaatfm/core/client/domain';
 
 type Props = {driveId: string; drives: Space[]};
+
+function SpaceQuotaForm({drive}: {drive: Space}) {
+    const [total, setTotal] = useState(drive.quota?.total ?? 0);
+    const [customInput, setCustomInput] = useState('');
+    const [customError, setCustomError] = useState<string>();
+    const request = useFormRequest();
+
+    function submit() {
+        let bytes = total;
+        if (customInput.trim() !== '') {
+            bytes = Number(customInput);
+            if (!Number.isFinite(bytes) || bytes <= 0) return setCustomError('Enter a positive number of bytes');
+        }
+        void request.send(
+            [['space.edit-quota', [drive.id, {quota: {total: bytes}}]]],
+            'Space quota was changed successfully',
+        );
+    }
+
+    return (
+        <QuotaModal
+            spaceName={drive.name}
+            total={total}
+            customInput={customInput}
+            customError={customError}
+            saving={request.saving}
+            error={request.error}
+            onSelectTotal={(value) => {
+                setTotal(value);
+                setCustomInput('');
+                setCustomError(undefined);
+            }}
+            onCustomChange={(text) => {
+                setCustomInput(text);
+                setCustomError(undefined);
+            }}
+            onSubmit={submit}
+            onCancel={() => void navigateBack()}
+        />
+    );
+}
 
 function SpaceQuotaInner({driveId, drives}: Props) {
     const drive = drives.find((d) => d.id === driveId);
@@ -21,22 +63,7 @@ function SpaceQuotaInner({driveId, drives}: Props) {
             </GtkBox>
         );
     }
-    const close = () => void navigateBack();
-    const submit = useSubmit();
-    return (
-        <QuotaModal
-            spaceName={drive.name}
-            initialTotal={drive.quota?.total ?? 0}
-            onCancel={close}
-            onConfirm={async (total: number) => {
-                await submit(
-                    [['space.edit-quota', [driveId, {quota: {total}}]]],
-                    'Failed to change space quota',
-                    'Space quota was changed successfully',
-                );
-            }}
-        />
-    );
+    return <SpaceQuotaForm drive={drive} />;
 }
 
 const enhance = withObservables([], ({database}: {database: Database}) => ({

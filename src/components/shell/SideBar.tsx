@@ -1,11 +1,11 @@
-import type {Resource} from '@/api/rest/webdav';
-import type {PanelNodes} from '@/components/logged_in/shell/sidebar/nodes';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {PanelNodes} from '@/components/shell/sidebar/nodes';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import AdwNavigationView, {type AdwNavigationPage} from '@plaatfm/ui/AdwNavigationView';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwWindowTitle from '@plaatfm/ui/AdwWindowTitle';
-import FileInfo from '@/components/logged_in/files/sidebar/FileInfo';
+import FileInfo from '@/screens/logged_in/files/sidebar/FileInfo';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage, {type IconName} from '@plaatfm/ui/GtkImage';
 import {cn} from '@plaatfm/ui/cn';

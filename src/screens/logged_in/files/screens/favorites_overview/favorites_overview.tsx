@@ -14,11 +14,11 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import {useSideBarPanels} from '@/screens/logged_in/files/sidebar/panels';
 import {useServerUrl} from '@plaatfm/core/context/server';
 import useDidMount from '@plaatfm/ui/useDidMount';
-import {clearSelection} from '@/store/selection_store';
+import {clearSelection} from '@plaatfm/core/store/selection_store';
 import {useSelection} from '@/hooks/selection';
-import {openSideBarPanel} from '@/store/side_bar_store';
+import {openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
-import {prompt, confirm} from '@/store/dialogs_store';
+import {prompt, confirm} from '@plaatfm/core/utils/dialogs_store';
 import {useKeyboardActions} from '@/hooks/keyboard_actions';
 import {navigateToPath, navigateToSpace} from '@plaatfm/core/utils/navigation';
 

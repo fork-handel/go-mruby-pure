@@ -7,7 +7,7 @@ import {toUrlDriveAlias} from '@plaatfm/core/utils/drive_alias';
 import {parentPath} from '@plaatfm/core/utils/path';
 import {propsToParams} from '@plaatfm/core/utils/route_params';
 
-import type {AvailableScreens} from '@/types/screens/navigation';
+import type {AvailableScreens} from '@plaatfm/core/types/screens/navigation';
 
 /**
  * Navigation adapter, ported from mattermost-mobile's

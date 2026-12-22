@@ -57,7 +57,7 @@ jest.mock('@plaatfm/core/utils/log', () => ({
     logError: jest.fn(),
     logDebug: jest.fn(),
 }));
-jest.mock('@/init/managed_app', () => ({
+jest.mock('@plaatfm/core/managers/security_manager/managed_app', () => ({
     __esModule: true,
     default: {enabled: true, inAppPinCode: false, cacheConfig: undefined},
 }));

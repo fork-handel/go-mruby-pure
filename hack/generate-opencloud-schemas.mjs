@@ -5,8 +5,8 @@
  * - Parses OpenCloud Web (opencloud-web repo) generated Graph API TS:
  *   packages/web-client/src/graph/generated/api.ts
  * - Produces a coverage report comparing API entities to plaat.fm DB tables
- *   (src/database/schema/server/table_schemas/*, src/constants/database.ts)
- * - Optionally emits generated schema stub files under src/database/schema/server/table_schemas/opencloud/_generated/
+ *   (packages/core/database/schema/server/table_schemas/*, src/constants/database.ts)
+ * - Optionally emits generated schema stub files under packages/core/database/schema/server/table_schemas/opencloud/_generated/
  *
  * Usage (from plaat.fm root):
  *   node hack/generate-opencloud-schemas.mjs
@@ -352,7 +352,7 @@ function generateTableSchema(tableKey, ifaceName, iface, allInterfaces) {
   const lines = [];
   lines.push("import {tableSchema} from '@nozbe/watermelondb';");
   lines.push('');
-  lines.push("import {MM_TABLES} from '@/constants/database';");
+  lines.push("import {MM_TABLES} from '@plaatfm/core/constants/database';");
   lines.push('');
   lines.push(`const {${tableConst}} = MM_TABLES.SERVER;`);
   lines.push('');
@@ -446,7 +446,7 @@ function main() {
   }
 
   // Read existing plaat.fm table schema files
-  const tablesDir = path.join(PLAAT_FM_ROOT, 'src/database/schema/server/table_schemas');
+  const tablesDir = path.join(PLAAT_FM_ROOT, 'packages/core/database/schema/server/table_schemas');
   const existingSchemaFiles = fs
     .readdirSync(tablesDir)
     .filter((f) => f.endsWith('.ts') && f !== 'index.ts')

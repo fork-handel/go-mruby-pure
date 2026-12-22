@@ -1,30 +1,25 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
 import {
     APP_FILES_UPLOAD_MENU,
     APP_HEADER_LOCATION,
     APP_RUNTIME_DETAILS,
     APP_RUNTIME_PRIMARY_ACTION,
-    useExtensionPoint,
 } from '@plaatfm/extension-system/extension-points';
-import {flatten, type FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
-import {useModels} from '@plaatfm/extension-system/external-apps/models';
+import {useExtensionPoint} from '@/extensions/points';
+import {flatten, type FlatNode} from '@/lib/external-app/flatten';
+import {useModels} from '@/lib/external-app/models';
 import {useEffect, useRef} from 'react';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import {useAppBar} from '@/hooks/app_bar';
-import {pathNavigator} from '@/store/app_bar_store';
-import {useCreateOrUpload} from '@/components/logged_in/files/FilesCreateOrUploadMenu';
-import {
-    closeSearch,
-    openSearch,
-    setSearchTerm,
-    submitSearch,
-} from '@/components/logged_in/shell/topbar/GlobalSearchBar';
+import {pathNavigator} from '@plaatfm/core/store/app_bar_store';
+import {useCreateOrUpload} from '@/screens/logged_in/files/FilesCreateOrUploadMenu';
+import {closeSearch, openSearch, setSearchTerm, submitSearch} from '@/components/shell/topbar/GlobalSearchBar';
 import {useSearchBar} from '@/hooks/search_bar';
-import {setViewMode, toggleHiddenFiles, type ViewMode} from '@/store/prefs_store';
+import {setViewMode, toggleHiddenFiles, type ViewMode} from '@plaatfm/core/store/prefs_store';
 import {usePrefs} from '@/hooks/prefs';
-import {clearSelection, selectAll} from '@/store/selection_store';
+import {clearSelection, selectAll} from '@plaatfm/core/store/selection_store';
 import {useActiveSelection} from '@/hooks/selection';
-import {toggleSideBar} from '@/store/side_bar_store';
+import {toggleSideBar} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 
 type ContentHeaderModel = {

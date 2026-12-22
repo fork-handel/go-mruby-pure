@@ -14,8 +14,8 @@ Feature: Action menu
     And the file "e2e-file.txt" exists in "/" in the "personal" space
     When I press the "Show context menu for e2e-file.txt" menu options button
     And I press the "Rename" button
-    And enter "e2e-renamed.txt" as the Rename
-    And I press the "OK" button
+    And enter "e2e-renamed.txt" as the Name
+    And I press the "Rename" button
     Then "e2e-renamed.txt" is listed
     And "e2e-file.txt" is not listed
 
@@ -24,8 +24,8 @@ Feature: Action menu
     And the folder "e2e-folder" exists in "/" in the "personal" space
     When I press the "Show context menu for e2e-folder" menu options button
     And I press the "Rename" button
-    And enter "e2e-renamed-folder" as the Rename
-    And I press the "OK" button
+    And enter "e2e-renamed-folder" as the Name
+    And I press the "Rename" button
     Then "e2e-renamed-folder" is listed
     And "e2e-folder" is not listed
 
@@ -129,7 +129,7 @@ Feature: Action menu
     When I press the "Vault menu" button
     And I press the "Unlock vault" button
     And enter the passphrase
-    And confirm
+    And I press the "Unlock" button
     Then the vault is unlocked
 
   @skip

@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {shallowEqual} from '@/lib/shallow_equal';
-import {subject, type ClipboardState} from '@/store/clipboard_store';
+import {subject, type ClipboardState} from '@plaatfm/core/store/clipboard_store';
 
 /**
  * Same shape as refs/mattermost-mobile/app/hooks/fetching_thread.ts:

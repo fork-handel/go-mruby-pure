@@ -1,6 +1,6 @@
 import {APP_RUNTIME_FLOATING_ACTION} from '@plaatfm/extension-system/extension-points';
 import {useWindowDimensions} from 'react-native';
-import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
+import CustomComponentTarget from '@/extensions/CustomComponentTarget';
 
 /** OpenCloud's `md` breakpoint — below it SidebarNav hides and the FAB floats. */
 export const TABLET_BREAKPOINT = 960;

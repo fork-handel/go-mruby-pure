@@ -1,17 +1,19 @@
-import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
+import {APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import type {AppMenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import {useRegularApps} from '@plaatfm/extension-system/external-apps/useRegularApps';
-import {getAppInfo} from '@/store/apps_store';
+import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
+import {observeServerApps, type ServerApps} from '@plaatfm/core/queries/servers/apps';
 import type {IconName} from '@plaatfm/ui/GtkImage';
 import {Linking} from 'react-native';
+import type {Database} from '@nozbe/watermelondb';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkMenuButton from '@plaatfm/ui/GtkMenuButton';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 import GtkPopoverMenu from '@plaatfm/ui/GtkPopoverMenu';
 import GtkSeparator from '@plaatfm/ui/GtkSeparator';
-import {appMenuSections} from '@/components/logged_in/shell/topbar/appMenuSections';
+import {appMenuSections} from '@/components/shell/topbar/appMenuSections';
 import {useAnchor} from '@plaatfm/ui/Popover';
-import {navigateToPath} from '@/utils/navigation';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 /**
  * The app's name is the switcher: the title doubles as the button that opens
@@ -32,15 +34,15 @@ import {navigateToPath} from '@/utils/navigation';
 /** Not ready to be reachable yet; the server still lists them. */
 const HIDDEN_REGULAR_APPS = ['mail', 'matrix', 'operaton'];
 
-export default function AppSwitcher({appId}: {appId: string}) {
+function AppSwitcherView({appId, serverApps}: {appId: string; serverApps: ServerApps}) {
     const menu = useAnchor();
     const {appMenuItem: apps} = useExtensionPoint(APP_RUNTIME_HEADER_APP_MENU);
-    const {list: regularApps} = useRegularApps();
+    const regularApps = serverApps.regularApps;
 
     const regularItems: AppMenuItemExtension[] = regularApps
         .filter((app) => !HIDDEN_REGULAR_APPS.includes(app.id))
         .map((app) => {
-            const info = getAppInfo(app.id);
+            const info = serverApps.manifests[app.id]?.appInfo;
             return {
                 id: `app.${app.id}.menuItem`,
                 type: 'appMenuItem',
@@ -94,3 +96,9 @@ export default function AppSwitcher({appId}: {appId: string}) {
         </>
     );
 }
+
+const enhanced = withObservables([], ({database}: {database: Database}) => ({
+    serverApps: observeServerApps(database),
+}));
+
+export default withDatabase(enhanced(AppSwitcherView));

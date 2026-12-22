@@ -1,6 +1,6 @@
 import {Redirect, useLocalSearchParams} from 'expo-router';
 
-import {Screens} from '@/constants';
+import {Screens} from '@plaatfm/core/constants';
 
 export default function LoggedOutIndex() {
     const params = useLocalSearchParams();

@@ -3,9 +3,9 @@ import {
   APP_RUNTIME_HEADER_APP_MENU,
   APP_RUNTIME_PRIMARY_ACTION,
 } from "@plaatfm/extension-system/extension-points";
-import NewGroupButton from "@/components/logged_in/admin-settings/primary-action/NewGroupButton";
-import NewSpaceButton from "@/components/logged_in/admin-settings/primary-action/NewSpaceButton";
-import NewUserButton from "@/components/logged_in/admin-settings/primary-action/NewUserButton";
+import NewGroupButton from "@/screens/logged_in/admin-settings/primary-action/NewGroupButton";
+import NewSpaceButton from "@/screens/logged_in/admin-settings/primary-action/NewSpaceButton";
+import NewUserButton from "@/screens/logged_in/admin-settings/primary-action/NewUserButton";
 import { inAdminSettings } from "@plaatfm/extension-system/inAdminSettings";
 import { registerExtension } from "@plaatfm/extension-system/extension-types";
 import type { Rule } from "@plaatfm/extension-system/visibility";
@@ -22,10 +22,6 @@ import type { Rule } from "@plaatfm/extension-system/visibility";
  * app.admin-settings.nav.groups             sidebarNav       app.navItems
  * app.admin-settings.nav.spaces             sidebarNav       app.navItems
  * app.admin-settings.nav.apps               sidebarNav       app.navItems
- *
- * The admin-settings area is host code (src/app/(logged_in)/(home)/admin-settings/),
- * not an extension. These registrations are the host announcing itself
- * and its per-screen primary actions, in builtin style.
  */
 
 /**

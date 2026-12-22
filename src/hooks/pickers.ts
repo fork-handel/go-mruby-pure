@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {shallowEqual} from '@/lib/shallow_equal';
-import {subject, type PickerState} from '@/store/pickers_store';
+import {subject, type PickerState} from '@plaatfm/core/utils/pickers_store';
 
 /**
  * Subscribe to the picker store. Same shape as other hooks (uploads/theme).

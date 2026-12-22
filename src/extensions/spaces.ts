@@ -29,8 +29,14 @@ import {
   FILES_SPACES_CONTEXT_ACTION_SHOW_MEMBERS,
   FILES_SPACES_CONTEXT_ACTION_UNLOCK_VAULT,
   FILES_SPACES_CONTEXT_ACTION_UPLOAD_SPACE_IMAGE,
-} from "@/constants";
-import { registerExtension, type Extension, type MenuItemExtension } from "@plaatfm/extension-system/extension-types";
+} from "@plaatfm/core/constants";
+import {
+  registerExtension,
+  type Extension,
+  type MenuItemExtension,
+} from "@plaatfm/extension-system/extension-types";
+
+type Registration = Omit<MenuItemExtension, "type" | "extensionPointIds"> & { points: string[] };
 
 /**
  * Transcribed from web-app-files/src/composables/extensions/useSpaceActions.ts.
@@ -54,13 +60,11 @@ const ADMIN_BATCH = APP_ADMIN_SETTINGS_SPACES_BATCH_ACTIONS;
 /** The six points web's space batch actions appear at, in its order. */
 const BATCH_POINTS = [CTX, BATCH, SPACES_BATCH, SIDEBAR, SPACES_SIDEBAR, ADMIN_CTX, ADMIN_SIDEBAR, ADMIN_BATCH];
 
-type Registration = Omit<MenuItemExtension, "type" | "extensionPointIds"> & { points: string[] };
-
 const REGISTRATIONS: Registration[] = [
   { id: FILES_SPACES_ACTION_CREATE, action: "file.navigate", args: ["/files/spaces-new"], label: "New Space", icon: "plus", priority: 0, points: [APP_ADMIN_SETTINGS_SPACES_CREATE, GLOBAL_SPACES_CREATE_ACTIONS] },
   { id: FILES_SPACES_CONTEXT_ACTION_SHOW_MEMBERS, action: "space.members", label: "Members", icon: "users", priority: 60, isEnabled: {context: "space.canShare", isTrue: true}, points: [CTX] },
   { id: FILES_SPACES_CONTEXT_ACTION_RENAME, action: "file.navigate", args: ["/files/spaces-rename", {driveId: "{drive.id}", name: "{drive.name}"}], label: "Rename", icon: "pencil", priority: 10, isEnabled: {context: "space.canRename", isTrue: true}, points: [CTX, TABLE, SIDEBAR, SPACES_SIDEBAR, ADMIN_CTX, ADMIN_SIDEBAR] },
-  { id: FILES_SPACES_CONTEXT_ACTION_EDIT_README_CONTENT, action: "file.navigate", args: ["/files/spaces-readme", {driveId: "{drive.id}"}], label: "Edit description", icon: "file-text", priority: 21, isEnabled: {context: "space.canEditReadme", isTrue: true}, points: [CTX, SIDEBAR, SPACES_SIDEBAR] },
+  { id: FILES_SPACES_CONTEXT_ACTION_EDIT_README_CONTENT, action: "space.edit-readme", args: ["{drive.id}", "{drive.alias}"], label: "Edit description", icon: "file-text", priority: 21, isEnabled: {context: "space.canEditReadme", isTrue: true}, points: [CTX, SIDEBAR, SPACES_SIDEBAR] },
   { id: FILES_SPACES_CONTEXT_ACTION_EDIT_DESCRIPTION, action: "file.navigate", args: ["/files/spaces-description", {driveId: "{drive.id}", name: "{drive.name}", description: "{drive.description}"}], label: "Edit subtitle", icon: "heading-2", priority: 20, isEnabled: {context: "space.canEditDescription", isTrue: true}, points: [CTX, SIDEBAR, SPACES_SIDEBAR, ADMIN_CTX, ADMIN_SIDEBAR] },
   { id: FILES_SPACES_CONTEXT_ACTION_UPLOAD_SPACE_IMAGE, action: "file.navigate", args: ["/files/spaces-image", {driveId: "{drive.id}", mode: "upload"}], label: "Set image", icon: "image-plus", priority: 22, isEnabled: {context: "space.canEditImage", isTrue: true}, points: [SIDEBAR, SPACES_SIDEBAR] },
   { id: FILES_SPACES_CONTEXT_ACTION_SET_SPACE_ICON, action: "file.navigate", args: ["/files/spaces-emoji", {driveId: "{drive.id}"}], label: "Set icon", icon: "smile", priority: 23, isEnabled: {context: "space.canEditImage", isTrue: true}, points: [SIDEBAR, SPACES_SIDEBAR] },

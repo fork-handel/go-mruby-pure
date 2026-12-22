@@ -19,15 +19,15 @@ import path from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {fileURLToPath} from 'node:url';
 
-import {MM_TABLES} from '@/constants/database';
-import {schema as appSchema} from '@/database/schema/app';
-import {serverSchema} from '@/database/schema/server';
+import {MM_TABLES} from '@plaatfm/core/constants/database';
+import {schema as appSchema} from '@plaatfm/core/database/schema/app';
+import {serverSchema} from '@plaatfm/core/database/schema/server';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(ROOT, 'artifacts/database-schema/schema.db');
 
 const SERVER_TABLES: Record<string, string> = MM_TABLES.SERVER;
-const MODELS_DIR = path.join(ROOT, 'src/database/models/server');
+const MODELS_DIR = path.join(ROOT, 'packages/core/database/models/server');
 
 type Column = {
     name: string;

@@ -1,5 +1,5 @@
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import {BRAND_RUST} from '@/constants';
+import {BRAND_RUST} from '@plaatfm/core/constants';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**

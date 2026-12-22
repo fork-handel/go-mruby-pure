@@ -2,8 +2,7 @@ import {
   APP_RCLONE_CRYPT_VAULT,
   APP_RUNTIME_HEADER_APP_MENU,
 } from "@plaatfm/extension-system/extension-points";
-import { RCLONE_CRYPT_VAULT } from "@/constants";
-import { registerApp } from "@/store/apps_store";
+import { RCLONE_CRYPT_VAULT } from "@plaatfm/core/constants";
 import { registerExtension } from "@plaatfm/extension-system/extension-types";
 
 /**
@@ -14,24 +13,6 @@ import { registerExtension } from "@plaatfm/extension-system/extension-types";
  */
 
 export function registerAppExtensions() {
-  // The `.vault` folder claim (icon mapping only, no routeName) that the
-  // former rclone-crypt package carried — the vault area is host code
-  // (src/components/logged_in/vault/, routes under /rclone-crypt).
-  registerApp({
-    id: "rclone-crypt",
-    name: "Rclone Crypt",
-    icon: "folder-lock",
-    iconFillType: "line",
-    color: "var(--oc-role-secondary)",
-    extensions: [
-      {
-        extension: "vault",
-        type: "folder",
-        icon: "resource-type-vault",
-        iconFillType: "fill",
-      },
-    ],
-  });
   return registerExtension(
     {
       id: "app.files.menuItem",

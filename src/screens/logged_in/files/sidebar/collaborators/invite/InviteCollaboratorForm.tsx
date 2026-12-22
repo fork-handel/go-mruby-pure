@@ -17,7 +17,7 @@ import GtkButton from '@plaatfm/ui/GtkButton';
 import {cn} from '@plaatfm/ui/cn';
 import {useServerUrl} from '@plaatfm/core/context/server';
 import {invite as inviteAction} from '@plaatfm/core/commands/remote/share';
-import {showErrorMessage} from '@/store/messages_store';
+import {showErrorMessage} from '@plaatfm/core/store/messages_store';
 import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {searchUsers} from '@plaatfm/core/commands/remote/user';
 import {searchGroups} from '@plaatfm/core/commands/remote/group';

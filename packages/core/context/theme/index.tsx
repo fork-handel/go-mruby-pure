@@ -5,7 +5,7 @@ import {Uniwind} from 'uniwind';
 
 import {Preferences} from '@plaatfm/core/constants';
 import {queryThemePreferences} from '@plaatfm/core/queries/servers/preference';
-import {updateThemeIfNeeded} from '@/utils/theme';
+import {updateThemeIfNeeded} from '@plaatfm/core/utils/theme';
 import {getDefaultThemeByAppearance} from '@plaatfm/core/utils/theme/default';
 
 import type {PreferenceModel} from '@plaatfm/core/database/models/server';

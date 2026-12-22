@@ -15,7 +15,7 @@ Feature: Shares
     When I press the "Show context menu for e2e-file.txt" menu options button
     And I press the "Share" button
     And I add a link
-    And confirm
+    And I press the "Copy link" button
     Then the link is listed
     When I go to the "Shared via link" screen
     Then "e2e-file.txt" is listed
@@ -26,7 +26,7 @@ Feature: Shares
     When I press the "Show context menu for e2e-folder" menu options button
     And I press the "Share" button
     And I add a link
-    And confirm
+    And I press the "Copy link" button
     Then the link is listed
     When I go to the "Shared via link" screen
     Then "e2e-folder" is listed

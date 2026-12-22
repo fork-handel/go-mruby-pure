@@ -8,7 +8,7 @@ import {logout, scheduleSessionNotification} from '@plaatfm/core/commands/remote
 import {Events} from '@plaatfm/core/constants';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {getAllServerCredentials} from '@plaatfm/core/utils/credentials';
-import {determineRouteFromLaunchProps} from '@/init/launch';
+import {determineRouteFromLaunchProps} from '@plaatfm/core/auth/launch';
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import SessionAttributesManager from '@plaatfm/core/managers/session_attributes_manager';
 import {getAllServers, getServerDisplayName} from '@plaatfm/core/queries/app/servers';
@@ -64,7 +64,7 @@ jest.mock('@plaatfm/core/database/manager', () => ({
     },
 }));
 jest.mock('@plaatfm/core/utils/credentials', () => ({getAllServerCredentials: jest.fn()}));
-jest.mock('@/init/launch', () => ({determineRouteFromLaunchProps: jest.fn()}));
+jest.mock('@plaatfm/core/auth/launch', () => ({determineRouteFromLaunchProps: jest.fn()}));
 jest.mock('@plaatfm/core/managers/session_attributes_manager', () => ({
     __esModule: true,
     default: {removeServer: jest.fn()},

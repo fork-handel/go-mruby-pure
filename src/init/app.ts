@@ -1,22 +1,23 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {switchToServer} from '@/commands/app/server';
-import {logout} from '@/commands/remote/session';
-import DatabaseManager from '@/database/manager';
-import {getAllServerCredentials} from '@/init/credentials';
-import {ensureShellSession} from '@/init/shell_auth';
-import ManagedApp from '@/init/managed_app';
-import GlobalEventHandler from '@/managers/global_event_handler';
-import NetworkManager from '@/managers/network_manager';
-import SecurityManager from '@/managers/security_manager';
-import SessionAttributesManager from '@/managers/session_attributes_manager';
-import SessionManager from '@/managers/session_manager';
-import ServerEventsManager from '@/managers/server_events_manager';
-import {getActiveServer, queryAllActiveServers} from '@/queries/app/servers';
-import EphemeralStore from '@/store/ephemeral_store';
-import {resetRouteState} from '@/store/route_store';
-import {registerSecurityAlertActions} from '@/utils/security/alerts';
+import {switchToServer} from '@plaatfm/core/commands/app/server';
+import {logout} from '@plaatfm/core/commands/remote/session';
+import '@/init/actions';
+import DatabaseManager from '@plaatfm/core/database/manager';
+import {getAllServerCredentials} from '@plaatfm/core/utils/credentials';
+import {ensureShellSession} from '@plaatfm/core/auth/shell_auth';
+import ManagedApp from '@plaatfm/core/managers/security_manager/managed_app';
+import GlobalEventHandler from '@plaatfm/core/managers/global_event_handler';
+import NetworkManager from '@plaatfm/core/managers/network_manager';
+import SecurityManager from '@plaatfm/core/managers/security_manager';
+import SessionAttributesManager from '@plaatfm/core/managers/session_attributes_manager';
+import SessionManager from '@plaatfm/core/managers/session_manager';
+import ServerEventsManager from '@plaatfm/core/managers/server_events_manager';
+import {getActiveServer, queryAllActiveServers} from '@plaatfm/core/queries/app/servers';
+import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
+import {resetRouteState} from '@plaatfm/core/store/route_store';
+import {registerSecurityAlertActions} from '@plaatfm/core/utils/security/alerts';
 
 // Controls whether the main initialization (database, etc...) is done, either on app launch
 // or on the Share Extension, for example.

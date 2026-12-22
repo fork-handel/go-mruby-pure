@@ -1,13 +1,10 @@
 import {useEffect} from 'react';
-import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
-import AdwDialog from '@plaatfm/ui/AdwDialog';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog';
+import PickerDialog from '@/components/dialogs/PickerDialog';
 import ImageCropper from '@/components/ImageCropper';
-import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import GtkButton from '@plaatfm/ui/GtkButton';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {settleDialogRoute} from '@/store/dialogs_store';
-import {navigateBack} from '@/utils/navigation';
+import {settleDialogRoute} from '@plaatfm/core/utils/dialogs_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 /**
  * Avatar preview/remove dialog. Settles with the image URL ('preview'),
@@ -29,44 +26,26 @@ export default function AvatarDialog() {
 
     if (mode === 'remove') {
         return (
-            <AdwAlertDialog
-                heading='Remove profile picture'
+            <ConfirmDialog
+                heading='Remove profile picture?'
                 body='Are you sure you want to remove your profile picture?'
-                closeResponse='cancel'
-                onResponse={(id) => settle(id === 'remove' ? 'remove' : null)}
-                responses={[
-                    {id: 'cancel', label: 'Cancel'},
-                    {id: 'remove', label: 'Remove', appearance: 'destructive'},
-                ]}
+                confirmLabel='Remove'
+                destructive
+                onSubmit={() => settle('remove')}
+                onCancel={() => settle(null)}
             />
         );
     }
 
     return (
-        <AdwDialog title='Preview your new profile picture' onClose={() => settle(null)} contentWidth={448}>
-            <GtkBox className='gap-3 p-4'>
-                <ImageCropper imageUrl={imageUrl ?? ''} aspectRatio={1} roundedSelection />
-                <GtkBox className='mt-4 flex-row justify-end gap-2'>
-                    <GtkButton
-                        accessibilityRole='button'
-                        accessibilityLabel='Cancel'
-                        variant='flat'
-                        onPress={() => settle(null)}
-                        className='px-3 py-2'
-                    >
-                        <GtkLabel className=''>Cancel</GtkLabel>
-                    </GtkButton>
-                    <GtkButton
-                        accessibilityRole='button'
-                        accessibilityLabel='Use full image'
-                        variant='suggested-action'
-                        onPress={() => settle(imageUrl ?? null)}
-                        className='px-3 py-2'
-                    >
-                        <GtkLabel className=''>Use full image</GtkLabel>
-                    </GtkButton>
-                </GtkBox>
-            </GtkBox>
-        </AdwDialog>
+        <PickerDialog
+            title='Preview your new profile picture'
+            width={448}
+            confirmLabel='Use full image'
+            onSubmit={() => settle(imageUrl ?? null)}
+            onCancel={() => settle(null)}
+        >
+            <ImageCropper imageUrl={imageUrl ?? ''} aspectRatio={1} roundedSelection />
+        </PickerDialog>
     );
 }

@@ -1,4 +1,4 @@
-import {isNotFound} from '@/api/error';
+import {isNotFound} from '@plaatfm/core/client/error';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 
 /**

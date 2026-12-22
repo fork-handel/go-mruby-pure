@@ -1,7 +1,8 @@
-import {useExtensionPoint, APP_COPILOT_TOOLS} from '@plaatfm/extension-system/extension-points';
+import {APP_COPILOT_TOOLS} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useFrontendTool} from '@copilotkit/react-native/headless';
-import {jsonSchemaToZod} from '@/copilot/jsonSchemaToZod';
-import type {JsonSchema} from '@/copilot/ocisToolTypes';
+import {jsonSchemaToZod} from '@/lib/copilot/jsonSchemaToZod';
+import type {JsonSchema} from '@/lib/copilot/ocisToolTypes';
 import {type Extension} from '@plaatfm/extension-system/extension-types';
 
 type CopilotTool = Extract<Extension, {type: 'copilotTool'}>;

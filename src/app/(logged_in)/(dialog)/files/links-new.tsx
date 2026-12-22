@@ -1,17 +1,14 @@
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import CreateLinkModal from '@/screens/logged_in/modals/CreateLinkModal';
 import {LINK_TYPE_OPTIONS, type LinkCreateOptions} from '@/screens/logged_in/files/sidebar/links/CreateLinkFlow';
+import {useLinkForm} from '@/hooks/link_form';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {settleDialogRoute} from '@/store/dialogs_store';
-import {navigateBack} from '@/utils/navigation';
-
-import type {LinkType} from '@/api/rest/types';
+import {settleDialogRoute} from '@plaatfm/core/utils/dialogs_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function CreateLink() {
     const {resourceCount, dialogRequestId} = usePropsFromParams<{resourceCount?: number; dialogRequestId?: number}>();
-    const [selectedType, setSelectedType] = useState<string>('view');
-    const [password, setPassword] = useState('');
-    const [expiry, setExpiry] = useState('');
+    const form = useLinkForm();
 
     useEffect(() => () => settleDialogRoute(dialogRequestId, null), [dialogRequestId]);
 
@@ -22,21 +19,14 @@ export default function CreateLink() {
 
     return (
         <CreateLinkModal
+            values={form.values}
+            errors={form.errors}
             resourceCount={resourceCount ?? 1}
             availableLinkTypes={LINK_TYPE_OPTIONS}
-            selectedType={selectedType}
-            onSelectedTypeChange={setSelectedType}
-            password={password}
-            onPasswordChange={setPassword}
-            expiry={expiry}
-            onExpiryChange={setExpiry}
-            onConfirm={() =>
-                settle({
-                    type: selectedType as LinkType,
-                    password: password.trim() || undefined,
-                    expirationDateTime: expiry ? new Date(`${expiry}T00:00:00`).toISOString() : undefined,
-                })
-            }
+            saving={false}
+            error=''
+            onChange={form.set}
+            onSubmit={() => form.check() && settle(form.options())}
             onCancel={() => settle(null)}
         />
     );

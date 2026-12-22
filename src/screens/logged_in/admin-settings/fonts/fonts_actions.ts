@@ -4,7 +4,7 @@ import DatabaseManager from '@plaatfm/core/database/manager';
 import {deleteOfficeFont, fetchOfficeFonts, uploadOfficeFont} from '@plaatfm/core/commands/remote/office';
 import {getFontsState, setFontsState} from '@/screens/logged_in/admin-settings/fonts/fonts_store';
 
-import type {Font} from '@/screens/logged_in/admin-settings/fonts/fonts';
+import type {Font} from '@plaatfm/core/types/office/font';
 
 async function activeServerUrl() {
     const serverUrl = await DatabaseManager.getActiveServerUrl();

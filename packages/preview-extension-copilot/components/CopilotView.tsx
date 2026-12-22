@@ -12,7 +12,7 @@ import {
   useState,
 } from 'react';
 
-import CopilotEditor, {type CopilotEditorHandle} from '@/components/shell/copilot/CopilotEditor';
+import CopilotEditor, {type CopilotEditorHandle} from '@plaatfm/preview-extension-copilot/components/CopilotEditor';
 import useDidMount from '@plaatfm/ui/useDidMount';
 
 import type {Database} from '@nozbe/watermelondb';

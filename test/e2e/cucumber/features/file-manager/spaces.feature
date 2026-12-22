@@ -15,7 +15,7 @@ Feature: Spaces
     When I press the "Show context menu for e2e-file.txt" menu options button
     And I press the "Create Space from selection" button
     And I enter "e2e-space" as the Space name
-    And confirm
+    And I press the "Create" button
     Then the "Space was created successfully" toast is shown
     When I go to the "Spaces" screen
     Then "e2e-space" is listed
@@ -26,7 +26,7 @@ Feature: Spaces
     When I press the "Show context menu for e2e-folder" menu options button
     And I press the "Create Space from selection" button
     And I enter "e2e-folder" as the Space name
-    And confirm
+    And I press the "Create" button
     Then the "Space was created successfully" toast is shown
     When I go to the "Spaces" screen
     Then "e2e-folder" is listed

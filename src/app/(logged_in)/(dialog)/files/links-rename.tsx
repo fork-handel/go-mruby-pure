@@ -1,8 +1,10 @@
 import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
-import {updatePermission} from '@/commands/remote/share';
-import {useServerUrl} from '@/context/server';
+import {updatePermission} from '@plaatfm/core/commands/remote/share';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {navigateBack} from '@/utils/navigation';
+import {useNameForm} from '@/hooks/name_form';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
+import {validateRequired} from '@/utils/validation/resource';
 
 export default function LinkRename() {
     const {driveId, itemId, permissionId, initialName} = usePropsFromParams<{
@@ -12,20 +14,31 @@ export default function LinkRename() {
         initialName?: string;
     }>();
     const serverUrl = useServerUrl();
-    const close = () => void navigateBack();
+    const form = useNameForm(initialName ?? '', (name) => validateRequired(name, 'The link name'));
+
+    async function submit() {
+        if (!form.check()) return;
+        form.request.start();
+        const result = await updatePermission(serverUrl, driveId, itemId, permissionId, {
+            link: {'@libre.graph.displayName': form.name},
+        });
+        if (result && 'error' in result && result.error) return form.request.fail(result.error);
+        form.request.complete();
+    }
 
     return (
         <FileNameModal
-            initialName={initialName ?? ''}
+            heading='Rename link'
             label='Link name'
             confirmLabel='Rename'
-            onConfirm={async (next) => {
-                await updatePermission(serverUrl, driveId, itemId, permissionId, {
-                    link: {'@libre.graph.displayName': next},
-                });
-                close();
-            }}
-            onCancel={close}
+            name={form.name}
+            fieldError={form.fieldError}
+            canSave={form.canSave}
+            saving={form.request.saving}
+            error={form.request.error}
+            onChange={form.setName}
+            onSubmit={() => void submit()}
+            onCancel={() => void navigateBack()}
         />
     );
 }

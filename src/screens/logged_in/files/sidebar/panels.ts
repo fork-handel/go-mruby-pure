@@ -10,21 +10,13 @@ import {useServerUrl} from '@plaatfm/core/context/server';
 import {getVersionSource} from '@plaatfm/core/client/useWebdavSource';
 import {fetchActivities} from '@plaatfm/core/commands/remote/activity';
 import {observeActivitiesForServer} from '@plaatfm/core/queries/servers/activity';
-import {canCreatePublicLinks, canShare} from '@/store/capabilities_store';
-import {openSideBarPanel} from '@/store/side_bar_store';
+import {canCreatePublicLinks, canShare} from '@plaatfm/core/store/capabilities_store';
+import {openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {fetchFileVersions, restoreFileVersion} from '@plaatfm/core/commands/remote/version';
 import type {FileVersion} from '@plaatfm/core/client/rest/versions';
 import {fetchResourcesByPath} from '@plaatfm/core/commands/remote/resource';
 import type {SideBarPanel} from '@/components/shell/SideBar';
-import {
-    actionRow,
-    group,
-    node,
-    panelNodes,
-    properties,
-    property,
-    status,
-} from '@/components/shell/sidebar/nodes';
+import {actionRow, group, node, panelNodes, properties, property, status} from '@/components/shell/sidebar/nodes';
 /** The panel names this host renders itself; anything else at the point is a contribution. */
 export const BUILTIN_PANEL_NAMES: ReadonlySet<string> = new Set([
     'no-selection',
@@ -42,7 +34,7 @@ import {isIncomingShareResource, isSpaceRoot, isTrashResource} from '@plaatfm/co
 import {can, Permission} from '@/utils/resource_permissions';
 import {evaluate} from '@plaatfm/extension-system/visibility';
 import {getAppContext} from '@/extensions/points';
-import {getNavigation} from '@/store/route_store';
+import {getNavigation} from '@plaatfm/core/store/route_store';
 import type {Candidate} from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
 import FileActions from '@/screens/logged_in/files/sidebar/FileActions';
 import FileDetails from '@/screens/logged_in/files/sidebar/FileDetails';

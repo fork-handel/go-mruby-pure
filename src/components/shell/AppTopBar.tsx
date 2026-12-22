@@ -1,6 +1,6 @@
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import GtkImage, {type IconName} from '@plaatfm/ui/GtkImage';
+import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkMenuButton from '@plaatfm/ui/GtkMenuButton';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 import GtkPopoverMenu from '@plaatfm/ui/GtkPopoverMenu';
@@ -8,7 +8,7 @@ import GtkSeparator from '@plaatfm/ui/GtkSeparator';
 import {useAnchor} from '@plaatfm/ui/Popover';
 import {cn} from '@plaatfm/ui/cn';
 
-export type AppTopBarAction = {id: string; label: string; icon: IconName; onPress: () => void};
+import type {AppTopBarAction} from '@plaatfm/core/types/components/app_top_bar';
 
 /**
  * Port of web-pkg/src/components/AppTopBar.vue, as the viewer artboard draws

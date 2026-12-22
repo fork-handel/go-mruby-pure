@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
-import {removeMessage} from '@/store/messages_store';
+import {removeMessage} from '@plaatfm/core/store/messages_store';
 import {useMessages} from '@/hooks/messages';
-import SnackBarStore from '@/store/snackbar_store';
+import SnackBarStore from '@plaatfm/core/store/snackbar_store';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import AdwToast from '@plaatfm/ui/AdwToast';
 import {toast} from '@plaatfm/ui/gtk';

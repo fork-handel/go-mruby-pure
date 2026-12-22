@@ -12,7 +12,7 @@ import {Events} from '@plaatfm/core/constants';
 import Launch from '@plaatfm/core/constants/launch';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {getServerCredentials} from '@plaatfm/core/utils/credentials';
-import {determineRouteFromLaunchProps} from '@/init/launch';
+import {determineRouteFromLaunchProps} from '@plaatfm/core/auth/launch';
 import {getFullErrorMessage, isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
 import TestHelper from '@test/test_helper';
@@ -41,7 +41,7 @@ jest.mock('@plaatfm/core/commands/remote/user', () => ({
 jest.mock('@plaatfm/core/utils/credentials', () => ({
     getServerCredentials: jest.fn(),
 }));
-jest.mock('@/init/launch', () => ({
+jest.mock('@plaatfm/core/auth/launch', () => ({
     determineRouteFromLaunchProps: jest.fn(),
 }));
 jest.mock('@plaatfm/core/utils/log');

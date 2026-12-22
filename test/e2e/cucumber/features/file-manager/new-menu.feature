@@ -14,7 +14,7 @@ Feature: New menu
     When I press the "New" menu button
     And choose "Note"
     And enter "e2e-file.txt" as the File name
-    And press the "OK" button
+    And press the "Create" button
     Then the "text editor" screen shows "e2e-file.txt"
 
   Scenario: I want to create a folder
@@ -22,7 +22,7 @@ Feature: New menu
     When I press the "New options" menu button
     And choose "Folder"
     And enter "e2e-folder" as the Folder name
-    And press the "OK" button
+    And press the "Create" button
     Then "e2e-folder" is listed
 
   Scenario: I want to create a shortcut

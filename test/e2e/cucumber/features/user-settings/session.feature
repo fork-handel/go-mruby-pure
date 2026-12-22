@@ -11,4 +11,5 @@ Feature: Session
   Scenario: I want to sign out from the main menu
     When I open the main menu
     And choose "Log out"
+    And I press the "Log Out" button
     Then the "Chooser" screen is shown

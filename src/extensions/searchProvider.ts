@@ -1,10 +1,14 @@
-import { APP_RUNTIME_HEADER_LEFT, APP_SEARCH_PROVIDER } from "@plaatfm/extension-system/extension-points";
-import { FILES_SEARCH, SEARCH_SEARCH_BAR } from "@/constants";
-import type { SearchResult } from "@/api/rest/search";
-import GlobalSearchBar from "@/components/logged_in/shell/topbar/GlobalSearchBar";
+import {
+  APP_RUNTIME_HEADER_LEFT,
+  APP_SEARCH_PROVIDER,
+} from "@plaatfm/extension-system/extension-points";
+import { FILES_SEARCH, SEARCH_SEARCH_BAR } from "@plaatfm/core/constants";
+import GlobalSearchBar from "@/components/shell/topbar/GlobalSearchBar";
 import { registerExtension, type Extension } from "@plaatfm/extension-system/extension-types";
-import DatabaseManager from "@/database/manager";
-import {searchFiles} from "@/commands/remote/search";
+import DatabaseManager from "@plaatfm/core/database/manager";
+import {searchFiles} from "@plaatfm/core/commands/remote/search";
+import type {SearchResult} from "@plaatfm/core/client/rest/search";
+
 
 /**
  * Registered by this file:

@@ -1,25 +1,22 @@
 import {useEffect, useRef} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
-import {fetchDrives} from '@/commands/remote/drive';
-import {fetchMe} from '@/commands/remote/user';
-import type {Space} from '@/api/domain';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
-import {useNavItems} from '@/components/logged_in/shell/sidebar/useNavItems';
-import {useServerUrl} from '@/context/server';
-import {
-    APP_SIDEBAR_NAV_BOTTOM,
-    APP_SIDEBAR_NAV_MAIN,
-    useExtensionPoint,
-} from '@plaatfm/extension-system/extension-points';
-import {flatten, type FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
-import {useModels} from '@plaatfm/extension-system/external-apps/models';
-import useDidMount from '@/hooks/useDidMount';
-import {observeSpaces} from '@/queries/servers/drive';
-import {observeCurrentUser} from '@/queries/servers/user';
-import {navigateToAccount, navigateToPath} from '@/utils/navigation';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import {fetchMe} from '@plaatfm/core/commands/remote/user';
+import type {Space} from '@plaatfm/core/client/domain';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
+import {useNavItems} from '@/components/shell/sidebar/useNavItems';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {APP_SIDEBAR_NAV_BOTTOM, APP_SIDEBAR_NAV_MAIN} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
+import {flatten, type FlatNode} from '@/lib/external-app/flatten';
+import {useModels} from '@/lib/external-app/models';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
+import {observeCurrentUser} from '@plaatfm/core/queries/servers/user';
+import {navigateToAccount, navigateToPath} from '@plaatfm/core/utils/navigation';
 
-import type UserModel from '@/database/models/server/user';
+import type UserModel from '@plaatfm/core/database/models/server/user';
 import type {Database} from '@nozbe/watermelondb';
 
 type WithDatabaseArgs = {database: Database};

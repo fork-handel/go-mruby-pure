@@ -2,9 +2,7 @@ import {Redirect, Stack, usePathname} from 'expo-router';
 import {Platform} from 'react-native';
 
 import {useHasCredentials} from '@/hooks/use_has_credentials';
-import OcmLink from '@/app/o/[token]/[...driveAliasAndItem]';
-import PublicLink from '@/app/s/[token]/[...driveAliasAndItem]';
-import {withServerDatabase} from '@/database/components';
+import {withServerDatabase} from '@plaatfm/core/database/components';
 
 export const unstable_settings = {anchor: '(home)'};
 
@@ -56,16 +54,6 @@ export default function AuthenticatedLayout() {
     }
 
     if (!hasCredentials) {
-        // `/s/<token>` and `/o/<token>` (exactly two segments) match
-        // `(home)/[regularApp]/[view]` inside this tree (expo-router ranks it
-        // ahead of their top-level deep catch-alls), but they render signed
-        // out by design. Render them here, outside withServerDatabase (which
-        // renders null until a server row exists — a fresh anonymous browser
-        // has none). Longer paths match their own routes and never reach here.
-        const anonymous = pathname?.match(/^\/(s|o)\/([^/]+)\/?$/);
-        if (anonymous) {
-            return anonymous[1] === 's' ? <PublicLink token={anonymous[2]} /> : <OcmLink />;
-        }
         const redirectUrl = pathname && pathname !== '/' ? pathname : undefined;
         return <Redirect href={redirectUrl ? {pathname: '/(logged_out)', params: {redirectUrl}} : '/(logged_out)'} />;
     }

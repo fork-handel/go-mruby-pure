@@ -1,10 +1,12 @@
-import {useEffect, useState} from 'react';
-import SetLinkPasswordModal from '@/screens/logged_in/files/modals/SetLinkPasswordModal';
-import {setLinkPassword} from '@/commands/remote/share';
-import {useServerUrl} from '@/context/server';
+import {useEffect} from 'react';
+import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
+import {setLinkPassword} from '@plaatfm/core/commands/remote/share';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {useNameForm} from '@/hooks/name_form';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {settleDialogRoute} from '@/store/dialogs_store';
-import {navigateBack} from '@/utils/navigation';
+import {settleDialogRoute} from '@plaatfm/core/utils/dialogs_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
+import {validateRequired} from '@/utils/validation/resource';
 
 export default function LinkPassword() {
     const {driveId, itemId, permissionId, hasPassword, dialogRequestId} = usePropsFromParams<{
@@ -15,30 +17,36 @@ export default function LinkPassword() {
         dialogRequestId?: number;
     }>();
     const serverUrl = useServerUrl();
-    const [errorMessage, setErrorMessage] = useState<string>();
+    const form = useNameForm('', (value) => validateRequired(value, 'The password'));
 
     useEffect(() => () => settleDialogRoute(dialogRequestId, null), [dialogRequestId]);
 
-    const close = () => {
-        settleDialogRoute(dialogRequestId, null);
-        void navigateBack();
-    };
+    async function submit() {
+        if (!form.check()) return;
+        form.request.start();
+        const res = await setLinkPassword(serverUrl, driveId, itemId, permissionId, form.name);
+        if ('error' in res && res.error) return form.request.fail(res.error);
+        settleDialogRoute(dialogRequestId, 'ok');
+        form.request.complete();
+    }
 
     return (
-        <SetLinkPasswordModal
-            hasPassword={!!hasPassword}
-            errorMessage={errorMessage}
-            onConfirm={async (password) => {
-                try {
-                    const res = await setLinkPassword(serverUrl, driveId, itemId, permissionId, password);
-                    if ('error' in res && res.error) throw res.error;
-                    settleDialogRoute(dialogRequestId, 'ok');
-                    void navigateBack();
-                } catch (e) {
-                    setErrorMessage(e instanceof Error ? e.message : 'Failed to set password');
-                }
+        <FileNameModal
+            secure
+            heading='Link password'
+            label={hasPassword ? 'Edit password' : 'Set password'}
+            confirmLabel='Save'
+            name={form.name}
+            fieldError={form.fieldError}
+            canSave={form.canSave}
+            saving={form.request.saving}
+            error={form.request.error}
+            onChange={form.setName}
+            onSubmit={() => void submit()}
+            onCancel={() => {
+                settleDialogRoute(dialogRequestId, null);
+                void navigateBack();
             }}
-            onCancel={close}
         />
     );
 }

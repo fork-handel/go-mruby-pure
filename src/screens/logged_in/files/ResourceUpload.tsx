@@ -2,7 +2,7 @@ import {Platform} from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import {File as FsFile} from 'expo-file-system';
-import {enqueue, type UploadBody} from '@/upload/queue';
+import {enqueue, type UploadBody} from '@plaatfm/core/upload/queue';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
@@ -10,7 +10,7 @@ import GtkButton from '@plaatfm/ui/GtkButton';
 /**
  * Ported from web-app-files/src/components/AppBar/Upload/ResourceUpload.vue.
  * Drops pause/resume, the Directory Picker API and remote-import handling —
- * this queue (src/upload/queue.ts) is a plain sequential XHR queue with none
+ * this queue (packages/core/upload/queue.ts) is a plain sequential XHR queue with none
  * of that, so there's nothing here to drive them off.
  *
  * Web: react-native-web renders to a real DOM, so a hidden `<input type="file">`

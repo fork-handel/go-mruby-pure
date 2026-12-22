@@ -4,11 +4,11 @@ import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {Screens} from '@/constants';
-import {openDialogRoute} from '@/store/dialogs_store';
+import {Screens} from '@plaatfm/core/constants';
+import {openDialogRoute} from '@plaatfm/core/utils/dialogs_store';
 
 /**
- * Port of web-pkg/src/components/Avatars/AvatarUpload.vue: upload/remove the
+ * Port of web-pkg/src/components/avatars/AvatarUpload.vue: upload/remove the
  * signed-in user's profile picture, with a crop step in between.
  *
  * Web opens a native `<input type=file>`, reads it into an object URL, crops

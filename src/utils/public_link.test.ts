@@ -1,6 +1,6 @@
 import {resolvePublicLinkTarget} from '@/utils/public_link';
 
-import type {Resource} from '@/api/rest/public_link';
+import type {Resource} from '@plaatfm/core/client/rest/public_link';
 
 const resource = (overrides: Partial<Resource> = {}) =>
     ({

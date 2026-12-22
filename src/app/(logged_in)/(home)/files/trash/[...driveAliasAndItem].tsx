@@ -1,45 +1,45 @@
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import {menuArgs} from '@plaatfm/extension-system/menuItem';
+import {type MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {menuArgs} from '@/extensions/menuItem';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import ErrorScreen from '@/components/ErrorScreen';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {
     APP_FILES_FOLDER_VIEWS_TRASH,
     APP_FILES_TRASH_TOOLBAR_ACTIONS,
-    useExtensionPoint,
 } from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import {useLocalSearchParams} from 'expo-router';
 import {useCallback, useEffect, useState} from 'react';
-import AppBar from '@/components/logged_in/files/AppBar';
-import ResourceList from '@/components/logged_in/files/ResourceList';
-import SideBar from '@/components/logged_in/shell/SideBar';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
-import {useSideBarPanels} from '@/components/logged_in/files/sidebar/panels';
-import {clearSelection, getOwnerSelection, replaceSelection} from '@/store/selection_store';
+import AppBar from '@/screens/logged_in/files/AppBar';
+import ResourceList from '@/screens/logged_in/files/ResourceList';
+import SideBar from '@/components/shell/SideBar';
+import DetailsPane from '@/components/shell/DetailsPane';
+import {useSideBarPanels} from '@/screens/logged_in/files/sidebar/panels';
+import {clearSelection, getOwnerSelection, replaceSelection} from '@plaatfm/core/store/selection_store';
 import {useSelection} from '@/hooks/selection';
-import {openSideBarPanel} from '@/store/side_bar_store';
+import {openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
-import {confirm} from '@/store/dialogs_store';
-import type {ActionContext} from '@/actions/types';
-import TrashContextActions from '@/components/logged_in/files/TrashContextActions';
-import TrashQuickActions from '@/components/logged_in/files/TrashQuickActions';
+import {confirm} from '@plaatfm/core/utils/dialogs_store';
+import TrashContextActions from '@/screens/logged_in/files/TrashContextActions';
+import TrashQuickActions from '@/screens/logged_in/files/TrashQuickActions';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {fetchDrives} from '@/commands/remote/drive';
-import {fetchTrash} from '@/commands/remote/resource';
-import type {Space} from '@/api/domain';
-import type ResourceModel from '@/database/models/server/resource';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
-import {observeSpaces} from '@/queries/servers/drive';
-import {observeTrashResources} from '@/queries/servers/resource';
-import {resolveDriveAlias} from '@/utils/drive_alias';
-import {navigateToPath} from '@/utils/navigation';
-import {resourceModelToResource} from '@/utils/resources';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import {fetchTrash} from '@plaatfm/core/commands/remote/resource';
+import type ResourceModel from '@plaatfm/core/database/models/server/resource';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
+import {observeTrashResources} from '@plaatfm/core/queries/servers/resource';
+import {resolveDriveAlias} from '@plaatfm/core/utils/drive_alias';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
+import {resourceModelToResource} from '@plaatfm/core/utils/resources';
 
 import type {Database} from '@nozbe/watermelondb';
+import type {Space} from '@plaatfm/core/client/domain';
 
 type WithDatabaseArgs = {database: Database};
 type RouteProps = {drives: Space[]};
@@ -142,28 +142,22 @@ function TrashForDriveInner({
         return <ErrorScreen error={error} />;
     }
 
-    const quickActionsContext: Omit<ActionContext, 'resources'> = {
+    const quickActionsContext: Omit<MenuSelection, 'resources'> = {
         serverUrl,
         driveId: drive.id,
         path: '/',
         drive,
-        navigate: navigateToPath,
-        prompt: async () => null,
-        confirm,
     };
 
-    const selectionContext: ActionContext = {...quickActionsContext, resources: [...selectionResources]};
+    const selectionContext: MenuSelection = {...quickActionsContext, resources: [...selectionResources]};
 
     async function runTrashAction(item: MenuItemExtension, actionResources = getOwnerSelection(owner).resources) {
-        const context: ActionContext = {
+        const context: MenuSelection = {
             serverUrl,
             driveId: drive.id,
             path: '/',
             resources: [...actionResources],
             drive,
-            navigate: navigateToPath,
-            prompt: async () => null,
-            confirm,
         };
         await request(item.action, menuArgs(item, context));
         clearSelection(owner);

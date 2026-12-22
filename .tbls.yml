@@ -1,5 +1,5 @@
 name: plaat.fm
-desc: WatermelonDB local databases (app + server), compiled from src/database/schema
+desc: WatermelonDB local databases (app + server), compiled from packages/core/database/schema
 dsn: sqlite://${PWD}/artifacts/database-schema/schema.db
 docPath: docs/database
 er:

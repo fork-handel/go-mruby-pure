@@ -2,16 +2,16 @@ import {TokenError} from 'expo-auth-session';
 import {disableFakeTimers, enableFakeTimers, flushAllTimers} from '@test/timer_helpers';
 import {DeviceEventEmitter} from 'react-native';
 
-import {Events} from '@/constants';
-import {getServerCredentials, setServerCredentials} from '@/init/credentials';
-import {onRefreshFailed, refreshServerToken} from '@/init/token_refresh';
-import {refresh} from '@/utils/oidc';
+import {Events} from '@plaatfm/core/constants';
+import {getServerCredentials, setServerCredentials} from '@plaatfm/core/utils/credentials';
+import {onRefreshFailed, refreshServerToken} from '@plaatfm/core/auth/token_refresh';
+import {refresh} from '@plaatfm/core/utils/oidc';
 
-jest.mock('@/init/credentials', () => ({getServerCredentials: jest.fn(), setServerCredentials: jest.fn()}));
-jest.mock('@/init/shell_auth', () => ({shellAccessToken: jest.fn(async () => null)}));
-jest.mock('@/utils/oidc/client_config', () => ({redirectUri: '', resolveClientId: jest.fn()}));
-jest.mock('@/utils/oidc', () => ({...jest.requireActual('@/utils/oidc'), refresh: jest.fn()}));
-jest.mock('@/utils/log', () => ({logDebug: jest.fn(), logWarning: jest.fn()}));
+jest.mock('@plaatfm/core/utils/credentials', () => ({getServerCredentials: jest.fn(), setServerCredentials: jest.fn()}));
+jest.mock('@plaatfm/core/auth/shell_auth', () => ({shellAccessToken: jest.fn(async () => null)}));
+jest.mock('@plaatfm/core/utils/oidc/client_config', () => ({redirectUri: '', resolveClientId: jest.fn()}));
+jest.mock('@plaatfm/core/utils/oidc', () => ({...jest.requireActual('@plaatfm/core/utils/oidc'), refresh: jest.fn()}));
+jest.mock('@plaatfm/core/utils/log', () => ({logDebug: jest.fn(), logWarning: jest.fn()}));
 
 const serverUrl = 'https://cloud.example.com';
 const rejected = new TokenError({error: 'invalid_grant'} as never);

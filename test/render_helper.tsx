@@ -8,9 +8,9 @@ import {render, type RenderOptions} from '@testing-library/react-native';
 import React, {type ReactElement} from 'react';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
-import ServerUrlProvider from '@/context/server';
-import {ThemeContext} from '@/context/theme';
-import {getDefaultThemeByAppearance} from '@/utils/theme/default';
+import ServerUrlProvider from '@plaatfm/core/context/server';
+import {ThemeContext} from '@plaatfm/core/context/theme';
+import {getDefaultThemeByAppearance} from '@plaatfm/core/utils/theme/default';
 
 import type Database from '@nozbe/watermelondb/Database';
 

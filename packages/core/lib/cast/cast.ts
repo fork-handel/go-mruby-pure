@@ -1,5 +1,5 @@
 import CastContext, {CastState} from 'react-native-google-cast';
-import type {Resource} from '@/api/rest/webdav';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 /**
  * Chromecast on iOS and Android, through react-native-google-cast's wrapper

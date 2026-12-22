@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
 import {distinctUntilChanged, switchMap} from 'rxjs';
 
-import {observeAllServers} from '@/queries/app/servers';
-import {getServerCredentials} from '@/init/credentials';
+import {observeAllServers} from '@plaatfm/core/queries/app/servers';
+import {getServerCredentials} from '@plaatfm/core/utils/credentials';
 
 /** A server this device holds a saved sign-in for (linux: AccountManager#accounts). */
 export type SavedAccount = {serverUrl: string; displayName: string};

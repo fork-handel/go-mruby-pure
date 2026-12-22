@@ -82,13 +82,6 @@
               biome.enable = true;
               # Files outside biome.json's includes (e.g. test/) are skipped, not an error.
               biome.settings.flags = "--no-errors-on-unmatched";
-
-              docs = {
-                enable = true;
-                name = "docs";
-                entry = "pnpm run docs";
-                pass_filenames = false;
-              };
             };
           };
 
@@ -140,9 +133,8 @@
               echo "  pm2 start ecosystem.config.cjs"
               echo "                        run metro, dev browser and Pepperoni"
               echo "  pm2 logs              their logs"
-              echo "  pnpm lint             eslint (kremlin/extension-graph currently off: extension refactor)"
+              echo "  pnpm lint             eslint"
               echo "  npx tsc --noEmit      typecheck"
-              echo "  pnpm run docs         regenerate docs/generated"
               echo "  pnpm exec tsx hack/database-schema-visual.ts && tbls doc --rm-dist"
               echo "                        regenerate docs/database schema visual"
               echo "  pnpm remove-comments [<path-name>, ...]"

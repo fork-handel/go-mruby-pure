@@ -48,6 +48,7 @@ Feature: Users
 
   Scenario: I want to assign a role to a user
     Given the user "e2e-user" exists
+    And the user "e2e-user" has the "User" role
     And I'm on the "Users" admin screen
     When I press the "e2e-user" button
     And I press the "Edit user" button
@@ -61,6 +62,8 @@ Feature: Users
     And I'm on the "Users" admin screen
     When I press the "e2e-user" button
     And I press the "Login" button
+    Then the "Save" screen is shown
+    When I press the "Login" button
     And I press the "Forbidden" button
     And save
     Then "Forbidden" is listed

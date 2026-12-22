@@ -3,7 +3,7 @@ import {Platform} from 'react-native';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
-import {confirm, prompt} from '@/store/dialogs_store';
+import {confirm, prompt} from '@plaatfm/core/utils/dialogs_store';
 import {useServerUrl} from '@plaatfm/core/context/server';
 import {useActiveSelection} from '@/hooks/selection';
 import GtkBox from '@plaatfm/ui/GtkBox';

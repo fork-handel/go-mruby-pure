@@ -1,4 +1,5 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import ErrorScreen from '@/components/ErrorScreen';
 import {
     APP_FILES_FOLDER_VIEWS_SHARED_WITH_ME,
@@ -6,30 +7,29 @@ import {
 } from '@plaatfm/extension-system/extension-points';
 import {useCallback, useEffect, useState} from 'react';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import AppBar from '@/components/logged_in/files/AppBar';
-import SharesNavigation, {SharesVisibilityFilter} from '@/components/logged_in/files/SharesNavigation';
-import SharedWithMeSection from '@/components/logged_in/files/SharedWithMeSection';
-import SideBar from '@/components/logged_in/shell/SideBar';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
-import {useSideBarPanels} from '@/components/logged_in/files/sidebar/panels';
+import AppBar from '@/screens/logged_in/files/AppBar';
+import SharesNavigation, {SharesVisibilityFilter} from '@/screens/logged_in/files/SharesNavigation';
+import SharedWithMeSection from '@/screens/logged_in/files/SharedWithMeSection';
+import SideBar from '@/components/shell/SideBar';
+import DetailsPane from '@/components/shell/DetailsPane';
+import {useSideBarPanels} from '@/screens/logged_in/files/sidebar/panels';
 import {usePrefs} from '@/hooks/prefs';
-import {clearSelection, replaceSelection} from '@/store/selection_store';
+import {clearSelection, replaceSelection} from '@plaatfm/core/store/selection_store';
 import {useSelection} from '@/hooks/selection';
-import {openSideBarPanel} from '@/store/side_bar_store';
+import {openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {useServerUrl} from '@/context/server';
-import {fetchSharedWithMe} from '@/commands/remote/resource';
-import {observeSharedWithMeResources} from '@/queries/servers/resource';
-import {safeParseJSON} from '@/utils/helpers';
-import {shareItemToResource} from '@/utils/resources';
-import BatchActions from '@/components/logged_in/files/BatchActions';
-import type {ActionContext} from '@/actions';
-import {prompt, confirm} from '@/store/dialogs_store';
-import {navigateToPath} from '@/utils/navigation';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {fetchSharedWithMe} from '@plaatfm/core/commands/remote/resource';
+import {observeSharedWithMeResources} from '@plaatfm/core/queries/servers/resource';
+import {safeParseJSON} from '@plaatfm/core/utils/helpers';
+import {shareItemToResource} from '@plaatfm/core/utils/resources';
+import BatchActions from '@/screens/logged_in/files/BatchActions';
+import {prompt, confirm} from '@plaatfm/core/utils/dialogs_store';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';
-import type ResourceModel from '@/database/models/server/resource';
+import type ResourceModel from '@plaatfm/core/database/models/server/resource';
 
 // The with-me list observes the database rows fetchSharedWithMe writes
 // (mattermost-mobile's connector pattern, as in the trash/favorites lists):
@@ -78,14 +78,11 @@ function SharesWithMeInner({resourceModels}: {resourceModels: ResourceModel[]}) 
     // ctx.driveId -- jail rows are Graph items addressed per-resource instead.
     // The sidebar panels stay ctx-less until the share-permissions mapping
     // (spec 14.4) makes their DAV-gated actions safe to offer here.
-    const ctx: ActionContext = {
+    const ctx: MenuSelection = {
         serverUrl,
         driveId: selectionResources[0]?.driveId ?? '',
         path: '/',
         resources: [...selectionResources],
-        navigate: navigateToPath,
-        prompt,
-        confirm,
     };
 
     // Stale data beats an error page: only fail when there is nothing to show.

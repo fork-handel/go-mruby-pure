@@ -2,19 +2,19 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import EmojiPickerModal from '@/screens/logged_in/modals/EmojiPickerModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {useSubmit} from '@/hooks/use_submit';
-import {observeSpaces} from '@/queries/servers/drive';
+import {useFormRequest} from '@/hooks/form_request';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {navigateBack} from '@/utils/navigation';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';
-import type {Space} from '@/api/domain';
+import type {Space} from '@plaatfm/core/client/domain';
 
 type Props = {driveId: string; drives: Space[]};
 
 function SpaceEmojiInner({driveId, drives}: Props) {
     const drive = drives.find((d) => d.id === driveId);
-    const submit = useSubmit();
+    const form = useFormRequest();
     if (!drive) {
         return (
             <GtkBox className='flex-1 items-center justify-center'>
@@ -24,14 +24,11 @@ function SpaceEmojiInner({driveId, drives}: Props) {
     }
     return (
         <EmojiPickerModal
+            error={form.error}
             onCancel={() => void navigateBack()}
-            onConfirm={(emoji: string) => {
-                void submit(
-                    [['space.set-icon', [driveId, emoji]]],
-                    'Failed to set space icon',
-                    'Space icon was set successfully',
-                );
-            }}
+            onSelect={(emoji: string) =>
+                void form.send([['space.set-icon', [driveId, emoji]]], 'Space icon was set successfully')
+            }
         />
     );
 }

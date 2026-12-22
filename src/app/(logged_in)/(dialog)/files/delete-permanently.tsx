@@ -1,27 +1,23 @@
-import ConfirmModal from '@/screens/logged_in/modals/ConfirmModal';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog';
+import {useFormRequest} from '@/hooks/form_request';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {useSubmit} from '@/hooks/use_submit';
-import {navigateBack} from '@/utils/navigation';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function DeletePermanently() {
     const {driveId, ids, names} = usePropsFromParams<{driveId: string; ids: string[]; names: string[]}>();
-    const submit = useSubmit();
+    const request = useFormRequest();
 
     return (
-        <ConfirmModal
-            message={
-                ids.length === 1
-                    ? `Permanently delete »${names[0]}«? This action cannot be undone.`
-                    : `Permanently delete ${ids.length} items? This action cannot be undone.`
-            }
+        <ConfirmDialog
+            heading={ids.length === 1 ? `Permanently delete »${names[0]}«?` : `Permanently delete ${ids.length} items?`}
+            body='This action cannot be undone.'
             confirmLabel='Permanently delete'
             destructive
-            onConfirm={async () => {
-                await submit(
-                    ids.map((id): [string, unknown[]] => ['trash.delete-permanently', [driveId, id]]),
-                    'Failed to permanently delete',
-                );
-            }}
+            saving={request.saving}
+            error={request.error}
+            onSubmit={() =>
+                void request.send(ids.map((id): [string, unknown[]] => ['trash.delete-permanently', [driveId, id]]))
+            }
             onCancel={() => void navigateBack()}
         />
     );

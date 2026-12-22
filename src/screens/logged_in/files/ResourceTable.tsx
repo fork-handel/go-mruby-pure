@@ -2,7 +2,7 @@ import {useMemo, useRef, useState} from 'react';
 import {Platform, RefreshControl} from 'react-native';
 import {flushSync} from 'react-dom';
 import {Gesture, GestureDetector, MouseButton} from 'react-native-gesture-handler';
-import {setSort} from '@/store/prefs_store';
+import {setSort} from '@plaatfm/core/store/prefs_store';
 import {usePrefs} from '@/hooks/prefs';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import type {Resource} from '@plaatfm/core/client/rest/webdav';

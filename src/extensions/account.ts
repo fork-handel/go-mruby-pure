@@ -3,10 +3,10 @@ import {
   APP_RUNTIME_HEADER_APP_MENU,
   APP_RUNTIME_PREFERENCES_PANELS,
 } from "@plaatfm/extension-system/extension-points";
-import { ACCOUNT_NAV_ITEMS, RUNTIME_PREFERENCES_PANELS_APP_TOKENS } from "@/constants";
+import { ACCOUNT_NAV_ITEMS, RUNTIME_PREFERENCES_PANELS_APP_TOKENS } from "@plaatfm/core/constants";
 import { registerExtension } from "@plaatfm/extension-system/extension-types";
 import type { Rule } from "@plaatfm/extension-system/visibility";
-import AppTokensPanel from "@/components/logged_in/account/AppTokensPanel";
+import AppTokensPanel from "@/screens/logged_in/account/AppTokensPanel";
 
 /**
  * Registered by this file:
@@ -15,11 +15,6 @@ import AppTokensPanel from "@/components/logged_in/account/AppTokensPanel";
  * com.github.opencloud-eu.web.account.navItems.settings                  sidebarNav        app.navItems
  * com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens      accountExtension  app.runtime.preferences.panels
  * com.github.opencloud-eu.web.runtime.preferences-panels.app-tokens.nav  sidebarNav        app.navItems
- *
- * The account area is host code (src/app/(logged_in)/(home)/account/),
- * not an extension — App Tokens included. These registrations are the
- * host announcing itself and its one panel, in the same builtin style
- * as search/sidebar/copilot.
  */
 
 const APPID = "account";

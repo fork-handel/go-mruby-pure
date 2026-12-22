@@ -3,7 +3,7 @@ import {Redirect} from 'expo-router';
 
 import {observeMyAbilityRules, type MyAbilityRules} from '@plaatfm/core/queries/servers/role';
 
-import type {AbilityAction, AbilitySubject} from '@/store/abilities_store';
+import type {AbilityAction, AbilitySubject} from '@plaatfm/core/store/abilities_store';
 import type {Database} from '@nozbe/watermelondb';
 import type {ReactNode} from 'react';
 

@@ -1,4 +1,5 @@
-import { useExtensionPoint, type PointIdOf } from "@plaatfm/extension-system/extension-points";
+import {type PointIdOf} from "@plaatfm/extension-system/extension-points";
+import {useExtensionPoint} from "@/extensions/points";
 
 import { debug } from "@plaatfm/ui/debug";
 

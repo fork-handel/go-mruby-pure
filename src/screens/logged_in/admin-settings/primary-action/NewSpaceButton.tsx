@@ -4,7 +4,7 @@ import {useExtensionPoint} from '@/extensions/points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import NewButton from '@/screens/logged_in/admin-settings/primary-action/NewButton';
-import {confirm, prompt} from '@/store/dialogs_store';
+import {confirm, prompt} from '@plaatfm/core/utils/dialogs_store';
 import {useServerUrl} from '@plaatfm/core/context/server';
 import {navigateToPath} from '@plaatfm/core/utils/navigation';
 

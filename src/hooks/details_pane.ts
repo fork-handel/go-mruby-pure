@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {distinctUntilChanged, map} from 'rxjs';
 
-import useDidMount from '@/hooks/useDidMount';
-import {getDetailsPane, observeDetailsPane} from '@/store/details_pane_store';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {getDetailsPane, observeDetailsPane} from '@plaatfm/core/store/details_pane_store';
 
 /**
  * The node the active screen registered for the details pane. The store is a

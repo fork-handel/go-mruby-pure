@@ -21,7 +21,7 @@ NavigationStore.isScreenInStack(Screens.ACTIONS);`,
       // A value carrying the union is the intended escape from the registry.
       filename: "src/components/thing.tsx",
       code: `${imports}
-import type {AvailableScreens} from '@/types/screens/navigation';
+import type {AvailableScreens} from '@plaatfm/core/types/screens/navigation';
 const id: AvailableScreens = Screens.HOME;
 navigateToScreen(id);`,
     },

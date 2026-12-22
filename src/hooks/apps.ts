@@ -1,50 +1,29 @@
-import {useMemo, useState} from 'react';
-import {distinctUntilChanged} from 'rxjs/operators';
+import {useDatabase} from '@nozbe/watermelondb/react';
+import {useEffect, useMemo, useState} from 'react';
+import {distinctUntilChanged, map} from 'rxjs/operators';
 
-import type {Resource} from '@/api/rest/webdav';
-import useDidMount from '@/hooks/useDidMount';
-import {
-    observeApps,
-    getAppsState,
-    extensionOf,
-    type AppsState,
-    type ApplicationFileExtension,
-} from '@/store/apps_store';
+import {internalClaims} from '@/extensions/claims';
+import {fileClaims, observeServerApps} from '@plaatfm/core/queries/servers/apps';
+import {iconClaimFor} from '@plaatfm/core/utils/file_claims';
 
-export function useApps(): AppsState {
-    const [state, setState] = useState<AppsState>(getAppsState);
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {ApplicationFileExtension} from '@plaatfm/extension-system/types';
 
-    useDidMount(() => {
-        const sub = observeApps().pipe(distinctUntilChanged()).subscribe(setState);
+/** Every file type some app claims, kept current from the server's database. */
+export function useFileClaims() {
+    const database = useDatabase();
+    const [claims, setClaims] = useState<ApplicationFileExtension[]>(internalClaims);
+
+    useEffect(() => {
+        const sub = observeServerApps(database).pipe(map(fileClaims), distinctUntilChanged()).subscribe(setClaims);
         return () => sub.unsubscribe();
-    });
+    }, [database]);
 
-    return state;
-}
-
-/** `useFileActionsCreateNewFile.ts:43` — the claims + New can create. */
-export function useCreatableExtensions() {
-    const {fileExtensions} = useApps();
-    return useMemo(
-        () =>
-            fileExtensions.filter((e) => !!e.newFileMenu).sort((a, b) => Number(b.hasPriority) - Number(a.hasPriority)),
-        [fileExtensions],
-    );
+    return claims;
 }
 
 /** The claim whose icon the file list should use for `resource`, if any. */
 export function useIconClaim(resource: Resource) {
-    const {fileExtensions} = useApps();
-    return useMemo(
-        () =>
-            fileExtensions.find(
-                (claim) =>
-                    (claim.type ?? 'file') === resource.type &&
-                    !!claim.icon &&
-                    (claim.extension
-                        ? claim.extension.toLowerCase() === extensionOf(resource.name)
-                        : !!claim.mimeType && claim.mimeType.toLowerCase() === resource.mime?.toLowerCase()),
-            ) as ApplicationFileExtension | undefined,
-        [fileExtensions, resource.name, resource.mime, resource.type],
-    );
+    const claims = useFileClaims();
+    return useMemo(() => iconClaimFor(claims, resource), [claims, resource]);
 }

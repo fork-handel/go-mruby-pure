@@ -5,22 +5,23 @@ import '@plaatfm/ui/global.css';
 
 import {useReactNavigationDevTools} from '@dev-plugins/react-navigation';
 import {Stack, useNavigationContainerRef} from 'expo-router';
+import {PortalHost} from '@rn-primitives/portal';
 import {DarkTheme, ThemeProvider} from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import {useEffect, useMemo, useState} from 'react';
-import {Platform, StyleSheet} from 'react-native';
+import {Platform, StyleSheet, View} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {KeyboardProvider} from 'react-native-keyboard-controller';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
-import ExtensionProvider from '@plaatfm/extension-system/ExtensionProvider';
 import {loadExtensions} from '@/extensions/load';
-import {loadRegularApps} from '@plaatfm/extension-system/external-apps/loadRegularApps';
-import {BRAND_GROUND, BRAND_ON_GROUND, BRAND_RUST} from '@/constants';
-import {startFileProviderSync} from '@/managers/file_provider';
-import {NavigationStore} from '@/store/navigation_store';
-import {isSignInRedirect} from '@/utils/oidc';
+import {BRAND_GROUND, BRAND_ON_GROUND, BRAND_RUST} from '@plaatfm/core/constants';
+import {startFileProviderSync} from '@plaatfm/core/managers/file_provider';
+import {NavigationStore} from '@plaatfm/core/store/navigation_store';
+import {isSignInRedirect} from '@plaatfm/core/utils/oidc';
 import {cleanup, initialize} from '@/init/app';
+import '@/init/actions';
+import '@/init/vault';
 
 startFileProviderSync();
 
@@ -138,7 +139,15 @@ export default function RootLayout() {
         [],
     );
 
-    if (!appReady) {
+    // Compiled-in extensions register once, before anything renders them.
+    const [extensionsReady, setExtensionsReady] = useState(false);
+    useEffect(() => {
+        const dispose = loadExtensions();
+        setExtensionsReady(true);
+        return dispose;
+    }, []);
+
+    if (!appReady || !extensionsReady) {
         return null;
     }
 
@@ -152,20 +161,20 @@ export default function RootLayout() {
                         preserveEdgeToEdge={true}
                         preload={true}
                     >
-                        <ExtensionProvider
-                            fallback={null}
-                            loadInternal={loadExtensions}
-                            loadExternalApps={() => loadRegularApps()}
-                        >
-                            <Stack screenOptions={stackScreenOptions}>
-                                <Stack.Screen name='(logged_out)' />
-                                <Stack.Screen name='(logged_in)' />
-                                <Stack.Screen name='webfinger' />
-                                <Stack.Screen name='o/[token]/[...driveAliasAndItem]' />
-                                <Stack.Screen name='s/[token]/[...driveAliasAndItem]' />
-                                <Stack.Screen name='+not-found' />
-                            </Stack>
-                        </ExtensionProvider>
+                        <Stack screenOptions={stackScreenOptions}>
+                            <Stack.Screen name='(logged_out)' />
+                            <Stack.Screen name='(logged_in)' />
+                            <Stack.Screen name='(public)/webfinger' />
+                            <Stack.Screen name='(public)/o/[token]/[...driveAliasAndItem]' />
+                            <Stack.Screen name='(public)/s/[token]/[...driveAliasAndItem]' />
+                            <Stack.Screen name='+not-found' />
+                        </Stack>
+                        {/* Popover panels portal here, above the whole navigator stack, so
+                            dropdowns opened from dialog routes render on top of the dialog
+                            instead of underneath it (the host used to live in HomeShell). */}
+                        <View style={StyleSheet.absoluteFill} pointerEvents='box-none'>
+                            <PortalHost name='popover' />
+                        </View>
                     </KeyboardProvider>
                 </ThemeProvider>
             </SafeAreaProvider>

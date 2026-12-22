@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {shallowEqual} from '@/lib/shallow_equal';
-import {getNavigation, observeRoute, type RouteState} from '@/store/route_store';
+import {getNavigation, observeRoute, type RouteState} from '@plaatfm/core/store/route_store';
 
 export const useNavigation = () => {
     const [state, setState] = useState<RouteState>(getNavigation());

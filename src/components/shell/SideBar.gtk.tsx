@@ -1,9 +1,9 @@
 import {useEffect, useRef} from 'react';
-import type {Resource} from '@/api/rest/webdav';
-import type {PanelNodes} from '@/components/logged_in/shell/sidebar/nodes';
-import {icon, node} from '@/components/logged_in/shell/sidebar/nodes';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {PanelNodes} from '@/components/shell/sidebar/nodes';
+import {icon, node} from '@/components/shell/sidebar/nodes';
 import type {IconName} from '@plaatfm/ui/GtkImage';
-import type {FlatNode} from '@plaatfm/extension-system/external-apps/flatten';
+import type {FlatNode} from '@/lib/external-app/flatten';
 
 export type SideBarPanel = {
     id: string;

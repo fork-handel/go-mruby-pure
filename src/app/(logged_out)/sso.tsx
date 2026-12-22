@@ -1,12 +1,12 @@
 import * as Clipboard from 'expo-clipboard';
 import {useCallback, useEffect, useRef, useState} from 'react';
 
-import {ssoLoginWithOidcTokens} from '@/commands/remote/session';
-import AuthView from '@/components/logged-out/AuthView';
-import {Screens} from '@/constants';
+import {ssoLoginWithOidcTokens} from '@plaatfm/core/commands/remote/session';
+import AuthView from '@/screens/logged_out/AuthView';
+import {Screens} from '@plaatfm/core/constants';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {OidcCancelledError, authorize} from '@/utils/oidc';
-import {navigateToScreen} from '@/utils/navigation';
+import {OidcCancelledError, authorize} from '@plaatfm/core/utils/oidc';
+import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 type Mode = 'waiting' | 'completing' | 'error';
 type Params = {redirectUrl?: string; server?: string};

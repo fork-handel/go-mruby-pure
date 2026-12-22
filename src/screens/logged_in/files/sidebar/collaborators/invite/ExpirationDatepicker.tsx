@@ -1,5 +1,5 @@
 import {Screens} from '@plaatfm/core/constants';
-import {openDialogRoute} from '@/store/dialogs_store';
+import {openDialogRoute} from '@plaatfm/core/utils/dialogs_store';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';

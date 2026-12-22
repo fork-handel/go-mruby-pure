@@ -1,7 +1,7 @@
 import {Screens} from '@plaatfm/core/constants';
 import {navigateToScreen} from '@plaatfm/core/utils/navigation';
 
-import type {AvailableScreens} from '@/types/screens/navigation';
+import type {AvailableScreens} from '@plaatfm/core/types/screens/navigation';
 
 /**
  * The app's only modal system: every modal is the `app/dialog.tsx` route,

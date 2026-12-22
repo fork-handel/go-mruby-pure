@@ -3,7 +3,7 @@
 
 type MessageDescriptor = {id: string; defaultMessage: string};
 
-import Emm, {AuthenticationOutcome} from '@/utils/emm';
+import Emm, {AuthenticationOutcome} from '@plaatfm/core/utils/emm';
 import {isRootedExperimentalAsync} from 'expo-device';
 import {
     Alert,
@@ -18,14 +18,14 @@ import {
 const DEFAULT_LOCALE = 'en';
 const defineMessages = <T extends Record<string, MessageDescriptor>>(messages: T): T => messages;
 
-import {showAuthenticationInterruptedAlert, showNotSecuredAlert} from '@/utils/security/alerts';
-import {getFullErrorMessage} from '@/utils/errors';
-import {isMainActivity} from '@/utils/helpers';
-import {logDebug} from '@/utils/log';
-import {getIOSAppGroupDetails} from '@/utils/mattermost_managed';
-import {handleAppStateResume} from '@/utils/security/app_state';
-import {getAuthenticationOutcome, probeDeviceSecured} from '@/utils/security/authentication';
-import {AuthenticationSource} from '@/utils/security/constants';
+import {showAuthenticationInterruptedAlert, showNotSecuredAlert} from '@plaatfm/core/utils/security/alerts';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
+import {isMainActivity} from '@plaatfm/core/utils/helpers';
+import {logDebug} from '@plaatfm/core/utils/log';
+import {getIOSAppGroupDetails} from '@plaatfm/core/utils/mattermost_managed';
+import {handleAppStateResume} from '@plaatfm/core/utils/security/app_state';
+import {getAuthenticationOutcome, probeDeviceSecured} from '@plaatfm/core/utils/security/authentication';
+import {AuthenticationSource} from '@plaatfm/core/utils/security/constants';
 
 const messages = defineMessages({
     blocked: {

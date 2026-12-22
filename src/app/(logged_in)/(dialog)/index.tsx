@@ -1,10 +1,12 @@
 import {Redirect, useLocalSearchParams} from 'expo-router';
 import {useEffect, useState} from 'react';
 import {Platform} from 'react-native';
-import AdwAlertDialog, {alertDialog} from '@plaatfm/ui/AdwAlertDialog';
-import GtkEntry from '@plaatfm/ui/GtkEntry';
-import {currentRequest, settle} from '@/store/dialogs_store';
-import {navigateBack} from '@/utils/navigation';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog';
+import DialogEntry from '@/components/dialogs/DialogEntry';
+import DialogFields from '@/components/dialogs/DialogFields';
+import FormDialog from '@/components/dialogs/FormDialog';
+import {currentRequest, settle} from '@plaatfm/core/utils/dialogs_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function Dialog() {
     const [request] = useState(currentRequest);
@@ -32,51 +34,39 @@ export default function Dialog() {
     };
 
     if (request.alert) {
-        const {heading, body, responses, closeResponse, child: Child} = request.alert;
+        const {heading, body, confirmLabel, destructive} = request.alert;
         return (
-            <AdwAlertDialog
+            <ConfirmDialog
                 heading={heading}
                 body={body}
-                responses={responses}
-                closeResponse={closeResponse}
-                onResponse={close}
-            >
-                {Child ? <Child /> : null}
-            </AdwAlertDialog>
+                confirmLabel={confirmLabel}
+                destructive={destructive}
+                onSubmit={() => close('confirm')}
+                onCancel={() => close(null)}
+            />
         );
     }
 
+    const submit = () => close(request.input ? value.trim() || null : 'ok');
+
     return (
-        <AdwAlertDialog
+        <FormDialog
             heading={request.title}
-            closeResponse='cancel'
-            onResponse={(id) => {
-                if (id === 'cancel') return close(null);
-                close(request.input ? value.trim() || null : 'ok');
-            }}
-            responses={[
-                {id: 'cancel', label: 'Cancel'},
-                {
-                    id: 'ok',
-                    label: 'OK',
-                    appearance: 'suggested',
-                    enabled: !request.input || !!value.trim(),
-                },
-            ]}
+            canSave={!request.input || !!value.trim()}
+            onSubmit={submit}
+            onCancel={() => close(null)}
         >
             {request.input ? (
-                <GtkEntry
-                    testID={request.title}
-                    accessibilityLabel={request.title}
-                    value={value}
-                    onChangeText={setValue}
-                    autoFocus
-                    selectTextOnFocus
-                    onSubmitEditing={() => close(value.trim() || null)}
-                    returnKeyType='done'
-                    className={alertDialog().entry()}
-                />
-            ) : null}
-        </AdwAlertDialog>
+                <DialogFields onSubmit={submit}>
+                    <DialogEntry
+                        title={request.title}
+                        testID={request.title}
+                        value={value}
+                        onChangeText={setValue}
+                        autoFocus
+                    />
+                </DialogFields>
+            ) : undefined}
+        </FormDialog>
     );
 }

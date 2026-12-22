@@ -1,7 +1,8 @@
-import {useExtensionPoint, APP_NAVITEMS} from '@plaatfm/extension-system/extension-points';
+import {APP_NAVITEMS} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {usePathname} from 'expo-router';
 import {useMemo} from 'react';
-import {useModels} from '@plaatfm/extension-system/external-apps/models';
+import {useModels} from '@/lib/external-app/models';
 
 import {debug} from '@plaatfm/ui/debug';
 

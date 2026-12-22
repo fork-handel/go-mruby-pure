@@ -6,22 +6,22 @@ import {
     APP_RUNTIME_HEADER_CENTER,
     APP_RUNTIME_HEADER_RIGHT,
     APP_RUNTIME_PRIMARY_ACTION,
-    useExtensionPoint,
 } from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import AdwHeaderBar from '@plaatfm/ui/AdwHeaderBar';
 import AdwWindowTitle from '@plaatfm/ui/AdwWindowTitle';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkSearchBar from '@plaatfm/ui/GtkSearchBar';
 import GtkToggleButton from '@plaatfm/ui/GtkToggleButton';
-import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
-import {closeSearch, setSearchTerm, submitSearch} from '@/components/logged_in/shell/topbar/GlobalSearchBar';
+import CustomComponentTarget from '@/extensions/CustomComponentTarget';
+import {closeSearch, setSearchTerm, submitSearch} from '@/components/shell/topbar/GlobalSearchBar';
 import {useSearchBar} from '@/hooks/search_bar';
-import {clearSelection, selectAll} from '@/store/selection_store';
+import {clearSelection, selectAll} from '@plaatfm/core/store/selection_store';
 import {useActiveSelection} from '@/hooks/selection';
-import {toggleSideBar} from '@/store/side_bar_store';
+import {toggleSideBar} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 import {useNavigation} from '@/hooks/navigation';
-import {viewerClose} from '@/store/route_store';
+import {viewerClose} from '@plaatfm/core/store/route_store';
 import {cn} from '@plaatfm/ui/cn';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

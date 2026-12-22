@@ -1,12 +1,12 @@
 import {useCallback, useEffect, useRef} from 'react';
 import type {ReactNode} from 'react';
-import type {Resource} from '@/api/rest/webdav';
-import type {AppTopBarAction} from '@/components/logged_in/shell/AppTopBar';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {AppTopBarAction} from '@plaatfm/core/types/components/app_top_bar';
+import DetailsPane from '@/components/shell/DetailsPane';
 import LoadingScreen from '@/components/LoadingScreen';
 import ErrorScreen from '@/components/ErrorScreen';
-import {setViewing} from '@/store/route_store';
-import {closeAppView} from '@/utils/navigation';
+import {setViewing} from '@plaatfm/core/store/route_store';
+import {closeAppView} from '@plaatfm/core/utils/navigation';
 
 /** `icon` is the Lucide name the web uses; the shell maps it to a GTK one. */
 type MenuItem = {id: string; label: string; icon?: string; checked?: boolean};

@@ -1,5 +1,5 @@
 import {Slot} from 'expo-router';
-import AppFloatingActionButton from '@/components/logged_in/shell/AppFloatingActionButton';
+import AppFloatingActionButton from '@/components/shell/AppFloatingActionButton';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 export default function AdminSettingsLayout() {

@@ -1,8 +1,8 @@
 import {usePathname} from 'expo-router';
 import ItemFilterInline from '@/components/ItemFilterInline';
-import {setSharesVisibility} from '@/store/prefs_store';
+import {setSharesVisibility} from '@plaatfm/core/store/prefs_store';
 import {usePrefs} from '@/hooks/prefs';
-import {clearSelection, getActiveOwner} from '@/store/selection_store';
+import {clearSelection, getActiveOwner} from '@plaatfm/core/store/selection_store';
 import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 /**

@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {shallowEqual} from '@/lib/shallow_equal';
-import {subject, type MessagesState} from '@/store/messages_store';
+import {subject, type MessagesState} from '@plaatfm/core/store/messages_store';
 
 /**
  * Subscribe to the process-local messages/toast list. Same pattern as

@@ -1,7 +1,8 @@
-import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
-import AppTemplate from '@/components/logged_in/admin-settings/AppTemplate';
-import RequireAbility from '@/components/logged_in/admin-settings/RequireAbility';
-import ExtensionsList, {type ExtensionInfo} from '@/components/logged_in/admin-settings/extensions/ExtensionsList';
+import {APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
+import AppTemplate from '@/screens/logged_in/admin-settings/AppTemplate';
+import RequireAbility from '@/screens/logged_in/admin-settings/RequireAbility';
+import ExtensionsList, {type ExtensionInfo} from '@/screens/logged_in/admin-settings/extensions/ExtensionsList';
 
 /**
  * Extensions.vue: the installed-apps table. Vue reads `configStore.externalApps`

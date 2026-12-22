@@ -1,18 +1,19 @@
-import {useExtensionPoint, APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
+import {APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useEffect} from 'react';
 import {Linking} from 'react-native';
-import {logout} from '@/commands/remote/session';
-import {Screens} from '@/constants';
-import {toggleSearch} from '@/components/logged_in/shell/topbar/GlobalSearchBar';
+import {logout} from '@plaatfm/core/commands/remote/session';
+import {Screens} from '@plaatfm/core/constants';
+import {toggleSearch} from '@/components/shell/topbar/GlobalSearchBar';
 import {useSearchBar} from '@/hooks/search_bar';
-import {fetchNotifications} from '@/commands/remote/notification';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
+import {fetchNotifications} from '@plaatfm/core/commands/remote/notification';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {useNotifications} from '@/hooks/notifications';
-import {appMenuSections} from '@/components/logged_in/shell/topbar/appMenuSections';
-import {toggleSideBar} from '@/store/side_bar_store';
+import {appMenuSections} from '@/components/shell/topbar/appMenuSections';
+import {toggleSideBar} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
-import {navigateToAccount, navigateToPath, navigateToScreen} from '@/utils/navigation';
+import {navigateToAccount, navigateToPath, navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 type SidebarHeaderModel = {
     /** The switcher's face: the active app's name, or null when none matches. */

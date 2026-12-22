@@ -7,7 +7,7 @@ import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {uploadFont} from '@/screens/logged_in/admin-settings/fonts/fonts_actions';
-import {showErrorMessage} from '@/store/messages_store';
+import {showErrorMessage} from '@plaatfm/core/store/messages_store';
 
 /**
  * Web: react-native-web renders to a real DOM, so a hidden

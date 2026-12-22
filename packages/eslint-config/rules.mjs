@@ -12,7 +12,6 @@ export const commonRules = {
   // Disabled while the extension system is refactored (internal apps moving
   // to packages/extension-*; dynamic config being removed). Re-enable when
   // docs/generated is the source of truth again.
-  "kremlin/extension-graph": "off",
   "kremlin/extension-point-constants": "error",
   "kremlin/private-extension-points": "error",
   "kremlin/types-at-top": "error",

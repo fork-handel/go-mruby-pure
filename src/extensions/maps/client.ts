@@ -1,6 +1,6 @@
-import DatabaseManager from "@/database/manager";
-import { GROUPWARE_PATH, GROUPWARE_URL } from "@/constants";
-import { getBaseUrl, getRequestHeaders } from "@/api/useWebdavSource";
+import DatabaseManager from "@plaatfm/core/database/manager";
+import { GROUPWARE_PATH, GROUPWARE_URL } from "@plaatfm/core/constants";
+import { getBaseUrl, getRequestHeaders } from "@plaatfm/core/client/useWebdavSource";
 
 /** The maps endpoints live under the same host as the rest of /groupware. */
 async function resolveMapsContext() {

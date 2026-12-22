@@ -2,7 +2,7 @@ import {File as FsFile, UploadType} from 'expo-file-system';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {getServerCredentials} from '@plaatfm/core/utils/credentials';
-import {refreshServerToken} from '@/init/token_refresh';
+import {refreshServerToken} from '@plaatfm/core/auth/token_refresh';
 import {tusCreationWithUpload, tusMaxChunkSize, tusMethodOverride, tusSupported} from '@plaatfm/core/store/capabilities_store';
 import {
     addUpload,

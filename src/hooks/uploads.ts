@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {shallowEqual} from '@/lib/shallow_equal';
-import {subject, type UploadTask} from '@/store/uploads_store';
+import {subject, type UploadTask} from '@plaatfm/core/store/uploads_store';
 
 /**
  * Same shape as refs/mattermost-mobile/app/hooks/fetching_thread.ts:

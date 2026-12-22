@@ -1,14 +1,21 @@
-import SignOutConfirm from '@/components/logged_in/auth/SignOutConfirm';
-import {logout} from '@/commands/remote/session';
-import {useServerUrl} from '@/context/server';
-import {navigateBack} from '@/utils/navigation';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog';
+import {logout} from '@plaatfm/core/commands/remote/session';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function SignOut() {
     const serverUrl = useServerUrl();
     return (
-        <SignOutConfirm
-            onClose={() => void navigateBack()}
-            onSignOut={() => void (serverUrl && logout(serverUrl, undefined))}
+        <ConfirmDialog
+            heading='Log out?'
+            body='Are you sure you want to log out?'
+            confirmLabel='Log Out'
+            destructive
+            onSubmit={() => {
+                if (serverUrl) void logout(serverUrl, undefined);
+                void navigateBack();
+            }}
+            onCancel={() => void navigateBack()}
         />
     );
 }

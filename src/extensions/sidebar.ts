@@ -1,5 +1,5 @@
 import { APP_RUNTIME_SIDEBAR } from "@plaatfm/extension-system/extension-points";
-import PlacesSidebar from "@/components/logged_in/shell/sidebar/PlacesSidebar";
+import PlacesSidebar from "@/components/shell/sidebar/PlacesSidebar";
 import { registerExtension } from "@plaatfm/extension-system/extension-types";
 
 /**

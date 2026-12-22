@@ -1,4 +1,4 @@
-jest.mock('@/lib/traces', () => ({
+jest.mock('@plaatfm/core/lib/traces', () => ({
     startTrace: jest.fn(),
     trace: jest.fn((_name: string, _meta: unknown, fn: () => void) => fn()),
 }));
@@ -10,10 +10,11 @@ jest.mock('@plaatfm/ui/debug', () => ({
 import {act, renderHook} from '@testing-library/react-native';
 import React from 'react';
 
-import {APP_RUNTIME_HEADER_APP_MENU, useExtensionPoint} from '@plaatfm/extension-system/extension-points';
+import {APP_RUNTIME_HEADER_APP_MENU} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {registerExtension} from '@plaatfm/extension-system/extension-types';
 import {wrapperWithEverything} from '@test/render_helper';
-import {resetRouteState, setRoute} from '@/store/route_store';
+import {resetRouteState, setRoute} from '@plaatfm/core/store/route_store';
 
 import type {AppMenuItemExtension} from '@plaatfm/extension-system/extension-types';
 

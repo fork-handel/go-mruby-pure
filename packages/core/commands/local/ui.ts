@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {castResource} from '@/lib/cast/cast';
+import {castResource} from '@plaatfm/core/lib/cast/cast';
 import {getActiveOwner, replaceSelection} from '@plaatfm/core/store/selection_store';
 import {openSideBar, openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {lockVault as lockVaultStore, unlockVault as unlockVaultStore} from '@plaatfm/core/store/vault_store';

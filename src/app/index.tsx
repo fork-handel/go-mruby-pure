@@ -1,8 +1,8 @@
 import {Redirect, type Href} from 'expo-router';
 import {useEffect, useState} from 'react';
 
-import {determineInitialExpoRoute, type ExpoRouterLaunchResult} from '@/init/launch';
-import {propsToParams} from '@/utils/route_params';
+import {determineInitialExpoRoute, type ExpoRouterLaunchResult} from '@plaatfm/core/auth/launch';
+import {propsToParams} from '@plaatfm/core/utils/route_params';
 
 export default function RootIndex() {
     const [launchResult, setLaunchResult] = useState<ExpoRouterLaunchResult | null>(null);

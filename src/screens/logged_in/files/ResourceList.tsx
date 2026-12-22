@@ -12,7 +12,7 @@ import {
     replaceSelection,
     setActiveOwner,
     toggleSelection,
-} from '@/store/selection_store';
+} from '@plaatfm/core/store/selection_store';
 import {useSelection} from '@/hooks/selection';
 import ListInfo from '@/screens/logged_in/files/ListInfo';
 import QuickActions from '@/screens/logged_in/files/QuickActions';

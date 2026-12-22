@@ -4,9 +4,9 @@
 import {renderHook, waitFor} from '@testing-library/react-native';
 
 import {useHasCredentials} from '@/hooks/use_has_credentials';
-import {getAllServerCredentials} from '@/init/credentials';
+import {getAllServerCredentials} from '@plaatfm/core/utils/credentials';
 
-jest.mock('@/init/credentials');
+jest.mock('@plaatfm/core/utils/credentials');
 
 const mockGetAllServerCredentials = jest.mocked(getAllServerCredentials);
 

@@ -1,7 +1,7 @@
 // The GTK shell owns sign-in on the desktop: it runs the browser + loopback
 // OAuth flow, stores the refresh token, and hands the webview short-lived
 // access tokens. Everywhere else (web, iOS, Android) there is no shell, so the
-// app's own OIDC flow in `@/utils/oidc` is used instead.
+// app's own OIDC flow in `@plaatfm/core/utils/oidc` is used instead.
 //
 // `shell_auth.gtk.ts` is the GTK implementation; Metro picks it when the
 // bundle is built with PLAAT_FM_GTK=1.
@@ -25,7 +25,7 @@ export async function ensureShellSession(): Promise<ShellSession | null> {
 }
 
 /**
- * A fresh access token from the shell, used by `@/init/token_refresh` when the
+ * A fresh access token from the shell, used by `@plaatfm/core/auth/token_refresh` when the
  * API rejects the current bearer. Null means "no shell, use the OIDC refresh".
  */
 export async function shellAccessToken(_serverUrl: string): Promise<string | null> {

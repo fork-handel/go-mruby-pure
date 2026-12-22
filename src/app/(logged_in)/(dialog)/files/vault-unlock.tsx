@@ -1,21 +1,31 @@
 import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {useSubmit} from '@/hooks/use_submit';
-import {navigateBack} from '@/utils/navigation';
+import {useNameForm} from '@/hooks/name_form';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
+import {validateRequired} from '@/utils/validation/resource';
 
 export default function VaultUnlock() {
     const {root} = usePropsFromParams<{root: string}>();
-    const submit = useSubmit();
+    const form = useNameForm('', (value) => validateRequired(value, 'The passphrase'));
+
+    function submit() {
+        if (!form.check()) return;
+        void form.request.send([['vault.unlock', [root, form.name]]]);
+    }
 
     return (
         <FileNameModal
-            initialName=''
-            label='Vault passphrase'
+            secure
+            heading='Unlock vault'
+            label='Passphrase'
             confirmLabel='Unlock'
-            validate={(value) => (value ? undefined : 'The passphrase cannot be empty')}
-            onConfirm={async (passphrase) => {
-                await submit([['vault.unlock', [root, passphrase]]], 'Failed to unlock the vault');
-            }}
+            name={form.name}
+            fieldError={form.fieldError}
+            canSave={form.canSave}
+            saving={form.request.saving}
+            error={form.request.error}
+            onChange={form.setName}
+            onSubmit={submit}
             onCancel={() => void navigateBack()}
         />
     );

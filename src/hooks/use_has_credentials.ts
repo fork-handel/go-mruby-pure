@@ -1,9 +1,9 @@
 import {useState} from 'react';
 
-import useDidMount from '@/hooks/useDidMount';
-import {getAllServerCredentials} from '@/init/credentials';
-import {isShellHost} from '@/init/shell_auth';
-import {logError} from '@/utils/log';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {getAllServerCredentials} from '@plaatfm/core/utils/credentials';
+import {isShellHost} from '@plaatfm/core/auth/shell_auth';
+import {logError} from '@plaatfm/core/utils/log';
 
 export function useHasCredentials(): boolean | null {
     // The GTK shell is the identity authority and shows its own sign-in UI

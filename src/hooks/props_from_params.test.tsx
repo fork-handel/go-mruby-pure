@@ -2,11 +2,11 @@ import {router} from 'expo-router';
 import {act, renderRouter} from 'expo-router/testing-library';
 
 import HomeIndex from '@/app/(logged_in)/(home)/index';
-import {Screens} from '@/constants';
+import {Screens} from '@plaatfm/core/constants';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {navigateToScreen, updateParams} from '@/utils/navigation';
+import {navigateToScreen, updateParams} from '@plaatfm/core/utils/navigation';
 import {disableFakeTimers} from '@test/timer_helpers';
-import {propsToParams} from '@/utils/route_params';
+import {propsToParams} from '@plaatfm/core/utils/route_params';
 
 // The contract from mattermost-mobile's
 // `app/screens/navigation.expo_router.test.tsx`: Expo Router URI-decodes params

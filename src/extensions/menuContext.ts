@@ -1,15 +1,34 @@
-import type {ActionContext} from '@/actions/types';
-import {buildSpace, isIncomingShareResource, isProjectSpaceResource, isShareRoot, isSpaceResource, isTrashResource, spaceCan} from '@/api/domain';
-import {isDriveDisabled, isPersonalDrive, isProjectDrive, spaceSpecial} from '@/api/rest/drives';
-import type {Resource} from '@/api/rest/webdav';
-import {isCastAvailable} from '@/lib/cast/cast';
-import {can, isDriveAdmin} from '@/store/abilities_store';
-import {archiverUrl, canPermanentlyDelete, canRenameShares, canShare} from '@/store/capabilities_store';
-import {hasClipboard} from '@/store/clipboard_store';
-import {getVaultRoot, isVaultUnlocked} from '@/store/vault_store';
-import {toUrlDriveAlias} from '@/utils/drive_alias';
-import {parentPath} from '@/utils/path';
-import {isInsideVault} from '@plaatfm/extension-system/vault';
+import {
+  buildSpace,
+  isIncomingShareResource,
+  isProjectSpaceResource,
+  isShareRoot,
+  isSpaceResource,
+  isTrashResource,
+  spaceCan,
+} from '@plaatfm/core/client/domain';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {
+  isDriveDisabled,
+  isPersonalDrive,
+  isProjectDrive,
+  spaceSpecial,
+} from '@plaatfm/core/client/rest/drives';
+import {isCastAvailable} from '@plaatfm/core/lib/cast/cast';
+import {can, isDriveAdmin} from '@plaatfm/core/store/abilities_store';
+import {
+  archiverUrl,
+  canPermanentlyDelete,
+  canRenameShares,
+  canShare,
+} from '@plaatfm/core/store/capabilities_store';
+import {hasClipboard} from '@plaatfm/core/store/clipboard_store';
+import {getVaultRoot, isVaultUnlocked} from '@plaatfm/core/store/vault_store';
+import {toUrlDriveAlias} from '@plaatfm/core/utils/drive_alias';
+import {parentPath} from '@plaatfm/core/utils/path';
+import {isInsideVault} from '@plaatfm/core/utils/vault';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+
 
 /** What a `menuItem`'s `isEnabled` rule reads: the selection, the drive and what the server allows. */
 function resourceContext(resource: Resource) {
@@ -36,7 +55,7 @@ function resourceContext(resource: Resource) {
     };
 }
 
-export function menuContext(ctx: ActionContext) {
+export function menuContext(ctx: MenuSelection) {
     const {serverUrl, drive, resources} = ctx;
     const space = drive && isProjectDrive(drive) ? buildSpace(drive) : undefined;
     const admin = isDriveAdmin(serverUrl);

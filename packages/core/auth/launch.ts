@@ -1,13 +1,13 @@
 import {Linking} from 'react-native';
 
-import {fetchAppEntryData} from '@/commands/remote/entry';
-import {Launch} from '@/constants';
-import {getActiveServerUrl, getServerCredentials} from '@/init/credentials';
-import {signInFromLaunchArgs} from '@/init/e2e_sign_in';
-import {logError} from '@/utils/log';
-import {getFullErrorMessage} from '@/utils/errors';
+import {fetchAppEntryData} from '@plaatfm/core/commands/remote/entry';
+import {Launch} from '@plaatfm/core/constants';
+import {getActiveServerUrl, getServerCredentials} from '@plaatfm/core/utils/credentials';
+import {signInFromLaunchArgs} from '@plaatfm/core/auth/e2e_sign_in';
+import {logError} from '@plaatfm/core/utils/log';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 
-import type {DeepLinkWithData, LaunchProps} from '@/types/launch';
+import type {DeepLinkWithData, LaunchProps} from '@plaatfm/core/types/launch';
 
 export type ExpoRouterLaunchResult = {
     route: string;

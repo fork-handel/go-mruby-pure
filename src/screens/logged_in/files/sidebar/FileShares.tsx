@@ -3,7 +3,7 @@ import {
     APP_FILES_SIDEBAR_SHARES_PANEL_SHARED_WITH_TOP,
 } from '@plaatfm/extension-system/extension-points';
 import {useCallback, useEffect, useState} from 'react';
-import {showAlert} from '@/store/dialogs_store';
+import {showAlert} from '@plaatfm/core/utils/dialogs_store';
 import type {Resource} from '@plaatfm/core/client/rest/webdav';
 import {allows, GraphSharePermission} from '@plaatfm/core/client/domain';
 import type {UnifiedRoleDefinition} from '@plaatfm/core/client/rest/types';

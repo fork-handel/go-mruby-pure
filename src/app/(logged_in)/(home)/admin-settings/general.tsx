@@ -1,10 +1,10 @@
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
-import AppTemplate from '@/components/logged_in/admin-settings/AppTemplate';
-import RequireAbility from '@/components/logged_in/admin-settings/RequireAbility';
-import InfoSection from '@/components/logged_in/admin-settings/general/InfoSection';
-import {serverEdition, serverVersion} from '@/store/capabilities_store';
-import {useServerUrl} from '@/context/server';
+import AppTemplate from '@/screens/logged_in/admin-settings/AppTemplate';
+import RequireAbility from '@/screens/logged_in/admin-settings/RequireAbility';
+import InfoSection from '@/screens/logged_in/admin-settings/general/InfoSection';
+import {serverEdition, serverVersion} from '@plaatfm/core/store/capabilities_store';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {cn} from '@plaatfm/ui/cn';
 
 /**

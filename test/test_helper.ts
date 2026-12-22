@@ -5,7 +5,7 @@
 // singleton shape and factory patterns, with entities and types replaced by
 // plaat.fm's equivalents:
 //   API shapes      src/api/rest/types.ts      (Mattermost: types/api/*.d.ts)
-//   Model shapes    src/types/database/models/server/*.ts
+//   Model shapes    packages/core/types/database/models/server/*.ts
 //                   (Mattermost: @typings/database/models/servers/*)
 //   Raw row shapes  src/database/operator/server_data_operator/transformers/*
 
@@ -13,34 +13,34 @@
 
 import {of as of$} from 'rxjs';
 
-import {SYSTEM_IDENTIFIERS} from '@/constants/database';
-import DatabaseManager from '@/database/manager';
+import {SYSTEM_IDENTIFIERS} from '@plaatfm/core/constants/database';
+import DatabaseManager from '@plaatfm/core/database/manager';
 
-import type {Client} from '@/api/rest';
-import type {Activity, Application, Drive, DriveItem, Group, User} from '@/api/rest/types';
-import type {RawConfig} from '@/database/operator/server_data_operator/transformers/config';
-import type {RawGroupMembership} from '@/database/operator/server_data_operator/transformers/group_membership';
-import type {RawResourceTag} from '@/database/operator/server_data_operator/transformers/resource_tag';
-import type {RawRole} from '@/database/operator/server_data_operator/transformers/role';
-import type {RawShare} from '@/database/operator/server_data_operator/transformers/share';
-import type {RawSystem} from '@/database/operator/server_data_operator/transformers/system';
-import type {RawTag} from '@/database/operator/server_data_operator/transformers/tag';
-import type ActivityModel from '@/types/database/models/server/activity';
-import type ApplicationModel from '@/types/database/models/server/application';
-import type ConfigModel from '@/types/database/models/server/config';
-import type DriveModel from '@/types/database/models/server/drive';
-import type GroupMembershipModel from '@/types/database/models/server/group_membership';
-import type GroupModel from '@/types/database/models/server/group';
-import type PreferenceModel from '@/types/database/models/server/preference';
-import type ResourceModel from '@/types/database/models/server/resource';
-import type ResourceTagModel from '@/types/database/models/server/resource_tag';
-import type RoleModel from '@/types/database/models/server/role';
-import type ShareModel from '@/types/database/models/server/share';
-import type SystemModel from '@/types/database/models/server/system';
-import type TagModel from '@/types/database/models/server/tag';
-import type UserModel from '@/types/database/models/server/user';
+import type {Client} from '@plaatfm/core/client/rest';
+import type {Activity, Application, Drive, DriveItem, Group, User} from '@plaatfm/core/client/rest/types';
+import type {RawConfig} from '@plaatfm/core/database/operator/server_data_operator/transformers/config';
+import type {RawGroupMembership} from '@plaatfm/core/database/operator/server_data_operator/transformers/group_membership';
+import type {RawResourceTag} from '@plaatfm/core/database/operator/server_data_operator/transformers/resource_tag';
+import type {RawRole} from '@plaatfm/core/database/operator/server_data_operator/transformers/role';
+import type {RawShare} from '@plaatfm/core/database/operator/server_data_operator/transformers/share';
+import type {RawSystem} from '@plaatfm/core/database/operator/server_data_operator/transformers/system';
+import type {RawTag} from '@plaatfm/core/database/operator/server_data_operator/transformers/tag';
+import type ActivityModel from '@plaatfm/core/types/database/models/server/activity';
+import type ApplicationModel from '@plaatfm/core/types/database/models/server/application';
+import type ConfigModel from '@plaatfm/core/types/database/models/server/config';
+import type DriveModel from '@plaatfm/core/types/database/models/server/drive';
+import type GroupMembershipModel from '@plaatfm/core/types/database/models/server/group_membership';
+import type GroupModel from '@plaatfm/core/types/database/models/server/group';
+import type PreferenceModel from '@plaatfm/core/types/database/models/server/preference';
+import type ResourceModel from '@plaatfm/core/types/database/models/server/resource';
+import type ResourceTagModel from '@plaatfm/core/types/database/models/server/resource_tag';
+import type RoleModel from '@plaatfm/core/types/database/models/server/role';
+import type ShareModel from '@plaatfm/core/types/database/models/server/share';
+import type SystemModel from '@plaatfm/core/types/database/models/server/system';
+import type TagModel from '@plaatfm/core/types/database/models/server/tag';
+import type UserModel from '@plaatfm/core/types/database/models/server/user';
 
-import type {APIClientInterface} from '@/client/network_client';
+import type {APIClientInterface} from '@plaatfm/core/client/network_client';
 import type {Model, Query, Relation} from '@nozbe/watermelondb';
 
 const DEFAULT_LOCALE = 'en';
@@ -138,7 +138,7 @@ class TestHelperSingleton {
         // @/init/credentials -> react-native-keychain, whose real module
         // cannot load under Jest in suites without a keychain mock. Suites
         // that only use DB seeding (setupServerDatabase) must not drag it in.
-        const {Client} = require('@/api/rest') as typeof import('@/api/rest');
+        const {Client} = require('@plaatfm/core/client/rest') as typeof import('@plaatfm/core/client/rest');
 
         return new Client(mockApiClient, mockApiClient.baseUrl, bearerToken);
     };
@@ -369,7 +369,7 @@ class TestHelperSingleton {
         };
     };
 
-    // Model stubs copied from src/types/database/models/server/*.ts,
+    // Model stubs copied from packages/core/types/database/models/server/*.ts,
     // following Mattermost's fake*Model pattern: fakeModel() base + scalar
     // fields + fakeRelation()/fakeQuery<T>([]) for relations and queries.
     fakeUserModel = (overwrite?: Partial<UserModel>): UserModel => {

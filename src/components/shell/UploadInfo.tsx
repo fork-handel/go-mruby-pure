@@ -1,7 +1,7 @@
 import {useUploads} from '@/hooks/uploads';
-import {dismissSettled} from '@/store/uploads_store';
-import {retry} from '@/upload/queue';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import {dismissSettled} from '@plaatfm/core/store/uploads_store';
+import {retry} from '@plaatfm/core/upload/queue';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';

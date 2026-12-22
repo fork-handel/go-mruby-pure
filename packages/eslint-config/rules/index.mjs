@@ -9,7 +9,6 @@ import alignedObjectValues from "./aligned-object-values.mjs";
 import alignedExtensionPoints from "./aligned-extension-points.mjs";
 import destructureExtensionPoint from "./destructure-extension-point.mjs";
 import extensionManifestComment from "./extension-manifest-comment.mjs";
-import extensionGraph from "./extension-graph.mjs";
 import extensionPointConstants from "./extension-point-constants.mjs";
 import hookSubscriptionsNarrow from "./hook-subscriptions-narrow.mjs";
 import httpClientSingleSource from "./http-client-single-source.mjs";
@@ -56,7 +55,6 @@ export default {
     "aligned-extension-points": alignedExtensionPoints,
     "aligned-object-values": alignedObjectValues,
     "destructure-extension-point": destructureExtensionPoint,
-    "extension-graph": extensionGraph,
     "extension-manifest-comment": extensionManifestComment,
     "extension-point-constants": extensionPointConstants,
     "hook-subscriptions-narrow": hookSubscriptionsNarrow,

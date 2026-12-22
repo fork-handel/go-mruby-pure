@@ -5,7 +5,7 @@ import mockSafeAreaContext from 'react-native-safe-area-context/jest/mock';
 
 import {mockApiClient} from '../mock_api_client';
 
-import type {RequestOptions} from '@/client/network_client';
+import type {RequestOptions} from '@plaatfm/core/client/network_client';
 
 process.env.EXPO_OS = 'ios';
 
@@ -15,7 +15,7 @@ jest.mock('react-native-safe-area-context', () => mockSafeAreaContext);
 // at import and cannot load under Jest (validator ESM crash); like
 // Mattermost's test/setup.ts, mock it globally through the shared
 // mockApiClient singleton. Suites that need a specific client still mock
-// '@/client/network_client' locally (network_manager.test).
+// '@plaatfm/core/client/network_client' locally (network_manager.test).
 jest.mock('@mattermost/react-native-network-client', () => ({
     getOrCreateAPIClient: jest.fn((serverUrl: string) =>
         Promise.resolve({
@@ -44,7 +44,7 @@ setGenerator(randomUUID);
 // expo-auth-session's makeRedirectUri() runs at import time in
 // @/utils/oidc/client_config and crashes under Jest (expo-linking native
 // store client unavailable). Suites that load the real NetworkManager pull
-// this chain in via @/init/token_refresh. TokenError stays a real Error
+// this chain in via @plaatfm/core/auth/token_refresh. TokenError stays a real Error
 // subclass: oidc/token-refresh code does instanceof checks on it.
 jest.mock('expo-auth-session', () => {
     class TokenError extends Error {
@@ -102,7 +102,7 @@ jest.mock('expo-device', () => ({
 
 // The EMM TurboModule does not exist under Jest: `src/utils/emm` is mocked
 // globally (tests that exercise it override this with their own factory).
-jest.mock('@/utils/emm', () => ({
+jest.mock('@plaatfm/core/utils/emm', () => ({
     __esModule: true,
     AuthenticationOutcome: {
         Failed: 'E_AUTH_FAILED',
@@ -160,7 +160,7 @@ jest.mock('react-native-keychain', () => {
 // Loaded as a module, not as a __mocks__ manual mock: Jest registers a manual mock only once it has
 // loaded, so a module reached from the mock's own imports (operator handlers → queries) that imports
 // @/database/manager would get a second, empty DatabaseManager.
-jest.mock('@/database/manager', () => jest.requireActual('@/database/manager/__mocks__'));
+jest.mock('@plaatfm/core/database/manager', () => jest.requireActual('@plaatfm/core/database/manager/__mocks__'));
 
 jest.mock('react-native-permissions', () => require('react-native-permissions/mock'));
 

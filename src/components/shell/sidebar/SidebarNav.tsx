@@ -1,9 +1,9 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {APP_SIDEBAR_NAV_BOTTOM, APP_SIDEBAR_NAV_MAIN} from '@plaatfm/extension-system/extension-points';
 
-import {fetchDrives} from '@/commands/remote/drive';
-import {fetchMe} from '@/commands/remote/user';
-import type {Space} from '@/api/domain';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import {fetchMe} from '@plaatfm/core/commands/remote/user';
+import type {Space} from '@plaatfm/core/client/domain';
 import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import AdwSidebar from '@plaatfm/ui/AdwSidebar';
 import GtkBox from '@plaatfm/ui/GtkBox';
@@ -11,19 +11,19 @@ import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkProgressBar from '@plaatfm/ui/GtkProgressBar';
-import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
-import SidebarNavItem from '@/components/logged_in/shell/sidebar/SidebarNavItem';
-import {useNavItems} from '@/components/logged_in/shell/sidebar/useNavItems';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
+import CustomComponentTarget from '@/extensions/CustomComponentTarget';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
+import SidebarNavItem from '@/components/shell/sidebar/SidebarNavItem';
+import {useNavItems} from '@/components/shell/sidebar/useNavItems';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {cn} from '@plaatfm/ui/cn';
-import {observeSpaces} from '@/queries/servers/drive';
-import {observeCurrentUser} from '@/queries/servers/user';
-import {navigateToAccount} from '@/utils/navigation';
-import UploadInfo from '@/components/logged_in/shell/UploadInfo';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
+import {observeCurrentUser} from '@plaatfm/core/queries/servers/user';
+import {navigateToAccount} from '@plaatfm/core/utils/navigation';
+import UploadInfo from '@/components/shell/UploadInfo';
 
-import type UserModel from '@/database/models/server/user';
+import type UserModel from '@plaatfm/core/database/models/server/user';
 import type {Database} from '@nozbe/watermelondb';
 
 type WithDatabaseArgs = {database: Database};

@@ -14,7 +14,7 @@ jest.mock('@plaatfm/core/managers/network_manager', () => ({
     default: {getClient: jest.fn()},
 }));
 jest.mock('@plaatfm/core/utils/credentials', () => ({getServerCredentials: jest.fn()}));
-jest.mock('@/init/token_refresh', () => ({
+jest.mock('@plaatfm/core/auth/token_refresh', () => ({
     onRefreshFailed: jest.fn(),
     refreshServerToken: jest.fn(),
 }));

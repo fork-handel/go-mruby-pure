@@ -1,5 +1,5 @@
-import {logout} from '@/commands/remote/session';
-import {useServerUrl} from '@/context/server';
+import {logout} from '@plaatfm/core/commands/remote/session';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import PlainCard from '@/components/PlainCard';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

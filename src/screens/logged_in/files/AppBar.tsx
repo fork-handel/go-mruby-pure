@@ -1,4 +1,8 @@
-import {APP_FILES_FOLDER_VIEWS_FOLDER, APP_HEADER_END, APP_HEADER_LOCATION} from '@plaatfm/extension-system/extension-points';
+import {
+    APP_FILES_FOLDER_VIEWS_FOLDER,
+    APP_HEADER_END,
+    APP_HEADER_LOCATION,
+} from '@plaatfm/extension-system/extension-points';
 import {useExtensionPoint} from '@/extensions/points';
 import {useCallback, useEffect, useRef, type ComponentType, type ReactNode} from 'react';
 import {useIsFocused} from 'expo-router';
@@ -11,7 +15,7 @@ import Breadcrumb from '@/screens/logged_in/files/Breadcrumb';
 import ViewOptions from '@/screens/logged_in/files/ViewOptions';
 import {registerExtension} from '@plaatfm/extension-system/extension-types';
 import type {PointIdOf} from '@plaatfm/extension-system/extension-points';
-import {pathNavigator, setAppBar} from '@/store/app_bar_store';
+import {pathNavigator, setAppBar} from '@plaatfm/core/store/app_bar_store';
 
 import {debug} from '@plaatfm/ui/debug';
 

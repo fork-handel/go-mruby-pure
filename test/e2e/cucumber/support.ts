@@ -213,6 +213,39 @@ export async function getUser(name: string) {
     return user;
 }
 
+/**
+ * Reset a user's app role to `roleDisplayName` (e.g. "User") via the API.
+ * Scenarios that assign a role through the UI need a known starting role: a
+ * previous run may already have assigned the target role (delete + re-create
+ * resurrects the same user with its assignments intact), and re-selecting the
+ * same role in the edit panel is not a change, so Save stays disabled.
+ * Posting a new assignment replaces the existing one for the app.
+ */
+export async function setUserRole(name: string, roleDisplayName: string) {
+    const user = await getUser(name);
+    const res = await server.get('/graph/v1.0/applications?$expand=appRoles');
+    if (!res.ok) throw new Error(`setUserRole(${name}): applications failed: ${res.status} ${await res.text()}`);
+    const {value} = (await res.json()) as {
+        value: {id: string; appRoles?: {id: string; displayName: string}[]}[];
+    };
+    for (const app of value) {
+        const role = (app.appRoles ?? []).find((r) => r.displayName === roleDisplayName);
+        if (!role) continue;
+        const assign = await server.post(
+            `/graph/v1.0/users/${encodeURIComponent(user.id)}/appRoleAssignments`,
+            JSON.stringify({appRoleId: role.id, resourceId: app.id, principalId: user.id}),
+            {'Content-Type': 'application/json'},
+        );
+        if (!assign.ok) {
+            throw new Error(
+                `setUserRole(${name}, "${roleDisplayName}") failed: ${assign.status} ${await assign.text()}`,
+            );
+        }
+        return;
+    }
+    throw new Error(`setUserRole(${name}): role "${roleDisplayName}" not found`);
+}
+
 async function findGroups(name: string) {
     const res = await server.get(`/graph/v1.0/groups?$search=${encodeURIComponent(`"${name}"`)}`);
     if (!res.ok) throw new Error(`findGroups(${name}) failed: ${res.status} ${await res.text()}`);

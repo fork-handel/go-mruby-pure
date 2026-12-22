@@ -5,7 +5,6 @@ import {registerUploadMenu} from '@plaatfm/extension-system/uploadMenu';
 
 jest.mock('@plaatfm/core/utils/log', () => ({logError: jest.fn()}));
 jest.mock('@plaatfm/extension-system/uploadMenu', () => ({registerUploadMenu: jest.fn()}));
-jest.mock('@/components/external-app/externalContributions', () => ({registerContributions: jest.fn()}));
 
 const serverUrl = 'apps.local.test.com';
 

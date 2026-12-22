@@ -1,44 +1,47 @@
-import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
+import {type MenuSelection} from '@plaatfm/extension-system/menuItem';
+import {isEnabled, menuArgs} from '@/extensions/menuItem';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import ErrorScreen from '@/components/ErrorScreen';
-import {useExtensionPoint, GLOBAL_FILES_DEFAULT_ACTION_FALLBACK} from '@plaatfm/extension-system/extension-points';
+import {GLOBAL_FILES_DEFAULT_ACTION_FALLBACK} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useLocalSearchParams} from 'expo-router';
 import {useCallback, useEffect, useState} from 'react';
-import AppBar from '@/components/logged_in/files/AppBar';
-import BatchActions from '@/components/logged_in/files/BatchActions';
-import DropZone from '@/components/logged_in/files/DropZone';
-import NotFoundMessage from '@/components/logged_in/files/NotFoundMessage';
-import ResourceList from '@/components/logged_in/files/ResourceList';
-import SideBar from '@/components/logged_in/shell/SideBar';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
-import SpaceHeader from '@/components/logged_in/files/SpaceHeader';
-import {useSideBarPanels} from '@/components/logged_in/files/sidebar/panels';
-import {isPersonalDrive, isProjectDrive} from '@/api/rest/drives';
-import {clearSelection} from '@/store/selection_store';
+import AppBar from '@/screens/logged_in/files/AppBar';
+import BatchActions from '@/screens/logged_in/files/BatchActions';
+import DropZone from '@/screens/logged_in/files/DropZone';
+import NotFoundMessage from '@/screens/logged_in/files/NotFoundMessage';
+import ResourceList from '@/screens/logged_in/files/ResourceList';
+import SideBar from '@/components/shell/SideBar';
+import DetailsPane from '@/components/shell/DetailsPane';
+import SpaceHeader from '@/screens/logged_in/files/SpaceHeader';
+import WhitespaceContextMenu from '@/screens/logged_in/files/WhitespaceContextMenu';
+import {useSideBarPanels} from '@/screens/logged_in/files/sidebar/panels';
+import {isPersonalDrive, isProjectDrive} from '@plaatfm/core/client/rest/drives';
+import {clearSelection} from '@plaatfm/core/store/selection_store';
 import {useSelection} from '@/hooks/selection';
-import {openSideBarPanel} from '@/store/side_bar_store';
+import {useFileClaims} from '@/hooks/apps';
+import {openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
-import {prompt, confirm} from '@/store/dialogs_store';
-import {openActions, openDefaultApp} from '@/components/logged_in/files/sheets';
+import {prompt, confirm} from '@plaatfm/core/utils/dialogs_store';
+import {openActions, openDefaultApp} from '@/screens/logged_in/files/sheets';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
-import type {ActionContext} from '@/actions';
-import {useKeyboardActions} from '@/actions/keyboard';
+import {useKeyboardActions} from '@/hooks/keyboard_actions';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {debug} from '@plaatfm/ui/debug';
-import {fetchDrives} from '@/commands/remote/drive';
-import {fetchResourcesByPath} from '@/commands/remote/resource';
-import type {Space} from '@/api/domain';
-import type ResourceModel from '@/database/models/server/resource';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import {fetchResourcesByPath} from '@plaatfm/core/commands/remote/resource';
+import type ResourceModel from '@plaatfm/core/database/models/server/resource';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {usePrefs} from '@/hooks/prefs';
-import {observeSpaces} from '@/queries/servers/drive';
-import {observeResourceByPath, observeResourcesByParentPath} from '@/queries/servers/resource';
-import {resolveDriveAlias} from '@/utils/drive_alias';
-import {navigateToSpace, navigateToSpacesOverview} from '@/utils/navigation';
-import {resourceModelToResource, sortResources} from '@/utils/resources';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
+import {observeResourceByPath, observeResourcesByParentPath} from '@plaatfm/core/queries/servers/resource';
+import {resolveDriveAlias} from '@plaatfm/core/utils/drive_alias';
+import {navigateToSpace, navigateToSpacesOverview} from '@plaatfm/core/utils/navigation';
+import {resourceModelToResource, sortResources} from '@plaatfm/core/utils/resources';
 
 import type {Database} from '@nozbe/watermelondb';
+import type {Space} from '@plaatfm/core/client/domain';
 
 type WithDatabaseArgs = {database: Database};
 type RouteProps = {drives: Space[]};
@@ -117,6 +120,7 @@ function SpaceForDriveInner({
     folderModel?: ResourceModel;
 }) {
     const serverUrl = useServerUrl();
+    const claims = useFileClaims();
     const {activePanel} = useSideBar();
     const owner = `folder:${drive.id}:${path}`;
     const {resources: selectionResources} = useSelection(owner);
@@ -135,7 +139,7 @@ function SpaceForDriveInner({
             // none does, show its containing folder instead of an empty non-folder
             // listing. The file itself was upserted by fetchResourcesByPath.
             if (result.self?.type === 'file') {
-                if (!openDefaultApp(result.self, drive.driveAlias, drive.id)) {
+                if (!openDefaultApp(serverUrl, claims, result.self, drive.driveAlias, drive.id)) {
                     const segments = path.split('/').filter(Boolean);
                     segments.pop();
                     navigateToSpace(drive.driveAlias, segments.length ? `/${segments.join('/')}` : '/', true);
@@ -170,7 +174,7 @@ function SpaceForDriveInner({
 
     const navigate = (target: string) => navigateToSpace(drive.driveAlias, target);
 
-    const ctx: ActionContext = {
+    const ctx: MenuSelection = {
         serverUrl,
         driveId: drive.id,
         path,
@@ -178,9 +182,6 @@ function SpaceForDriveInner({
         // The open space, for the space actions registered at the global points
         // (rename, readme/image, duplicate, ...).
         drive,
-        navigate,
-        prompt,
-        confirm,
     };
     const panels = useSideBarPanels({resources: selectionResources, ctx});
     log('Space render', {path, rows: resources.length, drive: drive.driveAlias});
@@ -218,35 +219,38 @@ function SpaceForDriveInner({
                     }
                 />
                 {isProjectDrive(drive) && path === '/' ? <SpaceHeader space={drive} /> : null}
-                <GtkBox className='flex-1'>
-                    <ResourceList
-                        owner={owner}
-                        resources={resources}
-                        loading={isLoading}
-                        refreshing={isFetching && !isLoading}
-                        onRefresh={() => {
-                            void load();
-                        }}
-                        onOpen={(resource) => {
-                            if (resource.type === 'folder') return navigate(resource.path);
-                            if (openDefaultApp(resource, drive.driveAlias ?? '', drive.id)) return;
-                            const forResource = {...ctx, resources: [resource]};
-                            const fallback = fallbackActions
-                                .filter((item) => isEnabled(item, forResource))
-                                .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0];
-                            if (fallback) return void request(fallback.action, menuArgs(fallback, forResource));
-                            openActions(drive.id, path, [resource.id]);
-                        }}
-                        onAct={(resources) =>
-                            openActions(
-                                drive.id,
-                                path,
-                                resources.map((r) => r.id),
-                            )
-                        }
-                        quickActionsContext={ctx}
-                    />
-                </GtkBox>
+                <WhitespaceContextMenu driveId={drive.id ?? ''} path={path}>
+                    <GtkBox className='flex-1'>
+                        <ResourceList
+                            owner={owner}
+                            resources={resources}
+                            loading={isLoading}
+                            refreshing={isFetching && !isLoading}
+                            onRefresh={() => {
+                                void load();
+                            }}
+                            onOpen={(resource) => {
+                                if (resource.type === 'folder') return navigate(resource.path);
+                                if (openDefaultApp(serverUrl, claims, resource, drive.driveAlias ?? '', drive.id))
+                                    return;
+                                const forResource = {...ctx, resources: [resource]};
+                                const fallback = fallbackActions
+                                    .filter((item) => isEnabled(item, forResource))
+                                    .sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100))[0];
+                                if (fallback) return void request(fallback.action, menuArgs(fallback, forResource));
+                                openActions(drive.id, path, [resource.id]);
+                            }}
+                            onAct={(resources) =>
+                                openActions(
+                                    drive.id,
+                                    path,
+                                    resources.map((r) => r.id),
+                                )
+                            }
+                            quickActionsContext={ctx}
+                        />
+                    </GtkBox>
+                </WhitespaceContextMenu>
             </GtkBox>
         </DetailsPane>
     );

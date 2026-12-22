@@ -2,7 +2,7 @@ import {Redirect, Stack} from 'expo-router';
 import {useEffect, useMemo} from 'react';
 import {Platform} from 'react-native';
 
-import {Screens} from '@/constants';
+import {Screens} from '@plaatfm/core/constants';
 import {useHasCredentials} from '@/hooks/use_has_credentials';
 
 /** The GTK shell's places pane belongs to the app, not to signing in. */

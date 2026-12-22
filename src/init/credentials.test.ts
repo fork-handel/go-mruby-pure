@@ -4,7 +4,7 @@ describe('credentials cache', () => {
     let deferredRead: Promise<{username: string; password: string} | false> | undefined;
 
     const loadCredentials = () => {
-        jest.doMock('@/utils/keychain', () => ({
+        jest.doMock('@plaatfm/core/utils/keychain', () => ({
             __esModule: true,
             getAllGenericPasswordServices: jest.fn(async () => [...store.keys()]),
             getAllInternetCredentialServers: jest.fn(async () => [...store.keys()]),
@@ -22,24 +22,24 @@ describe('credentials cache', () => {
             SECURITY_LEVEL: {SECURE_SOFTWARE: 'SECURE_SOFTWARE'},
         }));
 
-        jest.doMock('@/database/manager', () => ({
+        jest.doMock('@plaatfm/core/database/manager', () => ({
             __esModule: true,
             default: {
                 getActiveServerUrl: jest.fn(async () => SERVER),
             },
         }));
 
-        jest.doMock('@/utils/log', () => ({
+        jest.doMock('@plaatfm/core/utils/log', () => ({
             logDebug: jest.fn(),
             logWarning: jest.fn(),
         }));
 
-        jest.doMock('@/managers/shell_bridge', () => ({
+        jest.doMock('@plaatfm/core/managers/shell_bridge', () => ({
             __esModule: true,
             publishSession: jest.fn(async () => undefined),
         }));
 
-        return require('@/init/credentials') as typeof import('@/init/credentials');
+        return require('@plaatfm/core/utils/credentials') as typeof import('@plaatfm/core/utils/credentials');
     };
 
     beforeEach(() => {
@@ -69,7 +69,7 @@ describe('credentials cache', () => {
     });
 
     it('does not resurrect a removed server when a refresh persists a new token', async () => {
-        // The OIDC refresh in `@/init/token_refresh` persists via a plain
+        // The OIDC refresh in `@plaatfm/core/auth/token_refresh` persists via a plain
         // `setServerCredentials` call when its network request completes; if
         // sign-out removed the credential in the meantime, that write must not
         // bring the saved server back (spec 10.5).

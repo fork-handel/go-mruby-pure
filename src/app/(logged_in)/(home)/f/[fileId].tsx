@@ -2,19 +2,22 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import {useEffect, useState} from 'react';
 import {useLocalSearchParams} from 'expo-router';
 
-import {fetchDrives} from '@/commands/remote/drive';
-import type {Space} from '@/api/domain';
-import {isPersonalDrive} from '@/api/rest/drives';
+import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
+import type {Space} from '@plaatfm/core/client/domain';
+import {isPersonalDrive} from '@plaatfm/core/client/rest/drives';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
+import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {useServerUrl} from '@/context/server';
-import {fetchPathForFileId} from '@/commands/remote/file';
-import {observeSpaces} from '@/queries/servers/drive';
-import useDidMount from '@/hooks/useDidMount';
-import {navigateToSpace} from '@/utils/navigation';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {fetchPathForFileId} from '@plaatfm/core/commands/remote/file';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {navigateToSpace} from '@plaatfm/core/utils/navigation';
+import ExternalApp from '@/components/external-app/ExternalApp';
+import {openExternalPreview} from '@plaatfm/core/commands/remote/external-app';
 
 import type {Database} from '@nozbe/watermelondb';
+import type {PreviewViewProps} from '@plaatfm/extension-system';
 
 type Props = {
     drives: Space[];
@@ -81,18 +84,33 @@ function FileById({drives}: Props) {
     return (
         <GtkBox className='flex-1 items-center justify-center p-8'>
             {error ? (
-                <GtkBox className='w-full max-w-sm items-center gap-2 p-6'>
-                    <GtkLabel className=''>{'An error occurred while resolving the link'}</GtkLabel>
-                    <GtkLabel className='text-center'>
-                        {
-                            'The link you are trying to access is invalid or you do not have permission to view the content.'
-                        }
-                    </GtkLabel>
-                </GtkBox>
+                <AdwStatusPage
+                    icon='triangle-alert'
+                    title='An error occurred while resolving the link'
+                    description='The link you are trying to access is invalid or you do not have permission to view the content.'
+                />
             ) : (
                 <AdwSpinner />
             )}
         </GtkBox>
+    );
+}
+
+/**
+ * A file claimed by a server-run editor/viewer (Collabora, OnlyOffice, ...):
+ * opened by provider name against the file id and shown as an external app.
+ * The shell selects it by claim like every other preview handler -- there is
+ * no separate route for it.
+ */
+export function ExternalPreview({claim, resource}: PreviewViewProps) {
+    const serverUrl = useServerUrl();
+    const provider = claim?.name ?? 'Office';
+    return (
+        <ExternalApp
+            appId={claim?.app ?? provider}
+            name={provider}
+            open={() => openExternalPreview(serverUrl, provider, resource.id)}
+        />
     );
 }
 

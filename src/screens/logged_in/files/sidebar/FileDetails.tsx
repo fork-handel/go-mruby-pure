@@ -2,7 +2,7 @@ import {APP_FILES_SIDEBAR_FILE_DETAILS_TABLE} from '@plaatfm/extension-system/ex
 import {Image as UniwindImage} from 'expo-image';
 import {useEffect, useState} from 'react';
 import type {Resource} from '@plaatfm/core/client/rest/webdav';
-import {canTag} from '@/store/capabilities_store';
+import {canTag} from '@plaatfm/core/store/capabilities_store';
 import {usePrefs} from '@/hooks/prefs';
 import ContextualHelper from '@/components/ContextualHelper';
 import {tagsHelp} from '@/screens/logged_in/files/sidebar/contextualHelpers';

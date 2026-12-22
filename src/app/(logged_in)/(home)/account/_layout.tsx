@@ -1,7 +1,7 @@
 import {useEffect} from 'react';
 import {Slot} from 'expo-router';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {clearAppChrome, setAppChrome} from '@plaatfm/extension-system/external-apps/chrome';
+import {clearAppChrome, setAppChrome} from '@/lib/external-app/chrome';
 
 /** accountLayout.vue's shell. Each page owns its own width now, the
  *  settings page being an AdwPreferencesPage rather than a table. */

@@ -1,13 +1,13 @@
 import {forwardRef, useEffect, useImperativeHandle, useMemo, useState} from 'react';
 import GtkScrolledWindow from '@plaatfm/ui/GtkScrolledWindow';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
-import A2uiPreview from '@/components/logged_in/shell/copilot/A2uiPreview';
+import A2uiPreview from '@plaatfm/preview-extension-copilot/components/A2uiPreview';
 import {
     componentsMissingKey,
     emptyA2ui,
     isMessageList,
     type A2uiMessage,
-} from '@/components/logged_in/shell/copilot/a2ui';
+} from '@plaatfm/preview-extension-copilot/components/a2ui';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';

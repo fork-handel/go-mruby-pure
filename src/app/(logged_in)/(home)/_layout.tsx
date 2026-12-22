@@ -1,5 +1,5 @@
 import {Slot} from 'expo-router';
-import HomeShell from '@/components/logged_in/shell/HomeShell';
+import HomeShell from '@/components/shell/HomeShell';
 
 /**
  * Home routes render inside the app shell. This is the group's equivalent of

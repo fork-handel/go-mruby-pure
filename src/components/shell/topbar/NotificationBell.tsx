@@ -1,12 +1,12 @@
 import {useEffect} from 'react';
 import {Linking} from 'react-native';
 
-import type {Notification} from '@/api/rest/ocs';
+import type {Notification} from '@plaatfm/core/client/rest/ocs';
 import Drop from '@plaatfm/ui/Drop';
-import Notifications, {type NotificationItem} from '@/components/logged_in/shell/topbar/Notifications';
-import {fetchNotifications, markNotificationsRead} from '@/commands/remote/notification';
-import {useServerUrl} from '@/context/server';
-import useDidMount from '@/hooks/useDidMount';
+import Notifications, {type NotificationItem} from '@/components/shell/topbar/Notifications';
+import {fetchNotifications, markNotificationsRead} from '@plaatfm/core/commands/remote/notification';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {useNotifications} from '@/hooks/notifications';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';

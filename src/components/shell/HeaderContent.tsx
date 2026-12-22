@@ -1,5 +1,5 @@
 import AdwWindowTitle from '@plaatfm/ui/AdwWindowTitle';
-import AppTopBar from '@/components/logged_in/shell/AppTopBar';
+import AppTopBar from '@/components/shell/AppTopBar';
 import {useHeaderContent} from '@/hooks/header_content';
 
 /**

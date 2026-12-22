@@ -1,4 +1,5 @@
-import {useExtensionPoint, APP_RUNTIME_PREFERENCES_PANELS} from '@plaatfm/extension-system/extension-points';
+import {APP_RUNTIME_PREFERENCES_PANELS} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {useLocalSearchParams} from 'expo-router';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

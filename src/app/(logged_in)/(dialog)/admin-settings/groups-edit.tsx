@@ -1,52 +1,68 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useState} from 'react';
 
-import AdwAlertDialog from '@plaatfm/ui/AdwAlertDialog';
-import AdwEntryRow from '@plaatfm/ui/AdwEntryRow';
-import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {fetchGroupById, fetchGroupByName, updateGroup} from '@/commands/remote/group';
-import {useServerUrl} from '@/context/server';
+import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
+import {fetchGroupById, fetchGroupByName, updateGroup} from '@plaatfm/core/commands/remote/group';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {observeGroup} from '@/queries/servers/group';
-import {navigateBack} from '@/utils/navigation';
+import {useNameForm} from '@/hooks/name_form';
+import {validateGroupName} from '@/utils/validation/group';
+import {observeGroup} from '@plaatfm/core/queries/servers/group';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';
-import type GroupModel from '@/database/models/server/group';
+import type GroupModel from '@plaatfm/core/database/models/server/group';
 
 /**
- * Edit-group dialog route, presented transparentModal by the (dialog)
- * group's stack. Only the group id travels in the params (see
- * extensions/files/components/sheets.ts); the group is observed from the
- * database (`observeGroup`, mattermost's connector pattern) and
- * `fetchGroupById` fires as the sync trigger that populates the row.
+ * Edit-group dialog route. Only the group id travels in the params; the group is observed from the
+ * database (`observeGroup`) and `fetchGroupById` fires as the sync trigger that populates the row.
  */
-function EditGroupForm({groupId, groupModel}: {groupId: string; groupModel?: GroupModel}) {
+function EditGroupForm({group}: {group: GroupModel}) {
+    const serverUrl = useServerUrl();
+    const form = useNameForm(group.displayName ?? '', validateGroupName);
+
+    async function submit() {
+        if (!form.check()) return;
+        if (form.name !== group.displayName) {
+            // A failed lookup means the name is free.
+            const {group: existing} = await fetchGroupByName(serverUrl, form.name).catch(() => ({group: undefined}));
+            if (existing) return form.setFieldError(`Group "${form.name}" already exists`);
+        }
+        form.request.start();
+        const {error} = await updateGroup(serverUrl, group.id!, {displayName: form.name});
+        if (error) return form.request.fail(error);
+        form.request.complete();
+    }
+
+    return (
+        <FileNameModal
+            heading='Edit group'
+            label='Group name'
+            confirmLabel='Save'
+            name={form.name}
+            fieldError={form.fieldError}
+            canSave={form.canSave && form.name !== (group.displayName ?? '')}
+            saving={form.request.saving}
+            error={form.request.error}
+            onChange={form.setName}
+            onSubmit={() => void submit()}
+            onCancel={() => void navigateBack()}
+        />
+    );
+}
+
+function EditGroupLoader({groupId, groupModel}: {groupId: string; groupModel?: GroupModel}) {
     const serverUrl = useServerUrl();
     const [loadFailed, setLoadFailed] = useState(false);
-    const [displayName, setDisplayName] = useState('');
-    const [error, setError] = useState('');
-    const [busy, setBusy] = useState(false);
-
-    // The form field initializes once from the observed row; later emissions
-    // (e.g. our own save) must not clobber what the user is typing.
-    const initialized = useRef(false);
-    useEffect(() => {
-        if (groupModel && !initialized.current) {
-            initialized.current = true;
-            setDisplayName(groupModel.displayName ?? '');
-        }
-    }, [groupModel]);
 
     useEffect(() => {
         if (!groupId || !serverUrl) return;
         let cancelled = false;
-        void fetchGroupById(serverUrl, groupId).then(({error: fetchError}) => {
-            if (!cancelled && fetchError) {
-                setLoadFailed(true);
-            }
+        void fetchGroupById(serverUrl, groupId).then(({error}) => {
+            if (!cancelled && error) setLoadFailed(true);
         });
         return () => {
             cancelled = true;
@@ -60,7 +76,6 @@ function EditGroupForm({groupId, groupModel}: {groupId: string; groupModel?: Gro
             </GtkBox>
         );
     }
-
     if (!groupModel) {
         return (
             <GtkBox className='flex-1 items-center justify-center'>
@@ -68,88 +83,14 @@ function EditGroupForm({groupId, groupModel}: {groupId: string; groupModel?: Gro
             </GtkBox>
         );
     }
-
-    const currentGroup = groupModel;
-    const dirty = displayName !== (currentGroup.displayName ?? '');
-
-    async function validate(name: string) {
-        if (name.trim() === '') {
-            setError('Group name cannot be empty');
-            return false;
-        }
-        if (name.length > 255) {
-            setError('Group name cannot exceed 255 characters');
-            return false;
-        }
-        if (name !== currentGroup.displayName) {
-            try {
-                const {group: existing} = await fetchGroupByName(serverUrl, name);
-                if (existing) {
-                    setError(`Group "${name}" already exists`);
-                    return false;
-                }
-            } catch {
-                // A failed lookup means the name is free
-            }
-        }
-        setError('');
-        return true;
-    }
-
-    async function handleSave() {
-        if (!(await validate(displayName))) return;
-        setBusy(true);
-        try {
-            const {error: saveError} = await updateGroup(serverUrl, currentGroup.id!, {displayName});
-            if (saveError) throw saveError;
-            void navigateBack();
-        } catch (e) {
-            setError(e instanceof Error ? e.message : 'Failed to edit group');
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    return (
-        <AdwAlertDialog
-            heading='Edit group'
-            closeResponse='cancel'
-            onResponse={(id) => {
-                if (id === 'cancel') {
-                    void navigateBack();
-                    return;
-                }
-                void handleSave();
-            }}
-            responses={[
-                {id: 'cancel', label: 'Cancel'},
-                {id: 'save', label: 'Save', appearance: 'suggested', enabled: !busy && dirty && !!displayName.trim()},
-            ]}
-        >
-            <GtkBox className='w-full gap-2 self-stretch'>
-                <AdwPreferencesGroup>
-                    <AdwEntryRow
-                        title='Group name'
-                        testID='Group name'
-                        value={displayName}
-                        onChangeText={(v) => {
-                            setDisplayName(v);
-                            if (error) setError('');
-                        }}
-                        autoFocus
-                        error={error || undefined}
-                    />
-                </AdwPreferencesGroup>
-            </GtkBox>
-        </AdwAlertDialog>
-    );
+    return <EditGroupForm group={groupModel} />;
 }
 
 const enhanceGroup = withObservables(['groupId'], ({database, groupId}: {database: Database; groupId: string}) => ({
     groupModel: observeGroup(database, groupId),
 }));
 
-const ConnectedEditGroupForm = withDatabase(enhanceGroup(EditGroupForm));
+const ConnectedEditGroupForm = withDatabase(enhanceGroup(EditGroupLoader));
 
 export default function EditGroup() {
     const {groupId} = usePropsFromParams<{groupId: string}>();

@@ -1,7 +1,7 @@
 import type {LinkType} from '@plaatfm/core/client/rest/types';
 import type {LinkTypeOption} from '@/screens/logged_in/modals/CreateLinkModal';
 import {Screens} from '@plaatfm/core/constants';
-import {openDialogRoute} from '@/store/dialogs_store';
+import {openDialogRoute} from '@plaatfm/core/utils/dialogs_store';
 
 export type LinkCreateOptions = {type: LinkType; password?: string; expirationDateTime?: string};
 

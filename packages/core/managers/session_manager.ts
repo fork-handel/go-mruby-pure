@@ -17,7 +17,7 @@ import {Events, Launch} from '@plaatfm/core/constants';
 import {getDefaultThemeByAppearance} from '@plaatfm/core/utils/theme/default';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {getAllServerCredentials} from '@plaatfm/core/utils/credentials';
-import {determineRouteFromLaunchProps} from '@/init/launch';
+import {determineRouteFromLaunchProps} from '@plaatfm/core/auth/launch';
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import SessionAttributesManager from '@plaatfm/core/managers/session_attributes_manager';
 import {getAllServers, getServerDisplayName} from '@plaatfm/core/queries/app/servers';
@@ -29,7 +29,7 @@ import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {isMainActivity} from '@plaatfm/core/utils/helpers';
 import {logDebug, logError} from '@plaatfm/core/utils/log';
 
-import type {LaunchType} from '@/types/launch';
+import type {LaunchType} from '@plaatfm/core/types/launch';
 
 type LogoutCallbackArg = {
     serverUrl: string;

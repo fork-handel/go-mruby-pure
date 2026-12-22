@@ -10,7 +10,7 @@ import NetworkManager from '@plaatfm/core/managers/network_manager';
 import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug} from '@plaatfm/core/utils/log';
 
-import type {Font} from '@/screens/logged_in/admin-settings/fonts/fonts';
+import type {Font} from '@plaatfm/core/types/office/font';
 import type {ClientResponse} from '@plaatfm/core/client/network_client';
 
 const collaborationUrl = (serverUrl: string, path: string) => `${serverUrl.replace(/\/+$/, '')}/collaboration${path}`;

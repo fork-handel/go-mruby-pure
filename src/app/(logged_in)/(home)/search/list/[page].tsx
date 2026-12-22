@@ -1,10 +1,10 @@
 import {useEffect} from 'react';
-import SearchList from '@/components/logged_in/search/SearchList';
-import {splitDriveId} from '@/components/logged_in/search/ResourcePreview';
-import {openActions} from '@/components/logged_in/files/sheets';
+import SearchList from '@/screens/logged_in/search/SearchList';
+import {splitDriveId} from '@/screens/logged_in/search/ResourcePreview';
+import {openActions} from '@/screens/logged_in/files/sheets';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {useSearch} from '@/queries/useSearch';
-import {navigateToSearch} from '@/utils/navigation';
+import {navigateToSearch} from '@plaatfm/core/utils/navigation';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

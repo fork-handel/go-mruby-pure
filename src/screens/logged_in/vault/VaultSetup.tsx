@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
-import {showErrorMessage} from '@/store/messages_store';
+import {showErrorMessage} from '@plaatfm/core/store/messages_store';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

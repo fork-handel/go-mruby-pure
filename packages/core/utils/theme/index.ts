@@ -1,4 +1,4 @@
-import EphemeralStore from '@/store/ephemeral_store';
+import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
 
 /**
  * Keeps the non-React theme cache (EphemeralStore) in step with the theme

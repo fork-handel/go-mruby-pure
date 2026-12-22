@@ -1,8 +1,8 @@
 import {useEffect} from 'react';
 import EmojiPickerModal from '@/screens/logged_in/modals/EmojiPickerModal';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {settleDialogRoute} from '@/store/dialogs_store';
-import {navigateBack} from '@/utils/navigation';
+import {settleDialogRoute} from '@plaatfm/core/utils/dialogs_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function EditorEmoji() {
     const {dialogRequestId} = usePropsFromParams<{dialogRequestId?: number}>();
@@ -14,5 +14,5 @@ export default function EditorEmoji() {
         void navigateBack();
     };
 
-    return <EmojiPickerModal onConfirm={(emoji) => settle(emoji)} onCancel={() => settle(null)} />;
+    return <EmojiPickerModal onSelect={(emoji) => settle(emoji)} onCancel={() => settle(null)} />;
 }

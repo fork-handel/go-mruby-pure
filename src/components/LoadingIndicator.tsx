@@ -1,4 +1,5 @@
-import {useExtensionPoint, APP_RUNTIME_GLOBAL_PROGRESS_BAR} from '@plaatfm/extension-system/extension-points';
+import {APP_RUNTIME_GLOBAL_PROGRESS_BAR} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**

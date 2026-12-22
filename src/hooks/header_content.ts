@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
-import {getHeaderContent, observeHeaderContent, type HeaderContent} from '@/store/header_content_store';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {getHeaderContent, observeHeaderContent, type HeaderContent} from '@plaatfm/core/store/header_content_store';
 
 /** Content is republished with fresh elements on every screen render, so
  *  compare the fields: an unchanged header should not re-render. */

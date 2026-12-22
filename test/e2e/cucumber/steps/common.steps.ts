@@ -546,12 +546,15 @@ Then('an error says the username {string} already exists', async function (this:
     }
 });
 
+// AdwDialog (packages/ui/AdwDialog.tsx) is the one shell every dialog route renders in, so
+// its testID is the truthful "a dialog is open" probe. (The old 'Dialog'/'Password dialog'
+// testIDs never existed, so those assertions passed vacuously.)
 Then('the dialog closes', async function (this: E2EWorld) {
     try {
-        await timeout(15_000, () => debounceUntil(async () => !(await this.shown(testID('Dialog'))), 500));
+        await timeout(15_000, () => debounceUntil(async () => !(await this.shown(testID('adw-dialog'))), 500));
     } catch (error) {
         throw new Error(
-            `this.shown(testID("${'Dialog'}")) failed: ${error instanceof Error ? error.message : String(error)}`,
+            `this.shown(testID("${'adw-dialog'}")) failed: ${error instanceof Error ? error.message : String(error)}`,
             {
                 cause: error,
             },
@@ -561,10 +564,10 @@ Then('the dialog closes', async function (this: E2EWorld) {
 
 Then('the password dialog closes', async function (this: E2EWorld) {
     try {
-        await timeout(15_000, () => debounceUntil(async () => !(await this.shown(testID('Password dialog'))), 500));
+        await timeout(15_000, () => debounceUntil(async () => !(await this.shown(testID('adw-dialog'))), 500));
     } catch (error) {
         throw new Error(
-            `this.shown(testID("${'Password dialog'}")) failed: ${error instanceof Error ? error.message : String(error)}`,
+            `this.shown(testID("${'adw-dialog'}")) failed: ${error instanceof Error ? error.message : String(error)}`,
             {
                 cause: error,
             },

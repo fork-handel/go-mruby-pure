@@ -552,9 +552,15 @@ importers:
       '@plaatfm/extension-system':
         specifier: workspace:*
         version: link:../extension-system
+      '@plaatfm/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@preeternal/react-native-cookie-manager':
         specifier: 6.3.2
         version: 6.3.2(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
+      '@react-native-async-storage/async-storage':
+        specifier: ^2.2.0
+        version: 2.2.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))
       '@react-native-community/netinfo':
         specifier: 12.0.1
         version: 12.0.1(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
@@ -573,6 +579,9 @@ importers:
       expo-auth-session:
         specifier: ^58.0.20
         version: 58.0.20(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)(supports-color@11.0.0)(typescript@6.0.3)
+      expo-crypto:
+        specifier: ^58.0.9
+        version: 58.0.9(expo@58.1.1)
       expo-device:
         specifier: ~58.0.5
         version: 58.0.5(expo@58.1.1)
@@ -582,9 +591,15 @@ importers:
       expo-image:
         specifier: ^58.0.19
         version: 58.0.19(expo@58.1.1)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
+      expo-media-library:
+        specifier: ^58.0.14
+        version: 58.0.14(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))
       expo-router:
         specifier: ~58.0.34
         version: 58.0.34(patch_hash=4a22b612199196c86a002c64c7c4a77eefbe6c279af10046051c5ddd024649a6)(2ac17cca5418cc0a9d49ba2ef2500193)
+      expo-sharing:
+        specifier: ^58.0.24
+        version: 58.0.24(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)(supports-color@11.0.0)(typescript@6.0.3)
       expo-sqlite:
         specifier: ~58.0.19
         version: 58.0.19(patch_hash=480c0e8f1d456cb5f1e470a345880d55d3b8212cd65abe3c47a9ce57e0b0e67f)(expo@58.1.1)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
@@ -603,12 +618,21 @@ importers:
       react-native:
         specifier: '*'
         version: 0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0)
+      react-native-keychain:
+        specifier: ^11.0.0
+        version: 11.0.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
       react-native-permissions:
         specifier: ^5.7.0
         version: 5.7.0(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
+      react-native-tus-client:
+        specifier: ^1.1.0
+        version: 1.1.0(patch_hash=7308b099e35c2d605eef89f15209d7274f0f32855d2349ead24d19b7f9bb537e)(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
+      tus-js-client:
+        specifier: ^4.3.1
+        version: 4.3.1
       uniwind:
         specifier: ~1.13.0
         version: 1.13.0(@expo/metro-config@58.0.25(expo@58.1.1)(supports-color@11.0.0)(typescript@6.0.3))(metro-cache@0.88.1(supports-color@11.0.0))(metro-transform-worker@0.88.1(supports-color@11.0.0))(metro@0.88.1(supports-color@11.0.0))(react-native@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)(tailwindcss@4.1.18)
@@ -652,6 +676,9 @@ importers:
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
+      yjs:
+        specifier: ^13.6.33
+        version: 13.6.33
     devDependencies:
       '@plaatfm/eslint-config':
         specifier: workspace:*
@@ -687,6 +714,9 @@ importers:
       '@nozbe/watermelondb':
         specifier: 0.28.1-0
         version: 0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)
+      '@plaatfm/core':
+        specifier: workspace:*
+        version: link:../core
       '@plaatfm/extension-system':
         specifier: workspace:*
         version: link:../extension-system
@@ -709,6 +739,9 @@ importers:
       '@nozbe/watermelondb':
         specifier: 0.28.1-0
         version: 0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)
+      '@plaatfm/core':
+        specifier: workspace:*
+        version: link:../core
       '@plaatfm/extension-system':
         specifier: workspace:*
         version: link:../extension-system
@@ -734,6 +767,9 @@ importers:
       '@nozbe/watermelondb':
         specifier: 0.28.1-0
         version: 0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)
+      '@plaatfm/core':
+        specifier: workspace:*
+        version: link:../core
       '@plaatfm/extension-system':
         specifier: workspace:*
         version: link:../extension-system
@@ -771,6 +807,9 @@ importers:
       '@nozbe/watermelondb':
         specifier: 0.28.1-0
         version: 0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)
+      '@plaatfm/core':
+        specifier: workspace:*
+        version: link:../core
       '@plaatfm/extension-system':
         specifier: workspace:*
         version: link:../extension-system
@@ -892,6 +931,9 @@ importers:
       '@nozbe/watermelondb':
         specifier: 0.28.1-0
         version: 0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)
+      '@plaatfm/core':
+        specifier: workspace:*
+        version: link:../core
       '@plaatfm/extension-system':
         specifier: workspace:*
         version: link:../extension-system

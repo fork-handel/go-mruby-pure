@@ -1,7 +1,7 @@
-import ConfirmModal from '@/screens/logged_in/modals/ConfirmModal';
+import ConfirmDialog from '@/components/dialogs/ConfirmDialog';
+import {useFormRequest} from '@/hooks/form_request';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {useSubmit} from '@/hooks/use_submit';
-import {navigateBack} from '@/utils/navigation';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 export default function Delete() {
     const {driveId, paths, ids, names} = usePropsFromParams<{
@@ -10,19 +10,20 @@ export default function Delete() {
         ids: string[];
         names: string[];
     }>();
-    const submit = useSubmit();
+    const request = useFormRequest();
 
     return (
-        <ConfirmModal
-            message={paths.length === 1 ? `Delete ${names[0]}?` : `Delete ${paths.length} items?`}
+        <ConfirmDialog
+            heading={paths.length === 1 ? `Delete ${names[0]}?` : `Delete ${paths.length} items?`}
             confirmLabel='Delete'
             destructive
-            onConfirm={async () => {
-                await submit(
+            saving={request.saving}
+            error={request.error}
+            onSubmit={() =>
+                void request.send(
                     paths.map((path, index): [string, unknown[]] => ['file.delete', [driveId, path, ids[index]]]),
-                    'Failed to delete',
-                );
-            }}
+                )
+            }
             onCancel={() => void navigateBack()}
         />
     );

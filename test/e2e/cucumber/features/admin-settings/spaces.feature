@@ -23,7 +23,7 @@ Feature: Spaces
     When I press the "Show context menu for e2e-space" menu options button
     And I press the "Rename" button
     And I enter "e2e-space-renamed" as the Space name
-    And I press the "OK" button
+    And I press the "Rename" button
     Then the "Space name was changed successfully" toast is shown
     And "e2e-space-renamed" is listed
     And "e2e-space" is not listed
@@ -35,8 +35,8 @@ Feature: Spaces
     And "e2e-space" is listed
     When I press the "Show context menu for e2e-space" menu options button
     And I press the "Disable" button
-    And I press the "OK" button
+    And I press the "Disable" button
     And I press the "Show context menu for e2e-space" menu options button
     And I press the "Delete" button
-    And I press the "OK" button
+    And I press the "Delete" button
     Then "e2e-space" is not listed

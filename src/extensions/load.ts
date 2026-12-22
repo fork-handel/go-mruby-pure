@@ -1,13 +1,11 @@
-import { registerClosures, coreClosures } from "@plaatfm/extension-system/external-apps/closures";
-import { watchChrome } from "@plaatfm/extension-system/external-apps/chrome";
-import { watchContributions } from "@plaatfm/extension-system/external-apps/externalContributions";
-import { watchData } from "@plaatfm/extension-system/external-apps/models";
+import { registerClosures, coreClosures } from "@/lib/external-app/closures";
+import { watchChrome } from "@/lib/external-app/chrome";
+import { watchContributions } from "@/components/external-app/externalContributions";
+import { watchData } from "@/lib/external-app/models";
 import { registerExtension } from "@plaatfm/extension-system/extension-types";
 import { registerPreviewHandler } from "@plaatfm/extension-system/previewHandlers";
-import type { AppConfig } from "@/store/apps_store";
-import { registerApp } from "@/store/apps_store";
-import type { AppDefinition } from "@plaatfm/extension-system/internal/app";
-import { INTERNAL_APPS } from "@/extensions/index";
+import type { AppManifest } from "@plaatfm/extension-system/internal/app";
+import { internalManifests } from "@/extensions/claims";
 import { registerAccountExtensions } from "@/extensions/account";
 import { registerAdminSettingsExtensions } from "@/extensions/adminSettings";
 import { registerAppExtensions } from "@/extensions/apps";
@@ -24,21 +22,15 @@ import { registerSpaceExtensions } from "@/extensions/spaces";
  * bootstrap does the same per application, keyed by the name config.json lists
  * it under -- which is why the key, not the manifest, decides whose config an
  * app receives. This iteration is the application's job: the extension-system
- * package provides the primitives (registerExtension, registerApp via the
- * apps store, registerPreviewHandler), the app iterates its own configuration
+ * package provides the primitives (registerExtension,
+ * registerPreviewHandler), the app iterates its own configuration
  * directory (src/extensions/*.ts) and drives them.
  */
-function loadApps(
-  apps: Record<string, AppDefinition>,
-  config: Record<string, AppConfig> = {},
-) {
+function loadApps(manifests: Record<string, AppManifest>) {
   const teardown: (() => void)[] = [];
-  const pending: NonNullable<ReturnType<AppDefinition["setup"]>["initialize"]>[] = [];
+  const pending: NonNullable<AppManifest["initialize"]>[] = [];
 
-  for (const [appId, app] of Object.entries(apps)) {
-    const manifest = app.setup({ applicationConfig: config[appId] ?? {} });
-
-    registerApp({ id: appId, ...manifest.appInfo });
+  for (const [appId, manifest] of Object.entries(manifests)) {
     if (manifest.previewHandler) registerPreviewHandler(appId, manifest.previewHandler);
     if (manifest.extensions?.length) teardown.push(registerExtension(...manifest.extensions));
     if (manifest.initialize) pending.push(manifest.initialize);
@@ -60,8 +52,8 @@ function loadApps(
 /**
  * The application's extension loading: every configuration in this
  * directory (src/extensions/*.ts), iterated here at boot. External
- * (server-delivered) apps are loaded separately by ExtensionProvider
- * via loadRegularApps, passed in from the app root.
+ * (server-delivered) apps are loaded by fetchAppEntryData
+ * (commands/remote/entry.ts) via loadApps.
  */
 export function loadExtensions() {
   const teardown = [
@@ -69,7 +61,7 @@ export function loadExtensions() {
     watchData(),
     watchContributions(),
     watchChrome(),
-    loadApps(INTERNAL_APPS),
+    loadApps(internalManifests()),
     registerAccountExtensions(),
     registerAdminSettingsExtensions(),
     registerFilesExtensions(),

@@ -1,9 +1,15 @@
 import {SYSTEM_IDENTIFIERS} from '@plaatfm/core/constants/database';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import {registerContributions} from '@/components/external-app/externalContributions';
 import {fileClaims, type ServerApps} from '@plaatfm/core/queries/servers/apps';
 import {logError} from '@plaatfm/core/utils/log';
 import {registerUploadMenu} from '@plaatfm/extension-system/uploadMenu';
+
+let contributionsHandler: (appId: string, contributions: unknown[]) => void = () => {};
+
+/** The app registers what turns an external app's declared contributions into extensions; core cannot render them. */
+export const setContributionsHandler = (handler: (appId: string, contributions: unknown[]) => void) => {
+    contributionsHandler = handler;
+};
 
 /**
  * Mattermost's storeConfigAndLicense: persist what the server told us in the
@@ -17,7 +23,7 @@ export async function storeApps(serverUrl: string, apps: ServerApps) {
 
         for (const [id, {contributions}] of Object.entries(apps.manifests)) {
             if (Array.isArray(contributions)) {
-                registerContributions(id, contributions as never[]);
+                contributionsHandler(id, contributions);
             }
         }
         registerUploadMenu(fileClaims(apps));

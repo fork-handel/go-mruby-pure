@@ -1,8 +1,8 @@
 import {LaunchArguments} from 'react-native-launch-arguments';
 
-import {ssoLoginWithOidcTokens} from '@/commands/remote/session';
-import {logError} from '@/utils/log';
-import {getFullErrorMessage} from '@/utils/errors';
+import {ssoLoginWithOidcTokens} from '@plaatfm/core/commands/remote/session';
+import {logError} from '@plaatfm/core/utils/log';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 
 /** What the Detox runner passes (test/e2e/detox/test/e2e/support/app.ts `login`): Detox launchArgs are strings. */
 type E2ELaunchArgs = {

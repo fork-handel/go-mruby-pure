@@ -1,24 +1,24 @@
 import {useEffect} from 'react';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import type {ActionContext} from '@/actions';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import ErrorScreen from '@/components/ErrorScreen';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
-import SideBar from '@/components/logged_in/shell/SideBar';
+import DetailsPane from '@/components/shell/DetailsPane';
+import SideBar from '@/components/shell/SideBar';
 import {APP_FILES_FOLDER_VIEWS_SEARCH} from '@plaatfm/extension-system/extension-points';
-import AppBar from '@/components/logged_in/files/AppBar';
-import {useSideBarPanels} from '@/components/logged_in/files/sidebar/panels';
-import SearchList from '@/components/logged_in/search/SearchList';
-import {splitDriveId} from '@/components/logged_in/search/ResourcePreview';
+import AppBar from '@/screens/logged_in/files/AppBar';
+import {useSideBarPanels} from '@/screens/logged_in/files/sidebar/panels';
+import SearchList from '@/screens/logged_in/search/SearchList';
+import {splitDriveId} from '@/screens/logged_in/search/ResourcePreview';
 import {useSearch} from '@/queries/useSearch';
-import {confirm, prompt} from '@/store/dialogs_store';
-import {replaceSelection} from '@/store/selection_store';
+import {confirm, prompt} from '@plaatfm/core/utils/dialogs_store';
+import {replaceSelection} from '@plaatfm/core/store/selection_store';
 import {useSelection} from '@/hooks/selection';
-import {openSideBarPanel} from '@/store/side_bar_store';
+import {openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
-import {useServerUrl} from '@/context/server';
-import {navigateToPath} from '@/utils/navigation';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 export const PAGE_SIZE = 30;
 
@@ -38,14 +38,11 @@ export default function FilesSearchList() {
     const resources = data?.resources ?? [];
 
     const selected = selectionResources[0];
-    const ctx: ActionContext | undefined = selected
+    const ctx: MenuSelection | undefined = selected
         ? {
               ...splitDriveId(selected),
               serverUrl,
               resources: [...selectionResources],
-              navigate: navigateToPath,
-              prompt,
-              confirm,
           }
         : undefined;
     const panels = useSideBarPanels({resources: selectionResources, ctx});

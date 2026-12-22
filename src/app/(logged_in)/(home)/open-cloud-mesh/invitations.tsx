@@ -1,5 +1,5 @@
-import OutgoingInvitations from '@/components/logged_in/ocm/OutgoingInvitations';
-import IncomingInvitations from '@/components/logged_in/ocm/IncomingInvitations';
+import OutgoingInvitations from '@/screens/logged_in/ocm/OutgoingInvitations';
+import IncomingInvitations from '@/screens/logged_in/ocm/IncomingInvitations';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 export default function OcmInvitations() {

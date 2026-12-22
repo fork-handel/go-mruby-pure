@@ -3,16 +3,16 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 import SpaceImageModal from '@/screens/logged_in/spaces/SpaceImageModal';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {errorMessage} from '@/api/error';
+import {errorMessage} from '@plaatfm/core/client/error';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
-import {useSubmit} from '@/hooks/use_submit';
-import {observeSpaces} from '@/queries/servers/drive';
+import {useFormRequest} from '@/hooks/form_request';
+import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
 import {usePropsFromParams} from '@/hooks/props_from_params';
-import {showErrorMessage, showMessage} from '@/store/messages_store';
-import {navigateBack} from '@/utils/navigation';
+import {showErrorMessage, showMessage} from '@plaatfm/core/store/messages_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 import type {Database} from '@nozbe/watermelondb';
-import type {Space} from '@/api/domain';
+import type {Space} from '@plaatfm/core/client/domain';
 
 type Props = {
     driveId: string;
@@ -28,7 +28,7 @@ function SpaceImageInner({driveId, mode, sourceDriveId, sourcePath, resourceName
     const drive = drives.find((d) => d.id === driveId);
     const [file, setFile] = useState<File | null>(null);
     const {request} = useExtensionBus();
-    const submit = useSubmit();
+    const form = useFormRequest();
     const startedRef = useRef(false);
 
     useEffect(() => {
@@ -74,19 +74,14 @@ function SpaceImageInner({driveId, mode, sourceDriveId, sourcePath, resourceName
         );
     }
 
-    const close = () => void navigateBack();
     return (
         <SpaceImageModal
             file={file}
             spaceName={drive.name}
-            onCancel={close}
-            onConfirm={async (selected: File) => {
-                await submit(
-                    [['space.set-image', [driveId, selected]]],
-                    'Failed to set space image',
-                    'Space image was set successfully',
-                );
-            }}
+            saving={form.saving}
+            error={form.error}
+            onSubmit={() => void form.send([['space.set-image', [driveId, file]]], 'Space image was set successfully')}
+            onCancel={() => void navigateBack()}
         />
     );
 }

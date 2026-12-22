@@ -5,8 +5,8 @@ import {
     SaveAsController,
 } from '@/screens/logged_in/files/LocationPicker';
 import {usePickerState} from '@/hooks/pickers';
-import {getPickerRequest, settlePicker, type PickerResult} from '@/store/pickers_store';
-import {navigateBack} from '@/utils/navigation';
+import {getPickerRequest, settlePicker, type PickerResult} from '@plaatfm/core/utils/pickers_store';
+import {navigateBack} from '@plaatfm/core/utils/navigation';
 
 /**
  * Picker dialog route. The request lives in pickers_store (see

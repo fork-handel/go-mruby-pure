@@ -1,4 +1,4 @@
-import type {A2uiMessage} from '@/components/logged_in/shell/copilot/a2ui';
+import type {A2uiMessage} from '@plaatfm/preview-extension-copilot/components/a2ui';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';

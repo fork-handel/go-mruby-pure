@@ -1,30 +1,31 @@
-import SecurityManager from '@/managers/security_manager';
+import SecurityManager from '@plaatfm/core/managers/security_manager';
 import {CopilotKitProvider} from '@copilotkit/react-native/headless';
 import {Portal, PortalHost} from '@rn-primitives/portal';
-import {APP_RUNTIME_DETAILS, APP_RUNTIME_SIDEBAR, useExtensionPoint} from '@plaatfm/extension-system/extension-points';
+import {APP_RUNTIME_DETAILS, APP_RUNTIME_SIDEBAR} from '@plaatfm/extension-system/extension-points';
+import {useExtensionPoint} from '@/extensions/points';
 import {usePathname} from 'expo-router';
 import {useEffect, useState, type ReactNode} from 'react';
 import {StyleSheet, useWindowDimensions} from 'react-native';
-import {resolveCopilotUrl} from '@/api/rest/copilot';
-import {getRequestHeaders} from '@/api/useWebdavSource';
-import {useServerUrl} from '@/context/server';
-import {useWebConfig} from '@/hooks/web_config';
-import CopilotToolBridge from '@/components/logged_in/shell/copilot/CopilotToolBridge';
-import EmbedActions from '@/components/logged_in/files/EmbedActions';
-import AppQuickActions from '@/components/logged_in/shell/AppQuickActions';
-import MessageBar from '@/components/logged_in/shell/MessageBar';
-import ToastHost from '@/components/logged_in/shell/ToastHost';
-import PickerHost from '@/components/logged_in/files/LocationPicker';
-import SkipTo from '@/components/logged_in/shell/SkipTo';
+import {resolveCopilotUrl} from '@plaatfm/core/client/rest/copilot';
+import {getRequestHeaders} from '@plaatfm/core/client/useWebdavSource';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {useWebConfig} from '@plaatfm/core/utils/web_config';
+import CopilotToolBridge from '@/components/shell/copilot/CopilotToolBridge';
+import EmbedActions from '@/screens/logged_in/files/EmbedActions';
+import AppQuickActions from '@/components/shell/AppQuickActions';
+import MessageBar from '@/components/shell/MessageBar';
+import ToastHost from '@/components/shell/ToastHost';
+import PickerHost from '@/screens/logged_in/files/LocationPicker';
+import SkipTo from '@/components/shell/SkipTo';
 import AdwApplicationWindow from '@plaatfm/ui/AdwApplicationWindow';
 import AdwOverlaySplitView from '@plaatfm/ui/AdwOverlaySplitView';
-import {useAppChrome} from '@plaatfm/extension-system/external-apps/chrome';
+import {useAppChrome} from '@/lib/external-app/chrome';
 import AdwToolbarView from '@plaatfm/ui/AdwToolbarView';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import ContentHeaderBar from '@/components/logged_in/shell/topbar/ContentHeaderBar';
-import {TABLET_BREAKPOINT} from '@/components/logged_in/shell/AppFloatingActionButton';
-import {setRoute} from '@/store/route_store';
-import {closeSideBar} from '@/store/side_bar_store';
+import ContentHeaderBar from '@/components/shell/topbar/ContentHeaderBar';
+import {TABLET_BREAKPOINT} from '@/components/shell/AppFloatingActionButton';
+import {setRoute} from '@plaatfm/core/store/route_store';
+import {closeSideBar} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
 
 /** `--spacing-sidebar`, for the arithmetic the class form cannot be measured by. */
@@ -139,9 +140,9 @@ export default function HomeShell({children}: {children: ReactNode}) {
             </AdwOverlaySplitView>
 
             <PortalHost name='bottom-drawer' />
-            <GtkBox style={StyleSheet.absoluteFill} pointerEvents='box-none'>
-                <PortalHost name='popover' />
-            </GtkBox>
+            {/* The 'popover' PortalHost lives in the root layout, above the navigator
+                stack: hosted here it paints under dialog routes, burying dropdowns
+                opened from inside a dialog. */}
             <Portal name='embed-actions' hostName='footer'>
                 <EmbedActions />
             </Portal>

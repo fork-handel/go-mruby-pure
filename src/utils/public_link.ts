@@ -1,6 +1,5 @@
-import {can} from '@/actions/types';
-
-import type {Resource} from '@/api/rest/public_link';
+import {can} from '@/utils/resource_permissions';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
 
 /**
  * What a resolved public-link root should do. The order follows

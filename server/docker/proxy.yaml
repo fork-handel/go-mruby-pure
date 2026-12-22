@@ -43,7 +43,7 @@ policies:
       # The web service still runs, but only for what our front end asks it for;
       # every other path it used to answer (the OpenCloud Web UI itself) now falls
       # through to `/` above.
-      #   /config.json -> src/store/web_config_store.ts, src/utils/oidc/client_config.web.ts
+      #   /config.json -> packages/core/store/web_config_store.ts, src/utils/oidc/client_config.web.ts
       # /announcement and /branding/logo are deliberately not routed: the app no
       # longer has an announcement banner (src/api/rest/announcement.ts is gone).
       - endpoint: /config.json

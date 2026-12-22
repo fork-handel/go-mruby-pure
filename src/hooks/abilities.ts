@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
-import {getAbilitiesSubject, type AbilitiesState} from '@/store/abilities_store';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {getAbilitiesSubject, type AbilitiesState} from '@plaatfm/core/store/abilities_store';
 
 const sameAbilities = (a: AbilitiesState, b: AbilitiesState) =>
     a.permissions === b.permissions && a.rules === b.rules && a.roleId === b.roleId && a.roleName === b.roleName;

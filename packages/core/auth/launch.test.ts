@@ -1,25 +1,25 @@
 import {Linking} from 'react-native';
 
-import {getActiveServerUrl, getServerCredentials} from '@/init/credentials';
+import {getActiveServerUrl, getServerCredentials} from '@plaatfm/core/utils/credentials';
 
 import {
     determineInitialExpoRoute,
     determineRouteFromLaunchProps,
     getLaunchPropsFromDeepLink,
     parseDeepLink,
-} from '@/init/launch';
+} from '@plaatfm/core/auth/launch';
 
-import type {LaunchProps} from '@/types/launch';
+import type {LaunchProps} from '@plaatfm/core/types/launch';
 
-jest.mock('@/init/credentials', () => ({
+jest.mock('@plaatfm/core/utils/credentials', () => ({
     getActiveServerUrl: jest.fn(),
     getServerCredentials: jest.fn(),
 }));
-jest.mock('@/commands/remote/entry', () => ({fetchAppEntryData: jest.fn()}));
+jest.mock('@plaatfm/core/commands/remote/entry', () => ({fetchAppEntryData: jest.fn()}));
 // e2e_sign_in pulls remote/session → network_manager → the real
 // @mattermost/react-native-network-client, which registers a
 // NativeEventEmitter at import and needs a native runtime.
-jest.mock('@/init/e2e_sign_in', () => ({signInFromLaunchArgs: jest.fn()}));
+jest.mock('@plaatfm/core/auth/e2e_sign_in', () => ({signInFromLaunchArgs: jest.fn()}));
 
 const mockServer = (serverUrl?: string) => jest.mocked(getActiveServerUrl).mockResolvedValue(serverUrl ?? '');
 

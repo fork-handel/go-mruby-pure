@@ -1,10 +1,11 @@
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkPicture from '@plaatfm/ui/GtkPicture';
-import {fontPreviewSource, type Font} from '@/screens/logged_in/admin-settings/fonts/fonts';
+import {fontPreviewSource} from '@/screens/logged_in/admin-settings/fonts/fonts';
+import type {Font} from '@plaatfm/core/types/office/font';
 import {deleteFont, fetchFonts} from '@/screens/logged_in/admin-settings/fonts/fonts_actions';
 import {useFonts} from '@/screens/logged_in/admin-settings/fonts/use_fonts';
-import {showErrorMessage} from '@/store/messages_store';
+import {showErrorMessage} from '@plaatfm/core/store/messages_store';
 import AccountTable from '@/components/AccountTable';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';

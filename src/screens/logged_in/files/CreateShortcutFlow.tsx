@@ -1,5 +1,5 @@
 import {Screens} from '@plaatfm/core/constants';
-import {openDialogRoute} from '@/store/dialogs_store';
+import {openDialogRoute} from '@plaatfm/core/utils/dialogs_store';
 
 /**
  * Opens the create-shortcut dialog route and resolves the name/URL the user

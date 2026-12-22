@@ -2,14 +2,14 @@ import {useState} from 'react';
 import {of as of$} from 'rxjs';
 import {distinctUntilChanged, switchMap} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
+import useDidMount from '@plaatfm/ui/useDidMount';
 import {
     getActiveSelection,
     getOwnerSelection,
     observeSelectionOwners,
     type OwnerSelectionState,
     type SelectionOwner,
-} from '@/store/selection_store';
+} from '@plaatfm/core/store/selection_store';
 
 const EMPTY: OwnerSelectionState = {resources: [], available: []};
 

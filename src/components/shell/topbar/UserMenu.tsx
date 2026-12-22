@@ -1,10 +1,10 @@
-import {Screens} from '@/constants';
-import {useServerUrl} from '@/context/server';
+import {Screens} from '@plaatfm/core/constants';
+import {useServerUrl} from '@plaatfm/core/context/server';
 import Drop from '@plaatfm/ui/Drop';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {navigateToAccount, navigateToScreen} from '@/utils/navigation';
+import {navigateToAccount, navigateToScreen} from '@plaatfm/core/utils/navigation';
 
 /** Confirms sign-out in the /dialog route — see state/dialogs.ts. */
 /** Port of UserMenu.vue: avatar toggle, account links, log in / log out. */

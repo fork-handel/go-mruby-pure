@@ -5,9 +5,9 @@ import NoContentMessage from '@/components/NoContentMessage';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {getActiveServerUrl} from '@/queries/app/servers';
-import {discoverScienceMeshProvider, fetchScienceMeshFederations} from '@/commands/remote/sciencemesh';
-import type {ScienceMeshDirectoryService, ScienceMeshDirectoryServer} from '@/api/rest/sciencemesh';
+import {getActiveServerUrl} from '@plaatfm/core/queries/app/servers';
+import {discoverScienceMeshProvider, fetchScienceMeshFederations} from '@plaatfm/core/commands/remote/sciencemesh';
+import type {ScienceMeshDirectoryService, ScienceMeshDirectoryServer} from '@plaatfm/core/client/rest/sciencemesh';
 
 export default function OcmWayf() {
     const [query, setQuery] = useState('');

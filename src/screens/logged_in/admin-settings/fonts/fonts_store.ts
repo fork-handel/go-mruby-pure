@@ -1,6 +1,6 @@
 import {BehaviorSubject} from 'rxjs';
 
-import type {Font} from '@/screens/logged_in/admin-settings/fonts/fonts';
+import type {Font} from '@plaatfm/core/types/office/font';
 
 export type FontsState = {
     fonts: Font[];

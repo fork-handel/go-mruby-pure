@@ -1,4 +1,4 @@
-import type {LaunchType} from '@/constants/launch';
+import type {LaunchType} from '@plaatfm/core/constants/launch';
 
 /** The part of a deep link this app can act on: where to go and with what. */
 export type DeepLinkTarget = {

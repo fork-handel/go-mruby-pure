@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {distinctUntilChanged} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
-import {getCapabilitiesSubject, type CapabilitiesState} from '@/store/capabilities_store';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {getCapabilitiesSubject, type CapabilitiesState} from '@plaatfm/core/store/capabilities_store';
 
 /**
  * Narrows by value before `setState`, the shape of

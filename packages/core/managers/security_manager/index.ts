@@ -13,7 +13,7 @@ import {AppState, DeviceEventEmitter, type AppStateStatus} from 'react-native';
 
 import {Events} from '@plaatfm/core/constants';
 import DatabaseManager from '@plaatfm/core/database/manager';
-import ManagedApp from '@/init/managed_app';
+import ManagedApp from '@plaatfm/core/managers/security_manager/managed_app';
 import {queryAllActiveServers} from '@plaatfm/core/queries/app/servers';
 import {getSecurityConfig} from '@plaatfm/core/queries/servers/system';
 import {

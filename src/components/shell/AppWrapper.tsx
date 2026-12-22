@@ -1,16 +1,16 @@
 import {APP_RUNTIME_HEADER_CENTER, APP_RUNTIME_HEADER_RIGHT} from '@plaatfm/extension-system/extension-points';
 import {useCallback, useEffect} from 'react';
 import type {ReactNode} from 'react';
-import type {Resource} from '@/api/rest/webdav';
-import type {AppTopBarAction} from '@/components/logged_in/shell/AppTopBar';
-import {HeaderTitle, HeaderTopBar} from '@/components/logged_in/shell/HeaderContent';
-import {setHeaderContent} from '@/store/header_content_store';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {AppTopBarAction} from '@plaatfm/core/types/components/app_top_bar';
+import {HeaderTitle, HeaderTopBar} from '@/components/shell/HeaderContent';
+import {setHeaderContent} from '@plaatfm/core/store/header_content_store';
+import DetailsPane from '@/components/shell/DetailsPane';
 import LoadingScreen from '@/components/LoadingScreen';
 import ErrorScreen from '@/components/ErrorScreen';
 import {registerExtension} from '@plaatfm/extension-system/extension-types';
-import {setViewing} from '@/store/route_store';
-import {closeAppView} from '@/utils/navigation';
+import {setViewing} from '@plaatfm/core/store/route_store';
+import {closeAppView} from '@plaatfm/core/utils/navigation';
 
 /**
  * These are the open file's own header contributions, so they belong to the

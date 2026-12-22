@@ -14,6 +14,7 @@ import {
     getGroup,
     getUser,
     groupExists,
+    setUserRole,
     uploadFont,
 } from '../support';
 
@@ -146,6 +147,17 @@ Given('the user {string} exists', async function (name: string) {
         throw new Error(`createUser(${name}) failed: ${error instanceof Error ? error.message : String(error)}`, {
             cause: error,
         });
+    }
+});
+
+Given('the user {string} has the {string} role', async function (name: string, role: string) {
+    try {
+        await setUserRole(name, role);
+    } catch (error) {
+        throw new Error(
+            `setUserRole(${name}, "${role}") failed: ${error instanceof Error ? error.message : String(error)}`,
+            {cause: error},
+        );
     }
 });
 

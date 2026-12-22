@@ -1,5 +1,5 @@
-import type {Drive} from '@/api/rest/types';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import type {Drive} from '@plaatfm/core/client/rest/types';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

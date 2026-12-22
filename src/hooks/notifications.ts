@@ -2,8 +2,8 @@ import {useState} from 'react';
 import {of as of$} from 'rxjs';
 import {distinctUntilChanged, switchMap} from 'rxjs/operators';
 
-import useDidMount from '@/hooks/useDidMount';
-import {getNotificationsSubject} from '@/store/notifications_store';
+import useDidMount from '@plaatfm/ui/useDidMount';
+import {getNotificationsSubject} from '@plaatfm/core/store/notifications_store';
 
 /**
  * Narrows each consumed slice before `setState`, the shape of

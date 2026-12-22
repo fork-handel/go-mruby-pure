@@ -1,12 +1,12 @@
-import type {Resource} from '@/api/rest/webdav';
-import type {ActionContext} from '@/actions';
-import SideBar from '@/components/logged_in/shell/SideBar';
-import {useSideBarPanels} from '@/components/logged_in/files/sidebar/panels';
-import {confirm, prompt} from '@/store/dialogs_store';
-import {closeSideBar, openSideBarPanel} from '@/store/side_bar_store';
+import type {Resource} from '@plaatfm/core/client/rest/webdav';
+import type {MenuSelection} from '@plaatfm/extension-system/menuItem';
+import SideBar from '@/components/shell/SideBar';
+import {useSideBarPanels} from '@/screens/logged_in/files/sidebar/panels';
+import {confirm, prompt} from '@plaatfm/core/utils/dialogs_store';
+import {closeSideBar, openSideBarPanel} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
-import {useServerUrl} from '@/context/server';
-import {navigateToPath} from '@/utils/navigation';
+import {useServerUrl} from '@plaatfm/core/context/server';
+import {navigateToPath} from '@plaatfm/core/utils/navigation';
 
 /**
  * Every viewer's details pane.
@@ -23,14 +23,11 @@ import {navigateToPath} from '@/utils/navigation';
 export default function ViewerDetails({resource, driveId}: {resource: Resource; driveId: string}) {
     const {activePanel} = useSideBar();
 
-    const ctx: ActionContext = {
+    const ctx: MenuSelection = {
         serverUrl: useServerUrl(),
         driveId,
         path: resource.path,
         resources: [resource],
-        navigate: navigateToPath,
-        prompt,
-        confirm,
     };
 
     const panels = useSideBarPanels({resources: [resource], ctx});

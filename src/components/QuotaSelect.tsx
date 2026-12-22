@@ -1,6 +1,6 @@
 import {useMemo, useState} from 'react';
 import GtkEntry from '@plaatfm/ui/GtkEntry';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import {PopoverPanel, useAnchor} from '@plaatfm/ui/Popover';
