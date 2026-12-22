@@ -28,6 +28,7 @@ apps:
     insecure: true
     mimetypes:
       - application/vnd.plaat.fm+store-two
+      - application/vnd.plaat.fm+todo
   # Listed last: backends are matched in order, so StoreOne wins for the
   # extensions it shares with Collabora (txt, csv).
   - id: collabora

@@ -18,6 +18,11 @@
 //  * Storage: LOCK on load (read-only if refused), REFRESH_LOCK every 15 min,
 //    PUT with IsAutosave/IsExitSave/IsModifiedByUser, PUT_RELATIVE for Save As,
 //    UNLOCK on close. All proxied via /wopi/* on the Metro server.
+// The declaration the host reads: the endpoint (`/<id>`), the discovery entry and the claims are this.
+exports.app = { id: "text", name: "StoreText", extensions: ["txt", "csv"], priority: true };
+// The server only reads the declaration above; the rest is the app, which runs in the browser.
+if (typeof window === "undefined") return;
+
 const store = window.__STORE__;
 const info = store.info;
 

@@ -130,15 +130,23 @@ func (s *Service) OpenInApp(
 		backends := s.appURLs.Backends()
 		if len(backends) > 0 {
 			backend = backends[0].App
+			appURL = backend.Addr
 			if requested := utils.ReadPlainFromOpaque(req.GetOpaque(), "app"); requested != "" {
 				for _, b := range backends {
+					// An app with no file is listed in its host's discovery document like any
+					// other, under its own name where a file type would be, and found the same way.
+					if u := b.URLs.GetAppURLFor("edit", "."+requested); u != "" {
+						backend = b.App
+						appURL = u
+						break
+					}
 					if strings.EqualFold(b.App.EffectiveID(), requested) || strings.EqualFold(b.App.Name, requested) {
 						backend = b.App
+						appURL = b.App.Addr
 						break
 					}
 				}
 			}
-			appURL = backend.Addr
 			ok = true
 		}
 		if !ok {

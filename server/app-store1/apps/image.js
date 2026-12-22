@@ -5,6 +5,11 @@
 // the /wopi/* proxy on the Metro server), with an image where that one has a
 // textarea. The file arrives as base64, is drawn on a canvas, edited there,
 // and PutFile's the canvas back in the file's own format.
+// The declaration the host reads: the endpoint (`/<id>`), the discovery entry and the claims are this.
+exports.app = { id: "image", name: "StoreImage", extensions: ["png", "jpg", "jpeg", "gif", "webp"], binary: true };
+// The server only reads the declaration above; the rest is the app, which runs in the browser.
+if (typeof window === "undefined") return;
+
 const store = window.__STORE__;
 const info = store.info;
 

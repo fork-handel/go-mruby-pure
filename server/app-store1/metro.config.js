@@ -1,25 +1,25 @@
-// StoreOne: a file editor host. A WOPI client like Collabora -- it publishes a
-// discovery document, OpenCloud's collaboration service launches files into
-// /edit, and it talks back over WOPI. It is not a regular app: it has no
-// manifest and is not in /api/apps (that is app-store2's job).
+// StoreOne: a file editor host. A WOPI client like Collabora -- it publishes a discovery document,
+// OpenCloud's collaboration service launches files into an app's endpoint, and it talks back over WOPI.
+// Each app is a file in apps/.
 //
-// A Deno + Metro project: this config IS the server. Run it
-// with `deno task serve` (deno run -A npm:metro serve) -- Metro's dev
-// server listens on PORT, bundles editor.js, and enhanceMiddleware below
-// adds the WOPI routes in front of Metro's own middleware. Everything
-// else falls through to Metro.
+// A Deno + Metro project: this config IS the server. Run it with `deno task serve` (deno run -A npm:metro
+// serve) -- Metro's dev server listens on PORT, bundles each app in apps/, and enhanceMiddleware below adds
+// the WOPI routes in front of Metro's own middleware. Everything else falls through to Metro.
 const { getDefaultConfig, mergeConfig } = require("metro-config");
 
 const PORT = Number(process.env.PORT ?? "9101");
 const BASE = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
-// The apps this host serves, as Collabora serves writer, calc and impress from one host: each is an
-// <app> in the discovery document, with an endpoint of its own and the file types it opens. `bundle` is
-// the client Metro builds for it; `binary` says the file is not text.
-const APPS = [
-  { id: "text", name: "StoreText", extensions: ["txt", "csv"], bundle: "editor", priority: true },
-  { id: "images", name: "StoreImages", extensions: ["png", "jpg", "jpeg", "gif", "webp"], bundle: "image-editor", binary: true },
-];
+// The apps this host serves, as Collabora serves writer, calc and impress from one host: every file in
+// apps/ is one. Each declares itself (`exports.app`) -- its endpoint `/<id>`, its discovery entry and the file
+// types it opens -- and is itself the client Metro bundles at /apps/<id>.bundle.
+const fs = require("node:fs");
+const path = require("node:path");
+const APPS = fs
+  .readdirSync(path.join(__dirname, "apps"))
+  .filter((file) => file.endsWith(".js"))
+  .sort()
+  .map((file) => require(`./apps/${file}`).app);
 const appFor = (pathname) => APPS.find((app) => pathname === `/${app.id}`);
 // Same shape as Collabora's own /hosting/discovery: one default `edit` action
 // per extension. OpenCloud (collaboration service) picks the URL, and whether
@@ -103,7 +103,7 @@ function readBody(req) {
 function editorPage(store, app) {
   return `<!doctype html><html lang="${store.lang}"><head><meta charset="utf-8"><title>${app.name}</title></head><body>
 <script>window.__STORE__ = ${JSON.stringify(store).replaceAll("</", "<\\/")};</script>
-<script src="/${app.bundle}.bundle?platform=web&dev=true&hot=false"></script>
+<script src="/apps/${app.id}.bundle?platform=web&dev=true&hot=false"></script>
 </body></html>`;
 }
 
@@ -272,48 +272,47 @@ async function wopiOp(res, op, d) {
   return reply(res, 404, "unknown op");
 }
 
+const enhanceMiddleware = (metroMiddleware) => async (req, res, next) => {
+  try {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    const pathname = url.pathname;
+
+    if (pathname === "/healthz") return reply(res, 200, "ok");
+    if (pathname === "/config.json") {
+      // Public and free of user data, fetched cross-origin by the client.
+      return reply(res, 200, JSON.stringify(config()), "application/json", { "access-control-allow-origin": "*" });
+    }
+    if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
+    if (pathname === "/") {
+      const list = APPS.map((app) => `<li><a href="/${app.id}">${app.name}</a> (${app.extensions.map((e) => "." + e).join(", ")})</li>`).join("");
+      return reply(res, 200,
+        `<!doctype html><title>StoreOne</title><body style="font:14px system-ui;background:#222;color:#eee"><h1>StoreOne</h1><p>Test WOPI apps:</p><ul>${list}</ul></body>`,
+        "text/html; charset=utf-8");
+    }
+    const app = appFor(pathname);
+    if (app) {
+      const params = new URLSearchParams(url.search);
+      if (req.method === "POST") {
+        const body = await readBody(req);
+        const form = (req.headers["content-type"] ?? "").includes("json")
+          ? new URLSearchParams(Object.entries(JSON.parse(body || "{}")).map(([k, v]) => [k, String(v)]))
+          : new URLSearchParams(body);
+        for (const [k, v] of form) params.set(k, v);
+      }
+      return await openEditor(res, app, params);
+    }
+    if (pathname.startsWith("/wopi/") && req.method === "POST") {
+      return await wopiOp(res, pathname.slice("/wopi/".length), JSON.parse((await readBody(req)) || "{}"));
+    }
+  } catch (err) {
+    return reply(res, 500, String(err?.stack ?? err));
+  }
+  // Everything else (bundles, assets, status) is Metro's.
+  return metroMiddleware(req, res, next);
+};
+
 // getDefaultConfig is async: merge into its result, don't mutate the promise.
 module.exports = (async () =>
   mergeConfig(await getDefaultConfig(__dirname), {
-    server: {
-      port: PORT,
-    enhanceMiddleware: (metroMiddleware) => async (req, res, next) => {
-      try {
-        const url = new URL(req.url ?? "/", "http://localhost");
-        const pathname = url.pathname;
-
-        if (pathname === "/healthz") return reply(res, 200, "ok");
-        if (pathname === "/config.json") {
-          // Public and free of user data, fetched cross-origin by the client.
-          return reply(res, 200, JSON.stringify(config()), "application/json", { "access-control-allow-origin": "*" });
-        }
-        if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
-        if (pathname === "/") {
-          const list = APPS.map((app) => `<li><a href="/${app.id}">${app.name}</a> (${app.extensions.map((e) => "." + e).join(", ")})</li>`).join("");
-          return reply(res, 200,
-            `<!doctype html><title>StoreOne</title><body style="font:14px system-ui;background:#222;color:#eee"><h1>StoreOne</h1><p>Test WOPI apps:</p><ul>${list}</ul></body>`,
-            "text/html; charset=utf-8");
-        }
-        const app = appFor(pathname);
-        if (app) {
-          const params = new URLSearchParams(url.search);
-          if (req.method === "POST") {
-            const body = await readBody(req);
-            const form = (req.headers["content-type"] ?? "").includes("json")
-              ? new URLSearchParams(Object.entries(JSON.parse(body || "{}")).map(([k, v]) => [k, String(v)]))
-              : new URLSearchParams(body);
-            for (const [k, v] of form) params.set(k, v);
-          }
-          return await openEditor(res, app, params);
-        }
-        if (pathname.startsWith("/wopi/") && req.method === "POST") {
-          return await wopiOp(res, pathname.slice("/wopi/".length), JSON.parse((await readBody(req)) || "{}"));
-        }
-      } catch (err) {
-        return reply(res, 500, String(err?.stack ?? err));
-      }
-      // Everything else (bundles, assets, status) is Metro's.
-      return metroMiddleware(req, res, next);
-    },
-    },
+    server: { port: PORT, enhanceMiddleware },
   }))();
