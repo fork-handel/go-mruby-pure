@@ -1,7 +1,7 @@
 /** Port of web-app-app-store/src/components/AppVersions.vue. */
 import {FlashList} from '@shopify/flash-list';
-import AppActions from '@/components/logged_in/app-store/AppActions';
-import type {App, AppVersion} from '@/components/logged_in/app-store/types';
+import AppActions from '@/screens/logged_in/app-store/AppActions';
+import type {App, AppVersion} from '@/screens/logged_in/app-store/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

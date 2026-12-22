@@ -1,5 +1,5 @@
 import {APP_FILES_TRASH_BATCH_ACTIONS} from '@plaatfm/extension-system/extension-points';
-import ContextActions from '@/components/logged_in/files/ContextActions';
+import ContextActions from '@/screens/logged_in/files/ContextActions';
 import type {ActionContext} from '@/actions';
 
 /**

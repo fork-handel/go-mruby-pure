@@ -1,6 +1,6 @@
 import {useState} from 'react';
-import type {Candidate} from '@/components/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
-import FileShares from '@/components/logged_in/files/sidebar/FileShares';
+import type {Candidate} from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
+import FileShares from '@/screens/logged_in/files/sidebar/FileShares';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkSearchBar from '@plaatfm/ui/GtkSearchBar';
 import {cn} from '@plaatfm/ui/cn';

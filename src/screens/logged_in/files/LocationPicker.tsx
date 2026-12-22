@@ -10,9 +10,9 @@ import {observeResourceByPath, observeResourcesByParentPath} from '@/queries/ser
 import {Screens} from '@/constants';
 import {navigateToScreen} from '@/utils/navigation';
 import {sortResources} from '@/utils/resources';
-import FilePickerModal from '@/components/logged_in/modals/FilePickerModal';
-import LocationPickerModal from '@/components/logged_in/modals/LocationPickerModal';
-import SaveAsModal from '@/components/logged_in/modals/SaveAsModal';
+import FilePickerModal from '@/screens/logged_in/modals/FilePickerModal';
+import LocationPickerModal from '@/screens/logged_in/modals/LocationPickerModal';
+import SaveAsModal from '@/screens/logged_in/modals/SaveAsModal';
 
 import type {Database} from '@nozbe/watermelondb';
 import type ResourceModel from '@/database/models/server/resource';

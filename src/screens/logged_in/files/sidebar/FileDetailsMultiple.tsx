@@ -1,5 +1,5 @@
 import type {Resource} from '@/api/rest/webdav';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';

@@ -6,8 +6,8 @@ import GtkColumnView, {type GtkColumn} from '@plaatfm/ui/GtkColumnView';
 import GtkColumnViewRow from '@plaatfm/ui/GtkColumnViewRow';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import ResourceIcon from '@/components/logged_in/files/ResourceIcon';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import {cn} from '@plaatfm/ui/cn';
 
 type SortField = 'name' | 'quota' | 'mdate';

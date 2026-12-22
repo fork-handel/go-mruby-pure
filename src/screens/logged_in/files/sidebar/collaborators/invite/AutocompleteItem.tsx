@@ -1,4 +1,4 @@
-import type {Candidate} from '@/components/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
+import type {Candidate} from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';

@@ -13,8 +13,8 @@ import {
     toggleSelection,
 } from '@/store/selection_store';
 import {useSelection} from '@/hooks/selection';
-import ListInfo from '@/components/logged_in/files/ListInfo';
-import QuickActions from '@/components/logged_in/files/QuickActions';
+import ListInfo from '@/screens/logged_in/files/ListInfo';
+import QuickActions from '@/screens/logged_in/files/QuickActions';
 import type {PointIdOf} from '@plaatfm/extension-system/extension-points';
 import GtkBox from '@plaatfm/ui/GtkBox';
 

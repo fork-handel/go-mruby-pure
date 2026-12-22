@@ -1,8 +1,8 @@
 import type {Resource} from '@/api/rest/webdav';
-import type {Candidate} from '@/components/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
-import FileShares from '@/components/logged_in/files/sidebar/FileShares';
-import SpaceMembers from '@/components/logged_in/files/sidebar/SpaceMembers';
-import FileLinks from '@/components/logged_in/files/sidebar/links/FileLinks';
+import type {Candidate} from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
+import FileShares from '@/screens/logged_in/files/sidebar/FileShares';
+import SpaceMembers from '@/screens/logged_in/files/sidebar/SpaceMembers';
+import FileLinks from '@/screens/logged_in/files/sidebar/links/FileLinks';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**

@@ -1,5 +1,5 @@
 import type {Resource} from '@/api/rest/webdav';
-import LocationPickerModal from '@/components/logged_in/modals/LocationPickerModal';
+import LocationPickerModal from '@/screens/logged_in/modals/LocationPickerModal';
 
 /**
  * Port of web-pkg/src/components/Modals/SaveAsModal.vue: "Save as" for an

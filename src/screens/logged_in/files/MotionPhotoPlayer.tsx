@@ -4,7 +4,7 @@ import {Image} from 'expo-image';
 import {useVideoPlayer, VideoView} from 'expo-video';
 import {withUniwind} from 'uniwind';
 import type {Resource} from '@/api/rest/webdav';
-import MotionPhotoBadge from '@/components/logged_in/files/MotionPhotoBadge';
+import MotionPhotoBadge from '@/screens/logged_in/files/MotionPhotoBadge';
 import {useImageSource} from '@/queries/useFileSource';
 import {isLivePhoto, stillTimestampSeconds} from '@plaatfm/preview-extension-motion-photo/queries/useMotionPhoto';
 import GtkBox from '@plaatfm/ui/GtkBox';

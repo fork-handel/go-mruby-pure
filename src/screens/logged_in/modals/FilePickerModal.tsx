@@ -1,6 +1,6 @@
 import AdwDialog from '@plaatfm/ui/AdwDialog';
 import type {Resource} from '@/api/rest/webdav';
-import ResourceList from '@/components/logged_in/files/ResourceList';
+import ResourceList from '@/screens/logged_in/files/ResourceList';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 /**

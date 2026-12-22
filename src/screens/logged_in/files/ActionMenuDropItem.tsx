@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import ActionMenuItem from '@/components/logged_in/files/ActionMenuItem';
+import ActionMenuItem from '@/screens/logged_in/files/ActionMenuItem';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
 import type {ActionContext} from '@/actions';
 import GtkBox from '@plaatfm/ui/GtkBox';

@@ -2,7 +2,7 @@ import {isEnabled, menuArgs} from '@plaatfm/extension-system/menuItem';
 import {useExtensionPoint, APP_ADMIN_SETTINGS_SPACES_CREATE} from '@plaatfm/extension-system/extension-points';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {ActionContext} from '@/actions';
-import NewButton from '@/components/logged_in/admin-settings/primary-action/NewButton';
+import NewButton from '@/screens/logged_in/admin-settings/primary-action/NewButton';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {useServerUrl} from '@/context/server';
 import {navigateToPath} from '@/utils/navigation';

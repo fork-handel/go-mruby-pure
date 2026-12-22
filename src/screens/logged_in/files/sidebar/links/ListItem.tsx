@@ -1,7 +1,7 @@
 import type {Permission} from '@/api/rest/types';
-import ExpirationDateIndicator from '@/components/logged_in/files/sidebar/shared/ExpirationDateIndicator';
-import CopyLink from '@/components/logged_in/files/sidebar/links/CopyLink';
-import EditDropdown from '@/components/logged_in/files/sidebar/links/EditDropdown';
+import ExpirationDateIndicator from '@/screens/logged_in/files/sidebar/shared/ExpirationDateIndicator';
+import CopyLink from '@/screens/logged_in/files/sidebar/links/CopyLink';
+import EditDropdown from '@/screens/logged_in/files/sidebar/links/EditDropdown';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import Drop from '@plaatfm/ui/Drop';
 import GtkButton from '@plaatfm/ui/GtkButton';

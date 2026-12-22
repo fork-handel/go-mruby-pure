@@ -1,6 +1,6 @@
 import {useActiveSelection} from '@/hooks/selection';
 import type {Resource} from '@/api/rest/webdav';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

@@ -9,10 +9,10 @@ import {allows, GraphSharePermission} from '@/api/domain';
 import type {UnifiedRoleDefinition} from '@/api/rest/types';
 import type {Database} from '@nozbe/watermelondb';
 import type ShareModel from '@/database/models/server/share';
-import CollaboratorListItem from '@/components/logged_in/files/sidebar/collaborators/ListItem';
+import CollaboratorListItem from '@/screens/logged_in/files/sidebar/collaborators/ListItem';
 import InviteCollaboratorForm, {
     type Candidate,
-} from '@/components/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
+} from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
 import CustomComponentTarget from '@plaatfm/extension-system/CustomComponentTarget';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import Pagination from '@/components/Pagination';

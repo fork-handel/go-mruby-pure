@@ -1,5 +1,5 @@
 /** Port of web-app-app-store/src/components/AppTags.vue. */
-import type {App} from '@/components/logged_in/app-store/types';
+import type {App} from '@/screens/logged_in/app-store/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';

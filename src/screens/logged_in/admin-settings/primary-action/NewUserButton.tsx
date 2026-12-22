@@ -1,4 +1,4 @@
-import NewButton from '@/components/logged_in/admin-settings/primary-action/NewButton';
+import NewButton from '@/screens/logged_in/admin-settings/primary-action/NewButton';
 import {Screens} from '@/constants';
 import {navigateToScreen} from '@/utils/navigation';
 

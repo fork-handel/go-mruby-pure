@@ -1,7 +1,7 @@
 import type {Permission, ShareRole} from '@/api/rest/types';
-import ExpirationDateIndicator from '@/components/logged_in/files/sidebar/shared/ExpirationDateIndicator';
-import RoleDropdown from '@/components/logged_in/files/sidebar/collaborators/RoleDropdown';
-import EditDropdown from '@/components/logged_in/files/sidebar/collaborators/EditDropdown';
+import ExpirationDateIndicator from '@/screens/logged_in/files/sidebar/shared/ExpirationDateIndicator';
+import RoleDropdown from '@/screens/logged_in/files/sidebar/collaborators/RoleDropdown';
+import EditDropdown from '@/screens/logged_in/files/sidebar/collaborators/EditDropdown';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwAvatar from '@plaatfm/ui/AdwAvatar';
 import GtkBox from '@plaatfm/ui/GtkBox';

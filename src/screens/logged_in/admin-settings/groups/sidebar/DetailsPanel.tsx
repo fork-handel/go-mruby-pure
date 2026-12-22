@@ -2,7 +2,7 @@ import type {Group} from '@/api/rest/types';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
-import GroupInfoBox from '@/components/logged_in/admin-settings/groups/sidebar/GroupInfoBox';
+import GroupInfoBox from '@/screens/logged_in/admin-settings/groups/sidebar/GroupInfoBox';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {cn} from '@plaatfm/ui/cn';

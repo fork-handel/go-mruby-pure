@@ -1,7 +1,7 @@
 import type {Resource} from '@/api/rest/webdav';
 import {parentPath} from '@/utils/path';
-import ResourceIcon from '@/components/logged_in/files/ResourceIcon';
-import ResourceName from '@/components/logged_in/files/ResourceName';
+import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
+import ResourceName from '@/screens/logged_in/files/ResourceName';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

@@ -2,7 +2,7 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
 import {observeMyAbilityRules} from '@/queries/servers/role';
 
-import AdminSettingsIndex from '@/components/logged_in/admin-settings/screens/admin_settings/admin_settings';
+import AdminSettingsIndex from '@/screens/logged_in/admin-settings/screens/admin_settings/admin_settings';
 
 import type {Database} from '@nozbe/watermelondb';
 

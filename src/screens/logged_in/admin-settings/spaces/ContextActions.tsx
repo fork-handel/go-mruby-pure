@@ -1,4 +1,4 @@
-import type {SpaceAction} from '@/components/logged_in/admin-settings/spaces/sidebar/ActionsPanel';
+import type {SpaceAction} from '@/screens/logged_in/admin-settings/spaces/sidebar/ActionsPanel';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';

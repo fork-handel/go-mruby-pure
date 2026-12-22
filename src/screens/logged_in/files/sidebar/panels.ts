@@ -18,7 +18,7 @@ import {openSideBarPanel} from '@/store/side_bar_store';
 import {fetchFileVersions, restoreFileVersion} from '@/commands/remote/version';
 import type {FileVersion} from '@/api/rest/versions';
 import {fetchResourcesByPath} from '@/commands/remote/resource';
-import type {SideBarPanel} from '@/components/logged_in/shell/SideBar';
+import type {SideBarPanel} from '@/components/shell/SideBar';
 import {
     actionRow,
     group,
@@ -27,7 +27,7 @@ import {
     properties,
     property,
     status,
-} from '@/components/logged_in/shell/sidebar/nodes';
+} from '@/components/shell/sidebar/nodes';
 /** The panel names this host renders itself; anything else at the point is a contribution. */
 export const BUILTIN_PANEL_NAMES: ReadonlySet<string> = new Set([
     'no-selection',
@@ -46,21 +46,21 @@ import {can, Permission} from '@/actions/types';
 import {evaluate} from '@plaatfm/extension-system/visibility';
 import {getAppContext} from '@plaatfm/extension-system/extension-points';
 import {getNavigation} from '@/store/route_store';
-import type {Candidate} from '@/components/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
-import FileActions from '@/components/logged_in/files/sidebar/FileActions';
-import FileDetails from '@/components/logged_in/files/sidebar/FileDetails';
-import FileDetailsMultiple from '@/components/logged_in/files/sidebar/FileDetailsMultiple';
-import FileVersions from '@/components/logged_in/files/sidebar/FileVersions';
-import NoSelection from '@/components/logged_in/files/sidebar/NoSelection';
-import TrashNoSelection from '@/components/logged_in/files/sidebar/TrashNoSelection';
-import SharesPanel from '@/components/logged_in/files/sidebar/SharesPanel';
-import ActivitiesPanel, {interpolate} from '@/components/logged_in/files/sidebar/ActivitiesPanel';
-import ExifPanel, {exifRows} from '@/components/logged_in/files/sidebar/ExifPanel';
-import AudioMetaPanel, {audioRows} from '@/components/logged_in/files/sidebar/AudioMetaPanel';
-import {multipleRows} from '@/components/logged_in/files/sidebar/FileDetailsMultiple';
+import type {Candidate} from '@/screens/logged_in/files/sidebar/collaborators/invite/InviteCollaboratorForm';
+import FileActions from '@/screens/logged_in/files/sidebar/FileActions';
+import FileDetails from '@/screens/logged_in/files/sidebar/FileDetails';
+import FileDetailsMultiple from '@/screens/logged_in/files/sidebar/FileDetailsMultiple';
+import FileVersions from '@/screens/logged_in/files/sidebar/FileVersions';
+import NoSelection from '@/screens/logged_in/files/sidebar/NoSelection';
+import TrashNoSelection from '@/screens/logged_in/files/sidebar/TrashNoSelection';
+import SharesPanel from '@/screens/logged_in/files/sidebar/SharesPanel';
+import ActivitiesPanel, {interpolate} from '@/screens/logged_in/files/sidebar/ActivitiesPanel';
+import ExifPanel, {exifRows} from '@/screens/logged_in/files/sidebar/ExifPanel';
+import AudioMetaPanel, {audioRows} from '@/screens/logged_in/files/sidebar/AudioMetaPanel';
+import {multipleRows} from '@/screens/logged_in/files/sidebar/FileDetailsMultiple';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
-import {formatSize} from '@/components/logged_in/files/ResourceSize';
+import {formatSize} from '@/screens/logged_in/files/ResourceSize';
 import {parentPath} from '@/utils/path';
 import {fetchPermissions} from '@/commands/remote/share';
 import {observeSharesForResourceForServer, shareToPermission} from '@/queries/servers/share';

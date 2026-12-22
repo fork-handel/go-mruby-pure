@@ -1,7 +1,7 @@
 import {Image} from 'expo-image';
 import {withUniwind} from 'uniwind';
-import ResourceIcon from '@/components/logged_in/files/ResourceIcon';
-import MotionPhotoOverlay from '@/components/logged_in/files/MotionPhotoOverlay';
+import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
+import MotionPhotoOverlay from '@/screens/logged_in/files/MotionPhotoOverlay';
 import type {MediaFile} from '@plaatfm/extension-system';
 import {usePreviewSource} from '@/queries/usePreviewSource';
 import GtkBox from '@plaatfm/ui/GtkBox';

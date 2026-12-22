@@ -5,12 +5,12 @@ import {
     GLOBAL_FILES_DEFAULT_ACTION_FALLBACK,
     type PointIdOf,
 } from '@plaatfm/extension-system/extension-points';
-import ActionMenuDropItem from '@/components/logged_in/files/ActionMenuDropItem';
-import ActionMenuItem from '@/components/logged_in/files/ActionMenuItem';
+import ActionMenuDropItem from '@/screens/logged_in/files/ActionMenuDropItem';
+import ActionMenuItem from '@/screens/logged_in/files/ActionMenuItem';
 import {useExtensionBus} from '@plaatfm/extension-system/bus';
 import type {MenuItemExtension} from '@plaatfm/extension-system/extension-types';
 import type {ActionContext} from '@/actions';
-import {openDefaultApp} from '@/components/logged_in/files/sheets';
+import {openDefaultApp} from '@/screens/logged_in/files/sheets';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkModelButton from '@plaatfm/ui/GtkModelButton';
 

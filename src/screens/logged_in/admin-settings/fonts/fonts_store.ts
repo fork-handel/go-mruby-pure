@@ -1,6 +1,6 @@
 import {BehaviorSubject} from 'rxjs';
 
-import type {Font} from '@/components/logged_in/admin-settings/fonts/fonts';
+import type {Font} from '@/screens/logged_in/admin-settings/fonts/fonts';
 
 export type FontsState = {
     fonts: Font[];

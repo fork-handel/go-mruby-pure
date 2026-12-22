@@ -1,5 +1,5 @@
 import type {LinkType} from '@/api/rest/types';
-import type {LinkTypeOption} from '@/components/logged_in/modals/CreateLinkModal';
+import type {LinkTypeOption} from '@/screens/logged_in/modals/CreateLinkModal';
 import {Screens} from '@/constants';
 import {openDialogRoute} from '@/store/dialogs_store';
 

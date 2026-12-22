@@ -1,11 +1,11 @@
 import {useEffect} from 'react';
 import {Platform} from 'react-native';
 import {fetchResourcesByPath} from '@/commands/remote/resource';
-import CreateOrUploadMenu from '@/components/logged_in/files/CreateOrUploadMenu';
+import CreateOrUploadMenu from '@/screens/logged_in/files/CreateOrUploadMenu';
 import {useAppBar} from '@/hooks/app_bar';
 import {confirm, prompt} from '@/store/dialogs_store';
 import {enqueue} from '@/upload/queue';
-import {pickFiles, pickMedia} from '@/components/logged_in/files/ResourceUpload';
+import {pickFiles, pickMedia} from '@/screens/logged_in/files/ResourceUpload';
 import type {ActionContext} from '@/actions';
 import {canCreatePermissions} from '@/actions/types';
 import type {Anchor} from '@plaatfm/ui/Popover';

@@ -1,12 +1,12 @@
 import {Platform} from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import type {File as FsFile} from 'expo-file-system';
-import {cacheFile} from '@/components/logged_in/files/ResourceUpload';
+import {cacheFile} from '@/screens/logged_in/files/ResourceUpload';
 import {useState} from 'react';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
-import {uploadFont} from '@/components/logged_in/admin-settings/fonts/fonts_actions';
+import {uploadFont} from '@/screens/logged_in/admin-settings/fonts/fonts_actions';
 import {showErrorMessage} from '@/store/messages_store';
 
 /**

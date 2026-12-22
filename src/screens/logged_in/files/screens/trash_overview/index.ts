@@ -1,6 +1,6 @@
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
-import TrashOverview from '@/components/logged_in/files/screens/trash_overview/trash_overview';
+import TrashOverview from '@/screens/logged_in/files/screens/trash_overview/trash_overview';
 import {observeSpaces} from '@/queries/servers/drive';
 
 import type {Database} from '@nozbe/watermelondb';

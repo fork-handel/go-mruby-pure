@@ -2,9 +2,9 @@ import type {File as FsFile} from 'expo-file-system';
 
 import DatabaseManager from '@/database/manager';
 import {deleteOfficeFont, fetchOfficeFonts, uploadOfficeFont} from '@/commands/remote/office';
-import {getFontsState, setFontsState} from '@/components/logged_in/admin-settings/fonts/fonts_store';
+import {getFontsState, setFontsState} from '@/screens/logged_in/admin-settings/fonts/fonts_store';
 
-import type {Font} from '@/components/logged_in/admin-settings/fonts/fonts';
+import type {Font} from '@/screens/logged_in/admin-settings/fonts/fonts';
 
 async function activeServerUrl() {
     const serverUrl = await DatabaseManager.getActiveServerUrl();

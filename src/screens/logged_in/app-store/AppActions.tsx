@@ -6,7 +6,7 @@
  * of which is ported. Only the download action is exposed here, as a prop.
  */
 
-import type {App, AppVersion} from '@/components/logged_in/app-store/types';
+import type {App, AppVersion} from '@/screens/logged_in/app-store/types';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';
 

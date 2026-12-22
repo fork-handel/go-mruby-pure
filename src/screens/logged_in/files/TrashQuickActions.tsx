@@ -1,5 +1,5 @@
 import {APP_FILES_TRASH_QUICK_ACTIONS} from '@plaatfm/extension-system/extension-points';
-import QuickActions from '@/components/logged_in/files/QuickActions';
+import QuickActions from '@/screens/logged_in/files/QuickActions';
 import type {Resource} from '@/api/rest/webdav';
 import type {ActionContext} from '@/actions';
 

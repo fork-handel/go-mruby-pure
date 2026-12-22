@@ -1,9 +1,9 @@
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkPicture from '@plaatfm/ui/GtkPicture';
-import {fontPreviewSource, type Font} from '@/components/logged_in/admin-settings/fonts/fonts';
-import {deleteFont, fetchFonts} from '@/components/logged_in/admin-settings/fonts/fonts_actions';
-import {useFonts} from '@/components/logged_in/admin-settings/fonts/use_fonts';
+import {fontPreviewSource, type Font} from '@/screens/logged_in/admin-settings/fonts/fonts';
+import {deleteFont, fetchFonts} from '@/screens/logged_in/admin-settings/fonts/fonts_actions';
+import {useFonts} from '@/screens/logged_in/admin-settings/fonts/use_fonts';
 import {showErrorMessage} from '@/store/messages_store';
 import AccountTable from '@/components/AccountTable';
 import GtkBox from '@plaatfm/ui/GtkBox';

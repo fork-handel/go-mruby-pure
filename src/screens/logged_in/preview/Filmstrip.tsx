@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useRef} from 'react';
 import {FlashList, type FlashListRef, type ListRenderItemInfo} from '@shopify/flash-list';
 import type {MediaFile} from '@plaatfm/extension-system';
-import FilmstripItem, {CELL_HEIGHT} from '@/components/logged_in/preview/FilmstripItem';
+import FilmstripItem, {CELL_HEIGHT} from '@/screens/logged_in/preview/FilmstripItem';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkImage from '@plaatfm/ui/GtkImage';

@@ -2,7 +2,7 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
 import {observeActivities} from '@/queries/servers/activity';
 
-import ActivitiesPanel from '@/components/logged_in/files/sidebar/ActivitiesPanel/activities_panel';
+import ActivitiesPanel from '@/screens/logged_in/files/sidebar/ActivitiesPanel/activities_panel';
 
 import type {Database} from '@nozbe/watermelondb';
 
@@ -13,4 +13,4 @@ const enhanced = withObservables([], ({database}: WithDatabaseArgs) => ({
 }));
 
 export default withDatabase(enhanced(ActivitiesPanel));
-export {interpolate} from '@/components/logged_in/files/sidebar/ActivitiesPanel/activities_panel';
+export {interpolate} from '@/screens/logged_in/files/sidebar/ActivitiesPanel/activities_panel';

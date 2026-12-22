@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {fetchUserById, updateUser} from '@/commands/remote/user';
 import {useServerUrl} from '@/context/server';
 import type {User} from '@/api/rest/types';
-import {ModalCard} from '@/components/logged_in/admin-settings/users/CreateUserModal';
+import {ModalCard} from '@/screens/logged_in/admin-settings/users/CreateUserModal';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';

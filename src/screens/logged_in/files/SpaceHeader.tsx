@@ -1,6 +1,6 @@
 import type {Drive} from '@/api/rest/types';
 import type {Resource} from '@/api/rest/webdav';
-import ResourceIcon from '@/components/logged_in/files/ResourceIcon';
+import ResourceIcon from '@/screens/logged_in/files/ResourceIcon';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 

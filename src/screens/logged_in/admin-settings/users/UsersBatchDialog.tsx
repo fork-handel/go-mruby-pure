@@ -1,8 +1,8 @@
 import {useMemo} from 'react';
 import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
-import AddToGroupsModal from '@/components/logged_in/admin-settings/users/AddToGroupsModal';
-import LoginModal from '@/components/logged_in/admin-settings/users/LoginModal';
-import RemoveFromGroupsModal from '@/components/logged_in/admin-settings/users/RemoveFromGroupsModal';
+import AddToGroupsModal from '@/screens/logged_in/admin-settings/users/AddToGroupsModal';
+import LoginModal from '@/screens/logged_in/admin-settings/users/LoginModal';
+import RemoveFromGroupsModal from '@/screens/logged_in/admin-settings/users/RemoveFromGroupsModal';
 import {toGroup, toUser} from '@/app/(logged_in)/(home)/admin-settings/users';
 import {fetchUsers} from '@/commands/remote/user';
 import {observeGroups} from '@/queries/servers/group';

@@ -2,7 +2,7 @@ import type {User} from '@/api/rest/types';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
-import MembersRoleSection from '@/components/logged_in/admin-settings/groups/sidebar/MembersRoleSection';
+import MembersRoleSection from '@/screens/logged_in/admin-settings/groups/sidebar/MembersRoleSection';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkSearchBar from '@plaatfm/ui/GtkSearchBar';
 import {cn} from '@plaatfm/ui/cn';

@@ -1,8 +1,8 @@
 /** Port of web-app-app-store/src/components/AppTile.vue. */
-import AppActions from '@/components/logged_in/app-store/AppActions';
-import AppImageGallery from '@/components/logged_in/app-store/AppImageGallery';
-import AppTags from '@/components/logged_in/app-store/AppTags';
-import type {App, AppVersion} from '@/components/logged_in/app-store/types';
+import AppActions from '@/screens/logged_in/app-store/AppActions';
+import AppImageGallery from '@/screens/logged_in/app-store/AppImageGallery';
+import AppTags from '@/screens/logged_in/app-store/AppTags';
+import type {App, AppVersion} from '@/screens/logged_in/app-store/types';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import GtkButton from '@plaatfm/ui/GtkButton';

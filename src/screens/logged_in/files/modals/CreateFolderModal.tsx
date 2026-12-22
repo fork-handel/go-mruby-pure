@@ -1,5 +1,5 @@
 import type {Resource} from '@/api/rest/webdav';
-import FileNameModal from '@/components/logged_in/modals/FileNameModal';
+import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
 
 /**
  * Port of web-app-files/src/components/Modals/CreateFolderModal.vue, minus

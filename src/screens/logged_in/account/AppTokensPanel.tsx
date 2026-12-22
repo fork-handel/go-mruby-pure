@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react';
 import {useIsFocused} from 'expo-router';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
-import AppTokens, {type AppToken} from '@/components/logged_in/account/AppTokens';
+import AppTokens, {type AppToken} from '@/screens/logged_in/account/AppTokens';
 import {useServerUrl} from '@/context/server';
 import {deleteAppToken, fetchAppTokens} from '@/commands/remote/app_token';
 import GtkBox from '@plaatfm/ui/GtkBox';

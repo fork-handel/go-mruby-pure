@@ -1,9 +1,9 @@
 import type {User} from '@/api/rest/types';
-import {roleDisplayName, type Role} from '@/components/logged_in/admin-settings/users/UsersList';
+import {roleDisplayName, type Role} from '@/screens/logged_in/admin-settings/users/UsersList';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
-import UserInfoBox from '@/components/logged_in/admin-settings/users/sidebar/UserInfoBox';
+import UserInfoBox from '@/screens/logged_in/admin-settings/users/sidebar/UserInfoBox';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import {cn} from '@plaatfm/ui/cn';

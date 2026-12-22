@@ -2,7 +2,7 @@ import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import {FlashList} from '@shopify/flash-list';
 import {RefreshControl} from 'react-native';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
-import ResourcePreview from '@/components/logged_in/search/ResourcePreview';
+import ResourcePreview from '@/screens/logged_in/search/ResourcePreview';
 import Pagination from '@/components/Pagination';
 import type {Resource} from '@/api/rest/webdav';
 import GtkBox from '@plaatfm/ui/GtkBox';

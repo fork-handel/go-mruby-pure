@@ -5,13 +5,13 @@ import type {Space} from '@/api/domain';
 import ErrorScreen from '@/components/ErrorScreen';
 import AdwSpinner from '@plaatfm/ui/AdwSpinner';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import DetailsPane from '@/components/logged_in/shell/DetailsPane';
-import SideBar, {type SideBarPanel} from '@/components/logged_in/shell/SideBar';
-import ProjectsList from '@/components/logged_in/spaces/ProjectsList';
-import SpaceNoSelection from '@/components/logged_in/spaces/sidebar/SpaceNoSelection';
+import DetailsPane from '@/components/shell/DetailsPane';
+import SideBar, {type SideBarPanel} from '@/components/shell/SideBar';
+import ProjectsList from '@/screens/logged_in/spaces/ProjectsList';
+import SpaceNoSelection from '@/screens/logged_in/spaces/sidebar/SpaceNoSelection';
 import {useServerUrl} from '@/context/server';
 import {APP_FILES_FOLDER_VIEWS_TRASH_OVERVIEW} from '@plaatfm/extension-system/extension-points';
-import AppBar from '@/components/logged_in/files/AppBar';
+import AppBar from '@/screens/logged_in/files/AppBar';
 import useDidMount from '@/hooks/useDidMount';
 import {navigateToTrash} from '@/utils/navigation';
 

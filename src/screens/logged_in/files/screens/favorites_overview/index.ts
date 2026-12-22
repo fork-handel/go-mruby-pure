@@ -4,7 +4,7 @@ import {distinctUntilChanged, map} from 'rxjs/operators';
 import {observeFavoriteResources} from '@/queries/servers/resource';
 import {resourceModelToResource} from '@/utils/resources';
 
-import FavoritesOverview from '@/components/logged_in/files/screens/favorites_overview/favorites_overview';
+import FavoritesOverview from '@/screens/logged_in/files/screens/favorites_overview/favorites_overview';
 
 import type {Database} from '@nozbe/watermelondb';
 import type {Resource} from '@/api/rest/webdav';

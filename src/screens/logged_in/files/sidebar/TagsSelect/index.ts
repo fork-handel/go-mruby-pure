@@ -2,7 +2,7 @@ import {withDatabase, withObservables} from '@nozbe/watermelondb/react';
 
 import {observeTagNames} from '@/queries/servers/tag';
 
-import TagsSelect from '@/components/logged_in/files/sidebar/TagsSelect/tags_select';
+import TagsSelect from '@/screens/logged_in/files/sidebar/TagsSelect/tags_select';
 
 import type {Database} from '@nozbe/watermelondb';
 

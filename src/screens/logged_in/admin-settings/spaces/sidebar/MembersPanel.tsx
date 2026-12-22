@@ -4,7 +4,7 @@ import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkSearchBar from '@plaatfm/ui/GtkSearchBar';
 import MembersRoleSection, {
     type SpaceMember,
-} from '@/components/logged_in/admin-settings/spaces/sidebar/MembersRoleSection';
+} from '@/screens/logged_in/admin-settings/spaces/sidebar/MembersRoleSection';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 export type SpaceMemberWithRole = SpaceMember & {role: string};

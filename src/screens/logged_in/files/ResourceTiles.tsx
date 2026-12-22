@@ -4,7 +4,7 @@ import {FlashList} from '@shopify/flash-list';
 import {RefreshControl} from 'react-native';
 import {Gesture, GestureDetector, MouseButton} from 'react-native-gesture-handler';
 import type {Resource} from '@/api/rest/webdav';
-import ResourceTile from '@/components/logged_in/files/ResourceTile';
+import ResourceTile from '@/screens/logged_in/files/ResourceTile';
 import GtkBox from '@plaatfm/ui/GtkBox';
 import {useIsCoarsePointer} from '@/hooks/pointer';
 import {usePrefs} from '@/hooks/prefs';
