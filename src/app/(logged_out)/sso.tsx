@@ -7,6 +7,7 @@ import {Screens} from '@plaatfm/core/constants';
 import {usePropsFromParams} from '@/hooks/props_from_params';
 import {authorize} from '@plaatfm/core/utils/oidc';
 import {navigateToScreen} from '@plaatfm/core/utils/navigation';
+import {getOriginServerUrl} from '@/utils/origin_server';
 
 type Mode = 'waiting' | 'completing' | 'error';
 type Params = {redirectUrl?: string; server?: string};
@@ -87,7 +88,11 @@ export default function SsoRoute() {
             mode={mode}
             signingIn={signingIn}
             errorMessage={error}
-            onCancel={() => navigateToScreen(Screens.SERVER, {server, ...(redirectUrl ? {redirectUrl} : {})}, true)}
+            onCancel={() =>
+                getOriginServerUrl()
+                    ? navigateToScreen(Screens.CHOOSER, redirectUrl ? {redirectUrl} : undefined, true)
+                    : navigateToScreen(Screens.SERVER, {server, ...(redirectUrl ? {redirectUrl} : {})}, true)
+            }
             onRetry={() => void run()}
             onCopyLink={() => void onCopyLink()}
         />

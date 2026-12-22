@@ -14,7 +14,6 @@ export default function SuccessRoute() {
                     navigateToScreen(Screens.HOME, undefined, true);
                 }
             }}
-            onBack={() => navigateToScreen(Screens.SERVER, redirectUrl ? {redirectUrl} : undefined, true)}
         />
     );
 }
