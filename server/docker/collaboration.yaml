@@ -30,6 +30,11 @@ apps:
       - application/vnd.plaat.fm+store-two
       - application/vnd.plaat.fm+todo
       - application/vnd.plaat.fm+tasks
+      - application/vnd.plaat.fm+timeline
+      - application/vnd.plaat.fm+chat
+      - application/vnd.plaat.fm+operaton
+      - application/vnd.plaat.fm+nodered
+      - application/vnd.plaat.fm+stalwart
   # Listed last: backends are matched in order, so StoreOne wins for the
   # extensions it shares with Collabora (txt, csv).
   - id: collabora

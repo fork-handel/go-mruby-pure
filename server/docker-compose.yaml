@@ -168,8 +168,13 @@ services:
       OIDC_SIGNING_KEY_FILE: /certs/oidc-signing.key
       OPERATON_ADMIN: operaton-admin:Dev-only-Zx9-secret!
       OPERATON_USER_SECRET: dev-only-operaton-user-secret
+      # The proxy apps (operaton, nodered, stalwart): who may open them, and Stalwart's administrator.
+      PROXY_ADMINS: admin
+      STALWART_ADMIN: admin:dev-only-stalwart-admin
       NODE_RED_JWT_SECRET: dev-only-node-red-jwt-secret
       MATRIX_JWT_SECRET: dev-only-matrix-jwt-secret
+      # The homeserver the chat app signs in to: its server name, from which the app discovers the client API.
+      MATRIX_SERVER_NAME: matrix.localhost
       PORT: "18003"
       BASE_URL: https://store2.localhost
       # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
@@ -244,8 +249,9 @@ services:
     build:
       context: ./operaton
     restart: unless-stopped
-    # --production leaves out the invoice example, whose accounts (demo, john, mary, peter) use their own names as passwords.
-    command: ["./operaton.sh", "--rest", "--production"]
+    # --webapps serves Cockpit, Tasklist and Admin (behind app-store2's operaton proxy). --production leaves out the
+    # invoice example, whose accounts (demo, john, mary, peter) use their own names as passwords.
+    command: ["./operaton.sh", "--rest", "--webapps", "--production"]
     environment:
       # HTTP Basic on /engine-rest; app-store2's /operaton/session creates the users. Dev only.
       OPERATON_BPM_RUN_AUTH_ENABLED: "true"
@@ -287,6 +293,10 @@ services:
       # A registration token is required when registration is allowed. Dev only.
       TUWUNEL_REGISTRATION_TOKEN: dev-only-registration-token
       TUWUNEL_ALLOW_FEDERATION: "false"
+      # Discovery: https://matrix.localhost/.well-known/matrix/client names the client API (m.homeserver.base_url),
+      # and .../matrix/server the federation endpoint (behind Caddy, port 443).
+      TUWUNEL_WELL_KNOWN__CLIENT: https://matrix.localhost
+      TUWUNEL_WELL_KNOWN__SERVER: matrix.localhost:443
       # The tasks/chat apps sign users in with a JWT from app-store2 (/matrix/session): the user is its `sub`.
       TUWUNEL_JWT__ENABLE: "true"
       TUWUNEL_JWT__KEY: dev-only-matrix-jwt-secret

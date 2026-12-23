@@ -1,5 +1,14 @@
 import * as React from "react";
-import { Animated, Easing, Platform, View, ViewProps } from "react-native";
+import { View, ViewProps } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from "react-native-reanimated";
 
 import { Layers } from "../helpers";
 import { useTheme } from "../theme";
@@ -41,42 +50,37 @@ export const Shape = ({
   transition: { duration: number; ease?: string; delay?: number };
   animate: { right: string[] };
 }) => {
-  const progress = React.useRef(new Animated.Value(0)).current;
   const { duration, delay = 0 } = transition;
   const distance = parseFloat(animate.right[1]);
+  const progress = useSharedValue(0);
 
   React.useEffect(() => {
-    const step = (toValue: number) =>
-      Animated.timing(progress, {
-        toValue,
-        duration: (duration * 1000) / 2,
-        easing: Easing.inOut(Easing.ease),
-        useNativeDriver: Platform.OS !== "web",
-      });
-    const loop = Animated.loop(
-      Animated.sequence([Animated.delay(delay * 1000), step(1), step(0)])
+    const half = { duration: (duration * 1000) / 2, easing: Easing.inOut(Easing.ease) };
+    progress.value = withRepeat(
+      withSequence(
+        withDelay(delay * 1000, withTiming(1, half)),
+        withTiming(0, half)
+      ),
+      -1
     );
-    loop.start();
-    return () => loop.stop();
   }, [progress, duration, delay]);
+
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: -distance * progress.value }],
+  }));
 
   return (
     <Animated.View
-      style={{
-        width: width * 0.42,
-        height: 18,
-        borderRadius: 45,
-        backgroundColor: color,
-        marginRight: marginRight ?? 0,
-        transform: [
-          {
-            translateX: progress.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0, -distance],
-            }),
-          },
-        ],
-      }}
+      style={[
+        {
+          width: width * 0.42,
+          height: 18,
+          borderRadius: 45,
+          backgroundColor: color,
+          marginRight: marginRight ?? 0,
+        },
+        style,
+      ]}
     />
   );
 };

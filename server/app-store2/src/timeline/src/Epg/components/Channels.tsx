@@ -45,7 +45,7 @@ export function Channels(props: ChannelsProps) {
       width={sidebarWidth}
       bottom={scrollY}
     >
-      <View style={{ height, transform: [{ translateY: -scrollY }] }}>
+      <View style={{ height }}>
         {channels.map(renderChannels)}
       </View>
     </Box>

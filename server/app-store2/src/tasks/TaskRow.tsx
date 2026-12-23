@@ -4,8 +4,9 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } f
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import GtkButton from '@plaatfm/ui/GtkButton';
 
-import { CompleteCheck } from './CompleteCheck';
+import AnimatedCheckbox from './AnimatedCheckbox';
 import GtkImage from '@plaatfm/ui/GtkImage';
+import { Pressable } from 'react-native';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 import type { Node } from './tree';
@@ -62,7 +63,9 @@ export function TaskRow({ task, open, onOpen, onToggle, onPin }: TaskRowProps) {
               <GtkImage name={open ? 'chevron-down' : 'chevron-right'} size={16} />
             </GtkButton>
           ) : null}
-          <CompleteCheck checked={task.done} label={`${task.done ? 'Reopen' : 'Complete'} ${task.title}`} onPress={onToggle} />
+          <Pressable accessibilityRole='checkbox' accessibilityState={{ checked: task.done }} accessibilityLabel={`${task.done ? 'Reopen' : 'Complete'} ${task.title}`} onPress={onToggle} hitSlop={8} style={{ width: 26, height: 26 }}>
+            <AnimatedCheckbox checked={task.done} highlightColor='#78aeed' checkmarkColor='#ffffff' boxOutlineColor='rgba(255,255,255,0.4)' />
+          </Pressable>
         </View>
       }
       suffix={

@@ -1117,6 +1117,9 @@ const oidc_ = (() => {
   const VIKUNJA_PUBLIC_URL = process.env.VIKUNJA_PUBLIC_URL ?? "https://vikunja.localhost";
   const VIKUNJA_PROVIDER = process.env.VIKUNJA_PROVIDER ?? "plaat";
   const MATRIX_JWT_SECRET = process.env.MATRIX_JWT_SECRET ?? "";
+  // The homeserver's name (the domain of its user ids): the app discovers the client API from it, at
+  // https://<name>/.well-known/matrix/client.
+  const MATRIX_SERVER_NAME = process.env.MATRIX_SERVER_NAME ?? "matrix.localhost";
   // Stalwart (host network) reaches us on loopback, so its issuer is the loopback address. An
   // issuer is one exact string (Stalwart refuses a discovery document that names another), hence a provider of its own.
   const STALWART_ISSUER = process.env.STALWART_ISSUER ?? `http://127.0.0.1:${process.env.PORT ?? "18003"}/stalwart`;
@@ -1318,7 +1321,10 @@ const oidc_ = (() => {
     const head = b64u(JSON.stringify({ alg: "HS256", typ: "JWT" }));
     const body = b64u(JSON.stringify({ sub: localpart, iat: now, exp: now + MATRIX_JWT_TTL }));
     const signature = b64u(crypto.createHmac("sha256", MATRIX_JWT_SECRET).update(`${head}.${body}`).digest());
-    return [200, { token: `${head}.${body}.${signature}`, user_id_localpart: localpart, expires_at: (now + MATRIX_JWT_TTL) * 1000 }];
+    return [
+      200,
+      { token: `${head}.${body}.${signature}`, user_id_localpart: localpart, server_name: MATRIX_SERVER_NAME, expires_at: (now + MATRIX_JWT_TTL) * 1000 },
+    ];
   }
 
   /**
@@ -1408,8 +1414,288 @@ const oidc_ = (() => {
   return { discovery, JWKS, token, userinfo, vikunja, matrix, stalwart, operaton, nodeRed, STALWART_ISSUER, identify, mintCode, ISSUER, CLIENT_ID };
 })();
 
+// ---- Proxied apps: Operaton, Node-RED and Stalwart behind this host ----
+//
+// An app of its own for each: a bare page that frames the service, which a reverse proxy here signs in. Their own UIs cannot
+// sign in from a frame (Node-RED keeps a token in localStorage, Operaton's webapps log in with a session cookie, Stalwart's
+// admin takes Basic), and they refuse to be framed at all; so each is served from a host of its own (operaton.<domain>,
+// nodered.<domain>, mail.<domain>: Caddy sends them here), where paths stay as the service has them. The app page enters
+// the proxy with its launch (`/__enter?s=<launch id>`): the proxy signs the launch's user in, remembers the launch in a
+// cookie, and from then on forwards everything with the credentials the service wants. Only the users named in
+// PROXY_ADMINS may enter: these are administrative UIs.
+const proxy_ = (() => {
+  const http = require("node:http");
+  const net = require("node:net");
+
+  const COOKIE = "plaat_proxy";
+  const DOMAIN = process.env.PROXY_DOMAIN ?? "localhost";
+  const ADMINS = (process.env.PROXY_ADMINS ?? "admin").split(",").map((name) => name.trim()).filter(Boolean);
+  const OPERATON_URL = process.env.OPERATON_URL ?? "http://127.0.0.1:18008";
+  const OPERATON_ADMIN = process.env.OPERATON_ADMIN ?? "";
+  const NODE_RED_URL = process.env.NODE_RED_URL ?? "http://127.0.0.1:18009";
+  const STALWART_URL = process.env.STALWART_URL ?? "http://127.0.0.1:18107";
+  // The recovery administrator of Stalwart (STALWART_RECOVERY_ADMIN in docker-compose.yaml), as user:password.
+  const STALWART_ADMIN = process.env.STALWART_ADMIN ?? "";
+
+  const basic = (credentials) => `Basic ${Buffer.from(credentials).toString("base64")}`;
+  const sessionOf = (id) => session_.getSession(id ?? "");
+  const user = (session) => oidc_.identify(session.view.token);
+
+  /** Cookies of a Set-Cookie list as the proxy's own host keeps them: the page is framed, so cross-site and partitioned. */
+  const asFramed = (cookie) =>
+    `${cookie.split(";").filter((part, i) => i === 0 || !/^\s*(domain|samesite|secure|partitioned)\b/i.test(part)).join(";")}; Secure; SameSite=None; Partitioned`;
+
+  /** The cookies of a response as a name=value jar, merged over `jar`. */
+  const collect = (jar, response) => {
+    for (const line of response.headers.getSetCookie()) {
+      const [pair] = line.split(";");
+      const at = pair.indexOf("=");
+      jar.set(pair.slice(0, at).trim(), { pair: pair.trim(), raw: line });
+    }
+    return jar;
+  };
+  const jarHeader = (jar) => [...jar.values()].map((cookie) => cookie.pair).join("; ");
+
+  const SERVICES = {
+    operaton: {
+      label: "operaton",
+      url: OPERATON_URL,
+      start: "/operaton/app/",
+      /**
+       * Signs the user in to the webapps the way their login form does (a CSRF token first, then a post per app), and hands the
+       * browser the session cookies. The user is created by /operaton/session and made an administrator: the webapps
+       * authorize by group, and PROXY_ADMINS is what lets anybody in.
+       */
+      async enter(session) {
+        const [code, body] = await oidc_.operaton(session.view.token);
+        if (code !== 200) throw new Error(body.error);
+        const [id, password] = Buffer.from(body.authorization.slice("Basic ".length), "base64").toString().split(/:(.*)/s);
+        const admin = { authorization: basic(OPERATON_ADMIN) };
+        // Adding a member twice is an error of Operaton's (500), so only a user who is not one yet is added.
+        const members = await (await fetch(`${OPERATON_URL}/engine-rest/user?memberOfGroup=operaton-admin&id=${encodeURIComponent(id)}`, { headers: admin })).json();
+        if (!members.length) {
+          const member = await fetch(`${OPERATON_URL}/engine-rest/group/operaton-admin/members/${encodeURIComponent(id)}`, { method: "PUT", headers: admin });
+          if (!member.ok) throw new Error(`Operaton would not add "${id}" to operaton-admin: ${member.status}`);
+        }
+
+        const jar = new Map();
+        for (const app of ["welcome", "cockpit", "tasklist", "admin"]) {
+          // Each login rotates the session, which the CSRF token belongs to: the app's page gives the next one.
+          collect(jar, await fetch(`${OPERATON_URL}/operaton/app/${app}/default/`, { redirect: "manual", headers: { cookie: jarHeader(jar) } }));
+          const login = await fetch(`${OPERATON_URL}/operaton/api/admin/auth/user/default/login/${app}`, {
+            method: "POST",
+            redirect: "manual",
+            headers: { "content-type": "application/x-www-form-urlencoded", cookie: jarHeader(jar), "x-xsrf-token": jar.get("XSRF-TOKEN")?.pair.split("=")[1] ?? "" },
+            body: new URLSearchParams({ username: id, password }),
+          });
+          if (!login.ok) throw new Error(`Operaton refused the sign-in to ${app}: ${login.status}`);
+          collect(jar, login);
+        }
+        return { cookies: [...jar.values()].map((cookie) => cookie.raw) };
+      },
+      inject: () => ({}),
+    },
+    nodered: {
+      label: "nodered",
+      url: NODE_RED_URL,
+      start: "/",
+      /** The editor keeps its token in localStorage and shows its login form without one: so this page puts ours there first. */
+      async enter(session) {
+        const [code, body] = oidc_.nodeRed(session.view.token);
+        if (code !== 200) throw new Error(body.error);
+        const tokens = JSON.stringify({ access_token: body.token, expires_in: Math.max(1, Math.floor((body.expires_at - Date.now()) / 1000)), token_type: "Bearer" });
+        return {
+          html: `<!doctype html><meta charset="utf-8"><script>localStorage.setItem("auth-tokens", ${JSON.stringify(tokens)});location.replace("/");</script>`,
+        };
+      },
+      // Every request carries a fresh token, so the editor keeps working after the one it holds has expired.
+      inject: (session) => ({ authorization: `Bearer ${oidc_.nodeRed(session.view.token)[1].token}` }),
+    },
+    stalwart: {
+      label: "mail",
+      url: STALWART_URL,
+      start: "/admin/",
+      open: /^\/branding$/,
+      async enter() {
+        if (!STALWART_ADMIN) throw new Error("Stalwart is not configured for the proxy (STALWART_ADMIN)");
+        return {};
+      },
+      inject: () => ({}),
+      /**
+       * The UI opens on a form of its own that asks for the account name, then sends the browser to the authorization
+       * request; this fills in the administrator's and continues, so that nobody is asked anything.
+       */
+      page: () => {
+        const account = STALWART_ADMIN.split(":")[0];
+        return `<script>addEventListener("load",function(){var n=0,t=setInterval(function(){var i=document.querySelector("input"),b=[].find.call(document.querySelectorAll("button"),function(x){return /continue/i.test(x.textContent)});if(++n>100)clearInterval(t);if(!i||!b||location.pathname.slice(-6)!=="/login")return;clearInterval(t);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(i,${JSON.stringify(account)});i.dispatchEvent(new Event("input",{bubbles:true}));setTimeout(function(){b.click()},150)},100)})</script>`;
+      },
+      /**
+       * The web UI signs in with OAuth against Stalwart itself, its login page asking for an account and a password; and
+       * the directory is OIDC, so nobody has one but the recovery administrator. The authorization request the UI makes
+       * (`/login?client_id=...`) is answered here with the login page's own call (`POST /api/auth`, type authCode) made as that
+       * administrator, and the redirect it gives back: the UI finishes its flow as if somebody had typed the credentials.
+       */
+      async intercept(req, res, url) {
+        if (url.pathname !== "/login" || !url.searchParams.has("client_id")) return false;
+        const [account, ...secret] = STALWART_ADMIN.split(":");
+        const login = await fetch(`${STALWART_URL}/api/auth`, {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ type: "authCode", accountName: account, accountSecret: secret.join(":"), query: url.search.slice(1) }),
+        });
+        const body = await login.json().catch(() => ({}));
+        if (body.type !== "authenticated" && body.type !== "redirect") {
+          reply(res, 502, `Stalwart refused the sign-in: ${body.reason ?? body.error ?? login.status}`);
+          return true;
+        }
+        res.writeHead(302, { location: body.location, "set-cookie": login.headers.getSetCookie().map(asFramed), "cache-control": "no-store" });
+        res.end();
+        return true;
+      },
+    },
+  };
+  const BY_HOST = new Map(Object.values(SERVICES).map((service) => [`${service.label}.${DOMAIN}`, service]));
+
+  /** The service a request is for, by the host it came to; the port is the proxy's own. */
+  const serviceFor = (host) => BY_HOST.get(String(host ?? "").replace(/:\d+$/, "").toLowerCase());
+
+  const cookieOf = (req, name) => {
+    for (const part of String(req.headers.cookie ?? "").split(";")) {
+      const at = part.indexOf("=");
+      if (part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+    }
+    return undefined;
+  };
+  /** The browser's cookies for the service: all but the proxy's own. */
+  const forwardedCookies = (req) =>
+    String(req.headers.cookie ?? "")
+      .split(";")
+      .map((part) => part.trim())
+      .filter((part) => part && !part.startsWith(`${COOKIE}=`))
+      .join("; ");
+
+  const HOST_BASE = process.env.BASE_URL ?? `http://127.0.0.1:${process.env.PORT ?? "8081"}`;
+  // Who may frame the proxied page: the app page (this host) and whoever may frame that.
+  const ancestors = (session) => `frame-ancestors${session.frameAncestors} ${new URL(HOST_BASE).host}`;
+  const mayEnter = (session) => ADMINS.includes(String(user(session).username ?? ""));
+
+  /** The service's own response headers, made for a page that is framed: its refusal of that is replaced by ours. */
+  function responseHeaders(service, upstream, session) {
+    const headers = { ...upstream };
+    delete headers["x-frame-options"];
+    const csp = [headers["content-security-policy"]].flat().filter(Boolean).flatMap((value) => value.split(";")).map((d) => d.trim()).filter((d) => d && !/^frame-ancestors\b/i.test(d));
+    headers["content-security-policy"] = [...csp, ancestors(session)].join("; ");
+    if (headers["set-cookie"]) headers["set-cookie"] = headers["set-cookie"].map(asFramed);
+    if (headers.location?.startsWith(service.url)) headers.location = headers.location.slice(service.url.length) || "/";
+    return headers;
+  }
+
+  async function enter(service, req, res, url) {
+    const session = sessionOf(url.searchParams.get("s"));
+    if (!session) return reply(res, 401, "Not authorized: no such launch. Open this app from the host.");
+    try {
+      if (!mayEnter(session)) return reply(res, 403, `Not authorized: ${user(session).username} may not open ${service.label}.`);
+      const entered = await service.enter(session);
+      const cookies = [`${COOKIE}=${session.id}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned`, ...(entered.cookies ?? []).map(asFramed)];
+      const headers = { "set-cookie": cookies, "cache-control": "no-store", "content-security-policy": ancestors(session) };
+      if (entered.html) {
+        res.writeHead(200, { ...headers, "content-type": "text/html" });
+        return res.end(entered.html);
+      }
+      res.writeHead(303, { ...headers, location: service.start });
+      return res.end();
+    } catch (err) {
+      return reply(res, 502, String(err?.message ?? err));
+    }
+  }
+
+  async function handle(service, req, res) {
+    const url = new URL(req.url ?? "/", "http://localhost");
+    if (url.pathname === "/__enter") return enter(service, req, res, url);
+    const session = sessionOf(cookieOf(req, COOKIE));
+    // Paths the service's page fetches without credentials, and that hold nothing private (Stalwart's branding).
+    const open = service.open?.test(url.pathname) === true;
+    if (!session && !open) return reply(res, 401, "Not authorized: open this app from the host.");
+    if (session && (await service.intercept?.(req, res, url))) return;
+
+    // Caddy renames the root (Expo's dev server would answer it).
+    const path = url.pathname === "/__index" ? `/${url.search}` : req.url;
+    const target = new URL(service.url);
+    const headers = { ...req.headers, ...(session ? service.inject(session) : {}), host: target.host };
+    delete headers.origin;
+    delete headers.referer;
+    headers.cookie = forwardedCookies(req);
+    if (!headers.cookie) delete headers.cookie;
+    // A service with a script for its pages gets its HTML whole, uncompressed, to put it in.
+    if (service.page) headers["accept-encoding"] = "identity";
+    const upstream = http.request({ hostname: target.hostname, port: target.port, method: req.method, path, headers }, (response) => {
+      const out = responseHeaders(service, response.headers, session ?? { frameAncestors: "" });
+      if (service.page && /^text\/html/i.test(String(out["content-type"] ?? ""))) {
+        const chunks = [];
+        response.on("data", (chunk) => chunks.push(chunk));
+        response.on("end", () => {
+          const html = Buffer.concat(chunks).toString().replace("</head>", `${service.page()}</head>`);
+          delete out["content-length"];
+          res.writeHead(response.statusCode ?? 502, { ...out, "content-length": Buffer.byteLength(html) });
+          res.end(html);
+        });
+        return;
+      }
+      res.writeHead(response.statusCode ?? 502, out);
+      response.pipe(res);
+    });
+    upstream.on("error", (err) => (res.headersSent ? res.destroy() : reply(res, 502, `${service.label} is not reachable: ${err.message}`)));
+    req.pipe(upstream);
+  }
+
+  /** A WebSocket (Node-RED's comms channel): the request is replayed to the service with its credentials, then bytes go both ways. */
+  function upgrade(req, socket, head) {
+    const service = serviceFor(req.headers.host);
+    if (!service) return;
+    const session = sessionOf(cookieOf(req, COOKIE));
+    if (!session) return socket.end("HTTP/1.1 401 Unauthorized\r\nconnection: close\r\n\r\n");
+    const target = new URL(service.url);
+    const headers = { ...req.headers, ...service.inject(session), host: target.host };
+    delete headers.origin;
+    headers.cookie = forwardedCookies(req);
+    if (!headers.cookie) delete headers.cookie;
+    const upstream = net.connect(Number(target.port), target.hostname, () => {
+      upstream.write(`${req.method} ${req.url} HTTP/1.1\r\n${Object.entries(headers).map(([name, value]) => `${name}: ${value}`).join("\r\n")}\r\n\r\n`);
+      if (head?.length) upstream.write(head);
+      socket.pipe(upstream).pipe(socket);
+    });
+    upstream.on("error", () => socket.destroy());
+    socket.on("error", () => upstream.destroy());
+  }
+
+  const attached = new WeakSet();
+  /**
+   * Metro hands over no server, only requests: the first one gives the socket's server its upgrade handling. The upgrades
+   * of a proxied host are ours alone: Expo's own handlers (its HMR socket) refuse any path that is not theirs, and would
+   * close the socket the proxy is about to use.
+   */
+  function attach(req) {
+    const server = req.socket.server;
+    if (!server || attached.has(server)) return;
+    attached.add(server);
+    const emit = server.emit.bind(server);
+    server.emit = (event, request, ...rest) => {
+      if (event === "upgrade" && serviceFor(request.headers.host)) {
+        upgrade(request, ...rest);
+        return true;
+      }
+      return emit(event, request, ...rest);
+    };
+  }
+
+  return { serviceFor, handle, attach, SERVICES };
+})();
+
 const middleware = (metroMiddleware) => async (req, res, next) => {
   try {
+    proxy_.attach(req);
+    const proxied = proxy_.serviceFor(req.headers.host);
+    if (proxied) return await proxy_.handle(proxied, req, res);
     const url = new URL(req.url ?? "/", "http://localhost");
     const pathname = url.pathname;
 

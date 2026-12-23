@@ -1,5 +1,11 @@
 import React from "react";
-import { ScrollView, View } from "react-native";
+import { View } from "react-native";
+import Animated, {
+  runOnJS,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
 
 // Import types
 import {
@@ -101,13 +107,17 @@ export const Layout =
     ]);
     const isFuture = isFutureTime(endDate);
 
-    // The timeline and the sidebar stay in view while the content scrolls beneath them,
-    // so they follow the live (undebounced) offset.
+    // The timeline and the sidebar stay in view while the content scrolls beneath them.
     const topOffset = isTimeline ? TIMELINE_OFFSET : 0;
     const sidebarOffset = isSidebar ? sidebarWidth : 0;
-    const verticalRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
-    const horizontalRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
-    const [offset, setOffset] = React.useState<ScrollOffset>({ x: 0, y: 0 });
+    const verticalRef = React.useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+    const horizontalRef = React.useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+
+    // The overlays follow the scroll on the UI thread: the offsets live in shared values,
+    // so a scroll never re-renders the layout. Only the (debounced) virtualization window
+    // is reported back to JS.
+    const scrollX = useSharedValue(0);
+    const scrollY = useSharedValue(0);
 
     React.useImperativeHandle(
       scrollBoxRef,
@@ -120,12 +130,28 @@ export const Layout =
       []
     );
 
-    const offsetRef = React.useRef<ScrollOffset>(offset);
-    const handleScroll = (next: Partial<ScrollOffset>) => {
-      offsetRef.current = { ...offsetRef.current, ...next };
-      setOffset(offsetRef.current);
-      onScroll(offsetRef.current);
-    };
+    const report = React.useCallback(
+      (x: number, y: number) => onScroll({ x, y }),
+      [onScroll]
+    );
+
+    const handleScrollX = useAnimatedScrollHandler((e) => {
+      scrollX.value = e.contentOffset.x;
+      runOnJS(report)(scrollX.value, scrollY.value);
+    });
+
+    const handleScrollY = useAnimatedScrollHandler((e) => {
+      scrollY.value = e.contentOffset.y;
+      runOnJS(report)(scrollX.value, scrollY.value);
+    });
+
+    const timelineStyle = useAnimatedStyle(() => ({
+      transform: [{ translateX: -scrollX.value }],
+    }));
+
+    const sidebarStyle = useAnimatedStyle(() => ({
+      transform: [{ translateY: -scrollY.value }],
+    }));
 
     const renderPrograms = (program: ProgramWithPosition) => {
       const { position } = program;
@@ -173,18 +199,18 @@ export const Layout =
 
     return (
       <ScrollBox isRTL={isRTL}>
-        <ScrollView
+        <Animated.ScrollView
           ref={verticalRef}
           nestedScrollEnabled
           scrollEventThrottle={16}
-          onScroll={(e) => handleScroll({ y: e.nativeEvent.contentOffset.y })}
+          onScroll={handleScrollY}
         >
-          <ScrollView
+          <Animated.ScrollView
             horizontal
             ref={horizontalRef}
             nestedScrollEnabled
             scrollEventThrottle={16}
-            onScroll={(e) => handleScroll({ x: e.nativeEvent.contentOffset.x })}
+            onScroll={handleScrollX}
           >
             <View
               style={{
@@ -215,8 +241,8 @@ export const Layout =
                 )}
               </Content>
             </View>
-          </ScrollView>
-        </ScrollView>
+          </Animated.ScrollView>
+        </Animated.ScrollView>
         {isTimeline && (
           <View
             pointerEvents="box-none"
@@ -230,14 +256,11 @@ export const Layout =
               zIndex: Layers.Timeline,
             }}
           >
-            <View
-              style={{
-                width: sidebarOffset + dayWidth,
-                transform: [{ translateX: -offset.x }],
-              }}
+            <Animated.View
+              style={[{ width: sidebarOffset + dayWidth }, timelineStyle]}
             >
               {renderTopbar()}
-            </View>
+            </Animated.View>
           </View>
         )}
         {isSidebar && (
@@ -252,15 +275,17 @@ export const Layout =
               zIndex: Layers.Sidebar,
             }}
           >
+            <Animated.View style={sidebarStyle}>
             <Channels
               isRTL={isRTL}
               isTimeline={isTimeline}
               isChannelVisible={isChannelVisible}
               sidebarWidth={sidebarWidth}
               channels={channels as ChannelWithPosition[]}
-              scrollY={offset.y}
+              scrollY={0}
               renderChannel={renderChannel}
             />
+            </Animated.View>
           </View>
         )}
       </ScrollBox>

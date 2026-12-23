@@ -3,11 +3,18 @@ import {
   Image,
   Pressable,
   PressableProps,
+  StyleSheet,
   Text,
   TextProps,
   View,
   ViewProps,
 } from "react-native";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 import { Layers } from "../helpers";
 import { useTheme } from "../theme";
@@ -33,35 +40,76 @@ const gradient = (...colors: string[]) =>
     backgroundImage: `linear-gradient(to right, ${colors.join(", ")})`,
   }) as object;
 
+// planby's `transition: all 0.4s ease-in-out`.
+const FADE = { duration: 400, easing: Easing.inOut(Easing.ease) };
+
+/**
+ * The programme's card. A gradient can't be interpolated, so the hover and live
+ * backgrounds are layers above the base colour whose opacity fades in and out.
+ */
 export const ProgramContent = ({
   isLive,
   width,
-  style,
+  children,
+  onHoverIn,
+  onHoverOut,
   ...rest
-}: Omit<PressableProps, "style"> & { isLive: boolean; width: number; style?: object }) => {
+}: Omit<PressableProps, "style"> & { isLive: boolean; width: number }) => {
   const { primary, gradient: g } = useTheme();
-  const hover = gradient(g.blue[900], g.blue[600]);
+  const hover = useSharedValue(0);
+  const live = useSharedValue(isLive ? 1 : 0);
+
+  React.useEffect(() => {
+    live.value = withTiming(isLive ? 1 : 0, FADE);
+  }, [isLive, live]);
+
+  const hoverStyle = useAnimatedStyle(() => ({ opacity: hover.value }));
+  const liveStyle = useAnimatedStyle(() => ({ opacity: live.value }));
 
   return (
     <Pressable
       {...rest}
-      style={(state) => [
-        {
-          position: "relative",
-          flexDirection: "row",
-          height: "100%",
-          borderRadius: 8,
-          paddingVertical: 10,
-          paddingHorizontal: width < 30 ? 4 : 20,
-          overflow: "hidden",
-          backgroundColor: primary[600],
-          zIndex: Layers.Program,
-        },
-        (state as { hovered?: boolean }).hovered && { backgroundColor: g.blue[600], ...hover },
-        isLive && { backgroundColor: g.blue[600], ...gradient(g.blue[900], g.blue[600], g.blue[300]) },
-        style,
-      ]}
-    />
+      onHoverIn={(e) => {
+        hover.value = withTiming(1, FADE);
+        onHoverIn?.(e);
+      }}
+      onHoverOut={(e) => {
+        hover.value = withTiming(0, FADE);
+        onHoverOut?.(e);
+      }}
+      style={{
+        position: "relative",
+        flexDirection: "row",
+        height: "100%",
+        borderRadius: 8,
+        paddingVertical: 10,
+        paddingHorizontal: width < 30 ? 4 : 20,
+        overflow: "hidden",
+        backgroundColor: primary[600],
+        zIndex: Layers.Program,
+      }}
+    >
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: g.blue[600], ...gradient(g.blue[900], g.blue[600]) },
+          hoverStyle,
+        ]}
+      />
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundColor: g.blue[600],
+            ...gradient(g.blue[900], g.blue[600], g.blue[300]),
+          },
+          liveStyle,
+        ]}
+      />
+      {children}
+    </Pressable>
   );
 };
 

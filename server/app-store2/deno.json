@@ -32,6 +32,7 @@
     "rxjs": "npm:rxjs@^7.8.2",
     "react-dom": "npm:react-dom@19.3.0",
     "react-native": "npm:react-native@0.88.2",
+    "react-native-matrix": "npm:react-native-matrix@^0.2.0",
     "react-native-gesture-handler": "npm:react-native-gesture-handler@~3.3.0",
     "react-native-reanimated": "npm:react-native-reanimated@4.7.1",
     "react-native-svg": "npm:react-native-svg@15.16.0",
@@ -46,6 +47,7 @@
     "typescript": "npm:typescript@~6.0.3",
     "uniwind": "npm:uniwind@~1.13.0",
     "date-fns": "npm:date-fns@^4.4.0",
+    "matrix-js-sdk": "npm:matrix-js-sdk@^42.2.0",
     "use-debounce": "npm:use-debounce@^10.0.0"
   }
 }

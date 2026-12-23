@@ -24,7 +24,6 @@ export const Box = ({
       testID={rest.testID}
       style={{
         width,
-        height: "100%",
         zIndex: Layers.Sidebar,
         backgroundColor: theme.primary[900],
         transform: isRTL ? [{ scaleX: -1 }] : undefined,

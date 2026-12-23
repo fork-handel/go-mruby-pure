@@ -62,6 +62,37 @@
     },
     {
       "appInfo": {
+        "id": "chat",
+        "name": "Chat",
+        "icon": "message-square",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.chat.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Chat",
+          "icon": "message-square",
+          "href": "/a/chat"
+        },
+        {
+          "id": "chats",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Chats",
+          "icon": "message-square",
+          "href": "/a/chat",
+          "priority": 10
+        }
+      ]
+    },
+    {
+      "appInfo": {
         "id": "tasks",
         "name": "Tasks",
         "icon": "list-checks",
@@ -197,6 +228,99 @@
               ]
             }
           }
+        }
+      ]
+    },
+    {
+      "appInfo": {
+        "id": "operaton",
+        "name": "Operaton",
+        "icon": "workflow",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.operaton.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Operaton",
+          "icon": "workflow",
+          "href": "/a/operaton"
+        },
+        {
+          "id": "operaton",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Operaton",
+          "icon": "workflow",
+          "href": "/a/operaton",
+          "priority": 10
+        }
+      ]
+    },
+    {
+      "appInfo": {
+        "id": "nodered",
+        "name": "Node-RED",
+        "icon": "git-branch",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.nodered.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Node-RED",
+          "icon": "git-branch",
+          "href": "/a/nodered"
+        },
+        {
+          "id": "nodered",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Node-RED",
+          "icon": "git-branch",
+          "href": "/a/nodered",
+          "priority": 10
+        }
+      ]
+    },
+    {
+      "appInfo": {
+        "id": "stalwart",
+        "name": "Mail server",
+        "icon": "mail",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.stalwart.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Mail server",
+          "icon": "mail",
+          "href": "/a/stalwart"
+        },
+        {
+          "id": "stalwart",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Mail server",
+          "icon": "mail",
+          "href": "/a/stalwart",
+          "priority": 10
         }
       ]
     }
