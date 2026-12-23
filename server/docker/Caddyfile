@@ -1,15 +1,5 @@
-# The local HTTPS edge (replaces Traefik): https://opencloud.localhost plus one
-# subdomain per WOPI backend. Every certificate is issued by the dev root in
-# docker/caddy-root.{crt,key} (committed on purpose, like the old server.key:
-# dev only), so there is ONE file for clients to trust -- Node/Deno/Android/iOS
-# all point at caddy-root.crt. Adding a host is just another site block below;
-# its certificate needs no configuration.
 {
 	admin off
-	# Same entrypoint on IPv4 and IPv6 loopback. `localhost`/`*.localhost`
-	# resolve to ::1 first on this host and not every client falls back to IPv4
-	# (Collabora's WOPI callbacks fail with status 0 against an IPv4-only
-	# listener).
 	default_bind 127.0.0.1 [::1]
 	auto_https disable_redirects
 	skip_install_trust
@@ -24,13 +14,6 @@
 	}
 }
 
-# Response headers every proxied site gets.
-#  * Never let the browser see a Basic auth challenge: OpenCloud's proxy adds
-#    `WWW-Authenticate: Basic` on 401s (PROXY_ENABLE_BASIC_AUTH is on for the
-#    e2e support client and font previews) and Chrome turns that into a native
-#    login dialog. Subresources cannot set X-Requested-With, so strip it here.
-#  * expo-sqlite's web build blocks on SharedArrayBuffer, which needs a
-#    cross-origin isolated page: COOP same-origin + COEP credentialless.
 (edge) {
 	reverse_proxy {args[0]} {
 		flush_interval -1
@@ -41,13 +24,7 @@
 	}
 }
 
-# The WOPI backends are cross-origin iframes in a COEP page, which refuses a
-# cross-origin frame document that sends no CORP (ERR_BLOCKED_BY_RESPONSE).
 (frame) {
-	# Expo's dev server refuses any browser Origin that is not loopback or its own host (CorsMiddleware), and
-	# `opencloud.localhost` is neither: not for the public reads (config.json, the bundle), not for the launch form
-	# POST. The apps never read Origin (their isolation is the domain, CSP and the WOPI token), so Expo's check is the
-	# only thing that would see it.
 	request_header -Origin
 	import edge {args[0]} {
 		header_down Cross-Origin-Resource-Policy cross-origin
@@ -57,9 +34,6 @@
 https://opencloud.localhost {
 	tls internal
 
-	# Font previews load via <img> (no auth headers possible), so inject the
-	# dev admin credentials server-side; otherwise the proxy's 401 Basic
-	# challenge pops a native browser auth prompt for the subresource.
 	@fontpreview path /collaboration/fonts/preview*
 	handle @fontpreview {
 		request_header Authorization "Basic YWRtaW46YWRtaW4="
@@ -96,11 +70,8 @@ https://stalwart.localhost {
 	import edge 127.0.0.1:18107
 }
 
-# Operaton, Node-RED and Stalwart's admin as apps: app-store2 reverse-proxies each by its Host (metro.config.js, proxy_),
-# signed in as the launch's user, and these pages are framed by the app of the same name.
 https://operaton.localhost, https://nodered.localhost, https://mail.localhost {
 	tls internal
-	# Expo's dev server answers `/` itself, ahead of the proxy: the service's root goes by another name.
 	@root path /
 	rewrite @root /__index
 	import frame 127.0.0.1:18003

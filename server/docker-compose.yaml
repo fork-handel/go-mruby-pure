@@ -52,12 +52,8 @@ services:
       COLLABORATION_CS3API_DATAGATEWAY_INSECURE: "true"
       PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud/csp.yaml
       IDP_ASSET_PATH: /idp-assets
-      # Fixed (not generated at every start) so the apps can read the access tokens they are launched with.
       OC_JWT_SECRET: dev-only-oc-jwt-secret
       COLLABORATION_WOPI_SECRET: dev-only-wopi-secret
-    # No volumes: every container start is a fresh `opencloud init`, so the
-    # admin password is always IDM_ADMIN_PASSWORD. tmpfs because the image
-    # has no dirs uid 1000 can write.
     tmpfs:
       - /etc/opencloud:uid=1000,gid=1000
       - /var/lib/opencloud:uid=1000,gid=1000
@@ -66,7 +62,6 @@ services:
       - ./docker/proxy.yaml:/etc/opencloud/proxy.yaml:ro
       - ./docker/csp.yaml:/etc/opencloud/csp.yaml:ro
       - ./docker/collaboration.yaml:/etc/opencloud/collaboration.yaml:ro
-      # The branded idp UI; `rake build` in ./idp writes it.
       - ./idp/dist:/idp-assets:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:18001/health"]
@@ -75,7 +70,6 @@ services:
       retries: 30
       start_period: 60s
     restart: unless-stopped
-    # The collaboration service reads Collabora's discovery once, at startup.
     depends_on:
       collabora:
         condition: service_healthy
@@ -110,7 +104,6 @@ services:
       VIKUNJA_DATABASE_PATH: /db/vikunja.db
     volumes:
       - ./docker/vikunja.yaml:/etc/vikunja/config.yml:ro
-    # No volumes: like opencloud, every start is fresh. tmpfs because the image has no dirs uid 1000 can write.
     tmpfs:
       - /db:uid=1000,gid=1000
       - /app/vikunja/files:uid=1000,gid=1000
@@ -121,22 +114,15 @@ services:
     network_mode: host
     restart: unless-stopped
     volumes:
-      # The project itself: a change is picked up by restarting the service, no image rebuild.
       - ./app-store1:/app
-      # The UI kit and the icon font it imports (../../assets from packages/ui): beside /app, as they sit in the repo.
       - ../packages/ui:/packages/ui:ro
-      # Tailwind resolves the kit's `@import "tailwindcss"` from the kit's own folder: give it this project's modules.
       - ./app-store1/node_modules:/packages/ui/node_modules:ro
       - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     environment:
       PORT: "18002"
-      # Public origin (through Caddy): this is what discovery puts in its
-      # urlsrcs, i.e. what /app/launch returns and the WebView/browser loads.
       BASE_URL: https://store1.localhost
-      # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
       WOPI_HOSTS: localhost
-      # The WOPI host is OpenCloud behind Caddy's dev root.
       DENO_CERT: /certs/caddy-root.crt
     healthcheck:
       test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:18002/healthz'); if (!r.ok) Deno.exit(1)"]
@@ -151,35 +137,27 @@ services:
     network_mode: host
     restart: unless-stopped
     volumes:
-      # The project itself: a change is picked up by restarting the service, no image rebuild.
       - ./app-store2:/app
-      # The UI kit and the icon font it imports (../../assets from packages/ui): beside /app, as they sit in the repo.
       - ../packages/ui:/packages/ui:ro
-      # Tailwind resolves the kit's `@import "tailwindcss"` from the kit's own folder: give it this project's modules.
       - ./app-store2/node_modules:/packages/ui/node_modules:ro
       - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
       - ./docker/oidc-signing.key:/certs/oidc-signing.key:ro
     environment:
-      # Read the access token the launch posts (the WOPI token and the CS3 token inside it), and sign users in to Vikunja.
       WOPI_SECRET: dev-only-wopi-secret
       OC_JWT_SECRET: dev-only-oc-jwt-secret
       OIDC_CLIENT_SECRET: plaat-dev-secret
       OIDC_SIGNING_KEY_FILE: /certs/oidc-signing.key
       OPERATON_ADMIN: operaton-admin:Dev-only-Zx9-secret!
       OPERATON_USER_SECRET: dev-only-operaton-user-secret
-      # The proxy apps (operaton, nodered, stalwart): who may open them, and Stalwart's administrator.
       PROXY_ADMINS: admin
       STALWART_ADMIN: admin:dev-only-stalwart-admin
       NODE_RED_JWT_SECRET: dev-only-node-red-jwt-secret
       MATRIX_JWT_SECRET: dev-only-matrix-jwt-secret
-      # The homeserver the chat app signs in to: its server name, from which the app discovers the client API.
       MATRIX_SERVER_NAME: matrix.localhost
       PORT: "18003"
       BASE_URL: https://store2.localhost
-      # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
       WOPI_HOSTS: localhost
-      # The WOPI host is OpenCloud behind Caddy's dev root.
       DENO_CERT: /certs/caddy-root.crt
     healthcheck:
       test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:18003/healthz'); if (!r.ok) Deno.exit(1)"]
@@ -193,15 +171,8 @@ services:
     network_mode: host
     restart: unless-stopped
     environment:
-      # The WOPI host OpenCloud presents (collaboration.yaml's WOPISrc): the
-      # only origin Collabora accepts file callbacks from.
       aliasgroup1: https://opencloud.localhost
       DONT_GEN_SSL_CERT: "YES"
-      # Matches upstream OpenCloud's own docker-compose example
-      # (opencloud-eu/web): full https origins, not schemeless host:port --
-      # frame_ancestors ends up verbatim in the CSP header, and a schemeless
-      # host-source does not match the https parent origin cross-origin.
-      # lok_allow.host is the matching postMessage/data-source allowlist.
       extra_params: |
         --port=18004 \
         --o:ssl.enable=false \
@@ -233,15 +204,10 @@ services:
       context: ./stalwart
     init: true
     restart: unless-stopped
-    # Host network, like the apps: Stalwart fetches app-store2's /stalwart provider at 127.0.0.1 (the host firewall drops
-    # container-to-host traffic). Its listeners are moved to 18101-18107 by stalwart/bootstrap.sh.
     network_mode: host
-    # The tasks app (app-store2, on the host network) is the OpenID provider of its mailboxes: /stalwart/*.
     environment:
       STALWART_RECOVERY_ADMIN: admin:dev-only-stalwart-admin
     volumes:
-      # config.json (written by the setup wizard) and the data. Both must
-      # persist, or the server runs the setup wizard again.
       - stalwart-etc:/etc/stalwart
       - stalwart-data:/var/lib/stalwart
 
@@ -249,16 +215,12 @@ services:
     build:
       context: ./operaton
     restart: unless-stopped
-    # --webapps serves Cockpit, Tasklist and Admin (behind app-store2's operaton proxy). --production leaves out the
-    # invoice example, whose accounts (demo, john, mary, peter) use their own names as passwords.
     command: ["./operaton.sh", "--rest", "--webapps", "--production"]
     environment:
-      # HTTP Basic on /engine-rest; app-store2's /operaton/session creates the users. Dev only.
       OPERATON_BPM_RUN_AUTH_ENABLED: "true"
       OPERATON_BPM_ADMINUSER_ID: operaton-admin
       OPERATON_BPM_ADMINUSER_PASSWORD: Dev-only-Zx9-secret!
     ports:
-      # 8080 is Stalwart's.
       - "127.0.0.1:18008:8080"
 
   node-red:
@@ -266,7 +228,6 @@ services:
       context: ./node-red
     restart: unless-stopped
     environment:
-      # Verifies the tokens of app-store2's /nodered/session.
       NODE_RED_JWT_SECRET: dev-only-node-red-jwt-secret
     ports:
       - "127.0.0.1:18009:1880"
@@ -277,8 +238,6 @@ services:
     build:
       context: ./matrix
     restart: unless-stopped
-    # An upgrade can run a database migration that must not be interrupted;
-    # the default 10s grace would kill it part way through.
     stop_grace_period: 30m
     ports:
       - "127.0.0.1:18006:6167"
@@ -290,14 +249,10 @@ services:
       TUWUNEL_ADDRESS: 0.0.0.0
       TUWUNEL_PORT: "6167"
       TUWUNEL_ALLOW_REGISTRATION: "true"
-      # A registration token is required when registration is allowed. Dev only.
       TUWUNEL_REGISTRATION_TOKEN: dev-only-registration-token
       TUWUNEL_ALLOW_FEDERATION: "false"
-      # Discovery: https://matrix.localhost/.well-known/matrix/client names the client API (m.homeserver.base_url),
-      # and .../matrix/server the federation endpoint (behind Caddy, port 443).
       TUWUNEL_WELL_KNOWN__CLIENT: https://matrix.localhost
       TUWUNEL_WELL_KNOWN__SERVER: matrix.localhost:443
-      # The tasks/chat apps sign users in with a JWT from app-store2 (/matrix/session): the user is its `sub`.
       TUWUNEL_JWT__ENABLE: "true"
       TUWUNEL_JWT__KEY: dev-only-matrix-jwt-secret
       TUWUNEL_JWT__FORMAT: HMAC
