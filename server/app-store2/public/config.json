@@ -57,6 +57,126 @@
           "label": "Tasks",
           "icon": "list-checks",
           "href": "/a/tasks"
+        },
+        {
+          "id": "inbox",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Inbox",
+          "icon": "inbox",
+          "href": "/a/tasks/inbox",
+          "priority": 10
+        },
+        {
+          "id": "today",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Today",
+          "icon": "sun",
+          "href": "/a/tasks/today",
+          "priority": 20
+        },
+        {
+          "id": "scheduled",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Scheduled",
+          "icon": "calendar-clock",
+          "href": "/a/tasks/scheduled",
+          "priority": 30
+        },
+        {
+          "id": "labels",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Labels",
+          "icon": "tags",
+          "href": "/a/tasks/labels",
+          "priority": 40
+        },
+        {
+          "id": "pinboard",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Pinboard",
+          "icon": "pin",
+          "href": "/a/tasks/pinboard",
+          "priority": 50
+        },
+        {
+          "id": "all-items",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "All tasks",
+          "icon": "tag",
+          "href": "/a/tasks/all-items",
+          "priority": 60
+        },
+        {
+          "id": "repeating",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Repeating",
+          "icon": "repeat-2",
+          "href": "/a/tasks/repeating",
+          "priority": 70
+        },
+        {
+          "id": "completed",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Completed",
+          "icon": "check-check",
+          "href": "/a/tasks/completed",
+          "priority": 80
+        },
+        {
+          "id": "new-task",
+          "type": "customComponent",
+          "extensionPointIds": [
+            "app.runtime.primary-action"
+          ],
+          "node": {
+            "component": "GtkButton",
+            "props": {
+              "onPress": "new-task",
+              "accessibilityRole": "button",
+              "accessibilityLabel": "New task"
+            },
+            "children": {
+              "children": [
+                {
+                  "component": "GtkImage",
+                  "props": {
+                    "name": "plus",
+                    "size": 16
+                  }
+                },
+                {
+                  "component": "GtkLabel",
+                  "props": {
+                    "children": "New task"
+                  }
+                }
+              ]
+            }
+          }
         }
       ]
     }

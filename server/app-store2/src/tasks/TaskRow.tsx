@@ -1,26 +1,75 @@
+import { View } from 'react-native';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
+import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 
-import type { Task } from './api';
+import type { Node } from './tree';
+import { dueOf } from './views';
 
-interface TaskRowProps {
-  task: Task;
-  onToggle: () => void;
-  onRemove: () => void;
+const PRIORITY = { 3: 'High', 4: 'Urgent', 5: 'DO NOW' } as const;
+
+/** "Today", "Tomorrow" or a short date, the way Planify's due box reads. */
+function dueLabel(value: string) {
+  const due = new Date(value);
+  const now = new Date();
+  const days = Math.round(
+    (Date.UTC(due.getFullYear(), due.getMonth(), due.getDate()) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000,
+  );
+  if (days === 0) return { text: 'Today', overdue: false };
+  if (days === 1) return { text: 'Tomorrow', overdue: false };
+  if (days === -1) return { text: 'Yesterday', overdue: true };
+  return { text: due.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), overdue: days < 0 };
 }
 
-export function TaskRow({ task, onToggle, onRemove }: TaskRowProps) {
+// Vikunja stores the description as HTML; a row shows a line of it, so the markup is dropped.
+const plain = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+
+interface TaskRowProps {
+  task: Node;
+  open: boolean;
+  onOpen: () => void;
+  onToggle: () => void;
+  onPin: () => void;
+}
+
+export function TaskRow({ task, open, onOpen, onToggle, onPin }: TaskRowProps) {
+  const dueAt = dueOf(task);
+  const due = dueAt ? dueLabel(dueAt) : null;
+  const priority = PRIORITY[task.priority as keyof typeof PRIORITY];
+  const children = task.subtasks;
+  const details = [
+    priority,
+    ...(task.labels ?? []).map((label) => label.title),
+    children.length ? `${children.filter((c) => c.done).length}/${children.length} subtasks` : '',
+    plain(task.description ?? ''),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <AdwActionRow
       title={task.title}
+      subtitle={details || undefined}
       className={task.done ? 'opacity-50' : undefined}
-      prefix={<GtkCheckButton checked={task.done} label={`Done: ${task.title}`} onPress={onToggle} />}
+      prefix={
+        <View className='flex-row items-center gap-2'>
+          {children.length ? (
+            <GtkButton variant='flat' accessibilityLabel={open ? 'Collapse subtasks' : 'Expand subtasks'} onPress={onOpen}>
+              <GtkImage name={open ? 'chevron-down' : 'chevron-right'} size={16} />
+            </GtkButton>
+          ) : null}
+          <GtkCheckButton checked={task.done} label={`${task.done ? 'Reopen' : 'Complete'} ${task.title}`} onPress={onToggle} />
+        </View>
+      }
       suffix={
-        <GtkButton variant='destructive-action' accessibilityLabel={`Remove ${task.title}`} onPress={onRemove}>
-          <GtkLabel>Remove</GtkLabel>
-        </GtkButton>
+        <View className='flex-row items-center gap-2'>
+          {due ? <GtkLabel color={due.overdue ? 'error' : undefined} dimmed={!due.overdue}>{due.text}</GtkLabel> : null}
+          <GtkButton variant='flat' accessibilityLabel={`${task.is_favorite ? 'Unpin' : 'Pin'} ${task.title}`} onPress={onPin}>
+            <GtkImage name='pin' size={16} className={task.is_favorite ? 'text-accent-color' : undefined} />
+          </GtkButton>
+        </View>
       }
     />
   );

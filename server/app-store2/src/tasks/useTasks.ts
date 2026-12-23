@@ -1,50 +1,60 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { signIn, vikunja, type Project, type Task } from './api';
+import { signIn, vikunja, type Api, type Label, type Task } from './api';
+import { NEW_TASK, VIEWS } from './views';
 
-/** The user's projects and the tasks of the one open, kept in Vikunja: every change is sent as it is made. */
-export function useTasks(launchToken: string) {
-  const [client, setClient] = useState<ReturnType<typeof vikunja>>();
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [project, setProject] = useState<number>();
+/** The view shown and its tasks, kept in Vikunja: every change is sent as it is made. */
+export function useTasks(launchToken: string, startView?: string) {
+  const [api, setApi] = useState<Api>();
+  const [view, setView] = useState(VIEWS.find((v) => v.id === startView)?.id ?? 'inbox');
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [draft, setDraft] = useState('');
+  const [labels, setLabels] = useState<Label[]>([]);
+  const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
 
   useEffect(() => {
     signIn(launchToken)
-      .then(async (session) => {
-        const api = vikunja(session);
-        const all = await api.projects();
-        setClient(api);
-        setProjects(all);
-        setProject(all[0]?.id);
-      })
+      .then((session) => setApi(vikunja(session)))
       .catch(fail);
   }, [launchToken]);
 
   const load = useCallback(() => {
-    if (!client || project === undefined) return;
-    client.tasks(project).then(setTasks).catch(fail);
-  }, [client, project]);
+    if (!api) return;
+    const current = VIEWS.find((v) => v.id === view);
+    setError('');
+    if (current?.load) current.load(api).then(setTasks).catch(fail);
+    else api.labels().then(setLabels).catch(fail);
+  }, [api, view]);
 
   useEffect(load, [load]);
 
-  const actions = useMemo(
-    () => ({
-      add: () => {
-        const title = draft.trim();
-        if (!client || project === undefined || !title) return;
-        setDraft('');
-        client.add(project, title).then(load).catch(fail);
-      },
-      toggle: (task: Task) => client?.setDone(task.id, !task.done).then(load).catch(fail),
-      remove: (task: Task) => client?.remove(task.id).then(load).catch(fail),
-    }),
-    [client, project, draft, load],
-  );
+  /** A control of the host's was pressed: a sidebar entry, or "New task". */
+  const activate = (id: string) => {
+    if (id === NEW_TASK) return setAdding(true);
+    if (VIEWS.some((v) => v.id === id)) setView(id);
+  };
 
-  return { projects, project, setProject, tasks, draft, setDraft, error, ready: !!client, ...actions };
+  return {
+    ready: !!api,
+    view,
+    setView,
+    activate,
+    tasks,
+    labels,
+    adding,
+    closeAdd: () => setAdding(false),
+    error,
+    toggle: (task: Task) => api?.patch(task.id, { done: !task.done }).then(load).catch(fail),
+    pin: (task: Task) => api?.patch(task.id, { is_favorite: !task.is_favorite }).then(load).catch(fail),
+    add: async (title: string) => {
+      const inbox = await api?.inbox();
+      if (!api || !inbox) return fail(new Error('There is no Inbox project to add the task to'));
+      await api.add(inbox.id, title).catch(fail);
+      setAdding(false);
+      setView('inbox');
+      load();
+    },
+  };
 }

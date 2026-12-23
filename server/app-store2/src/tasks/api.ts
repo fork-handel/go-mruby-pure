@@ -1,5 +1,20 @@
-export type Project = { id: number; title: string };
-export type Task = { id: number; title: string; done: boolean };
+export type Label = { id: number; title: string; hex_color: string };
+export type Project = { id: number; title: string; views?: { id: number; view_kind: string }[] };
+
+// Vikunja's own task, as its v2 API hands it back.
+export type Task = {
+  id: number;
+  title: string;
+  done: boolean;
+  description: string;
+  due_date: string;
+  priority: number;
+  is_favorite: boolean;
+  repeat_after: number;
+  labels: Label[] | null;
+  project_id: number;
+  related_tasks: { parenttask?: { id: number }[] } | null;
+};
 
 type Page<T> = { items: T[] | null };
 
@@ -22,11 +37,24 @@ export function vikunja({ token, url }: { token: string; url: string }) {
     return res.status === 204 ? (undefined as T) : res.json();
   };
 
+  const tasks = async (params: Record<string, string>) =>
+    (await call<Page<Task>>('GET', `/tasks?${new URLSearchParams({ per_page: '50', ...params })}`)).items ?? [];
+
   return {
-    projects: async () => (await call<Page<Project>>('GET', '/projects')).items ?? [],
-    tasks: async (project: number) => (await call<Page<Task>>('GET', `/projects/${project}/tasks`)).items ?? [],
+    /** The Inbox is the project of that name: where Quick Add puts a task. */
+    inbox: async () => (await call<Page<Project>>('GET', '/projects?s=inbox')).items?.[0],
+    open: (sort: string) => tasks({ filter: 'done = false', sort_by: sort }),
+    done: () => tasks({ filter: 'done = true', sort_by: 'done_at', order_by: 'desc' }),
+    /** A project's open tasks in the order of its list view: Vikunja sorts by position only through a view. */
+    inProject: async (project: Project) => {
+      const view = project.views?.find((v) => v.view_kind === 'list');
+      if (!view) return [];
+      return (await call<Page<Task>>('GET', `/projects/${project.id}/views/${view.id}/tasks?${new URLSearchParams({ filter: 'done = false', sort_by: 'position' })}`)).items ?? [];
+    },
+    labels: async () => (await call<Page<Label>>('GET', '/labels')).items ?? [],
     add: (project: number, title: string) => call<Task>('POST', `/projects/${project}/tasks`, { title }),
-    setDone: (task: number, done: boolean) => call<Task>('PATCH', `/tasks/${task}`, { done }),
-    remove: (task: number) => call<void>('DELETE', `/tasks/${task}`),
+    patch: (task: number, fields: Partial<Pick<Task, 'done' | 'is_favorite'>>) => call<Task>('PATCH', `/tasks/${task}`, fields),
   };
 }
+
+export type Api = ReturnType<typeof vikunja>;

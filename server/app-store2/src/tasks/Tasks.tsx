@@ -1,51 +1,57 @@
-import { ScrollView, View } from 'react-native';
-import AdwClamp from '@plaatfm/ui/AdwClamp';
-import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
-import GtkButton from '@plaatfm/ui/GtkButton';
-import GtkEntry from '@plaatfm/ui/GtkEntry';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
+import { useEffect } from "react";
+import { ScrollView, View } from "react-native";
+import AdwClamp from "@plaatfm/ui/AdwClamp";
+import GtkLabel from "@plaatfm/ui/GtkLabel";
 
-import { Notice } from '../wopi';
-import { TaskRow } from './TaskRow';
-import { useTasks } from './useTasks';
+import type { Store } from "../wopi";
+import { Notice } from "../wopi";
+import { Labels } from "./Labels";
+import { NewTask } from "./NewTask";
+import { TaskList } from "./TaskList";
+import { useHost } from "./useHost";
+import { useTasks } from "./useTasks";
+import { VIEWS } from "./views";
 
-/** Tasks: the signed-in user's Vikunja projects and their tasks. */
-export function Tasks({ token }: { token: string }) {
-  const { projects, project, setProject, tasks, draft, setDraft, add, toggle, remove, error, ready } = useTasks(token);
+/** Tasks: the signed-in user's Vikunja, in the views of the old app (Inbox, Today, Scheduled, ...). */
+export function Tasks({ store }: { store: Store }) {
+  const t = useTasks(store.token);
+  const host = useHost(store.postMessageOrigin || "*", {
+    onActivate: t.activate,
+    onView: t.activate,
+  });
+  const current = VIEWS.find((v) => v.id === t.view)!;
 
-  if (error && !ready) return <Notice title='Tasks' description={error} />;
-  if (!ready) return null;
+  // The host's url never moves, so it cannot tell which sidebar entry is current: say so.
+  useEffect(() => host.setActive(t.view), [t.view]);
+
+  if (t.error && !t.ready)
+    return <Notice title="Tasks" description={t.error} />;
+  if (!t.ready) return null;
 
   return (
-    <ScrollView className='flex-1 bg-window-bg-color' contentContainerClassName='items-center p-6'>
-      <AdwClamp>
-        <View className='mb-4 flex-row flex-wrap gap-2'>
-          {projects.map((p) => (
-            <GtkButton key={p.id} variant={p.id === project ? 'suggested-action' : undefined} onPress={() => setProject(p.id)}>
-              <GtkLabel>{p.title}</GtkLabel>
-            </GtkButton>
-          ))}
-        </View>
-        <View className='mb-4 flex-row gap-2'>
-          <GtkEntry
-            className='flex-1'
-            value={draft}
-            onChangeText={setDraft}
-            onSubmitEditing={add}
-            placeholder='What needs doing?'
-            accessibilityLabel='New task'
-          />
-          <GtkButton variant='suggested-action' onPress={add}>
-            <GtkLabel>Add</GtkLabel>
-          </GtkButton>
-        </View>
-        {error ? <GtkLabel>{error}</GtkLabel> : null}
-        <AdwPreferencesGroup title={projects.find((p) => p.id === project)?.title ?? 'Tasks'}>
-          {tasks.map((task) => (
-            <TaskRow key={task.id} task={task} onToggle={() => toggle(task)} onRemove={() => remove(task)} />
-          ))}
-        </AdwPreferencesGroup>
-      </AdwClamp>
-    </ScrollView>
+    <>
+      <ScrollView
+        className="flex-1 bg-window-bg-color"
+        contentContainerClassName="items-center p-6"
+      >
+        <AdwClamp>
+          {t.error ? <GtkLabel color="error">{t.error}</GtkLabel> : null}
+          <View className="mb-4">
+            <GtkLabel variant="title-2">{current.label}</GtkLabel>
+          </View>
+          {current.id === "labels" ? (
+            <Labels labels={t.labels} />
+          ) : (
+            <TaskList
+              title={current.label}
+              tasks={t.tasks}
+              onToggle={t.toggle}
+              onPin={t.pin}
+            />
+          )}
+        </AdwClamp>
+      </ScrollView>
+      {t.adding ? <NewTask onAdd={t.add} onClose={t.closeAdd} /> : null}
+    </>
   );
 }
