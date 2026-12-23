@@ -1,7 +1,10 @@
+import { useEffect } from 'react';
 import { View } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import GtkCheckButton from '@plaatfm/ui/GtkCheckButton';
+
+import { CompleteCheck } from './CompleteCheck';
 import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 
@@ -50,9 +53,8 @@ export function TaskRow({ task, open, onOpen, onToggle, onPin }: TaskRowProps) {
 
   return (
     <AdwActionRow
-      title={task.title}
+      title={<DoneTitle title={task.title} done={task.done} />}
       subtitle={details || undefined}
-      className={task.done ? 'opacity-50' : undefined}
       prefix={
         <View className='flex-row items-center gap-2'>
           {children.length ? (
@@ -60,7 +62,7 @@ export function TaskRow({ task, open, onOpen, onToggle, onPin }: TaskRowProps) {
               <GtkImage name={open ? 'chevron-down' : 'chevron-right'} size={16} />
             </GtkButton>
           ) : null}
-          <GtkCheckButton checked={task.done} label={`${task.done ? 'Reopen' : 'Complete'} ${task.title}`} onPress={onToggle} />
+          <CompleteCheck checked={task.done} label={`${task.done ? 'Reopen' : 'Complete'} ${task.title}`} onPress={onToggle} />
         </View>
       }
       suffix={
@@ -72,5 +74,23 @@ export function TaskRow({ task, open, onOpen, onToggle, onPin }: TaskRowProps) {
         </View>
       }
     />
+  );
+}
+
+/** The title of a task: when it is completed a line is drawn through it, left to right, and it fades. */
+function DoneTitle({ title, done }: { title: string; done: boolean }) {
+  const progress = useSharedValue(done ? 1 : 0);
+  useEffect(() => {
+    progress.value = withTiming(done ? 1 : 0, { duration: done ? 280 : 140 });
+  }, [done, progress]);
+
+  const text = useAnimatedStyle(() => ({ opacity: interpolate(progress.value, [0, 1], [1, 0.5]) }));
+  const line = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+
+  return (
+    <Animated.View style={[{ alignSelf: 'flex-start', justifyContent: 'center' }, text]}>
+      <GtkLabel>{title}</GtkLabel>
+      <Animated.View pointerEvents='none' style={[{ position: 'absolute', left: 0, height: 1.5, borderRadius: 1, backgroundColor: 'currentColor' }, line]} />
+    </Animated.View>
   );
 }

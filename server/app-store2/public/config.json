@@ -42,6 +42,26 @@
     },
     {
       "appInfo": {
+        "id": "timeline",
+        "name": "Timeline",
+        "icon": "calendar-range",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.timeline.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Timeline",
+          "icon": "calendar-range",
+          "href": "/a/timeline"
+        }
+      ]
+    },
+    {
+      "appInfo": {
         "id": "tasks",
         "name": "Tasks",
         "icon": "list-checks",

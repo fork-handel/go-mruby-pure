@@ -48,32 +48,18 @@ export function subtree(nodes: Node[], id: number): Set<number> {
   return ids;
 }
 
-const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
-
-/** Where a drag lands: the rows with the task moved, and the depth, parent and neighbours' positions it lands with. */
-export type Projection = { rows: Row[]; index: number; depth: number; parent: number | null; prev?: number; next?: number };
+/** Where a drop lands: the task's new parent, and the positions of the siblings it lands between. */
+export type Landing = { depth: number; parent: number | null; prev?: number; next?: number };
 
 /**
- * A drag moves the task down or up to the row its centre is over (rows are not all one height: a subtitle makes one
- * taller), and sideways by whole indents; how far sideways is clamped to what its new place can hold, between the depth
- * of the row after it and one deeper than the row before it. `rows` has the dragged task's own subtasks out.
+ * `moved` is the flat list as it is after the drop, without the dragged task's own subtasks (they go with it), and
+ * `index` is where the task is in it. How far sideways it was dragged, in whole indents, is its depth, clamped to what
+ * its new place can hold: between the depth of the row after it and one deeper than the row before it.
  */
-export function project(rows: Row[], height: (id: number) => number, active: number, dx: number, dy: number, indent: number): Projection | null {
-  const from = rows.findIndex((row) => row.task.id === active);
-  if (from < 0) return null;
-
-  const tops: number[] = [];
-  rows.reduce((top, row, i) => ((tops[i] = top), top + height(row.task.id)), 0);
-  const centre = tops[from] + height(active) / 2 + dy;
-  const found = rows.findIndex((row, i) => centre < tops[i] + height(row.task.id));
-  const index = found < 0 ? rows.length - 1 : found;
-
-  const moved = [...rows];
-  moved.splice(index, 0, moved.splice(from, 1)[0]);
+export function landing(moved: Row[], index: number, fromDepth: number, dx: number, indent: number): Landing {
   const before = moved[index - 1];
   const after = moved[index + 1];
-
-  const projected = rows[from].depth + Math.round(dx / indent);
+  const projected = fromDepth + Math.round(dx / indent);
   const max = before ? before.depth + 1 : 0;
   const min = after ? after.depth : 0;
   const depth = projected >= max ? max : projected < min ? min : projected;
@@ -93,5 +79,5 @@ export function project(rows: Row[], height: (id: number) => number, active: num
     }
   };
 
-  return { rows: moved, index, depth, parent, prev: sibling(-1), next: sibling(1) };
+  return { depth, parent, prev: sibling(-1), next: sibling(1) };
 }
