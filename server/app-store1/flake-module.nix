@@ -1,32 +1,87 @@
 {
   perSystem =
-    { pkgs, ... }:
+    { pkgs, lib, ... }:
     let
+      name = "app-store1";
+      deno = pkgs.deno;
+
       # Same defaults docker-compose.yaml passes the container.
       env = ''
         export PORT="''${PORT:-9101}"
         export BASE_URL="''${BASE_URL:-https://store1.localhost:18000}"
       '';
+
+      # Never include node_modules: deno builds it from DENO_DIR at run time.
+      src = lib.cleanSourceWith {
+        src = ./.;
+        filter = path: type: lib.cleanSourceFilter path type && baseNameOf path != "node_modules";
+      };
+
+      # Dependencies, fetched with network access (fixed-output derivation).
+      # Only the manifests go in, so editing the app does not refetch.
+      denoDeps = pkgs.stdenvNoCC.mkDerivation {
+        name = "${name}-deps";
+        src = lib.fileset.toSource {
+          root = ./.;
+          fileset = lib.fileset.unions [
+            ./deno.json
+            ./deno.lock
+            ./package.json
+          ];
+        };
+        nativeBuildInputs = [
+          deno
+          pkgs.cacert
+        ];
+        dontConfigure = true;
+        buildPhase = ''
+          export DENO_DIR=$out
+          deno install --frozen
+        '';
+        # Keep only the extracted packages: sqlite caches, registry packuments
+        # and jsr manifests change over time and would break the hash.
+        installPhase = ''
+          find $out -maxdepth 1 -type f -delete
+          rm -rf $out/gen $out/location_data
+          find $out/npm -name registry.json -delete
+          [ ! -d $out/remote ] || find $out/remote -name '*.metadata.json' -delete
+          [ ! -d $out/remote ] || find $out/remote -name meta.json -delete
+        '';
+        dontFixup = true;
+        outputHashMode = "recursive";
+        outputHashAlgo = "sha256";
+        outputHash = "sha256-213j4tqXXLNAKDjY6XO4X1kB/juzvmXcyBVPTkjEOr4=";
+      };
     in
     {
-      # `nix run .#app-store1` (from server/) starts the Metro server, from the flake's own source.
-      apps.app-store1 = {
+      # `nix run .#${name}` (from server/) starts the Metro server.
+      apps.${name} = {
         type = "app";
-        program = pkgs.lib.getExe (
+        program = lib.getExe (
           pkgs.writeShellApplication {
-            name = "app-store1";
-            runtimeInputs = [ pkgs.deno ];
+            inherit name;
+            runtimeInputs = [ deno ];
             text = ''
               ${env}
-              cd ${./.}
-              exec deno run -A --node-modules-dir=none npm:metro@0.88.1 serve --host 0.0.0.0 --port "$PORT"
+              # Deno writes into DENO_DIR and the project; the store is read-only.
+              work=$(mktemp -d)
+              trap 'chmod -R u+w "$work"; rm -rf "$work"' EXIT
+              mkdir -p "$work/server" "$work/packages"
+              cp -r ${src} "$work/server/${name}"
+              cp -r ${../../packages/ui} "$work/packages/ui"
+              cp -r ${../../assets} "$work/assets"
+              cp -r ${denoDeps} "$work/deno"
+              chmod -R u+w "$work"
+              export DENO_DIR="$work/deno"
+              cd "$work/server/${name}"
+              deno run -A --cached-only npm:metro@0.88.2 serve --host 0.0.0.0 --port "$PORT"
             '';
           }
         );
       };
 
-      devShells.app-store1 = pkgs.mkShell {
-        packages = [ pkgs.deno ];
+      devShells.${name} = pkgs.mkShell {
+        packages = [ deno ];
         shellHook = env;
       };
     };

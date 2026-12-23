@@ -29,7 +29,16 @@ class Authorization {
   }
 
   /** From the query parameters of a URI: access_token (preferred) or access_header. */
-  static create(uri) {
+  static create(uriOrString) {
+    const uri = typeof uriOrString === "string" ? new URL(uriOrString) : uriOrString;
+    // Poco's getQueryParameters decodes once, and Authorization::create decodes the value again (Uri::decode).
+    const decode = (value) => {
+      try {
+        return decodeURIComponent(value);
+      } catch {
+        return value;
+      }
+    };
     let noHeader = false;
     let rawExpiryEpoch = 0;
     let type = Type.None;
@@ -37,13 +46,13 @@ class Authorization {
     for (const [name, value] of uri.searchParams) {
       // prefer the access_token
       if (name === "access_token") {
-        decoded = value;
+        decoded = decode(value);
         type = Type.Token;
       } else if (name === "access_header" && type === Type.None) {
-        decoded = value;
+        decoded = decode(value);
         type = Type.Header;
       } else if (name === "no_auth_header") {
-        if (value === "1" || value === "true") noHeader = true;
+        if (decode(value) === "1" || decode(value) === "true") noHeader = true;
       } else if (name === "access_token_ttl") {
         rawExpiryEpoch = Number.parseInt(value, 10) || 0;
       }
@@ -220,7 +229,7 @@ function getProofKeyAttributes() {
   return { value, modulus: m, exponent: e, oldvalue: value, oldmodulus: m, oldexponent: e };
 }
 
-return { getProofHeaders, getProofKeyAttributes };
+return { getProofHeaders, getProofKeyAttributes, getProof, rsa2CapiBlob, dotNetTicks };
 })();
 const hosts_ = (() => {
 // Which WOPI hosts this app talks to, from wsd/HostUtil.cpp and Storage.cpp (StorageBase::validate) of Collabora
@@ -233,9 +242,29 @@ const net = require("node:net");
 
 const allow = [];
 const deny = [];
+/** HostUtil::parseAlias: a plain URI becomes the regex of its host name, a regex stays one, an invalid one is empty. */
+function parseAlias(aliasPattern) {
+  try {
+    new RegExp(aliasPattern);
+  } catch {
+    return "";
+  }
+  // check if it is plain uri, then convert to a strict regex for this uri if needed
+  // Must be a full match.
+  const match = /^(https?:\/\/)?(?<hostname>([a-z0-9\-]+)(\.[a-z0-9\-]+)+)(:[0-9]{1,5})?(\/[a-z0-9\-&?_]*)*$/i.exec(aliasPattern);
+  if (match) {
+    // make the hostname a regex matching itself
+    return match.groups.hostname.replaceAll(".", "\\.");
+  }
+  // this is a regex
+  return aliasPattern;
+}
+
 for (const entry of (process.env.WOPI_HOSTS ?? "").split(",").map((e) => e.trim()).filter(Boolean)) {
-  if (entry.startsWith("!")) deny.push(new RegExp(`^(?:${entry.slice(1)})$`, "i"));
-  else allow.push(new RegExp(`^(?:${entry})$`, "i"));
+  const denied = entry.startsWith("!");
+  const alias = parseAlias(denied ? entry.slice(1) : entry);
+  if (!alias) continue;
+  (denied ? deny : allow).push(new RegExp(`^(?:${alias})$`, "i"));
 }
 
 let firstHost = "";
@@ -269,7 +298,7 @@ async function validate(uri) {
   }
 }
 
-return { validate };
+return { validate, parseAlias };
 })();
 const storage_ = (() => {
 // The calls a WOPI client makes to its host, from wsd/wopi/{StorageConnectionManager,CheckFileInfo,WopiStorage}.cpp
@@ -305,15 +334,24 @@ function createHttpRequest(uri, auth, headers = {}) {
 }
 
 async function send(uri, auth, { method = "GET", headers, body } = {}) {
-  return fetch(uri, { method, headers: createHttpRequest(uri, auth, headers), body, redirect: "manual" });
+  // Every call carries the token the Authorization holds, as the access_token of its URL.
+  const authorized = new URL(uri);
+  auth.authorizeURI(authorized);
+  return fetch(authorized, { method, headers: createHttpRequest(authorized, auth, headers), body, redirect: "manual" });
 }
 
 /** The URI Collabora's client puts the document at: the WOPISrc with the launch's parameters. */
-function documentUri(wopiSrc, { accessToken, accessTokenTtl, noAuthHeader, permission }) {
+function documentUri(wopiSrc, { accessToken, accessTokenTtl, noAuthHeader, accessHeader, permission }) {
   const uri = new URL(wopiSrc);
-  uri.searchParams.append("access_token", accessToken);
-  uri.searchParams.append("access_token_ttl", accessTokenTtl);
-  if (noAuthHeader) uri.searchParams.append("no_auth_header", noAuthHeader);
+  // browser/src/main.js: the token and its ttl (and no_auth_header), or else the access_header, or nothing.
+  // The values are encoded once more than a plain query has them, as Authorization::create decodes them once more.
+  if (accessToken) {
+    uri.searchParams.append("access_token", encodeURIComponent(accessToken));
+    uri.searchParams.append("access_token_ttl", accessTokenTtl);
+    if (noAuthHeader === "1" || noAuthHeader === "true") uri.searchParams.append("no_auth_header", noAuthHeader);
+  } else if (accessHeader) {
+    uri.searchParams.append("access_header", encodeURIComponent(accessHeader));
+  }
   if (permission) uri.searchParams.append("permission", permission);
   return uri;
 }
@@ -330,14 +368,15 @@ function sanitize(location, base) {
  * CheckFileInfo::checkFileInfo. A redirect is followed with the authorization of the URI it leads to. 401, 403 and
  * 404 are Unauthorized; any other failure, or a body that is no JSON with a BaseFileName, is Fail.
  */
-async function checkFileInfo(uri, redirectLimit = HTTP_REDIRECTION_LIMIT) {
-  const auth = Authorization.create(uri);
+async function checkFileInfo(uri, auth = Authorization.create(uri), redirectLimit = HTTP_REDIRECTION_LIMIT) {
   const res = await send(uri, auth);
   if (REDIRECTS.has(res.status) && redirectLimit !== 0) {
-    return checkFileInfo(sanitize(res.headers.get("location"), uri), redirectLimit - 1);
+    // The document is now at the URI it was redirected to, with the authorization of that URI.
+    const redirected = sanitize(res.headers.get("location"), uri);
+    return checkFileInfo(redirected, Authorization.create(redirected), redirectLimit - 1);
   }
   const text = await res.text();
-  if (res.status !== 200) return { state: isUnauthorized(res.status) ? "Unauthorized" : "Fail", status: res.status, body: text };
+  if (res.status !== 200) return { state: isUnauthorized(res.status) ? "Unauthorized" : "Fail", status: res.status, body: text, uri, auth };
   let info;
   try {
     info = JSON.parse(text);
@@ -348,7 +387,7 @@ async function checkFileInfo(uri, redirectLimit = HTTP_REDIRECTION_LIMIT) {
   if (typeof info !== "object" || info === null || typeof name !== "string" || name === "" || name.includes("/")) {
     return { state: "Fail", status: res.status, body: text };
   }
-  return { state: "Pass", info };
+  return { state: "Pass", info, uri, auth };
 }
 
 /** WopiStorage::downloadDocument: the redirect is followed with the same authorization. */
@@ -436,7 +475,8 @@ async function upload(session, { content, saveAs = "", rename = "", autosave, ex
       console.warn("Invalid or missing JSON in HTTP_OK response. Expected json object with a LastModifiedTime value");
     }
     if (json) {
-      session.lastModified = json.LastModifiedTime ?? "";
+      // Only the document itself has the time: a copy or a new name leaves the one of the session as it is.
+      if (!isSaveAs && !isRename) session.lastModified = json.LastModifiedTime ?? "";
       return { status: Result.OK, lastModified: session.lastModified, name: json.Name, url: json.Url };
     }
     return { status: Result.OK };
@@ -447,31 +487,35 @@ async function upload(session, { content, saveAs = "", rename = "", autosave, ex
   return { status: Result.FAILED, body: text };
 }
 
-// X-WOPI-SuggestedTarget and X-WOPI-RequestedName are UTF-7 (modified base64).
+// X-WOPI-SuggestedTarget and X-WOPI-RequestedName are UTF-7, as iconv("UTF-8", "UTF-7") writes it: letters, digits and
+// '(),-./:? and white space as they are, the rest as modified base64 of UTF-16BE, closed by '-' unless a character that
+// cannot be base64 follows.
 function utf7(str) {
+  const direct = /^[A-Za-z0-9'(),\-./:? \t\r\n]$/;
+  const base64 = /^[A-Za-z0-9+/-]$/;
   let out = "";
   let run = "";
-  const flush = () => {
+  const flush = (next) => {
     if (!run) return;
     const buf = Buffer.alloc(run.length * 2);
     for (let i = 0; i < run.length; i++) buf.writeUInt16BE(run.charCodeAt(i), i * 2);
-    out += "+" + buf.toString("base64").replace(/=+$/, "") + "-";
+    out += "+" + buf.toString("base64").replace(/=+$/, "");
+    if (next === undefined || base64.test(next)) out += "-";
     run = "";
   };
   for (const ch of str) {
-    if (/[A-Za-z0-9'(),\-./:? !"#$%&*;<=>@\[\]^_`{|}]/.test(ch)) {
-      flush();
+    if (direct.test(ch)) {
+      flush(ch);
       out += ch;
-    } else if (ch === "+") {
-      flush();
+    } else if (ch === "+" && !run) {
       out += "+-";
     } else run += ch;
   }
-  flush();
+  flush(undefined);
   return out;
 }
 
-return { Result, documentUri, checkFileInfo, getFile, updateLockState, upload };
+return { Result, documentUri, checkFileInfo, getFile, updateLockState, upload, utf7 };
 })();
 const session_ = (() => {
 // What the host handed over for one launch, kept here and given to the route that is the app. Collabora keeps this
@@ -485,8 +529,10 @@ const SESSION_TTL = 24 * 60 * 60 * 1000;
 const SESSIONS = new Map();
 
 // storage.wopi.access_token.refresh_timeout_secs, and DocumentBroker's cap on refreshes per upload.
-const REFRESH_TIMEOUT = 60_000;
+const REFRESH_TIMEOUT = Number(process.env.WOPI_TOKEN_REFRESH_TIMEOUT_SECS ?? "60") * 1000;
 const MAX_TOKEN_REFRESH_ATTEMPTS = 3;
+// storage.wopi.locking.refresh: how often, in seconds, the lock of a document is refreshed (0: never).
+const LOCK_REFRESH_SECS = Number(process.env.WOPI_LOCKING_REFRESH ?? "900");
 
 /** LockContext: the lock token of the document, "cool-lock" and eight hex digits, once the host supports locks. */
 function lockContext(supportsLocks) {
@@ -516,9 +562,13 @@ function createSession(data) {
 }
 
 const getSession = (id) => SESSIONS.get(id);
-const removeSession = (id) => SESSIONS.delete(id);
+const removeSession = (id) => {
+  clearTimeout(SESSIONS.get(id)?.lockTimer);
+  clearTimeout(SESSIONS.get(id)?.refreshTimer);
+  return SESSIONS.delete(id);
+};
 
-return { createSession, getSession, removeSession, lockContext, REFRESH_TIMEOUT, MAX_TOKEN_REFRESH_ATTEMPTS };
+return { createSession, getSession, removeSession, lockContext, REFRESH_TIMEOUT, MAX_TOKEN_REFRESH_ATTEMPTS, LOCK_REFRESH_SECS };
 })();
 const launch_ = (() => {
 // The launch of an app, from wsd/FileServer.cpp (UserRequestVars, preprocessFile), RequestVettingStation and
@@ -533,6 +583,132 @@ const { Authorization } = authorization_;
 const { createSession, lockContext } = session_;
 
 const BASE = process.env.BASE_URL ?? `http://127.0.0.1:${process.env.PORT ?? "8081"}`;
+
+/** A boolean of CheckFileInfo as Poco reads it: true or "true" (any case) or 1, false for the others, `fallback` if absent. */
+const flag = (value, fallback = false) => {
+  if (value === undefined || value === null) return fallback;
+  if (typeof value === "string") return ["true", "1"].includes(value.trim().toLowerCase());
+  return Boolean(value);
+};
+
+/** StringVector::tokenize: the non-empty tokens between the delimiters, without the spaces around them. */
+const tokenize = (str, delimiter) =>
+  str
+    .split(delimiter)
+    .map((token) => token.trim())
+    .filter(Boolean);
+
+/** FileServerRequestHandler::uiDefaultsToJSON: the ui_defaults of the form (`UIMode=classic;TextRuler=false`) as JSON. */
+function uiDefaultsToJSON(uiDefaults) {
+  const json = {};
+  const text = {};
+  const spreadsheet = {};
+  const presentation = {};
+  const drawing = {};
+  let uiMode = "";
+  let uiTheme = "light";
+  let savedUIState = "true";
+  for (const token of tokenize(uiDefaults, ";")) {
+    const keyValue = tokenize(token, "=");
+    let currentDef;
+    let key = "";
+
+    // detect the UIMode or component
+    if (keyValue[0] === "UIMode") {
+      if (keyValue[1] === "compact" || keyValue[1] === "classic") {
+        json.uiMode = "classic";
+        uiMode = "classic";
+      } else if (keyValue[1] === "tabbed" || keyValue[1] === "notebookbar") {
+        json.uiMode = "notebookbar";
+        uiMode = "notebookbar";
+      } else console.error(`unknown UIMode value ${keyValue[1]}`);
+      continue;
+    }
+
+    // detect the UITheme default, light or dark
+    if (keyValue[0] === "UITheme") {
+      json.darkTheme = keyValue[1] === "dark" ? "true" : "false";
+      uiTheme = keyValue[1] ?? "";
+      continue;
+    }
+    if (keyValue[0] === "SavedUIState") {
+      if (keyValue[1] === "false") savedUIState = "false";
+      else {
+        if (keyValue[1] !== "true") console.error(`unknown SavedUIState value ${keyValue[1]}`);
+        savedUIState = "true";
+      }
+    }
+    if (keyValue[0] === "SaveAsMode") {
+      if (keyValue[1] === "group") json.saveAsMode = "group";
+      continue;
+    }
+    if (keyValue[0] === "TouchscreenHint") {
+      json.touchscreenHint = keyValue[1];
+      continue;
+    }
+    if (keyValue[0] === "OnscreenKeyboardHint") {
+      json.onscreenKeyboardHint = keyValue[1];
+      continue;
+    }
+    if (keyValue[0]?.startsWith("Text")) {
+      currentDef = text;
+      key = keyValue[0].slice(4);
+    } else if (keyValue[0]?.startsWith("Spreadsheet")) {
+      currentDef = spreadsheet;
+      key = keyValue[0].slice(11);
+    } else if (keyValue[0]?.startsWith("Presentation")) {
+      currentDef = presentation;
+      key = keyValue[0].slice(12);
+    } else if (keyValue[0]?.startsWith("Drawing")) {
+      currentDef = drawing;
+      key = keyValue[0].slice(7);
+    } else {
+      console.error(`unknown UI default's component ${keyValue[0]}`);
+      continue;
+    }
+
+    // detect the actual UI widget we want to hide or show
+    if (key === "Ruler" || key === "Sidebar" || key === "Statusbar" || key === "Toolbar") {
+      currentDef[`Show${key}`] = ["false", "False", "0"].includes(keyValue[1]) ? "false" : "true";
+    } else {
+      console.error(`unknown UI default ${keyValue[0]}`);
+    }
+  }
+
+  if (Object.keys(text).length) json.text = text;
+  if (Object.keys(spreadsheet).length) json.spreadsheet = spreadsheet;
+  if (Object.keys(presentation).length) json.presentation = presentation;
+  if (Object.keys(drawing).length) json.drawing = drawing;
+
+  // Poco's JSON objects keep their keys sorted.
+  const sorted = (value) =>
+    value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map((k) => [k, sorted(value[k])])) : value;
+  return { json: JSON.stringify(sorted(json)), uiMode, uiTheme, savedUIState };
+}
+
+const FORBIDDEN_CSS = "<>{}&|\\\"^`'$[]";
+
+/** FileServerRequestHandler::cssVarsToStyle: css_variables of the form (`--co-a=#123;--co-b=15px`) as the base64 of a :root rule. */
+function cssVarsToStyle(cssVars) {
+  let style = ":root {";
+  for (const param of tokenize(cssVars, ";")) {
+    const keyValue = tokenize(param, "=");
+    if (keyValue.length < 2) {
+      console.error(`Skipping the token [${param}] since it ${param.endsWith("=") ? "is empty" : "does not have '='"}`);
+      continue;
+    }
+    if (keyValue.length > 2) {
+      console.error(`Skipping the token [${param}] since it has more than one '=' pair`);
+      continue;
+    }
+    if ([...param].some((c) => c < " " || c >= "\x7f" || FORBIDDEN_CSS.includes(c))) {
+      console.warn(`Skipping the token [${param}] since it contains forbidden characters`);
+      continue;
+    }
+    style += `${keyValue[0]}:${keyValue[1]};`;
+  }
+  return Buffer.from(`${style}}`).toString("base64");
+}
 
 /** UserRequestVars: the fields of the form. access_token_ttl is milliseconds since the epoch, 0 without expiry. */
 function userRequestVars(form) {
@@ -574,9 +750,10 @@ async function vet(wopiSrc, urv, regularApp) {
     throw new Refused(401, "Not authorized: no WOPISrc. Open this file from the host app.");
   }
   if (!(await hosts.validate(src))) throw new Refused(401, "Not authorized: the WOPI host is not allowed.");
-  const uri = storage.documentUri(wopiSrc, urv);
-  const auth = Authorization.create(uri);
-  const check = await storage.checkFileInfo(uri);
+  const first = storage.documentUri(wopiSrc, urv);
+  const check = await storage.checkFileInfo(first);
+  // After a redirect the document is at another URI, and the token is the one of that URI.
+  const { uri, auth } = check;
 
   if (regularApp) {
     // A regular app has no file: the token has none behind it, so a token the host accepts answers "no such file".
@@ -601,8 +778,8 @@ async function launch(app, wopiSrc, form) {
   }
 
   // The session is read-only for permission=readonly, or a host that says UserCanWrite=false.
-  let writable = info.UserCanWrite === true && urv.permission !== "readonly";
-  const lock = lockContext(Boolean(info.SupportsLocks));
+  let writable = flag(info.UserCanWrite) && urv.permission !== "readonly";
+  const lock = lockContext(flag(info.SupportsLocks));
   const session = { appName: app.name, uri, auth, lock, fileInfo: { fileUrl: info.FileUrl ?? "" }, lastModified: info.LastModifiedTime ?? "" };
 
   // Lock before downloading, and only an editing session locks. If the host refuses, the document opens read-only.
@@ -643,27 +820,30 @@ async function launch(app, wopiSrc, form) {
       tokenTtl: Number(urv.accessTokenTtl),
       uiDefaults: urv.uiDefaults,
       cssVariables: urv.cssVariables,
+      // As FileServer's preprocessFile embeds them in the page.
+      ...(({ json, uiMode, uiTheme, savedUIState }) => ({ uiDefaultsJson: json, uiMode, uiTheme, savedUIState }))(uiDefaultsToJSON(urv.uiDefaults)),
+      cssStyle: cssVarsToStyle(urv.cssVariables),
       frameAncestors: ancestors,
       // Collabora's page starts at the form's value (or "*"), and CheckFileInfo's PostMessageOrigin replaces it.
       postMessageOrigin: info.PostMessageOrigin || urv.postMessageOrigin || "*",
       info: {
-        userCanNotWriteRelative: info.UserCanNotWriteRelative !== false,
-        supportsUpdate: info.SupportsUpdate !== false,
-        supportsRename: Boolean(info.SupportsRename),
-        userCanRename: Boolean(info.UserCanRename),
-        hideSaveOption: Boolean(info.HideSaveOption),
-        hidePrintOption: Boolean(info.HidePrintOption || info.DisablePrint),
-        hideExportOption: Boolean(info.HideExportOption),
-        disableCopy: Boolean(info.DisableCopy),
+        userCanNotWriteRelative: flag(info.UserCanNotWriteRelative, true),
+        supportsUpdate: flag(info.SupportsUpdate, true),
+        supportsRename: flag(info.SupportsRename),
+        userCanRename: flag(info.UserCanRename),
+        hideSaveOption: flag(info.HideSaveOption),
+        hidePrintOption: flag(info.HidePrintOption) || flag(info.DisablePrint),
+        hideExportOption: flag(info.HideExportOption),
+        disableCopy: flag(info.DisableCopy),
         userFriendlyName: info.UserFriendlyName ?? "",
         userId: info.UserId ?? "",
-        isAnonymousUser: Boolean(info.IsAnonymousUser),
+        isAnonymousUser: flag(info.IsAnonymousUser),
       },
     },
   });
 }
 
-return { launch, Refused };
+return { launch, Refused, uiDefaultsToJSON, cssVarsToStyle, tokenize };
 })();
 const operations_ = (() => {
 // What the app's page asks of its session once it is open, from wsd/DocumentBroker.cpp and ClientSession.cpp of
@@ -672,7 +852,7 @@ const operations_ = (() => {
 
 const storage = storage_;
 const { Authorization } = authorization_;
-const { removeSession, REFRESH_TIMEOUT, MAX_TOKEN_REFRESH_ATTEMPTS } = session_;
+const { removeSession, REFRESH_TIMEOUT, MAX_TOKEN_REFRESH_ATTEMPTS, LOCK_REFRESH_SECS } = session_;
 
 const { Result } = storage;
 const bytes = (d) => Buffer.from(d.content ?? "", d.encoding === "base64" ? "base64" : "utf8");
@@ -691,6 +871,20 @@ function handleLockResult(session, lock, result) {
   return { ok: false, reason: result.reason ?? "", writable: session.writable };
 }
 
+/** DocumentBroker::refreshLock, when LockContext::needsRefresh: LOCK again with the same token, until one fails. */
+function scheduleLockRefresh(session) {
+  clearTimeout(session.lockTimer);
+  if (!session.lock.supportsLocks || !session.lock.locked || LOCK_REFRESH_SECS <= 0) return;
+  session.lockTimer = setTimeout(async () => {
+    if (!session.writable || !session.auth.isValid()) return scheduleLockRefresh(session); // bumpTimer
+    const result = await updateLock(session, "LOCK");
+    // A lock that could not be refreshed is no longer held, and is not refreshed again.
+    if (!result.ok) session.lock.locked = false;
+    scheduleLockRefresh(session);
+  }, LOCK_REFRESH_SECS * 1000);
+  session.lockTimer.unref?.();
+}
+
 /** DocumentBroker::updateStorageLockState: LOCK again refreshes the lock. */
 async function updateLock(session, lock) {
   if (!session.auth.isValid()) return { ok: false, reason: "Expired authorization token" };
@@ -701,6 +895,8 @@ async function updateLock(session, lock) {
 /** DocumentBroker's handling of a PutFile: a refused token is refreshed up to three times, then the session loses it. */
 async function save(session, d) {
   const { auth } = session;
+  // A read-only session (permission, a host that says UserCanWrite=false, or a lock that was refused) never uploads.
+  if (!session.writable) return { ok: false, kind: "readonly", reason: "Document is read-only" };
   if (auth.isTokenRefreshTimedOut()) {
     auth.expire();
     return { ok: false, kind: "saveunauthorized", reason: "Invalid or expired access token" };
@@ -720,12 +916,37 @@ async function save(session, d) {
       // Ask the host for a fresh token before giving up.
       session.tokenRefreshAttempts++;
       auth.startTokenRefresh(REFRESH_TIMEOUT);
+      // The poll loop of DocumentBroker: isTokenRefreshTimedOut() expires the authorization, and saves are refused.
+      clearTimeout(session.refreshTimer);
+      session.refreshTimer = setTimeout(() => {
+        if (auth.isTokenRefreshTimedOut()) auth.expire();
+      }, REFRESH_TIMEOUT);
+      session.refreshTimer.unref?.();
       return { ok: false, kind: "tokenexpired", reason: "Invalid or expired access token" };
     }
     auth.expire();
     return { ok: false, kind: "saveunauthorized", reason: "Invalid or expired access token" };
   }
-  return { ok: false, status: result.status === Result.TOO_LARGE ? 413 : result.status === Result.CONFLICT ? 409 : 0, reason: String(result.body ?? "").slice(0, 300) };
+  const reason = String(result.body ?? "").slice(0, 300);
+  if (result.status === Result.TOO_LARGE) {
+    // The document cannot be stored: every session goes read-only, error: cmd=storage kind=savetoolarge.
+    session.writable = false;
+    return { ok: false, kind: "savetoolarge", status: 413, reason: "Document is too large to be stored" };
+  }
+  if (result.status === Result.CONFLICT) {
+    // COOLStatusCode 1010 (DOC_CHANGED): the document changed in storage, error: cmd=storage kind=documentconflict.
+    let code = 0;
+    try {
+      code = JSON.parse(result.body).COOLStatusCode;
+    } catch {}
+    return { ok: false, kind: code === 1010 ? "documentconflict" : "conflict", status: 409, reason: code === 1010 ? "Conflict: Document changed in storage" : reason };
+  }
+  // FAILED: re-sync the timestamp of the file with the host (DocumentBroker's SyncFileTimestamp), so a retry is not a conflict.
+  try {
+    const check = await storage.checkFileInfo(session.uri, session.auth);
+    if (check.state === "Pass" && check.info?.LastModifiedTime) session.lastModified = check.info.LastModifiedTime;
+  } catch {} // the host is not reachable either
+  return { ok: false, kind: "savefailed", status: 0, reason };
 }
 
 /** The session ends: the document is unlocked, as when the last session of a DocumentBroker is removed. */
@@ -733,6 +954,13 @@ async function close(session) {
   if (session.lock.locked) await updateLock(session, "UNLOCK");
   removeSession(session.id);
   return { ok: true };
+}
+
+/** RenameFile: the host answers with the name it gave. */
+async function rename(session, d) {
+  const result = await storage.upload(session, { content: Buffer.alloc(0), rename: d.filename });
+  if (result.status !== Result.OK) return { ok: false, reason: String(result.body ?? "").slice(0, 300) };
+  return { ok: true, Name: result.name };
 }
 
 /** PutRelativeFile, "suggested" flavour: the host picks a free name. */
@@ -746,6 +974,7 @@ async function saveAs(session, d) {
 function resetToken(session, d) {
   const rawExpiryEpoch = Number.parseInt(d.ttl ?? "0", 10) || 0;
   session.auth.resetAccessToken(d.token, Authorization.adjustExpiryEpoch(rawExpiryEpoch));
+  clearTimeout(session.refreshTimer);
   return { ok: true, retry: !session.lastUploadSuccessful };
 }
 
@@ -754,11 +983,12 @@ const OPERATIONS = {
   unlock: (session) => updateLock(session, "UNLOCK"),
   save,
   saveas: saveAs,
+  rename,
   token: resetToken,
   close,
 };
 
-return { OPERATIONS };
+return { OPERATIONS, scheduleLockRefresh };
 })();
 // A WOPI client host, as Collabora is one: it publishes a discovery document, OpenCloud's collaboration service
 // launches into an app's endpoint, and it talks back over WOPI. Every app of the host is declared in
@@ -851,6 +1081,7 @@ async function openApp(res, app, url, form) {
     throw e;
   });
   if (session instanceof Refused) return reply(res, session.status, session.message);
+  operations_.scheduleLockRefresh(session);
   res.writeHead(303, { location: `/${app.id}?s=${session.id}`, "cache-control": "no-store" });
   res.end();
 }
@@ -924,7 +1155,12 @@ config.resolver.resolveRequest = (context, name, platform) => {
   return resolve(context, name);
 };
 
-module.exports = withUniwindConfig(config, {
+const exported = withUniwindConfig(config, {
   cssEntryFile: "./src/global.css",
   dtsFile: "./src/uniwind-types.d.ts",
 });
+// The parts of the WOPI client, for its unit tests. Not Metro's: it is not enumerable and no one else reads it.
+Object.defineProperty(exported, "wopi", {
+  value: { authorization: authorization_, proof: proof_, hosts: hosts_, storage: storage_, session: session_, launch: launch_, operations: operations_ },
+});
+module.exports = exported;

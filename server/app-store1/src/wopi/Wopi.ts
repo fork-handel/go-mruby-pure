@@ -1,6 +1,11 @@
 import { handleHostMessage } from './messages';
 import type { Hooks, Store } from './types';
 
+// per_document.idlesave_duration_secs / autosave_duration_secs of coolwsd.xml: a modified document is saved after this
+// long without activity, and at the latest this long after the last save.
+const IDLE_SAVE_INTERVAL = 30_000;
+const AUTO_SAVE_INTERVAL = 300_000;
+
 // storage.wopi.access_token.refresh_timeout_secs: how long the server waits for Reset_Access_Token.
 const REFRESH_TIMEOUT = 60_000;
 
@@ -19,7 +24,7 @@ const REFRESH_TIMEOUT = 60_000;
 //    ignored until the host said ready.
 //  * Tokens: App_TokenExpiring from 15 minutes before access_token_ttl (Socket.ts), App_TokenExpired when the
 //    server's PutFile is refused, Reset_Access_Token -> resetaccesstoken, and the upload retried.
-//  * Storage: LOCK on load (read-only if refused), LOCK again every 15 min, PUT with
+//  * Storage: LOCK on load (read-only if refused), PUT with
 //    IsAutosave/IsExitSave/IsModifiedByUser, PUT_RELATIVE for Save As, UNLOCK on close. All made by server/.
 
 export class Wopi {
@@ -34,7 +39,11 @@ export class Wopi {
   appLoaded = false;
   disabledDefaults: Record<string, boolean> = {};
   timers: ReturnType<typeof setTimeout>[] = [];
-  idleSave?: ReturnType<typeof setTimeout>;
+  autoSaveTimer?: ReturnType<typeof setInterval>;
+  /** When the last save was asked for or answered (DocumentBroker's SaveManager / StorageManager). */
+  lastSaveAt = Date.now();
+  lastEditAt = Date.now();
+  saving = false;
   expiryTimeout?: ReturnType<typeof setTimeout>;
   expiryWarningCount = 0;
   refreshTimeout?: ReturnType<typeof setTimeout>;
@@ -65,20 +74,8 @@ export class Wopi {
     window.addEventListener('pagehide', onHide);
     for (const ev of ['keydown', 'pointerdown', 'pointermove']) window.addEventListener(ev, onActivity, { passive: true });
 
-    if (this.writable) {
-      // wsd refreshes the lock every storage.wopi.locking.refresh (900 s), with LOCK again.
-      this.timers.push(
-        setInterval(async () => {
-          const r = await this.op('lock', {}).catch(() => ({ ok: false }));
-          if (r.writable === false) {
-            this.writable = false;
-            this.hooks.readOnly();
-            this.hooks.setStatus('read only (lost lock)');
-          }
-        }, 900_000) as never,
-      );
-    }
     this.resetTokenExpiryTimer();
+    this.autoSaveTimer = setInterval(() => this.autoSave(), 1000);
     // Frame_Ready: the host answers with Host_PostmessageReady.
     this.post('App_LoadingStatus', { Status: 'Frame_Ready', Features: { VersionStates: true } });
 
@@ -92,7 +89,7 @@ export class Wopi {
 
   clearTimers() {
     for (const t of this.timers.splice(0)) clearTimeout(t);
-    clearTimeout(this.idleSave);
+    clearInterval(this.autoSaveTimer);
     clearTimeout(this.expiryTimeout);
     clearTimeout(this.refreshTimeout);
   }
@@ -174,12 +171,21 @@ export class Wopi {
     this.post('Doc_ModifiedStatus', { Modified: m });
   }
 
-  /** The app changed the file: modified now, saved by itself after 30 s without another change (wsd's idlesave). */
+  /** The app changed the file. */
   edited() {
     if (!this.writable) return;
     this.setModified(true);
-    clearTimeout(this.idleSave);
-    this.idleSave = setTimeout(() => this.modified && void this.save({ autosave: true }), 30_000);
+    this.lastEditAt = Date.now();
+  }
+
+  /** DocumentBroker::autoSave, on every poll: idle for long enough, or too long since the last save. */
+  autoSave() {
+    if (!this.writable || !this.modified || this.saving || this.closed) return;
+    const now = Date.now();
+    const inactivity = now - this.lastEditAt;
+    const sinceLastSave = now - this.lastSaveAt;
+    const idle = inactivity >= IDLE_SAVE_INTERVAL && sinceLastSave >= IDLE_SAVE_INTERVAL;
+    if (idle || sinceLastSave >= AUTO_SAVE_INTERVAL) void this.save({ autosave: true, dontSaveIfUnmodified: true });
   }
 
   async save({ autosave = false, exitSave = false, dontSaveIfUnmodified = false, extendedData }: { autosave?: boolean; exitSave?: boolean; dontSaveIfUnmodified?: boolean; extendedData?: string } = {}) {
@@ -192,12 +198,16 @@ export class Wopi {
       return true;
     }
     this.hooks.setStatus('saving...');
+    this.saving = true;
+    this.lastSaveAt = Date.now();
     let r;
     try {
       r = await this.op('save', { ...this.hooks.getContent(), autosave, exitSave, modifiedByUser: this.modified, ...(extendedData && { extendedData }) });
     } catch (e) {
       r = { ok: false, reason: String(e) };
     }
+    this.saving = false;
+    this.lastSaveAt = Date.now();
     if (!r.ok && r.kind === 'tokenexpired') {
       // Server got a 401 on save. Ask the host for a fresh token; Reset_Access_Token retries the save.
       this.hooks.setStatus('waiting for a new access token');
@@ -262,7 +272,8 @@ export class Wopi {
       } else {
         // Token is already inside the 15-minute warning window (or has expired). Fire immediately.
         this.sessionExpiredWarning();
-        // Retrigger every 2 minutes, as a reminder.
+        // Retrigger every 2 minutes, as a reminder (in place of the repeat that sessionExpiredWarning armed).
+        clearTimeout(this.expiryTimeout);
         this.expiryTimeout = setTimeout(() => this.resetTokenExpiryTimer(), 2 * 60 * 1000);
       }
     }

@@ -12,6 +12,8 @@
     "@types/react": "npm:@types/react@~19.3.0",
     "clsx": "npm:clsx@^2.1.1",
     "expo": "npm:expo@~58.1.2",
+    "metro": "npm:metro@0.88.2",
+    "npm:expo": "npm:expo@~58.1.2",
     "expo-constants": "npm:expo-constants@~58.0.16",
     "expo-device": "npm:expo-device@~58.0.5",
     "expo-font": "npm:expo-font@~58.0.12",
