@@ -5,6 +5,7 @@
   },
   "imports": {
     "@expo/ui": "npm:@expo/ui@~58.1.1",
+    "@nozbe/watermelondb": "npm:@nozbe/watermelondb@0.28.1-0",
     "@plaatfm/ui/": "../../packages/ui/",
     "@react-native-vector-icons/common": "npm:@react-native-vector-icons/common@^13.0.3",
     "@rn-primitives/portal": "npm:@rn-primitives/portal@^1.5.3",
@@ -27,6 +28,7 @@
     "expo-system-ui": "npm:expo-system-ui@~58.0.7",
     "expo-web-browser": "npm:expo-web-browser@~58.1.0",
     "react": "npm:react@19.3.0",
+    "rxjs": "npm:rxjs@^7.8.2",
     "react-dom": "npm:react-dom@19.3.0",
     "react-native": "npm:react-native@0.88.2",
     "react-native-gesture-handler": "npm:react-native-gesture-handler@~3.3.0",

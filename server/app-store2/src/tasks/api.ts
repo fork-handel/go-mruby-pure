@@ -1,6 +1,9 @@
 export type Label = { id: number; title: string; hex_color: string };
 export type Project = { id: number; title: string; views?: { id: number; view_kind: string }[] };
 
+/** The list view of a project: the one whose order is the project's own. */
+export const listView = (project: Project) => project.views?.find((v) => v.view_kind === 'list');
+
 // Vikunja's own task, as its v2 API hands it back.
 export type Task = {
   id: number;
@@ -11,6 +14,8 @@ export type Task = {
   priority: number;
   is_favorite: boolean;
   repeat_after: number;
+  /** Where the task sits in the view it was listed through; Vikunja fills it only for a task listed through a view. */
+  position: number;
   labels: Label[] | null;
   project_id: number;
   related_tasks: { parenttask?: { id: number }[] } | null;
@@ -47,12 +52,20 @@ export function vikunja({ token, url }: { token: string; url: string }) {
     done: () => tasks({ filter: 'done = true', sort_by: 'done_at', order_by: 'desc' }),
     /** A project's open tasks in the order of its list view: Vikunja sorts by position only through a view. */
     inProject: async (project: Project) => {
-      const view = project.views?.find((v) => v.view_kind === 'list');
+      const view = listView(project);
       if (!view) return [];
       return (await call<Page<Task>>('GET', `/projects/${project.id}/views/${view.id}/tasks?${new URLSearchParams({ filter: 'done = false', sort_by: 'position' })}`)).items ?? [];
     },
     labels: async () => (await call<Page<Label>>('GET', '/labels')).items ?? [],
     add: (project: number, title: string) => call<Task>('POST', `/projects/${project}/tasks`, { title }),
+    /** Makes `task` a subtask of `parent`, leaving the parent it had: a task has one, so the old link goes. */
+    reparent: async (task: number, from: number | null, to: number | null) => {
+      if (from !== null) await call<void>('DELETE', `/tasks/${from}/relations/subtask/${task}`);
+      if (to !== null) await call<unknown>('POST', `/tasks/${to}/relations`, { other_task_id: task, relation_kind: 'subtask' });
+    },
+    /** Places a task at a position in a view. Positions are floats: between two neighbours is their midpoint. */
+    reposition: (task: number, view: number, position: number) =>
+      call<unknown>('PUT', `/tasks/${task}/position`, { task_id: task, project_view_id: view, position }),
     patch: (task: number, fields: Partial<Pick<Task, 'done' | 'is_favorite'>>) => call<Task>('PATCH', `/tasks/${task}`, fields),
   };
 }

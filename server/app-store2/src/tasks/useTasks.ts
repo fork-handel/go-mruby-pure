@@ -1,16 +1,26 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { signIn, vikunja, type Api, type Label, type Task } from './api';
-import { NEW_TASK, VIEWS } from './views';
+import { openDatabase } from '../db';
+import { observeTasks, pull, relocate } from '../db/sync';
 
-/** The view shown and its tasks, kept in Vikunja: every change is sent as it is made. */
-export function useTasks(launchToken: string, startView?: string) {
+import { listView, signIn, vikunja, type Api, type Label, type Task } from './api';
+import type { Move } from './tree';
+import { VIEWS } from './views';
+
+/** The view shown and its tasks: read from Vikunja into the user's database, which the list is drawn from; every change is sent to Vikunja as it is made. */
+export function useTasks(launchToken: string, user: string, startView?: string) {
+  const db = useMemo(() => openDatabase(user), [user]);
   const [api, setApi] = useState<Api>();
   const [view, setView] = useState(VIEWS.find((v) => v.id === startView)?.id ?? 'inbox');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [labels, setLabels] = useState<Label[]>([]);
-  const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
+
+  // The list is the table, in the project's own order in the Inbox and in the view's otherwise.
+  useEffect(() => {
+    const sub = observeTasks(db, view === 'inbox' ? 'position' : 'seq').subscribe(setTasks);
+    return () => sub.unsubscribe();
+  }, [db, view]);
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
 
@@ -24,15 +34,14 @@ export function useTasks(launchToken: string, startView?: string) {
     if (!api) return;
     const current = VIEWS.find((v) => v.id === view);
     setError('');
-    if (current?.load) current.load(api).then(setTasks).catch(fail);
+    if (current?.load) current.load(api).then((loaded) => pull(db, loaded)).catch(fail);
     else api.labels().then(setLabels).catch(fail);
-  }, [api, view]);
+  }, [api, db, view]);
 
   useEffect(load, [load]);
 
-  /** A control of the host's was pressed: a sidebar entry, or "New task". */
+  /** A sidebar entry of the host's was pressed. */
   const activate = (id: string) => {
-    if (id === NEW_TASK) return setAdding(true);
     if (VIEWS.some((v) => v.id === id)) setView(id);
   };
 
@@ -43,16 +52,37 @@ export function useTasks(launchToken: string, startView?: string) {
     activate,
     tasks,
     labels,
-    adding,
-    closeAdd: () => setAdding(false),
     error,
     toggle: (task: Task) => api?.patch(task.id, { done: !task.done }).then(load).catch(fail),
     pin: (task: Task) => api?.patch(task.id, { is_favorite: !task.is_favorite }).then(load).catch(fail),
+    /**
+     * A task was dropped under a new parent, and (in a list of its own order) between two others. The database changes
+     * at once, and the list with it; Vikunja is told after, and if it refuses, what Vikunja has is read again.
+     */
+    move: async ({ task, parent, place, prev, next }: Move) => {
+      if (!api) return;
+      const from = task.related_tasks?.parenttask?.[0]?.id ?? null;
+      const position = !place ? task.position : next === undefined ? (prev ?? 0) + 65_536 : prev === undefined ? next / 2 : (prev + next) / 2;
+
+      await relocate(db, task.id, parent, place ? position : undefined);
+
+      try {
+        if (from !== parent) await api.reparent(task.id, from, parent);
+        if (place) {
+          const inbox = await api.inbox();
+          const view = inbox && listView(inbox);
+          if (view) await api.reposition(task.id, view.id, position);
+        }
+      } catch (e) {
+        fail(e);
+        load();
+      }
+    },
+    /** Adds the task to the Inbox; a failure is thrown for the dialog that asked to show. */
     add: async (title: string) => {
       const inbox = await api?.inbox();
-      if (!api || !inbox) return fail(new Error('There is no Inbox project to add the task to'));
-      await api.add(inbox.id, title).catch(fail);
-      setAdding(false);
+      if (!api || !inbox) throw new Error('There is no Inbox project to add the task to');
+      await api.add(inbox.id, title);
       setView('inbox');
       load();
     },

@@ -1,22 +1,21 @@
 import { useEffect } from "react";
+import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import AdwClamp from "@plaatfm/ui/AdwClamp";
 import GtkLabel from "@plaatfm/ui/GtkLabel";
 
-import type { Store } from "../wopi";
 import { Notice } from "../wopi";
 import { Labels } from "./Labels";
-import { NewTask } from "./NewTask";
 import { TaskList } from "./TaskList";
 import { useHost } from "./useHost";
-import { useTasks } from "./useTasks";
-import { VIEWS } from "./views";
+import { useTasksContext } from "./TasksProvider";
+import { NEW_TASK, VIEWS } from "./views";
 
 /** Tasks: the signed-in user's Vikunja, in the views of the old app (Inbox, Today, Scheduled, ...). */
-export function Tasks({ store }: { store: Store }) {
-  const t = useTasks(store.token);
-  const host = useHost(store.postMessageOrigin || "*", {
-    onActivate: t.activate,
+export function Tasks() {
+  const t = useTasksContext();
+  const host = useHost(t.origin, {
+    onActivate: (id) => (id === NEW_TASK ? router.push("/tasks/new-task") : t.activate(id)),
     onView: t.activate,
   });
   const current = VIEWS.find((v) => v.id === t.view)!;
@@ -47,11 +46,12 @@ export function Tasks({ store }: { store: Store }) {
               tasks={t.tasks}
               onToggle={t.toggle}
               onPin={t.pin}
+              onMove={t.move}
+              reorder={current.id === "inbox"}
             />
           )}
         </AdwClamp>
       </ScrollView>
-      {t.adding ? <NewTask onAdd={t.add} onClose={t.closeAdd} /> : null}
     </>
   );
 }
