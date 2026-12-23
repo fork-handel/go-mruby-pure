@@ -7,8 +7,8 @@
 
       # Same defaults docker-compose.yaml passes the container.
       env = ''
-        export PORT="''${PORT:-9102}"
-        export BASE_URL="''${BASE_URL:-https://store2.localhost:18000}"
+        export PORT="''${PORT:-18003}"
+        export BASE_URL="''${BASE_URL:-https://store2.localhost}"
       '';
 
       # Never include node_modules: deno builds it from DENO_DIR at run time.
@@ -64,8 +64,10 @@
             text = ''
               ${env}
               # Deno writes into DENO_DIR and the project; the store is read-only.
-              work=$(mktemp -d)
-              trap 'chmod -R u+w "$work"; rm -rf "$work"' EXIT
+              # A fixed directory, wiped on start, so deno can be exec'd and
+              # pm2 signals it directly.
+              work="''${XDG_CACHE_HOME:-$HOME/.cache}/${name}"
+              if [ -e "$work" ]; then chmod -R u+w "$work"; rm -rf "$work"; fi
               mkdir -p "$work/server" "$work/packages"
               cp -r ${src} "$work/server/${name}"
               cp -r ${../../packages/ui} "$work/packages/ui"
@@ -74,7 +76,7 @@
               chmod -R u+w "$work"
               export DENO_DIR="$work/deno"
               cd "$work/server/${name}"
-              deno run -A --cached-only npm:metro@0.88.2 serve --host 0.0.0.0 --port "$PORT"
+              exec deno run -A --cached-only npm:metro@0.88.2 serve --host 0.0.0.0 --port "$PORT"
             '';
           }
         );
