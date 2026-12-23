@@ -151,6 +151,32 @@ export async function createFile(driveId: string, name: string) {
     }
 }
 
+/** The file at `name` with `content`, created or replaced. */
+export async function setFileContent(driveId: string, name: string, content: string) {
+    const res = await server.put(`/dav/spaces/${encodeURIComponent(driveId)}/${encodeURIComponent(name)}`, content);
+    if (res.status !== 201 && res.status !== 204) {
+        throw new Error(`setFileContent(${driveId}, ${name}) failed: ${res.status} ${await res.text()}`);
+    }
+}
+
+export async function getFileContent(driveId: string, name: string) {
+    const res = await server.get(`/dav/spaces/${encodeURIComponent(driveId)}/${encodeURIComponent(name)}`);
+    if (!res.ok) throw new Error(`getFileContent(${driveId}, ${name}) failed: ${res.status} ${await res.text()}`);
+    return res.text();
+}
+
+/** Whether the file holds a WebDAV lock, which is what a WOPI app's Lock is on the server. */
+export async function isFileLocked(driveId: string, name: string) {
+    const res = await fetch(`${server.baseUrl}/dav/spaces/${encodeURIComponent(driveId)}/${encodeURIComponent(name)}`, {
+        method: 'PROPFIND',
+        headers: {...server.headers, Depth: '0', 'Content-Type': 'application/xml'},
+        body: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:lockdiscovery/></d:prop></d:propfind>',
+    });
+    if (res.status !== 207)
+        throw new Error(`isFileLocked(${driveId}, ${name}) failed: ${res.status} ${await res.text()}`);
+    return /<(\w+:)?activelock[ >]/i.test(await res.text());
+}
+
 export async function createFolder(driveId: string, name: string) {
     const res = await server.mkcol(`/dav/spaces/${encodeURIComponent(driveId)}/${encodeURIComponent(name)}`);
     if (res.status !== 201) {

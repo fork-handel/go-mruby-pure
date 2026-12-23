@@ -79,3 +79,44 @@ export function subscribe(listener: (appId: string, message: Message) => void) {
     listeners.add(listener);
     return () => listeners.delete(listener);
 }
+
+/**
+ * The wire is Collabora Online's PostMessage contract -- JSON `{MessageId, SendTime, Values}`, as OpenCloud Web
+ * speaks it to Collabora -- and the host talks in `{event, data}`. An app's MessageId is the event and its Values
+ * the data, and the other way round, so Collabora's own messages (Doc_ModifiedStatus, UI_Close, ...) and the
+ * host's (DEFINE_THEME, SET_VIEW, ACTIVATE, CONTRIBUTE, ...) share one wire. Values is an object, so a bare value
+ * travels as `{data}`.
+ */
+export type Wire = {MessageId: string; SendTime?: number; Values?: Record<string, unknown>};
+
+export const toWire = ({event, data}: Message): Wire => ({
+    MessageId: event,
+    SendTime: Date.now(),
+    Values:
+        data !== null && typeof data === 'object' && !Array.isArray(data)
+            ? (data as Record<string, unknown>)
+            : data === undefined
+              ? undefined
+              : {data},
+});
+
+export const fromWire = ({MessageId, Values}: Wire): Message => ({
+    event: MessageId,
+    data: Values && Object.keys(Values).length === 1 && 'data' in Values ? Values.data : Values,
+});
+
+/** Parses what an app posted; undefined for anything that is not a message of the contract. */
+export function parseWire(raw: unknown): Wire | undefined {
+    try {
+        const wire = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        return typeof wire?.MessageId === 'string' ? (wire as Wire) : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/** The handshake of the contract: the app's first word, and the host's answer. */
+export const FRAME_STATUS = 'App_LoadingStatus';
+export const HOST_READY = 'Host_PostmessageReady';
+export const RESET_ACCESS_TOKEN = 'Reset_Access_Token';
+export const isFrameReady = (wire: Wire) => wire.MessageId === FRAME_STATUS && wire.Values?.Status === 'Frame_Ready';

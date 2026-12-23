@@ -1,4 +1,15 @@
 clients:
+  # Vikunja (the tasks backend), a confidential client: it exchanges the code itself and requires a secret.
+  # The redirect URI is Vikunja's own UI at vikunja.localhost; the tasks app adds its own when it drives the login.
+  - id: vikunja
+    name: Vikunja
+    trusted: true
+    secret: vikunja-dev-secret
+    redirect_uris:
+      - "https://vikunja.localhost:18000/auth/openid/opencloud"
+    origins:
+      - "https://vikunja.localhost:18000"
+
   # application_type defaults to `web`, which only accepts https redirect URIs.
   # The desktop shell's plaat.fm://<host> origin is a native (custom-scheme)
   # client, so its redirects live on `plaat-fm-desktop` below. Mixing them in

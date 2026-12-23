@@ -1,0 +1,22 @@
+# Vikunja's configuration. Accounts come only from OpenCloud's IdP: signing up is off, and a first login through the
+# provider creates the account (Vikunja's OIDC callback does not consult the registration switch).
+service:
+  publicurl: https://vikunja.localhost:18000/
+  enableregistration: false
+
+auth:
+  local:
+    enabled: false
+  openid:
+    enabled: true
+    providers:
+      opencloud:
+        name: OpenCloud
+        authurl: https://localhost:18000
+        clientid: vikunja
+        clientsecret: vikunja-dev-secret
+        scope: openid profile email
+
+# The IdP is https://localhost:18000: a loopback address, which outgoing requests refuse by default.
+outgoingrequests:
+  allownonroutableips: true

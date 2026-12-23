@@ -94,6 +94,27 @@ services:
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     stop_grace_period: 20s
 
+  vikunja:
+    build:
+      context: ./vikunja
+    # The image runs as uid 1000, which cannot write to a fresh named volume.
+    user: "0:0"
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      VIKUNJA_SERVICE_INTERFACE: "127.0.0.1:3456"
+      VIKUNJA_SERVICE_PUBLICURL: https://vikunja.localhost:18000/
+      VIKUNJA_SERVICE_SECRET: dev-only-jwt-secret
+      # Dev root of the local HTTPS edge: the IdP is https://localhost:18000.
+      SSL_CERT_FILE: /certs/caddy-root.crt
+      VIKUNJA_DATABASE_TYPE: sqlite
+      VIKUNJA_DATABASE_PATH: /db/vikunja.db
+    volumes:
+      - ./docker/vikunja.yaml:/etc/vikunja/config.yml:ro
+      - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
+      - vikunja-db:/db
+      - vikunja-files:/app/vikunja/files
+
   app-store1:
     build:
       context: ./app-store1
@@ -191,5 +212,49 @@ services:
       retries: 20
       start_period: 30s
 
+  stalwart:
+    build:
+      context: ./stalwart
+    init: true
+    restart: unless-stopped
+    ports:
+      - "25:25"
+      - "465:465"
+      - "993:993"
+      - "995:995"
+      - "4190:4190"
+      - "443:443"
+      # The setup wizard (http://127.0.0.1:8080/admin) has no protection against
+      # password guessing: loopback only. The temporary admin password is in
+      # `docker compose logs stalwart`.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # config.json (written by the setup wizard) and the data. Both must
+      # persist, or the server runs the setup wizard again.
+      - stalwart-etc:/etc/stalwart
+      - stalwart-data:/var/lib/stalwart
+
+  operaton:
+    build:
+      context: ./operaton
+    restart: unless-stopped
+    ports:
+      # 8080 is Stalwart's.
+      - "127.0.0.1:8081:8080"
+
+  node-red:
+    build:
+      context: ./node-red
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1880:1880"
+    volumes:
+      - node-red-data:/data
+
 volumes:
   caddy-data:
+  vikunja-db:
+  vikunja-files:
+  stalwart-etc:
+  stalwart-data:
+  node-red-data:

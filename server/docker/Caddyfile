@@ -81,3 +81,13 @@ https://collabora.localhost:18000 {
 	tls internal
 	import frame 127.0.0.1:9980
 }
+
+https://vikunja.localhost:18000 {
+	tls internal
+	import edge 127.0.0.1:3456
+}
+
+https://stalwart.localhost:18000 {
+	tls internal
+	import edge 127.0.0.1:8080
+}

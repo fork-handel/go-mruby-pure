@@ -35,6 +35,12 @@ export default function AppHost(props: AppHostProps) {
     return Handler ? (
         <Handler {...file} claim={claim} mode={mode} />
     ) : (
-        <ExternalFile resource={file.resource} claim={claim} mode={mode} />
+        <ExternalFile
+            resource={file.resource}
+            claim={claim}
+            mode={mode}
+            onClose={file.onClose}
+            setChrome={file.setChrome}
+        />
     );
 }

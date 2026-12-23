@@ -5,7 +5,7 @@ import GtkBox from '@plaatfm/ui/GtkBox';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkButton from '@plaatfm/ui/GtkButton';
-import {pairWebView, type WebViewPairing} from '@/lib/external-app/pair_webview';
+import {pairFrame, type FramePairing} from '@/lib/external-app/pair_frame.native';
 import {autoSubmitForm, type ExternalAppFrameProps} from '@/components/external-app/form';
 
 /**
@@ -18,7 +18,7 @@ export default function ExternalAppFrame({appId, name, url, formParameters, view
     const [error, setError] = useState<string | null>(null);
     const wantsMedia = !!allow && /camera|microphone|display-capture/.test(allow);
     const webViewRef = useRef<WebView | null>(null);
-    const pairing = useRef<WebViewPairing | null>(null);
+    const pairing = useRef<FramePairing | null>(null);
     const origin = useMemo(() => new URL(url).origin, [url]);
     const source = useMemo(
         () => ({html: autoSubmitForm(url, formParameters), baseUrl: url}),
@@ -27,7 +27,7 @@ export default function ExternalAppFrame({appId, name, url, formParameters, view
     );
 
     useEffect(() => {
-        pairing.current = pairWebView(webViewRef, origin, appId);
+        pairing.current = pairFrame(webViewRef, origin, appId);
         return () => {
             pairing.current?.dispose();
             pairing.current = null;

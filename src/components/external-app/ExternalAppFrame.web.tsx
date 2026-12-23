@@ -1,6 +1,6 @@
 import {useEffect, useRef} from 'react';
 import GtkBox from '@plaatfm/ui/GtkBox';
-import {pairFrame, type FramePairing} from '@/lib/external-app/pair_frame';
+import {pairFrame, type FramePairing} from '@/lib/external-app/pair_frame.web';
 import type {ExternalAppFrameProps} from '@/components/external-app/form';
 
 /**
