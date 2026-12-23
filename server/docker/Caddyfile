@@ -91,3 +91,8 @@ https://stalwart.localhost:18000 {
 	tls internal
 	import edge 127.0.0.1:8080
 }
+
+https://matrix.localhost:18000 {
+	tls internal
+	import edge 127.0.0.1:6167
+}

@@ -1094,6 +1094,195 @@ async function operate(res, name, body) {
   return json(res, await operation(session, body));
 }
 
+// ---- Vikunja sign-in: this server is the OpenID provider Vikunja asks for the code ----
+//
+// OpenCloud's IdP only authorizes a browser with its login cookie, and Vikunja only opens a session from an authorization
+// code that it redeems at the provider's token endpoint. So the app posts the access token it was launched with to
+// /oidc/session; we read who it is from that token, mint a one-time code, hand it to Vikunja's callback, and Vikunja
+// asks /oidc/token for it back -- a signed ID token naming the user. What the app gets is Vikunja's own session token.
+//
+// The access token (services/collaboration/pkg/middleware/wopicontext.go): an HS256 JWT signed with the collaboration
+// service's WOPI secret, whose `WopiContext.AccessToken` is the user's CS3 token, AES-CFB encrypted with the same secret
+// (crypto.go). The CS3 token is an HS256 JWT signed with OpenCloud's JWT secret, and carries the user.
+const oidc_ = (() => {
+  const crypto = require("node:crypto");
+  const WOPI_SECRET = process.env.WOPI_SECRET ?? "";
+  const JWT_SECRET = process.env.OC_JWT_SECRET ?? "";
+  const CLIENT_ID = process.env.OIDC_CLIENT_ID ?? "plaat";
+  const CLIENT_SECRET = process.env.OIDC_CLIENT_SECRET ?? "";
+  // Where Vikunja reaches us (it is on the host network), and the key of this provider in its config.
+  const ISSUER = process.env.OIDC_ISSUER ?? `http://127.0.0.1:${process.env.PORT ?? "8081"}/oidc`;
+  const VIKUNJA_URL = process.env.VIKUNJA_URL ?? "http://127.0.0.1:3456";
+  const VIKUNJA_PROVIDER = process.env.VIKUNJA_PROVIDER ?? "plaat";
+  const CODE_TTL = 60 * 1000;
+  const ID_TOKEN_TTL = 60;
+
+  const b64u = (data) => Buffer.from(data).toString("base64url");
+  const unb64u = (text) => Buffer.from(text, "base64url");
+
+  // Regenerated at start: an ID token lives for seconds, and Vikunja reads the key set again for a key it has not seen.
+  const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const KID = crypto.createHash("sha256").update(publicKey.export({ type: "spki", format: "der" })).digest("hex").slice(0, 16);
+  const JWKS = { keys: [{ ...publicKey.export({ format: "jwk" }), kid: KID, use: "sig", alg: "RS256" }] };
+
+  const CODES = new Map();
+  const ACCESS = new Map();
+
+  /** keyPadding of crypto.go: zero-padded up to 16, 24 or 32 bytes, cut at 32. */
+  function aesKey(secret) {
+    const key = Buffer.from(secret);
+    if (key.length > 32) return key.subarray(0, 32);
+    const size = key.length <= 16 ? 16 : key.length <= 24 ? 24 : 32;
+    return Buffer.concat([key, Buffer.alloc(size - key.length)]);
+  }
+
+  /**
+   * DecryptAES of crypto.go: base64url(iv || AES-CFB ciphertext). CFB is built on the block cipher here, because Deno's
+   * node:crypto has no CFB mode: each block is the ciphertext XOR the encryption of the one before it (the IV first).
+   */
+  function decrypt(secret, message) {
+    const raw = unb64u(message);
+    if (raw.length < 16) throw new Error("ciphertext block size is too short");
+    const key = aesKey(secret);
+    const ecb = crypto.createCipheriv(`aes-${key.length * 8}-ecb`, key, null);
+    ecb.setAutoPadding(false);
+    const out = Buffer.alloc(raw.length - 16);
+    let previous = raw.subarray(0, 16);
+    for (let at = 16; at < raw.length; at += 16) {
+      const block = raw.subarray(at, Math.min(at + 16, raw.length));
+      const stream = ecb.update(previous);
+      for (let i = 0; i < block.length; i++) out[at - 16 + i] = block[i] ^ stream[i];
+      previous = block;
+    }
+    return out.toString("utf8");
+  }
+
+  /** An HS256 JWT's claims, once its signature and expiry check out. */
+  function verifyHS256(token, secret) {
+    const parts = String(token).split(".");
+    if (parts.length !== 3 || !secret) throw new Error("not a signed token");
+    const header = JSON.parse(unb64u(parts[0]).toString("utf8"));
+    if (header.alg !== "HS256") throw new Error(`unexpected signing method: ${header.alg}`);
+    const expected = crypto.createHmac("sha256", secret).update(`${parts[0]}.${parts[1]}`).digest();
+    const given = unb64u(parts[2]);
+    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) throw new Error("bad signature");
+    const claims = JSON.parse(unb64u(parts[1]).toString("utf8"));
+    if (claims.exp !== undefined && claims.exp * 1000 <= Date.now()) throw new Error("token is expired");
+    return claims;
+  }
+
+  /** Who the access token is, or a throw: the host's WOPI token, then the CS3 token inside it. */
+  function identify(accessToken) {
+    const wopi = verifyHS256(accessToken, WOPI_SECRET);
+    const cs3 = verifyHS256(decrypt(WOPI_SECRET, wopi.WopiContext.AccessToken), JWT_SECRET);
+    if (!cs3.user?.id?.opaque_id) throw new Error("the token names no user");
+    return cs3.user;
+  }
+
+  const sign = (claims) => {
+    const head = b64u(JSON.stringify({ alg: "RS256", typ: "JWT", kid: KID }));
+    const body = b64u(JSON.stringify(claims));
+    return `${head}.${body}.${b64u(crypto.sign("sha256", Buffer.from(`${head}.${body}`), privateKey))}`;
+  };
+
+  function mintCode(user, redirectUri) {
+    const code = b64u(crypto.randomBytes(32));
+    CODES.set(code, { user, redirectUri, expires: Date.now() + CODE_TTL });
+    return code;
+  }
+
+  const discovery = () => ({
+    issuer: ISSUER,
+    // Never visited: no browser takes part. The field is required of a provider.
+    authorization_endpoint: `${ISSUER}/authorize`,
+    token_endpoint: `${ISSUER}/token`,
+    userinfo_endpoint: `${ISSUER}/userinfo`,
+    jwks_uri: `${ISSUER}/jwks.json`,
+    response_types_supported: ["code"],
+    subject_types_supported: ["public"],
+    id_token_signing_alg_values_supported: ["RS256"],
+    token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post"],
+    scopes_supported: ["openid", "profile", "email"],
+    claims_supported: ["sub", "iss", "aud", "exp", "iat", "email", "preferred_username", "name"],
+  });
+
+  const same = (a, b) => {
+    const left = Buffer.from(String(a));
+    const right = Buffer.from(String(b));
+    return left.length === right.length && crypto.timingSafeEqual(left, right);
+  };
+
+  /** The token endpoint, as Vikunja calls it: client credentials in the Authorization header or the body. */
+  function token(req, form) {
+    let id = form.get("client_id") ?? "";
+    let secret = form.get("client_secret") ?? "";
+    const basic = /^Basic (.+)$/i.exec(req.headers.authorization ?? "");
+    if (basic) {
+      const [user, ...rest] = Buffer.from(basic[1], "base64").toString("utf8").split(":");
+      id = decodeURIComponent(user);
+      secret = decodeURIComponent(rest.join(":"));
+    }
+    if (!CLIENT_SECRET || !same(id, CLIENT_ID) || !same(secret, CLIENT_SECRET)) return [401, { error: "invalid_client" }];
+    if (form.get("grant_type") !== "authorization_code") return [400, { error: "unsupported_grant_type" }];
+
+    // One use, whatever follows: a code that fails a check is spent.
+    const entry = CODES.get(form.get("code") ?? "");
+    CODES.delete(form.get("code") ?? "");
+    if (!entry || entry.expires <= Date.now() || entry.redirectUri !== form.get("redirect_uri")) return [400, { error: "invalid_grant" }];
+
+    const now = Math.floor(Date.now() / 1000);
+    const { user } = entry;
+    const idToken = sign({ iss: ISSUER, aud: CLIENT_ID, iat: now, exp: now + ID_TOKEN_TTL, ...claimsOf(user) });
+    // Vikunja asks for the user's profile too whenever the ID token lacks one of its fields (a picture, always).
+    const accessToken = b64u(crypto.randomBytes(24));
+    ACCESS.set(accessToken, { user, expires: Date.now() + ID_TOKEN_TTL * 1000 });
+    return [200, { access_token: accessToken, token_type: "Bearer", expires_in: ID_TOKEN_TTL, id_token: idToken }];
+  }
+
+  const claimsOf = (user) => ({
+    sub: user.id.opaque_id,
+    preferred_username: user.username,
+    email: user.mail,
+    email_verified: true,
+    name: user.display_name,
+  });
+
+  /** The userinfo endpoint: the profile of the user an access token of /token was issued for. */
+  function userinfo(req) {
+    const accessToken = /^Bearer (.+)$/i.exec(req.headers.authorization ?? "")?.[1] ?? "";
+    const entry = ACCESS.get(accessToken);
+    if (!entry || entry.expires <= Date.now()) return [401, { error: "invalid_token" }];
+    return [200, claimsOf(entry.user)];
+  }
+
+  /** The app's sign-in: the access token in, Vikunja's session token out. */
+  async function session(accessToken) {
+    let user;
+    try {
+      user = identify(accessToken);
+    } catch (err) {
+      return [401, { error: `Not authorized: ${err.message}` }];
+    }
+    const redirectUri = `${ISSUER}/callback`;
+    const response = await fetch(`${VIKUNJA_URL}/api/v2/auth/openid/${VIKUNJA_PROVIDER}/callback`, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ code: mintCode(user, redirectUri), redirect_url: redirectUri }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || !body.token) return [502, { error: "Vikunja refused the sign-in", status: response.status, detail: body }];
+    const { exp } = JSON.parse(unb64u(body.token.split(".")[1]).toString("utf8"));
+    return [200, { token: body.token, expires_at: exp * 1000 }];
+  }
+
+  setInterval(() => {
+    for (const [code, entry] of CODES) if (entry.expires <= Date.now()) CODES.delete(code);
+    for (const [token, entry] of ACCESS) if (entry.expires <= Date.now()) ACCESS.delete(token);
+  }, 30 * 1000).unref();
+
+  return { discovery, JWKS, token, userinfo, session, identify, mintCode, ISSUER, CLIENT_ID };
+})();
+
 const middleware = (metroMiddleware) => async (req, res, next) => {
   try {
     const url = new URL(req.url ?? "/", "http://localhost");
@@ -1103,6 +1292,23 @@ const middleware = (metroMiddleware) => async (req, res, next) => {
     if (pathname === "/config.json") {
       // The public config, as it is: free of user data, fetched cross-origin by the client.
       return reply(res, 200, CONFIG, "application/json", { "access-control-allow-origin": "*" });
+    }
+    if (pathname === "/oidc/.well-known/openid-configuration") return json(res, oidc_.discovery());
+    if (pathname === "/oidc/jwks.json") return json(res, oidc_.JWKS);
+    if (pathname === "/oidc/token" && req.method === "POST") {
+      const [code, body] = oidc_.token(req, new URLSearchParams(await readBody(req)));
+      return reply(res, code, JSON.stringify(body), "application/json", { "cache-control": "no-store" });
+    }
+    if (pathname === "/oidc/userinfo") {
+      const [code, body] = oidc_.userinfo(req);
+      return reply(res, code, JSON.stringify(body), "application/json", { "cache-control": "no-store" });
+    }
+    if (pathname === "/oidc/session" && req.method === "POST") {
+      // Same origin only (no CORS header): the app signs in with the token it was launched with.
+      const form = await readForm(req, url);
+      const bearer = /^Bearer (.+)$/i.exec(req.headers.authorization ?? "")?.[1];
+      const [code, body] = await oidc_.session(bearer ?? form.get("access_token") ?? "");
+      return reply(res, code, JSON.stringify(body), "application/json", { "cache-control": "no-store" });
     }
     if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
     if (pathname.startsWith("/session/")) {

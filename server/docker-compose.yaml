@@ -52,6 +52,9 @@ services:
       COLLABORATION_CS3API_DATAGATEWAY_INSECURE: "true"
       PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud/csp.yaml
       IDP_ASSET_PATH: /idp-assets
+      # Fixed (not generated at every start) so the apps can read the access tokens they are launched with.
+      OC_JWT_SECRET: dev-only-oc-jwt-secret
+      COLLABORATION_WOPI_SECRET: dev-only-wopi-secret
     # No volumes: every container start is a fresh `opencloud init`, so the
     # admin password is always IDM_ADMIN_PASSWORD. tmpfs because the image
     # has no dirs uid 1000 can write.
@@ -97,23 +100,20 @@ services:
   vikunja:
     build:
       context: ./vikunja
-    # The image runs as uid 1000, which cannot write to a fresh named volume.
-    user: "0:0"
     network_mode: host
     restart: unless-stopped
     environment:
       VIKUNJA_SERVICE_INTERFACE: "127.0.0.1:3456"
       VIKUNJA_SERVICE_PUBLICURL: https://vikunja.localhost:18000/
       VIKUNJA_SERVICE_SECRET: dev-only-jwt-secret
-      # Dev root of the local HTTPS edge: the IdP is https://localhost:18000.
-      SSL_CERT_FILE: /certs/caddy-root.crt
       VIKUNJA_DATABASE_TYPE: sqlite
       VIKUNJA_DATABASE_PATH: /db/vikunja.db
     volumes:
       - ./docker/vikunja.yaml:/etc/vikunja/config.yml:ro
-      - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
-      - vikunja-db:/db
-      - vikunja-files:/app/vikunja/files
+    # No volumes: like opencloud, every start is fresh. tmpfs because the image has no dirs uid 1000 can write.
+    tmpfs:
+      - /db:uid=1000,gid=1000
+      - /app/vikunja/files:uid=1000,gid=1000
 
   app-store1:
     build:
@@ -160,6 +160,10 @@ services:
       - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     environment:
+      # Read the access token the launch posts (the WOPI token and the CS3 token inside it), and sign users in to Vikunja.
+      WOPI_SECRET: dev-only-wopi-secret
+      OC_JWT_SECRET: dev-only-oc-jwt-secret
+      OIDC_CLIENT_SECRET: plaat-dev-secret
       PORT: "9102"
       BASE_URL: https://store2.localhost:18000
       # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
@@ -251,10 +255,30 @@ services:
     volumes:
       - node-red-data:/data
 
+  matrix:
+    build:
+      context: ./matrix
+    restart: unless-stopped
+    # An upgrade can run a database migration that must not be interrupted;
+    # the default 10s grace would kill it part way through.
+    stop_grace_period: 30m
+    ports:
+      - "127.0.0.1:6167:6167"
+    volumes:
+      - matrix-db:/var/lib/tuwunel
+    environment:
+      TUWUNEL_SERVER_NAME: matrix.localhost
+      TUWUNEL_DATABASE_PATH: /var/lib/tuwunel
+      TUWUNEL_ADDRESS: 0.0.0.0
+      TUWUNEL_PORT: "6167"
+      TUWUNEL_ALLOW_REGISTRATION: "true"
+      # A registration token is required when registration is allowed. Dev only.
+      TUWUNEL_REGISTRATION_TOKEN: dev-only-registration-token
+      TUWUNEL_ALLOW_FEDERATION: "false"
+
 volumes:
   caddy-data:
-  vikunja-db:
-  vikunja-files:
   stalwart-etc:
   stalwart-data:
   node-red-data:
+  matrix-db:

@@ -1,5 +1,5 @@
-# Vikunja's configuration. Accounts come only from OpenCloud's IdP: signing up is off, and a first login through the
-# provider creates the account (Vikunja's OIDC callback does not consult the registration switch).
+# Vikunja's configuration. It is reached through its API only: accounts come from the tasks app (app-store2's /oidc
+# provider), which signs each OpenCloud user in; signing up and password login are off.
 service:
   publicurl: https://vikunja.localhost:18000/
   enableregistration: false
@@ -10,13 +10,19 @@ auth:
   openid:
     enabled: true
     providers:
-      opencloud:
-        name: OpenCloud
-        authurl: https://localhost:18000
-        clientid: vikunja
-        clientsecret: vikunja-dev-secret
+      plaat:
+        name: plaat.fm
+        authurl: http://127.0.0.1:9102/oidc
+        clientid: plaat
+        clientsecret: plaat-dev-secret
         scope: openid profile email
 
-# The IdP is https://localhost:18000: a loopback address, which outgoing requests refuse by default.
+# The provider is on loopback, which outgoing requests refuse by default.
 outgoingrequests:
   allownonroutableips: true
+
+# The app calls the API from its own origin.
+cors:
+  enable: true
+  origins:
+    - https://store2.localhost:18000
