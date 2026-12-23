@@ -5,6 +5,13 @@
       name = "app-store2";
       deno = pkgs.deno;
 
+      # Fixed-output hash for the dependency cache. Regenerate with
+      # `deno task deps-hash` whenever deno.json/deno.lock change.
+      depsHash = import ./deps-hash.nix;
+      # The task sets this and runs `nix build --impure`, forcing a rebuild with
+      # a fake hash so nix reports the real one instead of reusing a stale cache.
+      regenerateHashes = builtins.getEnv "APP_STORE_DEPS_HASH_FAKE" == "1";
+
       # Same defaults docker-compose.yaml passes the container.
       env = ''
         export PORT="''${PORT:-18003}"
@@ -50,18 +57,15 @@
         dontFixup = true;
         outputHashMode = "recursive";
         outputHashAlgo = "sha256";
-        outputHash = "sha256-cuRV2kadVvJ9WP1EcqORwQ0EXeynoaVHfuljVSGHl+w=";
+        outputHash = if regenerateHashes then lib.fakeHash else depsHash.denoDepsHash;
       };
-    in
-    {
-      # `nix run .#${name}` (from server/) starts the Metro server.
-      apps.${name} = {
-        type = "app";
-        program = lib.getExe (
-          pkgs.writeShellApplication {
-            inherit name;
-            runtimeInputs = [ deno ];
-            text = ''
+
+      # The Metro server wrapper, as a package so deploys can build exactly
+      # what pm2 runs (`nix build .#${name}`) before restarting anything.
+      pkg = pkgs.writeShellApplication {
+        inherit name;
+        runtimeInputs = [ deno ];
+        text = ''
               ${env}
               # Deno writes into DENO_DIR and the project; the store is read-only.
               # A fixed directory, wiped on start, so deno can be exec'd and
@@ -78,8 +82,17 @@
               cd "$work/server/${name}"
               exec deno run -A --cached-only npm:metro@0.88.2 serve --host 0.0.0.0 --port "$PORT"
             '';
-          }
-        );
+      };
+    in
+    {
+      packages.${name} = pkg;
+      # Built directly by `deno task deps-hash` to compute its hash.
+      packages.${name}-deps = denoDeps;
+
+      # `nix run .#${name}` (from server/) starts the Metro server.
+      apps.${name} = {
+        type = "app";
+        program = lib.getExe pkg;
       };
 
       devShells.${name} = pkgs.mkShell {
