@@ -44,6 +44,11 @@
 # The WOPI backends are cross-origin iframes in a COEP page, which refuses a
 # cross-origin frame document that sends no CORP (ERR_BLOCKED_BY_RESPONSE).
 (frame) {
+	# Expo's dev server refuses any browser Origin that is not loopback or its own host (CorsMiddleware), and
+	# `opencloud.localhost` is neither: not for the public reads (config.json, the bundle), not for the launch form
+	# POST. The apps never read Origin (their isolation is the domain, CSP and the WOPI token), so Expo's check is the
+	# only thing that would see it.
+	request_header -Origin
 	import edge {args[0]} {
 		header_down Cross-Origin-Resource-Policy cross-origin
 	}

@@ -159,11 +159,16 @@ services:
       - ./app-store2/node_modules:/packages/ui/node_modules:ro
       - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
+      - ./docker/oidc-signing.key:/certs/oidc-signing.key:ro
     environment:
       # Read the access token the launch posts (the WOPI token and the CS3 token inside it), and sign users in to Vikunja.
       WOPI_SECRET: dev-only-wopi-secret
       OC_JWT_SECRET: dev-only-oc-jwt-secret
       OIDC_CLIENT_SECRET: plaat-dev-secret
+      OIDC_SIGNING_KEY_FILE: /certs/oidc-signing.key
+      OPERATON_ADMIN: operaton-admin:Dev-only-Zx9-secret!
+      OPERATON_USER_SECRET: dev-only-operaton-user-secret
+      NODE_RED_JWT_SECRET: dev-only-node-red-jwt-secret
       MATRIX_JWT_SECRET: dev-only-matrix-jwt-secret
       PORT: "18003"
       BASE_URL: https://store2.localhost
@@ -239,6 +244,13 @@ services:
     build:
       context: ./operaton
     restart: unless-stopped
+    # --production leaves out the invoice example, whose accounts (demo, john, mary, peter) use their own names as passwords.
+    command: ["./operaton.sh", "--rest", "--production"]
+    environment:
+      # HTTP Basic on /engine-rest; app-store2's /operaton/session creates the users. Dev only.
+      OPERATON_BPM_RUN_AUTH_ENABLED: "true"
+      OPERATON_BPM_ADMINUSER_ID: operaton-admin
+      OPERATON_BPM_ADMINUSER_PASSWORD: Dev-only-Zx9-secret!
     ports:
       # 8080 is Stalwart's.
       - "127.0.0.1:18008:8080"
@@ -247,6 +259,9 @@ services:
     build:
       context: ./node-red
     restart: unless-stopped
+    environment:
+      # Verifies the tokens of app-store2's /nodered/session.
+      NODE_RED_JWT_SECRET: dev-only-node-red-jwt-secret
     ports:
       - "127.0.0.1:18009:1880"
     volumes:

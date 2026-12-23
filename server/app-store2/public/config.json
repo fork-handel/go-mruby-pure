@@ -39,6 +39,26 @@
           "href": "/a/todo"
         }
       ]
+    },
+    {
+      "appInfo": {
+        "id": "tasks",
+        "name": "Tasks",
+        "icon": "list-checks",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.tasks.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Tasks",
+          "icon": "list-checks",
+          "href": "/a/tasks"
+        }
+      ]
     }
   ]
 }

@@ -1113,6 +1113,8 @@ const oidc_ = (() => {
   // Where Vikunja reaches us (it is on the host network), and the key of this provider in its config.
   const ISSUER = process.env.OIDC_ISSUER ?? `http://127.0.0.1:${process.env.PORT ?? "8081"}/oidc`;
   const VIKUNJA_URL = process.env.VIKUNJA_URL ?? "http://127.0.0.1:18005";
+  // Where the browser reaches Vikunja (it is cross-origin from the app: Vikunja's CORS names the app's origin).
+  const VIKUNJA_PUBLIC_URL = process.env.VIKUNJA_PUBLIC_URL ?? "https://vikunja.localhost";
   const VIKUNJA_PROVIDER = process.env.VIKUNJA_PROVIDER ?? "plaat";
   const MATRIX_JWT_SECRET = process.env.MATRIX_JWT_SECRET ?? "";
   // Stalwart (host network) reaches us on loopback, so its issuer is the loopback address. An
@@ -1120,6 +1122,14 @@ const oidc_ = (() => {
   const STALWART_ISSUER = process.env.STALWART_ISSUER ?? `http://127.0.0.1:${process.env.PORT ?? "18003"}/stalwart`;
   const STALWART_AUDIENCE = process.env.STALWART_AUDIENCE ?? "stalwart";
   const STALWART_TOKEN_TTL = 10 * 60;
+  // Operaton has no bearer-token login (its OAuth2 mode is a browser redirect flow), so its users are accounts of its own:
+  // created on first sign-in with a password derived from OPERATON_USER_SECRET, which the app then presents as HTTP Basic.
+  const OPERATON_URL = process.env.OPERATON_URL ?? "http://127.0.0.1:18008";
+  const OPERATON_ADMIN = process.env.OPERATON_ADMIN ?? "";
+  const OPERATON_USER_SECRET = process.env.OPERATON_USER_SECRET ?? "";
+  // Node-RED verifies the token itself (docker/node-red settings.js), with the secret they share.
+  const NODE_RED_JWT_SECRET = process.env.NODE_RED_JWT_SECRET ?? "";
+  const NODE_RED_TOKEN_TTL = 10 * 60;
   const STALWART_SCOPES = ["mail", "contacts", "calendars", "files"].map((name) => `urn:ietf:params:oauth:scope:${name}`).join(" ");
   const MATRIX_JWT_TTL = 60;
   const CODE_TTL = 60 * 1000;
@@ -1129,7 +1139,11 @@ const oidc_ = (() => {
   const unb64u = (text) => Buffer.from(text, "base64url");
 
   // Regenerated at start: an ID token lives for seconds, and Vikunja reads the key set again for a key it has not seen.
-  const { privateKey, publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+  // A fixed key (docker/oidc-signing.key, dev only), so that the JWKS Vikunja and Stalwart cached stay valid across restarts.
+  const KEY_FILE = process.env.OIDC_SIGNING_KEY_FILE;
+  const { privateKey, publicKey } = KEY_FILE
+    ? { privateKey: crypto.createPrivateKey(require("node:fs").readFileSync(KEY_FILE)), publicKey: crypto.createPublicKey(require("node:fs").readFileSync(KEY_FILE)) }
+    : crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
   const KID = crypto.createHash("sha256").update(publicKey.export({ type: "spki", format: "der" })).digest("hex").slice(0, 16);
   const JWKS = { keys: [{ ...publicKey.export({ format: "jwk" }), kid: KID, use: "sig", alg: "RS256" }] };
 
@@ -1280,7 +1294,7 @@ const oidc_ = (() => {
     const body = await response.json().catch(() => ({}));
     if (!response.ok || !body.token) return [502, { error: "Vikunja refused the sign-in", status: response.status, detail: body }];
     const { exp } = JSON.parse(unb64u(body.token.split(".")[1]).toString("utf8"));
-    return [200, { token: body.token, expires_at: exp * 1000 }];
+    return [200, { token: body.token, url: VIKUNJA_PUBLIC_URL, expires_at: exp * 1000 }];
   }
 
   /**
@@ -1339,12 +1353,59 @@ const oidc_ = (() => {
     return [200, { token: `${head}.${body}.${signature}`, username: user.username, expires_at: (now + STALWART_TOKEN_TTL) * 1000 }];
   }
 
+  /** The app's sign-in to Operaton: its user, created on first use, and the Basic credentials of it. */
+  async function operaton(accessToken) {
+    if (!OPERATON_ADMIN || !OPERATON_USER_SECRET) return [503, { error: "Operaton sign-in is not configured" }];
+    let user;
+    try {
+      user = identify(accessToken);
+    } catch (err) {
+      return [401, { error: `Not authorized: ${err.message}` }];
+    }
+    const id = String(user.username ?? "");
+    if (!/^[A-Za-z0-9._-]+$/.test(id)) return [422, { error: `The user "${id}" cannot be an Operaton user id` }];
+    // The one account that is not somebody's (it creates the others).
+    if (id === OPERATON_ADMIN.split(":")[0]) return [422, { error: `"${id}" is Operaton's own administrator` }];
+    // The "Aa1-" prefix satisfies Operaton's password policy (upper, lower, digit, special) whatever the digest holds.
+    const password = `Aa1-${b64u(crypto.createHmac("sha256", OPERATON_USER_SECRET).update(id).digest())}`;
+    const admin = { authorization: `Basic ${Buffer.from(OPERATON_ADMIN).toString("base64")}`, "content-type": "application/json" };
+    const exists = await fetch(`${OPERATON_URL}/engine-rest/user/${encodeURIComponent(id)}/profile`, { headers: admin });
+    if (exists.status === 404) {
+      const [first, ...rest] = String(user.display_name ?? id).split(" ");
+      const created = await fetch(`${OPERATON_URL}/engine-rest/user/create`, {
+        method: "POST",
+        headers: admin,
+        body: JSON.stringify({ profile: { id, firstName: first || id, lastName: rest.join(" ") || id, email: user.mail ?? "" }, credentials: { password } }),
+      });
+      if (!created.ok) return [502, { error: `Operaton refused to create "${id}": ${created.status} ${await created.text()}` }];
+    } else if (!exists.ok) {
+      return [502, { error: `Operaton answered ${exists.status}` }];
+    }
+    return [200, { user: id, authorization: `Basic ${Buffer.from(`${id}:${password}`).toString("base64")}` }];
+  }
+
+  /** The app's sign-in to Node-RED: an HS256 token its settings.js verifies (adminAuth.tokens). */
+  function nodeRed(accessToken) {
+    if (!NODE_RED_JWT_SECRET) return [503, { error: "Node-RED sign-in is not configured" }];
+    let user;
+    try {
+      user = identify(accessToken);
+    } catch (err) {
+      return [401, { error: `Not authorized: ${err.message}` }];
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const head = b64u(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+    const body = b64u(JSON.stringify({ sub: user.username, iat: now, exp: now + NODE_RED_TOKEN_TTL }));
+    const signature = b64u(crypto.createHmac("sha256", NODE_RED_JWT_SECRET).update(`${head}.${body}`).digest());
+    return [200, { token: `${head}.${body}.${signature}`, username: user.username, expires_at: (now + NODE_RED_TOKEN_TTL) * 1000 }];
+  }
+
   setInterval(() => {
     for (const [code, entry] of CODES) if (entry.expires <= Date.now()) CODES.delete(code);
     for (const [token, entry] of ACCESS) if (entry.expires <= Date.now()) ACCESS.delete(token);
   }, 30 * 1000).unref();
 
-  return { discovery, JWKS, token, userinfo, vikunja, matrix, stalwart, STALWART_ISSUER, identify, mintCode, ISSUER, CLIENT_ID };
+  return { discovery, JWKS, token, userinfo, vikunja, matrix, stalwart, operaton, nodeRed, STALWART_ISSUER, identify, mintCode, ISSUER, CLIENT_ID };
 })();
 
 const middleware = (metroMiddleware) => async (req, res, next) => {
@@ -1369,13 +1430,19 @@ const middleware = (metroMiddleware) => async (req, res, next) => {
     }
     if (pathname === "/stalwart/.well-known/openid-configuration") return json(res, oidc_.discovery(oidc_.STALWART_ISSUER));
     if (pathname === "/stalwart/jwks.json") return json(res, oidc_.JWKS);
-    if ((pathname === "/vikunja/session" || pathname === "/matrix/session" || pathname === "/stalwart/session") && req.method === "POST") {
+    const SESSIONS = ["/vikunja/session", "/matrix/session", "/stalwart/session", "/operaton/session", "/nodered/session"];
+    if (SESSIONS.includes(pathname) && req.method === "POST") {
       // Same origin only (no CORS header): the app signs in with the token it was launched with.
       const form = await readForm(req, url);
       const bearer = /^Bearer (.+)$/i.exec(req.headers.authorization ?? "")?.[1];
       const accessToken = bearer ?? form.get("access_token") ?? "";
-      const [code, body] =
-        pathname === "/vikunja/session" ? await oidc_.vikunja(accessToken) : pathname === "/matrix/session" ? oidc_.matrix(accessToken) : oidc_.stalwart(accessToken);
+      const [code, body] = await {
+        "/vikunja/session": oidc_.vikunja,
+        "/matrix/session": oidc_.matrix,
+        "/stalwart/session": oidc_.stalwart,
+        "/operaton/session": oidc_.operaton,
+        "/nodered/session": oidc_.nodeRed,
+      }[pathname](accessToken);
       return reply(res, code, JSON.stringify(body), "application/json", { "cache-control": "no-store" });
     }
     if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");
