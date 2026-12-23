@@ -87,7 +87,7 @@
     {
       packages.${name} = pkg;
       # Built directly by `deno task deps-hash` to compute its hash.
-      packages.${name}-deps = denoDeps;
+      packages."${name}-deps" = denoDeps;
 
       # `nix run .#${name}` (from server/) starts the Metro server.
       apps.${name} = {
