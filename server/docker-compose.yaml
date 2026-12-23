@@ -23,10 +23,10 @@ services:
     environment:
       OC_CONFIG_DIR: /etc/opencloud
       OC_BASE_DATA_PATH: /var/lib/opencloud
-      OC_URL: https://localhost:18000
+      OC_URL: https://opencloud.localhost
       OC_INSECURE: "true"
       PROXY_TLS: "false"
-      PROXY_HTTP_ADDR: 127.0.0.1:9200
+      PROXY_HTTP_ADDR: 127.0.0.1:18001
       PROXY_ENABLE_BASIC_AUTH: "true"
       IDM_ADMIN_PASSWORD: admin
       IDM_CREATE_DEMO_USERS: "false"
@@ -35,19 +35,19 @@ services:
       FRONTEND_CHECK_FOR_UPDATES: "false"
       FRONTEND_ENABLE_FAVORITES: "true"
       START_ADDITIONAL_SERVICES: ""
-      IDP_ISS: https://localhost:18000
-      OC_CORS_ALLOW_ORIGINS: https://localhost:18000,https://127.0.0.1:18000,http://localhost,http://127.0.0.1,plaat.fm://127.0.0.1
+      IDP_ISS: https://opencloud.localhost
+      OC_CORS_ALLOW_ORIGINS: https://opencloud.localhost,http://localhost,http://127.0.0.1,plaat.fm://127.0.0.1
       OC_CORS_ALLOW_CREDENTIALS: "true"
       OC_CORS_ALLOW_METHODS: GET,POST,PUT,PATCH,DELETE,OPTIONS,HEAD,PROPFIND,MKCOL,MOVE,COPY,REPORT,SEARCH
       OC_CORS_ALLOW_HEADERS: Authorization,Origin,Content-Type,Accept,X-Requested-With,X-Request-Id,Depth,Destination,Overwrite,Ocs-Apirequest
       OC_ADD_RUN_SERVICES: collaboration
       SSE_KEEPALIVE_INTERVAL: 30s
-      WEB_OPTION_YJS_SERVER_URL: wss://localhost:18000/yjs
+      WEB_OPTION_YJS_SERVER_URL: wss://opencloud.localhost/yjs
       COLLABORATION_APP_NAME: Office
       COLLABORATION_APP_PRODUCT: Collabora
-      COLLABORATION_APP_ADDR: https://collabora.localhost:18000
+      COLLABORATION_APP_ADDR: https://collabora.localhost
       COLLABORATION_APP_INSECURE: "true"
-      COLLABORATION_WOPI_SRC: https://localhost:18000
+      COLLABORATION_WOPI_SRC: https://opencloud.localhost
       COLLABORATION_APP_PROOF_DISABLE: "true"
       COLLABORATION_CS3API_DATAGATEWAY_INSECURE: "true"
       PROXY_CSP_CONFIG_FILE_LOCATION: /etc/opencloud/csp.yaml
@@ -69,7 +69,7 @@ services:
       # The branded idp UI; `rake build` in ./idp writes it.
       - ./idp/dist:/idp-assets:ro
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9200/health"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:18001/health"]
       interval: 10s
       timeout: 5s
       retries: 30
@@ -89,8 +89,8 @@ services:
     network_mode: host
     restart: unless-stopped
     environment:
-      PORT: "1234"
-      OPENCLOUD_URL: https://localhost:18000
+      PORT: "18007"
+      OPENCLOUD_URL: https://opencloud.localhost
       NODE_EXTRA_CA_CERTS: /certs/caddy-root.crt
       SHUTDOWN_GRACE_PERIOD_MS: "15000"
     volumes:
@@ -103,8 +103,8 @@ services:
     network_mode: host
     restart: unless-stopped
     environment:
-      VIKUNJA_SERVICE_INTERFACE: "127.0.0.1:3456"
-      VIKUNJA_SERVICE_PUBLICURL: https://vikunja.localhost:18000/
+      VIKUNJA_SERVICE_INTERFACE: "127.0.0.1:18005"
+      VIKUNJA_SERVICE_PUBLICURL: https://vikunja.localhost/
       VIKUNJA_SERVICE_SECRET: dev-only-jwt-secret
       VIKUNJA_DATABASE_TYPE: sqlite
       VIKUNJA_DATABASE_PATH: /db/vikunja.db
@@ -130,16 +130,16 @@ services:
       - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     environment:
-      PORT: "9101"
+      PORT: "18002"
       # Public origin (through Caddy): this is what discovery puts in its
       # urlsrcs, i.e. what /app/launch returns and the WebView/browser loads.
-      BASE_URL: https://store1.localhost:18000
+      BASE_URL: https://store1.localhost
       # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
       WOPI_HOSTS: localhost
       # The WOPI host is OpenCloud behind Caddy's dev root.
       DENO_CERT: /certs/caddy-root.crt
     healthcheck:
-      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:9101/healthz'); if (!r.ok) Deno.exit(1)"]
+      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:18002/healthz'); if (!r.ok) Deno.exit(1)"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -164,14 +164,15 @@ services:
       WOPI_SECRET: dev-only-wopi-secret
       OC_JWT_SECRET: dev-only-oc-jwt-secret
       OIDC_CLIENT_SECRET: plaat-dev-secret
-      PORT: "9102"
-      BASE_URL: https://store2.localhost:18000
+      MATRIX_JWT_SECRET: dev-only-matrix-jwt-secret
+      PORT: "18003"
+      BASE_URL: https://store2.localhost
       # The WOPI hosts this app talks to (regexes of host names; "!" denies). Without any, the first host seen is the one.
       WOPI_HOSTS: localhost
       # The WOPI host is OpenCloud behind Caddy's dev root.
       DENO_CERT: /certs/caddy-root.crt
     healthcheck:
-      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:9102/healthz'); if (!r.ok) Deno.exit(1)"]
+      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:18003/healthz'); if (!r.ok) Deno.exit(1)"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -184,7 +185,7 @@ services:
     environment:
       # The WOPI host OpenCloud presents (collaboration.yaml's WOPISrc): the
       # only origin Collabora accepts file callbacks from.
-      aliasgroup1: https://localhost:18000
+      aliasgroup1: https://opencloud.localhost
       DONT_GEN_SSL_CERT: "YES"
       # Matches upstream OpenCloud's own docker-compose example
       # (opencloud-eu/web): full https origins, not schemeless host:port --
@@ -192,13 +193,14 @@ services:
       # host-source does not match the https parent origin cross-origin.
       # lok_allow.host is the matching postMessage/data-source allowlist.
       extra_params: |
+        --port=18004 \
         --o:ssl.enable=false \
         --o:ssl.ssl_verification=false \
         --o:ssl.termination=true \
         --o:welcome.enable=false \
-        --o:net.frame_ancestors=https://localhost:18000 \
-        --o:net.lok_allow.host[14]=https://localhost:18000 \
-        --o:server_name=collabora.localhost:18000
+        --o:net.frame_ancestors=https://opencloud.localhost \
+        --o:net.lok_allow.host[14]=https://opencloud.localhost \
+        --o:server_name=collabora.localhost
       username: admin
       password: admin
     cap_add:
@@ -210,7 +212,7 @@ services:
         - CMD
         - bash
         - -c
-        - "exec 3<>/dev/tcp/127.0.0.1/9980 && echo -e 'GET /hosting/discovery HTTP/1.1\r\nHost: collabora.localhost:9980\r\n\r\n' >&3 && head -n 1 <&3 | grep '200 OK'"
+        - "exec 3<>/dev/tcp/127.0.0.1/18004 && echo -e 'GET /hosting/discovery HTTP/1.1\r\nHost: collabora.localhost\r\n\r\n' >&3 && head -n 1 <&3 | grep '200 OK'"
       interval: 10s
       timeout: 5s
       retries: 20
@@ -221,17 +223,12 @@ services:
       context: ./stalwart
     init: true
     restart: unless-stopped
-    ports:
-      - "25:25"
-      - "465:465"
-      - "993:993"
-      - "995:995"
-      - "4190:4190"
-      - "443:443"
-      # The setup wizard (http://127.0.0.1:8080/admin) has no protection against
-      # password guessing: loopback only. The temporary admin password is in
-      # `docker compose logs stalwart`.
-      - "127.0.0.1:8080:8080"
+    # Host network, like the apps: Stalwart fetches app-store2's /stalwart provider at 127.0.0.1 (the host firewall drops
+    # container-to-host traffic). Its listeners are moved to 18101-18107 by stalwart/bootstrap.sh.
+    network_mode: host
+    # The tasks app (app-store2, on the host network) is the OpenID provider of its mailboxes: /stalwart/*.
+    environment:
+      STALWART_RECOVERY_ADMIN: admin:dev-only-stalwart-admin
     volumes:
       # config.json (written by the setup wizard) and the data. Both must
       # persist, or the server runs the setup wizard again.
@@ -244,14 +241,14 @@ services:
     restart: unless-stopped
     ports:
       # 8080 is Stalwart's.
-      - "127.0.0.1:8081:8080"
+      - "127.0.0.1:18008:8080"
 
   node-red:
     build:
       context: ./node-red
     restart: unless-stopped
     ports:
-      - "127.0.0.1:1880:1880"
+      - "127.0.0.1:18009:1880"
     volumes:
       - node-red-data:/data
 
@@ -263,7 +260,7 @@ services:
     # the default 10s grace would kill it part way through.
     stop_grace_period: 30m
     ports:
-      - "127.0.0.1:6167:6167"
+      - "127.0.0.1:18006:6167"
     volumes:
       - matrix-db:/var/lib/tuwunel
     environment:
@@ -275,6 +272,13 @@ services:
       # A registration token is required when registration is allowed. Dev only.
       TUWUNEL_REGISTRATION_TOKEN: dev-only-registration-token
       TUWUNEL_ALLOW_FEDERATION: "false"
+      # The tasks/chat apps sign users in with a JWT from app-store2 (/matrix/session): the user is its `sub`.
+      TUWUNEL_JWT__ENABLE: "true"
+      TUWUNEL_JWT__KEY: dev-only-matrix-jwt-secret
+      TUWUNEL_JWT__FORMAT: HMAC
+      TUWUNEL_JWT__ALGORITHM: HS256
+      TUWUNEL_JWT__REGISTER_USER: "true"
+      TUWUNEL_JWT__REQUIRE_EXP: "true"
 
 volumes:
   caddy-data:

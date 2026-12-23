@@ -7,13 +7,13 @@ set -euo pipefail
 # each one's files into a folder of the same name in the admin's personal
 # space. Safe to re-run: files are overwritten, not duplicated.
 #
-# Usage: bin/dev-test-images [server-url]     (default https://localhost:18000)
+# Usage: bin/dev-test-images [server-url]     (default https://opencloud.localhost)
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
 fixtures=test/e2e/cucumber/fixtures
 sets=(media-samples test_images)
-server="${1:-${PLAAT_SERVER_URL:-https://localhost:18000}}"
+server="${1:-${PLAAT_SERVER_URL:-https://opencloud.localhost}}"
 curl_args=(-sS -u "${PLAAT_ADMIN_USER:-admin}:${PLAAT_ADMIN_PASSWORD:-admin}" --cacert server/docker/caddy-root.crt)
 
 for set in "${sets[@]}"; do git submodule update --init "$fixtures/$set"; done

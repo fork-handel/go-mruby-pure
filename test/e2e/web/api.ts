@@ -230,7 +230,7 @@ function pageCommands(pageId: number, label: string) {
         },
         async navigate(path: string) {
             try {
-                await cmd('navigate_page', {type: 'url', url: `https://localhost:18000${path}`});
+                await cmd('navigate_page', {type: 'url', url: `https://opencloud.localhost${path}`});
             } catch (error) {
                 throw fail(`navigate(${JSON.stringify(path)})`, error);
             }

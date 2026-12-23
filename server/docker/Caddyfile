@@ -1,4 +1,4 @@
-# The local HTTPS edge (replaces Traefik): https://localhost:18000 plus one
+# The local HTTPS edge (replaces Traefik): https://opencloud.localhost plus one
 # subdomain per WOPI backend. Every certificate is issued by the dev root in
 # docker/caddy-root.{crt,key} (committed on purpose, like the old server.key:
 # dev only), so there is ONE file for clients to trust -- Node/Deno/Android/iOS
@@ -6,7 +6,6 @@
 # its certificate needs no configuration.
 {
 	admin off
-	https_port 18000
 	# Same entrypoint on IPv4 and IPv6 loopback. `localhost`/`*.localhost`
 	# resolve to ::1 first on this host and not every client falls back to IPv4
 	# (Collabora's WOPI callbacks fail with status 0 against an IPv4-only
@@ -50,7 +49,7 @@
 	}
 }
 
-https://localhost:18000, https://127.0.0.1:18000, https://[::1]:18000 {
+https://opencloud.localhost {
 	tls internal
 
 	# Font previews load via <img> (no auth headers possible), so inject the
@@ -59,40 +58,40 @@ https://localhost:18000, https://127.0.0.1:18000, https://[::1]:18000 {
 	@fontpreview path /collaboration/fonts/preview*
 	handle @fontpreview {
 		request_header Authorization "Basic YWRtaW46YWRtaW4="
-		import edge 127.0.0.1:9200
+		import edge 127.0.0.1:18001
 	}
 
 	handle {
-		import edge 127.0.0.1:9200
+		import edge 127.0.0.1:18001
 	}
 }
 
-https://store1.localhost:18000 {
+https://store1.localhost {
 	tls internal
-	import frame 127.0.0.1:9101
+	import frame 127.0.0.1:18002
 }
 
-https://store2.localhost:18000 {
+https://store2.localhost {
 	tls internal
-	import frame 127.0.0.1:9102
+	import frame 127.0.0.1:18003
 }
 
-https://collabora.localhost:18000 {
+https://collabora.localhost {
 	tls internal
-	import frame 127.0.0.1:9980
+	import frame 127.0.0.1:18004
 }
 
-https://vikunja.localhost:18000 {
+https://vikunja.localhost {
 	tls internal
-	import edge 127.0.0.1:3456
+	import edge 127.0.0.1:18005
 }
 
-https://stalwart.localhost:18000 {
+https://stalwart.localhost {
 	tls internal
-	import edge 127.0.0.1:8080
+	import edge 127.0.0.1:18107
 }
 
-https://matrix.localhost:18000 {
+https://matrix.localhost {
 	tls internal
-	import edge 127.0.0.1:6167
+	import edge 127.0.0.1:18006
 }

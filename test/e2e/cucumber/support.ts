@@ -8,7 +8,7 @@ const {Font, Glyph, Path} = opentype;
 
 // Configured once: base URL + auth for all server calls below.
 const server = {
-    baseUrl: 'http://127.0.0.1:9200',
+    baseUrl: 'http://127.0.0.1:18001',
     headers: {Authorization: `Basic ${Buffer.from('admin:admin').toString('base64')}`},
     get(path: string) {
         return fetch(`${server.baseUrl}${path}`, {headers: server.headers});

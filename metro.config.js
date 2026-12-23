@@ -106,7 +106,7 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 // Workspace, so edits made in the Sources tab are saved to disk (and Metro then
 // hot-reloads them). The UUID only has to stay the same across restarts, so
 // Chrome remembers the folder permission. Served by the dev server only, never
-// exported. https://localhost:18000 reaches it too: the proxy's `/` route sends
+// exported. https://opencloud.localhost reaches it too: the proxy's `/` route sends
 // every unclaimed path, this one included, to Metro.
 const DEVTOOLS_WORKSPACE = "/.well-known/appspecific/com.chrome.devtools.json";
 const DEVTOOLS_WORKSPACE_UUID = "2cf08d1f-cafe-4028-8054-e0fd8d3ea1ca";

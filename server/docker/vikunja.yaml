@@ -1,7 +1,7 @@
 # Vikunja's configuration. It is reached through its API only: accounts come from the tasks app (app-store2's /oidc
 # provider), which signs each OpenCloud user in; signing up and password login are off.
 service:
-  publicurl: https://vikunja.localhost:18000/
+  publicurl: https://vikunja.localhost/
   enableregistration: false
 
 auth:
@@ -12,7 +12,7 @@ auth:
     providers:
       plaat:
         name: plaat.fm
-        authurl: http://127.0.0.1:9102/oidc
+        authurl: http://127.0.0.1:18003/oidc
         clientid: plaat
         clientsecret: plaat-dev-secret
         scope: openid profile email
@@ -25,4 +25,4 @@ outgoingrequests:
 cors:
   enable: true
   origins:
-    - https://store2.localhost:18000
+    - https://store2.localhost

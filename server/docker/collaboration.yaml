@@ -13,7 +13,7 @@ apps:
   - id: store-one
     name: StoreOne
     product: Collabora
-    addr: https://store1.localhost:18000
+    addr: https://store1.localhost
     manifest: /config.json
     insecure: true
   # StoreTwo is a regular app, not a file editor: no discovery document. It
@@ -23,7 +23,7 @@ apps:
   - id: store-two
     name: StoreTwo
     product: Collabora
-    addr: https://store2.localhost:18000
+    addr: https://store2.localhost
     manifest: /config.json
     insecure: true
     mimetypes:
@@ -34,5 +34,5 @@ apps:
   - id: collabora
     name: Collabora
     product: Collabora
-    addr: https://collabora.localhost:18000
+    addr: https://collabora.localhost
     insecure: true

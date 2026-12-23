@@ -1098,7 +1098,7 @@ async function operate(res, name, body) {
 //
 // OpenCloud's IdP only authorizes a browser with its login cookie, and Vikunja only opens a session from an authorization
 // code that it redeems at the provider's token endpoint. So the app posts the access token it was launched with to
-// /oidc/session; we read who it is from that token, mint a one-time code, hand it to Vikunja's callback, and Vikunja
+// /vikunja/session; we read who it is from that token, mint a one-time code, hand it to Vikunja's callback, and Vikunja
 // asks /oidc/token for it back -- a signed ID token naming the user. What the app gets is Vikunja's own session token.
 //
 // The access token (services/collaboration/pkg/middleware/wopicontext.go): an HS256 JWT signed with the collaboration
@@ -1112,8 +1112,16 @@ const oidc_ = (() => {
   const CLIENT_SECRET = process.env.OIDC_CLIENT_SECRET ?? "";
   // Where Vikunja reaches us (it is on the host network), and the key of this provider in its config.
   const ISSUER = process.env.OIDC_ISSUER ?? `http://127.0.0.1:${process.env.PORT ?? "8081"}/oidc`;
-  const VIKUNJA_URL = process.env.VIKUNJA_URL ?? "http://127.0.0.1:3456";
+  const VIKUNJA_URL = process.env.VIKUNJA_URL ?? "http://127.0.0.1:18005";
   const VIKUNJA_PROVIDER = process.env.VIKUNJA_PROVIDER ?? "plaat";
+  const MATRIX_JWT_SECRET = process.env.MATRIX_JWT_SECRET ?? "";
+  // Stalwart (host network) reaches us on loopback, so its issuer is the loopback address. An
+  // issuer is one exact string (Stalwart refuses a discovery document that names another), hence a provider of its own.
+  const STALWART_ISSUER = process.env.STALWART_ISSUER ?? `http://127.0.0.1:${process.env.PORT ?? "18003"}/stalwart`;
+  const STALWART_AUDIENCE = process.env.STALWART_AUDIENCE ?? "stalwart";
+  const STALWART_TOKEN_TTL = 10 * 60;
+  const STALWART_SCOPES = ["mail", "contacts", "calendars", "files"].map((name) => `urn:ietf:params:oauth:scope:${name}`).join(" ");
+  const MATRIX_JWT_TTL = 60;
   const CODE_TTL = 60 * 1000;
   const ID_TOKEN_TTL = 60;
 
@@ -1191,13 +1199,13 @@ const oidc_ = (() => {
     return code;
   }
 
-  const discovery = () => ({
-    issuer: ISSUER,
+  const discovery = (issuer = ISSUER) => ({
+    issuer,
     // Never visited: no browser takes part. The field is required of a provider.
-    authorization_endpoint: `${ISSUER}/authorize`,
-    token_endpoint: `${ISSUER}/token`,
-    userinfo_endpoint: `${ISSUER}/userinfo`,
-    jwks_uri: `${ISSUER}/jwks.json`,
+    authorization_endpoint: `${issuer}/authorize`,
+    token_endpoint: `${issuer}/token`,
+    userinfo_endpoint: `${issuer}/userinfo`,
+    jwks_uri: `${issuer}/jwks.json`,
     response_types_supported: ["code"],
     subject_types_supported: ["public"],
     id_token_signing_alg_values_supported: ["RS256"],
@@ -1255,8 +1263,8 @@ const oidc_ = (() => {
     return [200, claimsOf(entry.user)];
   }
 
-  /** The app's sign-in: the access token in, Vikunja's session token out. */
-  async function session(accessToken) {
+  /** The app's sign-in to Vikunja: the access token in, Vikunja's session token out. */
+  async function vikunja(accessToken) {
     let user;
     try {
       user = identify(accessToken);
@@ -1275,12 +1283,68 @@ const oidc_ = (() => {
     return [200, { token: body.token, expires_at: exp * 1000 }];
   }
 
+  /**
+   * The app's sign-in to Tuwunel: the access token in, a short HS256 JWT out, which the app posts to the homeserver's
+   * /_matrix/client/v3/login as an org.matrix.login.jwt. The homeserver takes the Matrix user from `sub` (the localpart
+   * of the MXID, lowercased), and checks the signature against the secret it shares with us. The `sub` is the OpenCloud
+   * username, so the account is @alice:matrix.localhost. A username a Matrix localpart cannot hold is refused, never
+   * rewritten: a rewrite could make two people one account.
+   */
+  function matrix(accessToken) {
+    if (!MATRIX_JWT_SECRET) return [503, { error: "Matrix sign-in is not configured" }];
+    let user;
+    try {
+      user = identify(accessToken);
+    } catch (err) {
+      return [401, { error: `Not authorized: ${err.message}` }];
+    }
+    const localpart = String(user.username ?? "").toLowerCase();
+    if (!/^[a-z0-9._=\-/+]+$/.test(localpart)) return [422, { error: `The username "${user.username}" cannot be a Matrix user id` }];
+    const now = Math.floor(Date.now() / 1000);
+    const head = b64u(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+    const body = b64u(JSON.stringify({ sub: localpart, iat: now, exp: now + MATRIX_JWT_TTL }));
+    const signature = b64u(crypto.createHmac("sha256", MATRIX_JWT_SECRET).update(`${head}.${body}`).digest());
+    return [200, { token: `${head}.${body}.${signature}`, user_id_localpart: localpart, expires_at: (now + MATRIX_JWT_TTL) * 1000 }];
+  }
+
+  /**
+   * The app's sign-in to Stalwart: the access token in, an access token of ours out, which the app presents to the mail
+   * server as a bearer token (JMAP, or OAUTHBEARER on IMAP and SMTP). Stalwart's OIDC directory verifies its RS256
+   * signature against /stalwart/jwks.json, and takes the mailbox from the `preferred_username` claim: its OIDC directory
+   * turns a bare username into username@<usernameDomain>, so the mail domain is Stalwart's to configure, not OpenCloud's.
+   */
+  function stalwart(accessToken) {
+    let user;
+    try {
+      user = identify(accessToken);
+    } catch (err) {
+      return [401, { error: `Not authorized: ${err.message}` }];
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const head = b64u(JSON.stringify({ alg: "RS256", typ: "at+jwt", kid: KID }));
+    const body = b64u(
+      JSON.stringify({
+        iss: STALWART_ISSUER,
+        aud: STALWART_AUDIENCE,
+        azp: CLIENT_ID,
+        sub: user.id.opaque_id,
+        preferred_username: user.username,
+        name: user.display_name,
+        scope: STALWART_SCOPES,
+        iat: now,
+        exp: now + STALWART_TOKEN_TTL,
+      }),
+    );
+    const signature = b64u(crypto.sign("sha256", Buffer.from(`${head}.${body}`), privateKey));
+    return [200, { token: `${head}.${body}.${signature}`, username: user.username, expires_at: (now + STALWART_TOKEN_TTL) * 1000 }];
+  }
+
   setInterval(() => {
     for (const [code, entry] of CODES) if (entry.expires <= Date.now()) CODES.delete(code);
     for (const [token, entry] of ACCESS) if (entry.expires <= Date.now()) ACCESS.delete(token);
   }, 30 * 1000).unref();
 
-  return { discovery, JWKS, token, userinfo, session, identify, mintCode, ISSUER, CLIENT_ID };
+  return { discovery, JWKS, token, userinfo, vikunja, matrix, stalwart, STALWART_ISSUER, identify, mintCode, ISSUER, CLIENT_ID };
 })();
 
 const middleware = (metroMiddleware) => async (req, res, next) => {
@@ -1303,11 +1367,15 @@ const middleware = (metroMiddleware) => async (req, res, next) => {
       const [code, body] = oidc_.userinfo(req);
       return reply(res, code, JSON.stringify(body), "application/json", { "cache-control": "no-store" });
     }
-    if (pathname === "/oidc/session" && req.method === "POST") {
+    if (pathname === "/stalwart/.well-known/openid-configuration") return json(res, oidc_.discovery(oidc_.STALWART_ISSUER));
+    if (pathname === "/stalwart/jwks.json") return json(res, oidc_.JWKS);
+    if ((pathname === "/vikunja/session" || pathname === "/matrix/session" || pathname === "/stalwart/session") && req.method === "POST") {
       // Same origin only (no CORS header): the app signs in with the token it was launched with.
       const form = await readForm(req, url);
       const bearer = /^Bearer (.+)$/i.exec(req.headers.authorization ?? "")?.[1];
-      const [code, body] = await oidc_.session(bearer ?? form.get("access_token") ?? "");
+      const accessToken = bearer ?? form.get("access_token") ?? "";
+      const [code, body] =
+        pathname === "/vikunja/session" ? await oidc_.vikunja(accessToken) : pathname === "/matrix/session" ? oidc_.matrix(accessToken) : oidc_.stalwart(accessToken);
       return reply(res, code, JSON.stringify(body), "application/json", { "cache-control": "no-store" });
     }
     if (pathname.startsWith("/hosting/discovery")) return reply(res, 200, discovery(), "application/xml");

@@ -17,4 +17,4 @@ exec "$nix_bin" run github:n-at-han-k/browser.nix#browser -- \
     --test-type \
     --no-first-run \
     --no-default-browser-check \
-    https://localhost:18000
+    https://opencloud.localhost

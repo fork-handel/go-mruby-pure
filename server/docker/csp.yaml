@@ -19,16 +19,16 @@
 directives:
   child-src:
     - "blob:"
-    - "https://*.localhost:18000"
+    - "https://*.localhost"
   frame-src:
-    - "https://*.localhost:18000"
+    - "https://*.localhost"
   connect-src:
     # Expo's dev client fetches its source map as http://<page origin>, i.e. the
     # scheme it assumes a dev server has, not the https one Traefik terminated.
-    - "http://localhost:18000"
+    - "http://opencloud.localhost"
     # Regular apps' public config.json: fetched cross-origin from
     # each app server at boot, before any frame opens.
-    - "https://*.localhost:18000"
+    - "https://*.localhost"
   font-src:
     - "data:"
   media-src:

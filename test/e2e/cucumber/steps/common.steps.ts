@@ -55,7 +55,7 @@ Given("I'm logged in as {string}", async function (this: E2EWorld, _actor: strin
     }
 
     await this.click(testID('Sign in'));
-    await this.fill(testID('Server URL'), 'https://localhost:18000');
+    await this.fill(testID('Server URL'), 'https://opencloud.localhost');
     await this.click(testID('Connect'));
     let loginPage: Awaited<ReturnType<E2EWorld['getTab']>>;
     try {

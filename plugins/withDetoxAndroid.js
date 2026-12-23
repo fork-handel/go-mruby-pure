@@ -31,7 +31,7 @@ const {
 //     app needs `missingDimensionStrategy 'detox', 'full'`.
 //   - network_security_config.xml matches Mattermost's: cleartext permitted
 //     with system + user trust anchors (the local OpenCloud stack serves a
-//     self-signed cert on https://localhost:18000).
+//     self-signed cert on https://opencloud.localhost).
 const DETOX_MAVEN = '    maven { url("$rootDir/../node_modules/detox/Detox-android") }'
 const JITPACK = "    maven { url 'https://www.jitpack.io' }"
 const PROGUARD = 'proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"'

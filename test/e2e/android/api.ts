@@ -6,7 +6,7 @@ import {registerMobileApi} from '../cucumber/agent-device';
 
 const run = promisify(execFile);
 const root = path.resolve(__dirname, '../../..');
-// The local server's dev root CA (Caddy on https://localhost:18000).
+// The local server's dev root CA (Caddy on https://opencloud.localhost).
 const SERVER_CERT = path.join(root, 'server/docker/caddy-root.crt');
 const adb = (...args: string[]) => run('adb', args);
 
@@ -29,7 +29,7 @@ registerMobileApi({
         await adb('wait-for-device');
 
         // Trust the server's certificate as a user CA, for the app ("Could not connect to
-        // localhost:18000") and for Chrome, which shows the sign-in page. The store names each
+        // opencloud.localhost") and for Chrome, which shows the sign-in page. The store names each
         // certificate by its OpenSSL subject_hash_old.
         const {stdout} = await run('openssl', ['x509', '-in', SERVER_CERT, '-noout', '-subject_hash_old']);
         const dir = '/data/misc/user/0/cacerts-added';
@@ -59,7 +59,7 @@ registerMobileApi({
 
         // `adb root` restarts adbd, which drops port reverses: the server the app signs in to
         // (Metro's is forwarded again by agent-device's open).
-        await adb('reverse', 'tcp:18000', 'tcp:18000');
+        await adb('reverse', 'tcp:443', 'tcp:443');
     },
     // The app's document picker is Android's DocumentsUI, opening on Recent. The file goes
     // into Download and is chosen from there; its row's label is "<name>, <size>, <time>".

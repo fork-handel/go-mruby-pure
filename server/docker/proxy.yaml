@@ -55,8 +55,8 @@ policies:
       # rides in the URL and the relay validates it against /graph/v1.0/me.
       - endpoint: /yjs
         # Host networking (docker-compose.yaml): service names do not resolve,
-        # and the relay listens on the host's 1234.
-        backend: http://localhost:1234
+        # and the relay listens on the host's 18007.
+        backend: http://localhost:18007
         unprotected: true
 
       - endpoint: /.well-known/ocm
@@ -167,7 +167,7 @@ policies:
       # app's config.json manifest (which carries its extensions/claims).
       # The test stores serve it (app-store1's /api/apps returns both).
       - endpoint: /api/apps
-        backend: http://localhost:9101
+        backend: http://localhost:18002
       - endpoint: /api/v0/settings
         service: eu.opencloud.web.settings
       - endpoint: /auth-app/tokens

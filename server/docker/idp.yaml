@@ -10,16 +10,16 @@ clients:
     name: OpenCloud Web App
     trusted: true
     redirect_uris:
-      - "https://localhost:18000/"
-      - "https://localhost:18000/oidc-callback.html"
-      - "https://localhost:18000/oidc-silent-redirect.html"
-      - "https://localhost:18000/web-oidc-callback"
+      - "https://opencloud.localhost/"
+      - "https://opencloud.localhost/oidc-callback.html"
+      - "https://opencloud.localhost/oidc-silent-redirect.html"
+      - "https://opencloud.localhost/web-oidc-callback"
       - "{{OC_URL}}/"
       - "{{OC_URL}}/oidc-callback.html"
       - "{{OC_URL}}/oidc-silent-redirect.html"
       - "{{OC_URL}}/web-oidc-callback"
     origins:
-      - "https://localhost:18000"
+      - "https://opencloud.localhost"
       - "{{OC_URL}}"
 
   # Native clients may only use http on a loopback host or a custom scheme;
