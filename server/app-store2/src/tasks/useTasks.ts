@@ -7,10 +7,18 @@ import { listView, signIn, vikunja, type Api, type Label, type Task } from './ap
 import type { Move } from './tree';
 import { VIEWS } from './views';
 
+/** Who a Vikunja session is, from its token (a JWT). */
+function userOf(token: string) {
+  const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+  return String(claims.id ?? claims.username);
+}
+
 /** The view shown and its tasks: read from Vikunja into the user's database, which the list is drawn from; every change is sent to Vikunja as it is made. */
-export function useTasks(launchToken: string, user: string, startView?: string) {
-  const db = useMemo(() => openDatabase(user), [user]);
+export function useTasks(launchToken: string, startView?: string) {
   const [api, setApi] = useState<Api>();
+  const [user, setUser] = useState('');
+  // One database per user of Vikunja: the page is on one origin for every user of this browser.
+  const db = useMemo(() => (user ? openDatabase(user) : null), [user]);
   const [view, setView] = useState(VIEWS.find((v) => v.id === startView)?.id ?? 'inbox');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [labels, setLabels] = useState<Label[]>([]);
@@ -18,6 +26,7 @@ export function useTasks(launchToken: string, user: string, startView?: string) 
 
   // The list is the table, in the project's own order in the Inbox and in the view's otherwise.
   useEffect(() => {
+    if (!db) return;
     const sub = observeTasks(db, view === 'inbox' ? 'position' : 'seq').subscribe(setTasks);
     return () => sub.unsubscribe();
   }, [db, view]);
@@ -26,12 +35,15 @@ export function useTasks(launchToken: string, user: string, startView?: string) 
 
   useEffect(() => {
     signIn(launchToken)
-      .then((session) => setApi(vikunja(session)))
+      .then((session) => {
+        setUser(userOf(session.token));
+        setApi(vikunja(session));
+      })
       .catch(fail);
   }, [launchToken]);
 
   const load = useCallback(() => {
-    if (!api) return;
+    if (!api || !db) return;
     const current = VIEWS.find((v) => v.id === view);
     setError('');
     if (current?.load) current.load(api).then((loaded) => pull(db, loaded)).catch(fail);
@@ -46,7 +58,7 @@ export function useTasks(launchToken: string, user: string, startView?: string) 
   };
 
   return {
-    ready: !!api,
+    ready: !!api && !!db,
     view,
     setView,
     activate,
@@ -60,7 +72,7 @@ export function useTasks(launchToken: string, user: string, startView?: string) 
      * at once, and the list with it; Vikunja is told after, and if it refuses, what Vikunja has is read again.
      */
     move: async ({ task, parent, place, prev, next }: Move) => {
-      if (!api) return;
+      if (!api || !db) return;
       const from = task.related_tasks?.parenttask?.[0]?.id ?? null;
       const position = !place ? task.position : next === undefined ? (prev ?? 0) + 65_536 : prev === undefined ? next / 2 : (prev + next) / 2;
 
