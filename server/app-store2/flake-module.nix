@@ -25,17 +25,9 @@
       };
 
       # Dependencies, fetched with network access (fixed-output derivation).
-      # Only the manifests go in, so editing the app does not refetch.
       denoDeps = pkgs.stdenvNoCC.mkDerivation {
         name = "${name}-deps";
-        src = lib.fileset.toSource {
-          root = ./.;
-          fileset = lib.fileset.unions [
-            ./deno.json
-            ./deno.lock
-            ./package.json
-          ];
-        };
+        inherit src;
         nativeBuildInputs = [
           deno
           pkgs.cacert
