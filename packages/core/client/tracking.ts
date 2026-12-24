@@ -3,8 +3,8 @@ import {inject, trace} from '@plaatfm/core/lib/traces';
 import * as ClientConstants from '@plaatfm/core/client/constants';
 import ClientError from '@plaatfm/core/client/error';
 import {setServerCredentials} from '@plaatfm/core/utils/credentials';
-import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
-import {logError} from '@plaatfm/core/utils/log';
+import {getFullErrorMessage, isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
+import {logDebug, logError} from '@plaatfm/core/utils/log';
 import {cleanUrlForLogging} from '@plaatfm/core/utils/url';
 
 import type {APIClientInterface, ClientResponse} from '@plaatfm/core/client/network_client';
@@ -121,36 +121,44 @@ export default class ClientTracking {
                     });
                 }
 
+                let response: ClientResponse;
                 try {
-                    const response: ClientResponse = await request.call(this.apiClient, url, requestOptions);
-                    span.set('http.status_code', response.code);
-
-                    const headers: ClientHeaders = response.headers || {};
-                    const bearerToken =
-                        headers[ClientConstants.HEADER_TOKEN] || headers[ClientConstants.HEADER_TOKEN.toLowerCase()];
-                    if (bearerToken) {
-                        this.setClientCredentials(bearerToken);
-                    }
-
-                    if (response.ok) {
-                        return returnDataOnly ? response.data : response;
-                    }
-
-                    const error = new ClientError(this.apiClient.baseUrl, {
-                        message: (response.data?.message as string) || `Response with status code ${response.code}`,
-                        server_error_id: response.data?.id as string,
-                        status_code: response.code,
-                        url,
-                        headers,
-                    });
-                    logError('doFetchWithTracking: request failed', 'method', method, 'status_code', response.code, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url));
-                    throw error;
+                    response = await request!(url, requestOptions);
                 } catch (error) {
-                    if (!(error instanceof ClientError)) {
-                        logError('doFetchWithTracking: request failed', 'method', method, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url), 'error', getFullErrorMessage(error));
-                    }
-                    throw error;
+                    const response_error = error as ClientError;
+                    const status_code = isErrorWithStatusCode(error) ? error.status_code : undefined;
+                    logError('doFetchWithTracking: request failed', 'method', method, 'status_code', status_code, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url), 'full_url', url, 'baseUrl', this.apiClient.baseUrl, 'error', getFullErrorMessage(error));
+                    throw new ClientError(this.apiClient.baseUrl, {
+                        message: 'Received invalid response from the server.',
+                        url,
+                        details: response_error,
+                        headers: response_error.headers ? response_error.headers : undefined,
+                        status_code,
+                    });
                 }
+
+                span.set('http.status_code', response.code);
+
+                const headers: ClientHeaders = response.headers || {};
+                const bearerToken =
+                    headers[ClientConstants.HEADER_TOKEN] || headers[ClientConstants.HEADER_TOKEN.toLowerCase()];
+                if (bearerToken) {
+                    this.setClientCredentials(bearerToken);
+                }
+
+                if (response.ok) {
+                    return returnDataOnly ? response.data : response;
+                }
+
+                const error = new ClientError(this.apiClient.baseUrl, {
+                    message: (response.data?.message as string) || `Response with status code ${response.code}`,
+                    server_error_id: response.data?.id as string,
+                    status_code: response.code,
+                    url,
+                    headers,
+                });
+                logError('doFetchWithTracking: request failed', 'method', method, 'status_code', response.code, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url), 'full_url', url, 'baseUrl', this.apiClient.baseUrl);
+                throw error;
             },
         );
     }
