@@ -59,6 +59,8 @@
           cp -r ${denoDeps} "$DENO_DIR"
           chmod -R u+w "$DENO_DIR"
           cd "packages/${name}"
+          mkdir -p node_modules
+          ln -sfn "$PWD/node_modules" ../ui/node_modules
           deno task build
         '';
         installPhase = ''
