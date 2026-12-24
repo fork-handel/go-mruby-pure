@@ -45,6 +45,28 @@ jest.mock('react-native', () => ({
 }));
 
 describe('NetworkManager.createClient', () => {
+    it('uses Mattermost native session and request adapter settings', async () => {
+        await NetworkManager.createClient('https://example.com', 'token');
+
+        const config = getLastCall(jest.mocked(getOrCreateAPIClient))[1];
+        expect(config?.sessionConfiguration).toEqual({
+            allowsCellularAccess: true,
+            waitsForConnectivity: false,
+            httpMaximumConnectionsPerHost: 100,
+            cancelRequestsOnUnauthorized: true,
+            collectMetrics: true,
+        });
+        expect(config?.retryPolicyConfiguration).toMatchObject({
+            retryLimit: 3,
+            exponentialBackoffBase: 2,
+            exponentialBackoffScale: 0.5,
+        });
+        expect(config?.requestAdapterConfiguration).toEqual({
+            bearerAuthTokenResponseHeader: 'token',
+            enableSessionAttributes: true,
+        });
+    });
+
     it('should send the preauth secret header for an https server', async () => {
         await NetworkManager.createClient('https://example.com', 'token', 'secret');
 

@@ -20,6 +20,7 @@ import type {PointIdOf} from '@plaatfm/extension-system/extension-points';
 import GtkBox from '@plaatfm/ui/GtkBox';
 
 import {debug} from '@plaatfm/ui/debug';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 const log = debug('plaat:render');
 
@@ -75,6 +76,7 @@ export default function ResourceList({
     // itself is keyed by owner in the store, so mounted lists cannot prune
     // or overwrite each other's selection.
     const focused = useIsFocused();
+    logDebug('ResourceList: rendering', resources.length, loading, focused);
     log('ResourceList', {rows: resources.length, loading, focused});
     const {folderView: views} = useExtensionPoint(viewPoint);
     // Global mode (owner given): selection lives in the selection store under
@@ -133,6 +135,7 @@ export default function ResourceList({
         );
 
     if (loading) {
+        logDebug('ResourceList: rendering spinner');
         return (
             <GtkBox className='flex-1 items-center justify-center'>
                 <AdwSpinner size='large' />
@@ -141,6 +144,7 @@ export default function ResourceList({
     }
 
     const view = views.find((v) => v.name === viewMode) ?? views[0];
+    logDebug('ResourceList: selected view', view?.name);
     if (!view) return null;
     const FolderView = view.component;
 

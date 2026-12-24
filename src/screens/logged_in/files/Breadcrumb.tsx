@@ -11,6 +11,8 @@ import {cn} from '@plaatfm/ui/cn';
  * and the location entry are the two ways of showing one location, and the
  * current folder's button (`toolbar.edit-location`) swaps between them.
  */
+import {logDebug} from '@plaatfm/core/utils/log';
+
 export default function Breadcrumb({
     root,
     rootType = 'mount',
@@ -26,6 +28,7 @@ export default function Breadcrumb({
     completions?: string[];
     onNavigate: (path: string) => void;
 }) {
+    logDebug('Breadcrumb: rendering', root, path);
     const [editing, setEditing] = useState(false);
     const parts = path.split('/').filter(Boolean);
 

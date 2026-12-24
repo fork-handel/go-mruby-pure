@@ -1,6 +1,7 @@
 // Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {router} from 'expo-router';
 import {
     AppState,
     type AppStateStatus,
@@ -21,11 +22,10 @@ import {determineRouteFromLaunchProps} from '@plaatfm/core/auth/launch';
 import SecurityManager from '@plaatfm/core/managers/security_manager';
 import SessionAttributesManager from '@plaatfm/core/managers/session_attributes_manager';
 import {getAllServers, getServerDisplayName} from '@plaatfm/core/queries/app/servers';
-import {navigateToPath} from '@plaatfm/core/utils/navigation';
+import {propsToParams} from '@plaatfm/core/utils/route_params';
 import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
 import {removeAbilities} from '@plaatfm/core/store/abilities_store';
 import {removeNotifications} from '@plaatfm/core/store/notifications_store';
-import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {isMainActivity} from '@plaatfm/core/utils/helpers';
 import {logDebug, logError} from '@plaatfm/core/utils/log';
 
@@ -62,7 +62,7 @@ export class SessionManagerSingleton {
         this.serverLogoutListener = DeviceEventEmitter.addListener(Events.SERVER_LOGOUT, this.onLogout);
         this.sessionExpiredListener = DeviceEventEmitter.addListener(Events.SESSION_EXPIRED, this.onSessionExpired);
 
-        this.previousAppState = (AppState.currentState ?? 'active') as AppStateStatus;
+        this.previousAppState = AppState.currentState as AppStateStatus;
     }
 
     init() {
@@ -81,16 +81,14 @@ export class SessionManagerSingleton {
     private scheduleAllSessionNotifications = async () => {
         if (!this.scheduling) {
             this.scheduling = true;
-            try {
-                const serverCredentials = await getAllServerCredentials();
-                const promises: Array<Promise<{error: unknown} | {error?: undefined}>> = [];
-                for (const {serverUrl} of serverCredentials) {
-                    promises.push(scheduleSessionNotification(serverUrl));
-                }
-                await Promise.all(promises);
-            } finally {
-                this.scheduling = false;
+            const serverCredentials = await getAllServerCredentials();
+            const promises: Array<Promise<{error: unknown} | {error?: undefined}>> = [];
+            for (const {serverUrl} of serverCredentials) {
+                promises.push(scheduleSessionNotification(serverUrl));
             }
+
+            await Promise.all(promises);
+            this.scheduling = false;
         }
     };
 
@@ -110,7 +108,8 @@ export class SessionManagerSingleton {
         }
     };
 
-    private onLogout = async ({serverUrl, removeServer}: LogoutCallbackArg) => {
+    private onLogout = async ({serverUrl, removeServer, auditEventId}: LogoutCallbackArg) => {
+        logDebug('SessionManager.onLogout', serverUrl, removeServer);
         if (this.terminatingSessionUrl.has(serverUrl)) {
             return;
         }
@@ -118,21 +117,16 @@ export class SessionManagerSingleton {
             this.terminatingSessionUrl.add(serverUrl);
 
             const activeServerUrl = await DatabaseManager.getActiveServerUrl();
-            const activeServerDisplayName = (activeServerUrl ? await getServerDisplayName(activeServerUrl) : '') || '';
+            const activeServerDisplayName = await DatabaseManager.getActiveServerDisplayName();
 
-            const termination = await terminateSession(serverUrl, removeServer);
-            if (termination?.error) {
-                // `terminateSession` collects per-operation failures instead
-                // of throwing; surface them rather than navigating on a
-                // half-terminated session as if nothing failed (spec 10.5).
-                logError('SessionManager.onLogout: terminateSession failed', termination.error);
-            }
+            const result = await terminateSession(serverUrl, removeServer);
+            await this.recordSessionWipeOutcome(serverUrl, auditEventId, result);
             SecurityManager.removeServer(serverUrl);
             SessionAttributesManager.removeServer(serverUrl);
+            removeAbilities(serverUrl);
+            removeNotifications(serverUrl);
 
             if (activeServerUrl === serverUrl && !EphemeralStore.isSilentLogout(serverUrl)) {
-                removeAbilities(serverUrl);
-                removeNotifications(serverUrl);
                 let launchType: LaunchType = Launch.AddServer;
                 if (!Object.keys(DatabaseManager.serverDatabases).length) {
                     EphemeralStore.setTheme(getDefaultThemeByAppearance());
@@ -150,28 +144,36 @@ export class SessionManagerSingleton {
                 });
 
                 requestAnimationFrame(() => {
-                    navigateToPath(launchRoute.route, launchRoute.params, true);
+                    router.replace({pathname: launchRoute.route, params: propsToParams(launchRoute.params)} as never);
                 });
             }
-        } catch (error) {
-            logError('SessionManager.onLogout', getFullErrorMessage(error));
         } finally {
             EphemeralStore.clearSilentLogout(serverUrl);
             this.terminatingSessionUrl.delete(serverUrl);
         }
     };
 
-    private onSessionExpired = async (serverUrl: string) => {
-        if (this.terminatingSessionUrl.has(serverUrl)) {
-            return;
+    // Mattermost attaches a failure to an ephemeral-mode audit event and
+    // flushes that queue here. This app has no such queue; preserve the same
+    // awaited outcome step and report any failed wipe operations.
+    private recordSessionWipeOutcome = async (
+        serverUrl: string,
+        auditEventId: string | undefined,
+        result: Awaited<ReturnType<typeof terminateSession>>,
+    ) => {
+        if (result.error) {
+            const reason = result.error.map(({operation}) => operation).join(', ');
+            logError('SessionManager.recordSessionWipeOutcome', serverUrl, auditEventId, reason);
         }
+    };
 
+    private onSessionExpired = async (serverUrl: string) => {
+        logDebug('SessionManager.onSessionExpired', serverUrl);
         this.terminatingSessionUrl.add(serverUrl);
 
         try {
-            const activeServerUrl = await DatabaseManager.getActiveServerUrl();
-            const serverDisplayName = await getServerDisplayName(serverUrl);
-
+            // Match Mattermost's expiry flow: logout, terminate, remove manager
+            // state, then determine the next route from the remaining session.
             await logout(serverUrl, undefined, {skipServerLogout: true, skipEvents: true});
 
             const termination = await terminateSession(serverUrl, false);
@@ -181,21 +183,19 @@ export class SessionManagerSingleton {
             SecurityManager.removeServer(serverUrl);
             SessionAttributesManager.removeServer(serverUrl);
 
-            // Only interrupt the user when the expired session was the one they
-            // were on. A background server expiring should be cleaned up silently.
-            if (activeServerUrl === serverUrl) {
-                removeAbilities(serverUrl);
-                removeNotifications(serverUrl);
-                const launchRoute = await determineRouteFromLaunchProps({
-                    launchType: Launch.Normal,
-                    serverUrl,
-                    displayName: serverDisplayName,
-                });
-                navigateToPath(launchRoute.route, launchRoute.params, true);
+            removeAbilities(serverUrl);
+            removeNotifications(serverUrl);
+            const activeServerUrl = await DatabaseManager.getActiveServerUrl();
+            const serverDisplayName = await getServerDisplayName(serverUrl);
+            const launchRoute = await determineRouteFromLaunchProps({
+                launchType: Launch.Normal,
+                serverUrl,
+                displayName: serverDisplayName,
+            });
+            router.replace({pathname: launchRoute.route, params: propsToParams(launchRoute.params)} as never);
+            if (!activeServerUrl) {
                 EphemeralStore.setTheme(getDefaultThemeByAppearance());
             }
-        } catch (error) {
-            logError('SessionManager.onSessionExpired', getFullErrorMessage(error));
         } finally {
             this.terminatingSessionUrl.delete(serverUrl);
         }

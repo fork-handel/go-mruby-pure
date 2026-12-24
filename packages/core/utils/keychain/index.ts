@@ -6,8 +6,11 @@
 export {
     getAllGenericPasswordServices,
     getAllInternetCredentialServers,
+    getGenericPassword,
     getInternetCredentials,
+    resetGenericPassword,
     resetInternetCredentials,
     SECURITY_LEVEL,
+    setGenericPassword,
     setInternetCredentials,
 } from 'react-native-keychain';

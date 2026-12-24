@@ -2,6 +2,7 @@ import {isApiError, isNotFound} from '@plaatfm/core/client/error';
 import {fetchRaw} from '@plaatfm/core/client/raw_response';
 import {isInsideVault} from '@plaatfm/extension-system/vault';
 import {XMLParser} from 'fast-xml-parser';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 import type ClientBase from '@plaatfm/core/client/base';
 import type {Constructor} from '@plaatfm/core/client/client_types';
@@ -283,6 +284,7 @@ const escapeXmlText = (value: string) => value.replace(/[<>&"']/g, (c) => `&#${c
 const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) =>
     class extends superclass {
         propfind = async (prefix: string, props: string, depth: number | 'infinity') => {
+            logDebug('ClientWebdav: PROPFIND starting', prefix);
             const res = await this.fetchDavWithRefresh(
                 this.getDavUrl(prefix),
                 () => ({
@@ -296,6 +298,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
                 }),
                 this.getBaseUrl(),
             );
+            logDebug('ClientWebdav: PROPFIND response received', prefix);
             return String(res.data ?? '');
         };
 
@@ -306,9 +309,11 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
         ) => {
             const prefix = spacesPath(driveId, path);
             const xml = await this.propfind(prefix, propsFor(extraProps), depth);
+            logDebug('ClientWebdav: parsing folder response', prefix, xml.length);
             const [self, ...children] = parse(xml, spacesPath(driveId)).map((entry) =>
                 withExtraProps(entry, toResource(entry, this.vaultRoot), extraProps),
             );
+            logDebug('ClientWebdav: folder parsed', prefix, children.length);
             return {self, children};
         };
 

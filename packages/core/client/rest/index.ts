@@ -23,6 +23,7 @@ import ClientVersions, {type ClientVersionsMix} from '@plaatfm/core/client/rest/
 import ClientWebdav, {type ClientWebdavMix} from '@plaatfm/core/client/rest/webdav';
 
 import {isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 import type {APIClientInterface} from '@plaatfm/core/client/network_client';
 import type {ClientOptions} from '@plaatfm/core/client/client_types';
@@ -94,8 +95,12 @@ class Client extends mix(ClientBase).with(
                     throw error;
                 }
                 if (token) {
+                    logDebug('Client: retrying request after token refresh', this.getBaseUrl());
                     this.setClientCredentials(token);
-                    return super.doFetchWithTracking(url, options, returnDataOnly);
+                    logDebug('Client: native retry starting', this.getBaseUrl());
+                    const response = await super.doFetchWithTracking(url, options, returnDataOnly);
+                    logDebug('Client: retry completed after token refresh', this.getBaseUrl());
+                    return response;
                 }
             }
             throw error;

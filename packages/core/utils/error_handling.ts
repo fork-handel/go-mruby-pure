@@ -2,7 +2,7 @@
 // See LICENSE.txt for license information.
 
 import {reloadAppAsync} from 'expo';
-import {Alert} from 'react-native';
+import {Alert, Platform} from 'react-native';
 
 import {logError} from '@plaatfm/core/utils/log';
 
@@ -10,9 +10,15 @@ type ErrorUtilsGlobal = {
     setGlobalHandler: (handler: (error: unknown, isFatal: boolean) => void) => void;
 };
 
+declare const ErrorUtils: ErrorUtilsGlobal;
+
 class JavascriptAndNativeErrorHandlerSingleton {
     initializeErrorHandling = () => {
-        (globalThis as {ErrorUtils?: ErrorUtilsGlobal}).ErrorUtils?.setGlobalHandler(this.errorHandler);
+        if (Platform.OS === 'web') {
+            (globalThis as {ErrorUtils?: ErrorUtilsGlobal}).ErrorUtils?.setGlobalHandler(this.errorHandler);
+        } else {
+            ErrorUtils.setGlobalHandler(this.errorHandler);
+        }
     };
 
     errorHandler = (e: unknown, isFatal: boolean) => {

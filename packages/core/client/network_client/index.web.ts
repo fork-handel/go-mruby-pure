@@ -107,6 +107,7 @@ class WebAPIClient implements APIClientInterface {
     post = (endpoint: string, options?: RequestOptions) => this.request('POST', endpoint, options);
     patch = (endpoint: string, options?: RequestOptions) => this.request('PATCH', endpoint, options);
     delete = (endpoint: string, options?: RequestOptions) => this.request('DELETE', endpoint, options);
+    request = (endpoint: string, method: string, options?: RequestOptions) => this.request(method, endpoint, options);
 
     upload = (_endpoint: string, _fileUrl: string) => unsupported('APIClient.upload');
     download = (_endpoint: string, _filePath: string) => unsupported('APIClient.download');

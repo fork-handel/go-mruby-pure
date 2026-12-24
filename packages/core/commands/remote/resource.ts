@@ -55,7 +55,9 @@ export const fetchResourcesByPath = async (serverUrl: string, driveId: string, p
     try {
         const client = NetworkManager.getClient(serverUrl);
         const {operator, database} = DatabaseManager.getServerDatabaseAndOperator(serverUrl);
+        logDebug('fetchResourcesByPath: requesting folder', driveId, path);
         const {self, children} = await client.list(driveId, path);
+        logDebug('fetchResourcesByPath: received folder', driveId, path, children.length);
         const raws = [self, ...children]
             .filter(Boolean)
             .map((r) => ({...(r as unknown as Record<string, any>), drive_id: driveId}));
@@ -82,6 +84,7 @@ export const fetchResourcesByPath = async (serverUrl: string, driveId: string, p
                 await operator.batchRecords(models, 'fetchResourcesByPath');
             }
         }
+        logDebug('fetchResourcesByPath: stored folder', driveId, path);
         return {self, children};
     } catch (error) {
         logDebug('error on fetchResourcesByPath', getFullErrorMessage(error));

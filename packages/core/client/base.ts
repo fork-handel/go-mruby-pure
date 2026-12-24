@@ -1,6 +1,8 @@
 import ClientTracking from '@plaatfm/core/client/tracking';
-import {fetchDav, type RawClientResponse} from '@plaatfm/core/client/raw_response';
+import type {RawClientResponse} from '@plaatfm/core/client/raw_response';
+import ClientError from '@plaatfm/core/client/error';
 import {isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 import type {APIClientInterface} from '@plaatfm/core/client/network_client';
 import type {ClientOptions} from '@plaatfm/core/client/client_types';
@@ -33,30 +35,63 @@ export default class ClientBase extends ClientTracking {
         this.authFailureHandler = handler;
     }
 
+    private toClientEndpoint(url: string) {
+        const base = this.getBaseUrl().replace(/\/+$/, '');
+        return url.startsWith(`${base}/`) ? url.slice(base.length) : url;
+    }
+
     /**
-     * `fetchDav` with the shared 401 refresh-retry. `makeInit` is a factory
-     * (not a fixed init) so the retry rebuilds headers from the client's
-     * current token via `getRequestHeaders` instead of replaying the stale
-     * Authorization header that just failed.
+     * WebDAV extension method request (PROPFIND/MKCOL/MOVE/...) via the native
+     * network client, with the shared 401 refresh-retry. `makeInit` is a factory
+     * (not a fixed init) so the retry rebuilds headers from the client's current
+     * token via `getRequestHeaders` instead of replaying the stale Authorization
+     * header that just failed.
      */
     async fetchDavWithRefresh(url: string, makeInit: () => RequestInit, baseUrl = ''): Promise<RawClientResponse> {
+        const doRequest = async () => {
+            const init = makeInit();
+            const method = (init.method || 'GET').toUpperCase();
+            const endpoint = this.toClientEndpoint(url);
+            logDebug('fetchDavWithRefresh: requesting', method, endpoint);
+            const response = await (this.apiClient as any).request(endpoint, method, {
+                headers: (init.headers as Record<string, string>) || undefined,
+                body: init.body as any,
+            });
+            logDebug('fetchDavWithRefresh: response', method, response.code, endpoint);
+            if (!response.ok) {
+                const body = response.data as {message?: string} | undefined;
+                throw new ClientError(baseUrl || this.getBaseUrl(), {
+                    message: body?.message || `Response with status code ${response.code}`,
+                    status_code: response.code,
+                    url,
+                    headers: response.headers,
+                });
+            }
+            return {
+                ok: response.ok,
+                code: response.code,
+                headers: (response.headers || {}) as Record<string, string>,
+                data: response.data,
+            } as RawClientResponse;
+        };
+
         try {
-            return await fetchDav(url, makeInit(), baseUrl);
+            return await doRequest();
         } catch (error) {
+            logDebug('fetchDavWithRefresh: caught error', url, isErrorWithStatusCode(error) ? (error as any).status_code : error);
             if (this.tokenRefresher && isErrorWithStatusCode(error) && error.status_code === 401) {
                 let token: string;
                 try {
                     token = await this.tokenRefresher();
                 } catch (refreshError) {
-                    // Only a rejected refresh ends the session. A retry that
-                    // fails for another reason (403/500/network) propagates
-                    // its own error instead of masquerading as a dead session.
+                    logDebug('fetchDavWithRefresh: token refresh failed', url, refreshError);
                     this.authFailureHandler?.(refreshError);
                     throw error;
                 }
                 if (token) {
                     this.setClientCredentials(token);
-                    return fetchDav(url, makeInit(), baseUrl);
+                    logDebug('fetchDavWithRefresh: retrying after refresh', url);
+                    return await doRequest();
                 }
             }
             throw error;

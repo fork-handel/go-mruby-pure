@@ -14,6 +14,7 @@
 // `ClientBase.fetchDavWithRefresh`, which adds the 401 refresh-retry this raw
 // transport would otherwise bypass.
 import ClientError from '@plaatfm/core/client/error';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 export type RawClientResponse = {
     ok: boolean;
@@ -23,7 +24,10 @@ export type RawClientResponse = {
 };
 
 export async function fetchRaw(url: string, init?: RequestInit): Promise<Response> {
-    return fetch(url, init);
+    logDebug('fetchRaw: calling fetch', init?.method, url);
+    const response = await fetch(url, init);
+    logDebug('fetchRaw: fetch returned', init?.method, response.status, url);
+    return response;
 }
 
 /**
@@ -31,13 +35,24 @@ export async function fetchRaw(url: string, init?: RequestInit): Promise<Respons
  * headers as a plain object, JSON when the body parses, text otherwise.
  */
 export async function fetchRawResponse(url: string, init: RequestInit = {}): Promise<RawClientResponse> {
-    const response = await fetch(url, init);
+    logDebug('fetchRawResponse: starting', init.method, url);
+    let response: Response;
+    try {
+        logDebug('fetchRawResponse: calling fetch', init.method);
+        response = await fetch(url, init);
+        logDebug('fetchRawResponse: fetch returned', init.method, response.status);
+    } catch (error) {
+        logDebug('fetchRawResponse: fetch rejected', init.method, error);
+        throw error;
+    }
+    logDebug('fetchRawResponse: headers received', init.method, response.status);
     const headers: Record<string, string> = {};
     response.headers.forEach((value, key) => {
         headers[key] = value;
     });
 
     const raw = init.method?.toUpperCase() === 'HEAD' ? undefined : await response.text().catch(() => undefined);
+    logDebug('fetchRawResponse: body received', init.method, raw?.length ?? 0);
     let data: unknown = raw;
     if (raw) {
         try {
@@ -55,15 +70,22 @@ export async function fetchRawResponse(url: string, init: RequestInit = {}): Pro
  * the network-client path would for a non-ok response.
  */
 export async function fetchDav(url: string, init: RequestInit, baseUrl = ''): Promise<RawClientResponse> {
-    const response = await fetchRawResponse(url, {credentials: 'include', ...init});
-    if (!response.ok) {
-        const body = response.data as {message?: string} | undefined;
-        throw new ClientError(baseUrl, {
-            message: body?.message || `Response with status code ${response.code}`,
-            status_code: response.code,
-            url,
-            headers: response.headers,
-        });
+    logDebug('fetchDav: requesting', init.method, url);
+    try {
+        const response = await fetchRawResponse(url, {credentials: 'include', ...init});
+        logDebug('fetchDav: response', init.method, response.code, url);
+        if (!response.ok) {
+            const body = response.data as {message?: string} | undefined;
+            throw new ClientError(baseUrl, {
+                message: body?.message || `Response with status code ${response.code}`,
+                status_code: response.code,
+                url,
+                headers: response.headers,
+            });
+        }
+        return response;
+    } catch (error) {
+        logDebug('fetchDav: error', init.method, url, error);
+        throw error;
     }
-    return response;
 }

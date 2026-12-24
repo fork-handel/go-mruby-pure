@@ -20,7 +20,10 @@ const SORT_OPTIONS: {id: Prefs['sortBy']; label: string}[] = [
  * View options, matching Nautilus' view controls: a split button whose main
  * action toggles the view mode and whose arrow opens the view options menu.
  */
+import {logDebug} from '@plaatfm/core/utils/log';
+
 export default function ViewOptions({point = APP_FILES_FOLDER_VIEWS_FOLDER}: {point?: PointIdOf<'folderView'>}) {
+    logDebug('ViewOptions: rendering', point);
     const {viewMode, showHiddenFiles, sortBy} = usePrefs();
     const {folderView: views} = useExtensionPoint(point);
     const menu = useAnchor();

@@ -132,6 +132,7 @@ function SpaceForDriveInner({
     const [isLoading, setIsLoading] = useState(!resourceModels.length);
     const [isFetching, setIsFetching] = useState(false);
     const [error, setError] = useState<unknown>();
+    logDebug('SpaceForDriveInner: hooks ready', drive.id, path);
 
     const load = useCallback(async () => {
         logDebug('SpaceForDriveInner: loading resources', drive.id, path);
@@ -174,6 +175,7 @@ function SpaceForDriveInner({
         prefs.sortBy,
         prefs.sortDir,
     );
+    logDebug('SpaceForDriveInner: resources derived', resources.length);
     const personal = isPersonalDrive(drive);
     const {menuItem: fallbackActions} = useExtensionPoint(GLOBAL_FILES_DEFAULT_ACTION_FALLBACK);
     const {request} = useExtensionBus();
@@ -190,13 +192,17 @@ function SpaceForDriveInner({
         drive,
     };
     const panels = useSideBarPanels({resources: selectionResources, ctx});
+    logDebug('SpaceForDriveInner: sidebar panels ready', panels.length);
     log('Space render', {path, rows: resources.length, drive: drive.driveAlias});
     useKeyboardActions({...ctx, resources});
+    logDebug('SpaceForDriveInner: keyboard actions ready');
 
     if (error) {
+        logDebug('SpaceForDriveInner: rendering error');
         return <ErrorScreen error={error} />;
     }
 
+    logDebug('SpaceForDriveInner: returning view', isLoading, isFetching);
     return (
         <DetailsPane
             sidebar={

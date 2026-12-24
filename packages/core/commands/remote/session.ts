@@ -238,9 +238,11 @@ export const completeSSOLogin = async (
             return {error, failed: true};
         }
         await DatabaseManager.setActiveServerDatabase(serverUrl);
-        void import('@plaatfm/core/managers/shell_bridge')
-            .then(({publishSession}) => publishSession(serverUrl))
-            .catch(() => undefined);
+        if ((globalThis as {__plaatSession?: (session: unknown) => void}).__plaatSession) {
+            void import('@plaatfm/core/managers/shell_bridge')
+                .then(({publishSession}) => publishSession(serverUrl))
+                .catch(() => undefined);
+        }
         return {failed: false};
     } catch (error) {
         logError('error on completeSSOLogin', {serverUrl, error: getFullErrorMessage(error)});

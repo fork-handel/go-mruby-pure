@@ -36,6 +36,8 @@ export type SideBarPanel = {
  * Where the pane sits, how wide it is and what a narrow window does to it all
  * belong to the utility pane around it (DetailsPane.tsx).
  */
+import {logDebug} from '@plaatfm/core/utils/log';
+
 export default function SideBar({
     resources,
     panels,
@@ -52,6 +54,7 @@ export default function SideBar({
     onSelectPanel?: (id: string) => void;
     renderInfo?: (resource: Resource) => React.ReactNode;
 }) {
+    logDebug('SideBar: rendering', resources.length, panels.length, activePanelId);
     const roots = panels.filter((panel) => panel.isRoot);
     const subs = panels.filter((panel) => !panel.isRoot);
     const open = subs.find((panel) => panel.id === activePanelId);
@@ -113,6 +116,7 @@ export default function SideBar({
           }
         : null;
 
+    logDebug('SideBar: rendering view', roots.length, subs.length, Boolean(page));
     return (
         <GtkBox className={cn('min-h-0 flex-1')}>
             <AdwNavigationView

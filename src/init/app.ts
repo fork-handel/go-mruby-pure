@@ -18,6 +18,8 @@ import {getActiveServer, queryAllActiveServers} from '@plaatfm/core/queries/app/
 import EphemeralStore from '@plaatfm/core/store/ephemeral_store';
 import {resetRouteState} from '@plaatfm/core/store/route_store';
 import {registerSecurityAlertActions} from '@plaatfm/core/utils/security/alerts';
+import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
+import {logError} from '@plaatfm/core/utils/log';
 
 // Controls whether the main initialization (database, etc...) is done, either on app launch
 // or on the Share Extension, for example.
@@ -85,6 +87,7 @@ export async function initialize() {
             }
         } catch (error) {
             baseAppInitialized = false;
+            logError('initialize: failed', getFullErrorMessage(error));
             throw error;
         }
     }

@@ -7,6 +7,7 @@ import ThemeProvider from '@plaatfm/core/context/theme';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {subscribeActiveServers} from '@plaatfm/core/database/subscription/servers';
 import {secureGetFromRecord} from '@plaatfm/core/utils/types';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 import type {Database} from '@nozbe/watermelondb';
 import type ServersModel from '@plaatfm/core/database/models/app/servers';
@@ -26,12 +27,14 @@ export function withServerDatabase<T extends React.JSX.IntrinsicAttributes>(
         const [state, setState] = useState<State | undefined>();
 
         const observer = (servers: ServersModel[]) => {
+            logDebug('withServerDatabase: server rows', servers?.length ?? 0);
             const server = servers?.length
                 ? servers.reduce((a, b) => (b.lastActiveAt > a.lastActiveAt ? b : a))
                 : undefined;
 
             if (server) {
                 const database = secureGetFromRecord(DatabaseManager.serverDatabases, server.url)?.database;
+                logDebug('withServerDatabase: selected server', server.url, Boolean(database));
 
                 if (database) {
                     setState({
@@ -73,6 +76,8 @@ export function withServerDatabase<T extends React.JSX.IntrinsicAttributes>(
         if (!state?.database || !bridge) {
             return null;
         }
+
+        logDebug('withServerDatabase: rendering providers', state.serverUrl);
 
         // Flip the key when the adapter changes (on-disk <-> in-memory) so React unmounts and
         // remounts the subtree; withObservables uses empty triggerProps and only binds to the

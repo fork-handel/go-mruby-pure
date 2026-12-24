@@ -40,6 +40,8 @@ import GtkLabel from '@plaatfm/ui/GtkLabel';
  * nautilus-toolbar.blp does: it crossfades between the path bar and the search
  * container.
  */
+import {logDebug} from '@plaatfm/core/utils/log';
+
 export default function ContentHeaderBar({
     appId,
     showSidebar,
@@ -55,6 +57,7 @@ export default function ContentHeaderBar({
     const {active: searching, term} = useSearchBar();
     const {owner: selectionOwner, resources: selected, available} = useActiveSelection();
     const selecting = selected.length > 0;
+    logDebug('ContentHeaderBar: rendering', {viewing, searching, selecting, showSidebarButton});
 
     // `app.runtime.details` is empty until a screen registers a pane.
     const {customComponent: detailPanes} = useExtensionPoint(APP_RUNTIME_DETAILS);

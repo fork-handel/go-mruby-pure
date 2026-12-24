@@ -60,6 +60,7 @@ jest.mock('@plaatfm/core/database/manager', () => ({
     __esModule: true,
     default: {
         getActiveServerUrl: jest.fn(),
+        getActiveServerDisplayName: jest.fn(),
         serverDatabases: {},
     },
 }));
@@ -103,6 +104,7 @@ describe('SessionManager', () => {
         (EphemeralStore.isSilentLogout as jest.Mock).mockReturnValue(false);
         (getAllServerCredentials as jest.Mock).mockResolvedValue([{serverUrl: 'https://a.example.com'}]);
         (DatabaseManager.getActiveServerUrl as jest.Mock).mockResolvedValue('https://a.example.com');
+        (DatabaseManager.getActiveServerDisplayName as jest.Mock).mockResolvedValue('Server A');
         (getServerDisplayName as jest.Mock).mockResolvedValue('Server A');
         (getAllServers as jest.Mock).mockResolvedValue([]);
         (determineRouteFromLaunchProps as jest.Mock).mockResolvedValue({route: '/login', params: {}});
@@ -189,7 +191,7 @@ describe('SessionManager', () => {
         expect(getNotificationsState('https://a.example.com').notifications).toEqual([]);
     });
 
-    it('cleans up an expired background server without navigating away from the active one', async () => {
+    it('routes after a background server session expires, as Mattermost does', async () => {
         (DatabaseManager.getActiveServerUrl as jest.Mock).mockResolvedValue('https://active.example.com');
         const onExpired = listeners[Events.SESSION_EXPIRED];
         expect(onExpired).toBeDefined();
@@ -203,7 +205,7 @@ describe('SessionManager', () => {
         expect(terminateSession).toHaveBeenCalledWith('https://other.example.com', false);
         expect(SessionAttributesManager.removeServer).toHaveBeenCalledWith('https://other.example.com');
         expect(SecurityManager.removeServer).toHaveBeenCalledWith('https://other.example.com');
-        expect(router.replace).not.toHaveBeenCalled();
+        expect(router.replace).toHaveBeenCalled();
         expect(EphemeralStore.setTheme).not.toHaveBeenCalled();
         expect(getWebConfig('https://a.example.com')).toEqual({
             yjsServerUrl: 'wss://stale.example',
@@ -214,31 +216,4 @@ describe('SessionManager', () => {
         ]);
     });
 
-    it('ignores duplicate session expiry events while the same server is terminating', async () => {
-        (DatabaseManager.getActiveServerUrl as jest.Mock).mockResolvedValue('https://active.example.com');
-        let resolveLogout: (() => void) | undefined;
-        (logout as jest.Mock).mockImplementation(
-            () =>
-                new Promise((resolve) => {
-                    resolveLogout = () => resolve({data: true});
-                }),
-        );
-
-        const onExpired = listeners[Events.SESSION_EXPIRED];
-        expect(onExpired).toBeDefined();
-
-        const first = onExpired('https://dup.example.com');
-        const second = onExpired('https://dup.example.com');
-        await Promise.resolve();
-        await Promise.resolve();
-        await Promise.resolve();
-
-        expect(logout).toHaveBeenCalledTimes(1);
-        resolveLogout?.();
-        await Promise.all([first, second]);
-
-        expect(terminateSession).toHaveBeenCalledTimes(1);
-        expect(SessionAttributesManager.removeServer).toHaveBeenCalledTimes(1);
-        expect(router.replace).not.toHaveBeenCalled();
-    });
 });

@@ -4,6 +4,7 @@ import {registerExtension} from '@plaatfm/extension-system/extension-types';
 import {useDetailsPaneSidebar} from '@/hooks/details_pane';
 import {setSideBarForceOpen} from '@plaatfm/core/store/side_bar_store';
 import {clearDetailsPaneSidebar, setDetailsPaneSidebar} from '@plaatfm/core/store/details_pane_store';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 /**
  * Which screen's pane is in the window. One details pane exists at a time, so
@@ -15,6 +16,7 @@ let current: symbol | null = null;
 
 function DetailsPaneSidebar() {
     const sidebar = useDetailsPaneSidebar();
+    logDebug('DetailsPaneSidebar: rendering', Boolean(sidebar));
     return <>{sidebar}</>;
 }
 
