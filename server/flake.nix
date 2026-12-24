@@ -33,8 +33,6 @@
           ./opencloud/flake-module.nix
           ./opencloud-default-apps/flake-module.nix
           ./opencloud-default-wopi/flake-module.nix
-          ./app-store1/flake-module.nix
-          ./app-store2/flake-module.nix
         ];
       };
 

@@ -31,6 +31,11 @@
         "aarch64-darwin"
       ];
 
+      imports = [
+        ./packages/app-store1/flake-module.nix
+        ./packages/app-store2/flake-module.nix
+      ];
+
       # ./server is its own flake (server/flake.nix); it owns the opencloud
       # ./server is its own flake (server/flake.nix); it owns the opencloud
       # devShells and packages.

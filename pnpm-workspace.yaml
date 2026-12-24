@@ -1,5 +1,6 @@
 packages:
   - 'packages/*'
+  - '!packages/app-store*'
 allowBuilds:
   '@parcel/watcher': false
   '@scarf/scarf': false

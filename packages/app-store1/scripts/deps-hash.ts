@@ -10,7 +10,7 @@
 import path from "node:path";
 
 const app = path.resolve(import.meta.dirname!, "..");
-const flakeRoot = path.resolve(app, "..");
+const flakeRoot = path.resolve(app, "../..");
 const outFile = path.join(app, "deps-hash.nix");
 
 const targets = [

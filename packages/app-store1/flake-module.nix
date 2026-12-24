@@ -64,14 +64,14 @@
               # pm2 signals it directly.
               work="''${XDG_CACHE_HOME:-$HOME/.cache}/${name}"
               if [ -e "$work" ]; then chmod -R u+w "$work"; rm -rf "$work"; fi
-              mkdir -p "$work/server" "$work/packages"
-              cp -r ${src} "$work/server/${name}"
+              mkdir -p "$work/packages"
+              cp -r ${src} "$work/packages/${name}"
               cp -r ${../../packages/ui} "$work/packages/ui"
               cp -r ${../../assets} "$work/assets"
               cp -r ${denoDeps} "$work/deno"
               chmod -R u+w "$work"
               export DENO_DIR="$work/deno"
-              cd "$work/server/${name}"
+              cd "$work/packages/${name}"
               exec deno run -A --cached-only npm:metro@0.88.2 serve --host 0.0.0.0 --port "$PORT"
             '';
       };

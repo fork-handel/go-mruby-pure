@@ -110,13 +110,13 @@ services:
 
   app-store1:
     build:
-      context: ./app-store1
+      context: ../packages/app-store1
     network_mode: host
     restart: unless-stopped
     volumes:
-      - ./app-store1:/app
+      - ../packages/app-store1:/app
       - ../packages/ui:/packages/ui:ro
-      - ./app-store1/node_modules:/packages/ui/node_modules:ro
+      - ../packages/app-store1/node_modules:/packages/ui/node_modules:ro
       - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
     environment:
@@ -133,13 +133,13 @@ services:
 
   app-store2:
     build:
-      context: ./app-store2
+      context: ../packages/app-store2
     network_mode: host
     restart: unless-stopped
     volumes:
-      - ./app-store2:/app
+      - ../packages/app-store2:/app
       - ../packages/ui:/packages/ui:ro
-      - ./app-store2/node_modules:/packages/ui/node_modules:ro
+      - ../packages/app-store2/node_modules:/packages/ui/node_modules:ro
       - ../assets:/assets:ro
       - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
       - ./docker/oidc-signing.key:/certs/oidc-signing.key:ro
