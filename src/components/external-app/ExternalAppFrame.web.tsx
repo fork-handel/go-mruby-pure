@@ -10,7 +10,7 @@ import type {ExternalAppFrameProps} from '@/components/external-app/form';
  */
 let frameCount = 0;
 
-const DEFAULT_ALLOW = 'clipboard-read; clipboard-write; fullscreen; cross-origin-isolated';
+const DEFAULT_FEATURES = ['clipboard-read', 'clipboard-write', 'fullscreen', 'cross-origin-isolated'];
 
 export default function ExternalAppFrame({
     appId,
@@ -20,7 +20,7 @@ export default function ExternalAppFrame({
     accessToken,
     expiresAt,
     view,
-    allow = DEFAULT_ALLOW,
+    allow,
 }: ExternalAppFrameProps) {
     const hostRef = useRef<HTMLElement | null>(null);
     const pairing = useRef<FramePairing | null>(null);
@@ -31,12 +31,15 @@ export default function ExternalAppFrame({
         const host = hostRef.current;
         if (!host) return;
         const opened = openedWith.current;
+        const appOrigin = new URL(opened.url).origin;
 
         const frameName = `external-app-${++frameCount}`;
         const frame = document.createElement('iframe');
         frame.name = frameName;
         frame.title = name;
-        frame.allow = allow;
+        // The frame has no src: a form POST navigates it to the app. Bare feature
+        // names default to the src origin (about:blank here), so name the app origin.
+        frame.allow = allow ?? DEFAULT_FEATURES.map((feature) => `${feature} ${appOrigin}`).join('; ');
         frame.style.width = '100%';
         frame.style.height = '100%';
         frame.style.border = '0';
@@ -45,7 +48,7 @@ export default function ExternalAppFrame({
         frame.style.backgroundColor = 'var(--color-background)';
         host.appendChild(frame);
 
-        pairing.current = pairFrame(frame, new URL(opened.url).origin, appId);
+        pairing.current = pairFrame(frame, appOrigin, appId);
 
         // The frame has to exist and be named before the form targets it.
         const form = document.createElement('form');

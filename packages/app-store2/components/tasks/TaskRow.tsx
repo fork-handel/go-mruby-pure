@@ -55,6 +55,8 @@ interface TaskRowProps {
   open: boolean;
   projectName?: string;
   onOpen: () => void;
+  expanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
   actions?: TaskRowActions;
   /** Back-compat shorthands, folded into `actions`. */
   onToggle?: () => void;
@@ -68,8 +70,13 @@ interface TaskRowProps {
  * attachments count, subtask toggle — expanding reveals the description
  * editor, attachments and sub-tasks inline. Presentational: every action is a callback.
  */
-export function TaskRow({ task, open, projectName, onOpen, actions, onToggle, onPin, onSelect }: TaskRowProps) {
-  const [expanded, setExpanded] = useState(false);
+export function TaskRow({ task, open, projectName, onOpen, expanded: controlledExpanded, onExpandedChange, actions, onToggle, onPin, onSelect }: TaskRowProps) {
+  const [localExpanded, setLocalExpanded] = useState(false);
+  const expanded = controlledExpanded ?? localExpanded;
+  const setExpanded = (value: boolean) => {
+    if (controlledExpanded === undefined) setLocalExpanded(value);
+    onExpandedChange?.(value);
+  };
   const dueAt = dueOf(task);
   const due = dueAt ? dueLabel(dueAt) : null;
   const priority = PRIORITY[(task.priority ?? 0) as keyof typeof PRIORITY];
@@ -131,7 +138,7 @@ export function TaskRow({ task, open, projectName, onOpen, actions, onToggle, on
           <GtkImage name='pin' size={16} className={task.is_favorite ? 'text-accent-color' : undefined} />
         </GtkButton>
 
-        <GtkButton variant='flat' accessibilityLabel={expanded ? 'Collapse task details' : 'Expand task details'} onPress={() => setExpanded((v) => !v)}>
+        <GtkButton variant='flat' accessibilityLabel={expanded ? 'Collapse task details' : 'Expand task details'} onPress={() => setExpanded(!expanded)}>
           <GtkImage name={expanded ? 'chevron-down' : 'chevron-right'} size={16} />
         </GtkButton>
       </View>

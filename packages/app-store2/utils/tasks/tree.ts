@@ -18,7 +18,89 @@ export function nest(tasks: Task[]): Node[] {
 }
 
 /** A drop: the task, the task it now belongs to (none: the top level) and, when the list is in its own order (`place`), the positions of the neighbours it goes between (`next` none: the end). */
-export type Move = { task: Task; parent: number | null; place: boolean; prev?: number; next?: number };
+export type Move = { task: Task; oldParent: number | null; parent: number | null; place: boolean; prev?: number; next?: number };
+
+/** Planify's sparse sibling positions: insert midway, or leave a 1000-unit edge gap. */
+export function positionForMove(move: Move): number | undefined {
+  if (!move.place) return undefined;
+  if (move.prev !== undefined && move.next !== undefined) return (move.prev + move.next) / 2;
+  if (move.prev !== undefined) return move.prev + 1000;
+  if (move.next !== undefined) return move.next - 1000;
+  return 1000;
+}
+
+/** Planify's three task targets: on a row, above a row, or at the end of a list. */
+export type TaskDropTarget =
+  | { kind: 'subtask'; taskId: number }
+  | { kind: 'before'; taskId: number }
+  | { kind: 'end'; parentId: number | null };
+
+/** Resolve a task drop against the tree, never against a reordered flat row index. */
+export function resolveTaskDrop(nodes: Node[], draggedId: number, target: TaskDropTarget, canReorder: boolean): Move | null {
+  const find = (items: Node[]): Node | undefined => {
+    for (const item of items) {
+      if (item.id === draggedId) return item;
+      const descendant = find(item.subtasks);
+      if (descendant) return descendant;
+    }
+  };
+  const dragged = find(nodes);
+  if (!dragged) return null;
+
+  const byId = (items: Node[], id: number): Node | undefined => {
+    for (const item of items) {
+      if (item.id === id) return item;
+      const descendant = byId(item.subtasks, id);
+      if (descendant) return descendant;
+    }
+  };
+  const own = subtree(nodes, draggedId);
+  const oldParent = dragged.related_tasks?.parenttask?.[0]?.id ?? null;
+  let parent: number | null;
+  let siblings: Node[];
+  let insertion: number;
+
+  if (target.kind === 'subtask') {
+    if (own.has(target.taskId)) return null;
+    const targetNode = byId(nodes, target.taskId);
+    if (!targetNode) return null;
+    parent = target.taskId;
+    siblings = targetNode.subtasks.filter((item) => item.id !== draggedId);
+    insertion = siblings.length;
+  } else {
+    if (target.kind === 'before') {
+      if (!canReorder) return null;
+      if (own.has(target.taskId)) return null;
+      const targetNode = byId(nodes, target.taskId);
+      if (!targetNode) return null;
+      parent = targetNode.related_tasks?.parenttask?.[0]?.id ?? null;
+      const parentNode = parent === null ? undefined : byId(nodes, parent);
+      siblings = (parentNode?.subtasks ?? nodes).filter((item) => item.id !== draggedId);
+      insertion = siblings.findIndex((item) => item.id === target.taskId);
+      if (insertion < 0) return null;
+    } else {
+      if (target.parentId !== null && own.has(target.parentId)) return null;
+      parent = target.parentId;
+      const parentNode = parent === null ? undefined : byId(nodes, parent);
+      if (parent !== null && !parentNode) return null;
+      siblings = (parentNode?.subtasks ?? nodes).filter((item) => item.id !== draggedId);
+      insertion = siblings.length;
+    }
+  }
+
+  const oldSiblings = oldParent === null ? nodes : byId(nodes, oldParent)?.subtasks ?? [];
+  const oldInsertion = oldSiblings.findIndex((item) => item.id === draggedId);
+  if (parent === oldParent && (target.kind === 'subtask' || insertion === oldInsertion)) return null;
+
+  return {
+    task: dragged,
+    oldParent,
+    parent,
+    place: canReorder,
+    prev: siblings[insertion - 1]?.position,
+    next: siblings[insertion]?.position,
+  };
+}
 
 export type Row = { task: Node; depth: number; parentId: number | null };
 

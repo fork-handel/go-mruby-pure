@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { withDatabase, withObservables } from '@nozbe/watermelondb/react';
 import AdwClamp from '@plaatfm/ui/AdwClamp';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 import { Labels } from '@/components/tasks/Labels';
 import { TaskList } from '@/components/tasks/TaskList';
+import { TaskDragSurface } from '@/components/tasks/TaskDragSurface';
 import { fetchTasksForView, updateTask } from '@/commands/remote/task';
-import { moveTaskLocally, setTaskDoneLocally, setTaskFavoriteLocally } from '@/commands/local/task';
+import { setTaskDoneLocally, setTaskFavoriteLocally } from '@/commands/local/task';
+import { executeTaskMove } from '@/commands/task_move';
 import { getCurrentTasksDbKey, getTasksOrigin } from '@/init/tasks';
 import { useHost } from '@/hooks/tasks/useHost';
 import { observeLabels } from '@/queries/servers/label';
@@ -64,7 +66,7 @@ function TasksInner({ view: routeView, taskModels = [], labelModels = [], inboxP
   const labels = useMemo(() => labelModels.map((row) => ({ id: row.remoteId, title: row.title, hex_color: row.hexColor ?? '' })), [labelModels]);
 
   return (
-    <ScrollView className='flex-1 bg-window-bg-color' contentContainerClassName='items-center p-6'>
+    <TaskDragSurface>
       <AdwClamp>
         <View className='mb-4'>
           <GtkLabel variant='title-2'>{current.label}</GtkLabel>
@@ -97,18 +99,12 @@ function TasksInner({ view: routeView, taskModels = [], labelModels = [], inboxP
               onDescriptionChange: (task, description) => void updateTask(dbKey, task.id!, { description }),
               onHistory: () => router.push('/tasks/item-history' as never),
             }}
-            onMove={(move) => {
-              void moveTaskLocally(dbKey, {
-                taskId: String(move.task.id),
-                parentTaskId: move.parent === null ? null : String(move.parent),
-                position: move.place ? move.next ?? move.prev ?? 0 : undefined,
-              });
-            }}
+            onMove={(move) => { void executeTaskMove(dbKey, move); }}
             reorder={current.id === 'inbox'}
           />
         )}
       </AdwClamp>
-    </ScrollView>
+    </TaskDragSurface>
   );
 }
 

@@ -73,9 +73,10 @@ async function serveApp(req: Request, extraHeaders: Headers): Promise<Response> 
 function handleUpgrade(req: Request): Response | null {
   if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return null;
   const service = proxy_.serviceFor(req.headers.get("host"));
-  if (!service) return null;
+  const upstreamUrl = service?.url ?? EXPO_URL;
+  if (!upstreamUrl) return null;
   const url = new URL(req.url);
-  const target = new URL(url.pathname + url.search, service.url.replace(/^http/, "ws"));
+  const target = new URL(url.pathname + url.search, upstreamUrl.replace(/^http/, "ws"));
   const { socket, response } = Deno.upgradeWebSocket(req);
   const upstream = new WebSocket(target.toString());
   upstream.binaryType = "arraybuffer";

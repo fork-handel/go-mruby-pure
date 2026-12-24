@@ -24,7 +24,10 @@ export const moveTaskLocally = async (dbKey: string, move: TaskMove): Promise<{ 
     const prepared: import('@nozbe/watermelondb').Model[] = [
       task.prepareUpdate((row) => {
         if (move.position !== undefined) row.position = move.position;
-        row.relatedTasks = move.parentTaskId === null ? null : { parenttask: [{ id: Number(move.parentTaskId) }] as never };
+        row.relatedTasks = {
+          ...(row.relatedTasks ?? {}),
+          parenttask: move.parentTaskId === null ? null : [{ id: Number(move.parentTaskId) }] as never,
+        };
       }),
     ];
 

@@ -1,13 +1,15 @@
 import { useEffect, useMemo } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { withDatabase, withObservables } from '@nozbe/watermelondb/react';
 import AdwClamp from '@plaatfm/ui/AdwClamp';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 
 import { TaskList } from '@/components/tasks/TaskList';
+import { TaskDragSurface } from '@/components/tasks/TaskDragSurface';
 import { ViewTitle } from '@/components/tasks/ViewTitle';
 import { fetchTasks, updateTask } from '@/commands/remote/task';
-import { moveTaskLocally, setTaskDoneLocally, setTaskFavoriteLocally } from '@/commands/local/task';
+import { setTaskDoneLocally, setTaskFavoriteLocally } from '@/commands/local/task';
+import { executeTaskMove } from '@/commands/task_move';
 import { getCurrentTasksDbKey } from '@/init/tasks';
 import { observeProject } from '@/queries/servers/project';
 import { observeTasksInProject } from '@/queries/servers/task';
@@ -27,7 +29,7 @@ function ProjectTasksInner({ projectId, project, taskModels = [] }: { projectId:
   const tasks = useMemo(() => taskModels.map((row) => row.toTask()), [taskModels]);
 
   return (
-    <ScrollView className='flex-1 bg-window-bg-color' contentContainerClassName='items-center p-6'>
+    <TaskDragSurface>
       <AdwClamp>
         <View className='mb-4'>
           <ViewTitle title={project?.title ?? 'Project'} subtitle={project?.description ?? undefined} />
@@ -44,20 +46,14 @@ function ProjectTasksInner({ projectId, project, taskModels = [] }: { projectId:
               void setTaskFavoriteLocally(dbKey, String(task.id), !task.is_favorite);
               void updateTask(dbKey, task.id!, { is_favorite: !task.is_favorite });
             }}
-            onMove={(move) => {
-              void moveTaskLocally(dbKey, {
-                taskId: String(move.task.id),
-                parentTaskId: move.parent === null ? null : String(move.parent),
-                position: move.place ? move.next ?? move.prev ?? 0 : undefined,
-              });
-            }}
+            onMove={(move) => { void executeTaskMove(dbKey, move); }}
             reorder={false}
           />
         ) : (
           <GtkLabel dimmed>No tasks yet</GtkLabel>
         )}
       </AdwClamp>
-    </ScrollView>
+    </TaskDragSurface>
   );
 }
 
