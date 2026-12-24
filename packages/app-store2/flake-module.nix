@@ -48,8 +48,10 @@
         outputHash = if regenerateHashes then lib.fakeHash else depsHash.denoDepsHash;
       };
 
-      lucideIcons = pkgs.fetchzip {
-        url = "https://codeload.github.com/plaat-fm/lucide-icons/tar.gz/1957e85c6fcff28b9c49828f924686c51197aa12";
+      lucideIcons = pkgs.fetchFromGitHub {
+        owner = "plaat-fm";
+        repo = "lucide-icons";
+        rev = "1957e85c6fcff28b9c49828f924686c51197aa12";
         hash = "sha256-oM31LeKgvaey4UZFG4clyT5WCaXRHjNZzWYPKP95Jjo=";
       };
 
