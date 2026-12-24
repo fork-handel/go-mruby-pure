@@ -1,5 +1,13 @@
 {
     "nodeModulesDir": "auto",
+    "unstable": ["sloppy-imports"],
+    "compilerOptions": {
+        "strict": true,
+        "jsx": "react-jsx",
+        "jsxImportSource": "react",
+        "lib": ["dom", "dom.iterable", "dom.asynciterable", "esnext", "deno.ns"],
+        "types": ["./uniwind-types.d.ts"]
+    },
     "tasks": {
         "lint": "deno run -A npm:eslint .",
         "fmt": "deno run -A npm:@biomejs/biome check --write .",
