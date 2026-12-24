@@ -34,6 +34,9 @@ const MIME: Record<string, string> = {
 };
 
 async function serveApp(req: Request, extraHeaders: Headers): Promise<Response> {
+  // expo-sqlite's web build blocks on SharedArrayBuffer, which requires cross-origin isolation.
+  extraHeaders.set("Cross-Origin-Opener-Policy", "same-origin");
+  extraHeaders.set("Cross-Origin-Embedder-Policy", "credentialless");
   const url = new URL(req.url);
   if (EXPO_URL) {
     const upstream = new URL(url.pathname + url.search, EXPO_URL);

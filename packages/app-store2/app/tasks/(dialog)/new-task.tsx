@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 
 import { useNameForm } from '@/hooks/name_form';
 import FileNameModal from '@/screens/logged_in/modals/FileNameModal';
-import { useTasksContext } from '../../../tasks/TasksProvider';
+import { useTasksContext } from '@/context/TasksProvider';
 
 /** Quick Add: a title, and the task goes into the Inbox. */
 export default function NewTask() {

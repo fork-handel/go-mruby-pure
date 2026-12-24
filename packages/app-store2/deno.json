@@ -1,11 +1,24 @@
 {
   "nodeModulesDir": "auto",
   "tasks": {
+    "lint": "deno run -A npm:eslint .",
+    "test": "deno test -A",
+    "patch": "nix build ../..#app-store2-expo-sqlite-patched --out-link patches/expo-sqlite",
+    "install": {
+      "command": "deno install",
+      "dependencies": [
+        "patch"
+      ]
+    },
     "build": "sh -c 'CI=1 EXPO_NO_TELEMETRY=1 deno run -A npm:expo export --platform web --output-dir dist'",
     "start": "deno run -A src/server.ts",
     "deps-hash": "deno run -A scripts/deps-hash.ts"
   },
+  "links": [
+    "./patches/expo-sqlite"
+  ],
   "imports": {
+    "@eslint/js": "npm:@eslint/js@^10.0.1",
     "@expo/ui": "npm:@expo/ui@~58.1.1",
     "@nozbe/watermelondb": "npm:@nozbe/watermelondb@0.28.1-0",
     "@plaatfm/ui/": "../../packages/ui/",
@@ -25,6 +38,7 @@
     "expo-linking": "npm:expo-linking@~58.0.17",
     "expo-router": "npm:expo-router@~58.0.35",
     "expo-splash-screen": "npm:expo-splash-screen@~58.0.15",
+    "expo-sqlite": "npm:expo-sqlite@58.0.19",
     "expo-status-bar": "npm:expo-status-bar@~58.0.6",
     "expo-symbols": "npm:expo-symbols@~58.0.5",
     "expo-system-ui": "npm:expo-system-ui@~58.0.7",
@@ -46,8 +60,11 @@
     "tailwind-variants": "npm:tailwind-variants@^3.3.1",
     "tailwindcss": "npm:tailwindcss@~4.1.16",
     "typescript": "npm:typescript@~6.0.3",
+    "typescript-eslint": "npm:typescript-eslint@^8.70.0",
     "uniwind": "npm:uniwind@~1.13.0",
     "date-fns": "npm:date-fns@^4.4.0",
+    "eslint": "npm:eslint@^10.10.0",
+    "globals": "npm:globals@^15.0.0",
     "matrix-js-sdk": "npm:matrix-js-sdk@^42.2.0",
     "use-debounce": "npm:use-debounce@^10.0.0"
   }

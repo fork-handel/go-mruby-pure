@@ -1,7 +1,9 @@
 import { Stack } from 'expo-router';
 
-import { TasksProvider } from '../../tasks/TasksProvider';
-import { Launch } from '../../wopi';
+import { TasksProvider } from '@/context/TasksProvider';
+import { Launch } from '@/lib/wopi';
+
+export const unstable_settings = { anchor: '(screen)' };
 
 /** Tasks is one launch: its screens share the signed-in state, and its dialogs are routes over the list. */
 export default function TasksLayout() {
@@ -10,7 +12,7 @@ export default function TasksLayout() {
       {(store) => (
         <TasksProvider store={store}>
           <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name='index' />
+            <Stack.Screen name='(screen)' />
             <Stack.Screen name='(dialog)' options={{ presentation: 'transparentModal', animation: 'fade' }} />
           </Stack>
         </TasksProvider>

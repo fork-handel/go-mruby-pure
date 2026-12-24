@@ -1,44 +1,73 @@
 import { Q } from '@nozbe/watermelondb';
 import { map } from 'rxjs';
 
-import type { Task } from '../tasks/api';
+import type { Task } from '@/client/tasks/api';
+import { MM_TABLES } from '@/constants/database';
+import { VikunjaTaskModel } from '@/database/models';
 import type { TasksDatabase } from './index';
-import { TaskModel } from './TaskModel';
 
-const table = (db: TasksDatabase) => db.get<TaskModel>('tasks');
+const table = (db: TasksDatabase) => db.get<VikunjaTaskModel>(MM_TABLES.SERVER.TASK);
 
-const raw = (task: Task, seq: number) => ({
-  remote_id: task.id,
-  title: task.title,
-  done: task.done,
-  description: task.description ?? '',
-  due_date: task.due_date ?? '',
-  priority: task.priority ?? 0,
-  is_favorite: task.is_favorite,
-  repeat_after: task.repeat_after ?? 0,
-  project_id: task.project_id,
-  labels: JSON.stringify(task.labels ?? null),
-  parent_id: task.related_tasks?.parenttask?.[0]?.id ?? null,
-  position: task.position ?? 0,
-  seq,
-});
+function applyTask(record: VikunjaTaskModel, task: Task, index: number) {
+  record._raw.id = String(task.id);
+  record.remoteId = task.id!;
+  record.title = task.title ?? '';
+  record.description = task.description;
+  record.done = task.done ?? false;
+  record.doneAt = task.done_at;
+  record.dueDate = task.due_date;
+  record.startDate = task.start_date;
+  record.endDate = task.end_date;
+  record.hexColor = task.hex_color;
+  record.identifier = task.identifier;
+  record.taskIndex = task.index;
+  record.isFavorite = task.is_favorite;
+  record.isUnread = task.is_unread;
+  record.percentDone = task.percent_done;
+  // Tasks fetched outside a view carry no position; keep the fetched order there.
+  record.position = task.position ?? index;
+  record.priority = task.priority;
+  record.projectId = task.project_id!;
+  record.repeatAfter = task.repeat_after;
+  record.repeatMode = task.repeat_mode;
+  record.bucketId = task.bucket_id;
+  record.coverImageAttachmentId = task.cover_image_attachment_id;
+  record.commentCount = task.comment_count;
+  record.timeEntriesCount = task.time_entries_count;
+  record.created = task.created;
+  record.updated = task.updated;
+  record.deletedAt = task.deleted_at;
+  record.createdById = task.created_by?.id;
+  record.deletedById = task.deleted_by?.id;
+  record.labels = task.labels ?? null;
+  record.assignees = task.assignees ?? null;
+  record.reminders = task.reminders ?? null;
+  record.relatedTasks = task.related_tasks ?? null;
+  record.positions = task.positions ?? null;
+  record.buckets = task.buckets ?? null;
+  record.attachments = task.attachments ?? null;
+  record.comments = task.comments ?? null;
+  record.reactions = task.reactions ?? null;
+  record.subscription = task.subscription ?? null;
+  record.rawJson = JSON.stringify(task);
+  record.lastFetchedAt = Date.now();
+}
 
 /** The tasks of the view just read from Vikunja, made the table's rows: those the view no longer has go, the rest are updated or added. */
 export async function pull(db: TasksDatabase, tasks: Task[]) {
   const existing = await table(db).query().fetch();
-  const byRemote = new Map(existing.map((row) => [row._getRaw('remote_id') as number, row]));
+  const byRemote = new Map(existing.map((row) => [row.remoteId, row]));
   const incoming = new Set(tasks.map((task) => task.id));
 
   await db.write(async () => {
     await db.batch(
-      ...tasks.map((task, seq) => {
-        const row = byRemote.get(task.id);
-        const values = raw(task, seq);
+      ...tasks.map((task, index) => {
+        const row = byRemote.get(task.id!);
         return row
-          ? row.prepareUpdate((record) => Object.entries(values).forEach(([key, value]) => record._setRaw(key, value as never)))
-          : table(db).prepareCreate((record) => Object.entries(values).forEach(([key, value]) => record._setRaw(key, value as never)));
+          ? row.prepareUpdate((record) => applyTask(record, task, index))
+          : table(db).prepareCreate((record) => applyTask(record, task, index));
       }),
-      ...existing.filter((row) => !incoming.has(row._getRaw('remote_id') as number)).map((row) => row.prepareDestroyPermanently()),
+      ...existing.filter((row) => !incoming.has(row.remoteId)).map((row) => row.prepareDestroyPermanently()),
     );
   });
 }
@@ -49,18 +78,32 @@ export async function relocate(db: TasksDatabase, id: number, parent: number | n
   if (!row) return;
   await db.write(async () => {
     await row.update((record) => {
-      record._setRaw('parent_id', parent);
-      if (position !== undefined) record._setRaw('position', position);
+      record.relatedTasks = parent === null ? null : { parenttask: [{ id: parent }] };
+      if (position !== undefined) record.position = position;
     });
   });
 }
 
-const COLUMNS = ['title', 'done', 'description', 'due_date', 'priority', 'is_favorite', 'labels', 'parent_id', 'position', 'seq'];
+const COLUMNS = [
+  'title',
+  'done',
+  'description',
+  'due_date',
+  'priority',
+  'is_favorite',
+  'labels',
+  'related_tasks',
+  'position',
+  'project_id',
+  'repeat_after',
+  'start_date',
+  'end_date',
+];
 
-/** The tasks, as they are in the table now and each time one changes; in the order of its project, or of the view. */
-export function observeTasks(db: TasksDatabase, order: 'position' | 'seq') {
+/** The tasks, as they are in the table now and each time one changes; in position order. */
+export function observeTasks(db: TasksDatabase, _order: 'position' | 'seq' = 'position') {
   return table(db)
-    .query(Q.sortBy(order, Q.asc))
+    .query(Q.sortBy('position', Q.asc))
     .observeWithColumns(COLUMNS)
     .pipe(map((rows) => rows.map((row) => row.toTask())));
 }

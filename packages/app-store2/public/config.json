@@ -323,6 +323,37 @@
           "priority": 10
         }
       ]
+    },
+    {
+      "appInfo": {
+        "id": "contacts",
+        "name": "Contacts",
+        "icon": "contact-round",
+        "extensions": []
+      },
+      "extensions": [
+        {
+          "id": "app.contacts.menuItem",
+          "type": "appMenuItem",
+          "extensionPointIds": [
+            "app.runtime.header.app-menu"
+          ],
+          "label": "Contacts",
+          "icon": "contact-round",
+          "href": "/a/contacts"
+        },
+        {
+          "id": "contacts",
+          "type": "sidebarNav",
+          "extensionPointIds": [
+            "app.navItems"
+          ],
+          "label": "Contacts",
+          "icon": "contact-round",
+          "href": "/a/contacts",
+          "priority": 10
+        }
+      ]
     }
   ]
 }

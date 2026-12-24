@@ -1,4 +1,5 @@
 node_modules/
+patches/expo-sqlite
 public/_modeler/vite/
 public/vite-dev/
 public/vite-test/
