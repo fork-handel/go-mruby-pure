@@ -18,6 +18,14 @@ const tracePath = (url: string) => {
     }
 };
 
+// Mattermost's native API client concatenates its base URL and endpoint.
+// Our route helpers also produce absolute URLs for raw transports, so strip
+// the base URL before handing a same-server request to the native client.
+const toClientEndpoint = (baseUrl: string, url: string) => {
+    const base = baseUrl.replace(/\/+$/, '');
+    return url.startsWith(`${base}/`) ? url.slice(base.length) : url;
+};
+
 export default class ClientTracking {
     apiClient: APIClientInterface;
     csrfToken = '';
@@ -123,7 +131,7 @@ export default class ClientTracking {
 
                 let response: ClientResponse;
                 try {
-                    response = await request!(url, requestOptions);
+                    response = await request!(toClientEndpoint(this.apiClient.baseUrl, url), requestOptions);
                 } catch (error) {
                     const response_error = error as ClientError;
                     const status_code = isErrorWithStatusCode(error) ? error.status_code : undefined;

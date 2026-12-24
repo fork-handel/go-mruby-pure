@@ -73,10 +73,18 @@ describe('ClientTracking', () => {
 
         const result = await client.doFetchWithTracking('https://example.com/api', {method: 'GET'} as any);
         expect(apiClientMock.get).toHaveBeenCalledWith(
-            'https://example.com/api',
+            '/api',
             expect.objectContaining({headers: expect.any(Object)}),
         );
         expect(result).toEqual({success: true});
+    });
+
+    it('passes a relative endpoint to the native client for an absolute same-server route', async () => {
+        jest.mocked(apiClientMock.get).mockResolvedValue(response());
+
+        await client.doFetchWithTracking('https://example.com/graph/v1.0/me', {method: 'GET'});
+
+        expect(apiClientMock.get).toHaveBeenCalledWith('/graph/v1.0/me', expect.any(Object));
     });
 
     it('should return undefined for a no-content response instead of an empty object', async () => {
