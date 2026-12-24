@@ -56,8 +56,11 @@ https://store2.localhost {
 }
 
 https://collabora.localhost {
+	# Collabora rejects a WebSocket upgrade whose Origin is not its server_name.
 	tls internal
-	import frame 127.0.0.1:18004
+	import edge 127.0.0.1:18004 {
+		header_down Cross-Origin-Resource-Policy cross-origin
+	}
 }
 
 https://vikunja.localhost {

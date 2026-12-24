@@ -105,7 +105,7 @@ services:
       - /app/vikunja/files:uid=1000,gid=1000
 
   collabora:
-    image: collabora/code:25.04.2.1.1
+    image: collabora/code:26.04.7.1.1
     network_mode: host
     restart: unless-stopped
     environment:
@@ -124,18 +124,6 @@ services:
       password: admin
     cap_add:
       - MKNOD
-    entrypoint: ["/bin/bash", "-c"]
-    command: ["coolconfig generate-proof-key && /start-collabora-online.sh"]
-    healthcheck:
-      test:
-        - CMD
-        - bash
-        - -c
-        - "exec 3<>/dev/tcp/127.0.0.1/18004 && echo -e 'GET /hosting/discovery HTTP/1.1\r\nHost: collabora.localhost\r\n\r\n' >&3 && head -n 1 <&3 | grep '200 OK'"
-      interval: 10s
-      timeout: 5s
-      retries: 20
-      start_period: 30s
 
   stalwart:
     build:
@@ -152,14 +140,24 @@ services:
   operaton:
     build:
       context: ./operaton
+    network_mode: host
     restart: unless-stopped
-    command: ["./operaton.sh", "--rest", "--webapps", "--production"]
+    command: ["./operaton.sh", "--rest", "--webapps", "--oauth2", "--production"]
     environment:
+      SERVER_PORT: "18008"
       OPERATON_BPM_RUN_AUTH_ENABLED: "true"
       OPERATON_BPM_ADMINUSER_ID: operaton-admin
       OPERATON_BPM_ADMINUSER_PASSWORD: Dev-only-Zx9-secret!
-    ports:
-      - "127.0.0.1:18008:8080"
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_PLAAT_PROVIDER: plaat
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_PLAAT_CLIENT_ID: plaat
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_PLAAT_CLIENT_SECRET: plaat-dev-secret
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_PLAAT_REDIRECT_URI: "https://operaton.localhost/login/oauth2/code/plaat"
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_PLAAT_SCOPE: "openid,profile,email"
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_PLAAT_ISSUER_URI: "http://127.0.0.1:18003/oidc"
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_PLAAT_USER_NAME_ATTRIBUTE: preferred_username
+      SPRING_CONFIG_ADDITIONAL_LOCATION: file:/etc/operaton/operaton-whitelist.yml
+    volumes:
+      - ./docker/operaton-whitelist.yml:/etc/operaton/operaton-whitelist.yml:ro
 
   node-red:
     build:

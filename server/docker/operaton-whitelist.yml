@@ -1,0 +1,9 @@
+operaton:
+  bpm:
+    generic-properties:
+      properties:
+        userResourceWhitelistPattern: "[a-zA-Z0-9._-]+"
+        enable-password-policy: false
+    oauth2:
+      identity-provider:
+        group-name-attribute: groups
