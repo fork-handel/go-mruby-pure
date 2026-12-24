@@ -1438,7 +1438,6 @@ const proxy_ = (() => {
 
   const COOKIE = "plaat_proxy";
   const DOMAIN = process.env.PROXY_DOMAIN ?? "localhost";
-  const ADMINS = (process.env.PROXY_ADMINS ?? "admin").split(",").map((name) => name.trim()).filter(Boolean);
   const OPERATON_URL = process.env.OPERATON_URL ?? "http://127.0.0.1:18008";
   const OPERATON_ADMIN = process.env.OPERATON_ADMIN ?? "";
   const NODE_RED_URL = process.env.NODE_RED_URL ?? "http://127.0.0.1:18009";
@@ -1586,7 +1585,6 @@ const proxy_ = (() => {
   const HOST_BASE = process.env.BASE_URL ?? `http://127.0.0.1:${process.env.PORT ?? "8081"}`;
   // Who may frame the proxied page: the app page (this host) and whoever may frame that.
   const ancestors = (session) => `frame-ancestors${session.frameAncestors} ${new URL(HOST_BASE).host}`;
-  const mayEnter = (session) => ADMINS.includes(String(user(session).username ?? ""));
 
   /** The service's own response headers, made for a page that is framed: its refusal of that is replaced by ours. */
   function responseHeaders(service, upstream, session) {
@@ -1603,7 +1601,6 @@ const proxy_ = (() => {
     const session = sessionOf(url.searchParams.get("s"));
     if (!session) return reply(res, 401, "Not authorized: no such launch. Open this app from the host.");
     try {
-      if (!mayEnter(session)) return reply(res, 403, `Not authorized: ${user(session).username} may not open ${service.label}.`);
       const entered = await service.enter(session);
       const cookies = [`${COOKIE}=${session.id}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned`, ...(entered.cookies ?? []).map(asFramed)];
       const headers = { "set-cookie": cookies, "cache-control": "no-store", "content-security-policy": ancestors(session) };

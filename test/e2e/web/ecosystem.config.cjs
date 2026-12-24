@@ -38,7 +38,6 @@ module.exports = {
                 OIDC_CLIENT_SECRET: 'plaat-dev-secret',
                 OPERATON_ADMIN: 'operaton-admin:Dev-only-Zx9-secret!',
                 OPERATON_USER_SECRET: 'dev-only-operaton-user-secret',
-                PROXY_ADMINS: 'admin',
                 STALWART_ADMIN: 'admin:dev-only-stalwart-admin',
                 NODE_RED_JWT_SECRET: 'dev-only-node-red-jwt-secret',
                 MATRIX_JWT_SECRET: 'dev-only-matrix-jwt-secret',
