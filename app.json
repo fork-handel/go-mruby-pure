@@ -228,6 +228,15 @@
                       "$(AppIdentifierPrefix)fm.plaat.shared"
                     ]
                   }
+                },
+                {
+                  "bundleIdentifier": "fm.plaat.app.watch",
+                  "targetName": "watchapp",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.fm.plaat.app"
+                    ]
+                  }
                 }
               ]
             }
