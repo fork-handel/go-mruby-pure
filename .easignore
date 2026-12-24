@@ -102,3 +102,7 @@ Gemfile.lock
 opencode.json
 .tbls.yml
 reactDevtools.js
+
+# Workspace packages not used by the Expo app (also excluded from pnpm-workspace.yaml)
+packages/app-store1
+packages/app-store2

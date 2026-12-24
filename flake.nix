@@ -134,6 +134,13 @@
                 pnpm install
               fi
 
+              if [ ! -f assets/fonts/lucide-icons.ttf ]; then
+                echo "assets/fonts/lucide-icons.ttf not found — importing from @plaat-fm/lucide-icons..."
+                mkdir -p assets/fonts
+                cp node_modules/@plaat-fm/lucide-icons/font/lucide-icons.ttf assets/fonts/
+                node hack/generate-lucide-glyph-map.mjs
+              fi
+
               echo
               echo "  pm2 start ecosystem.config.cjs"
               echo "                        run metro, dev browser and Pepperoni"
