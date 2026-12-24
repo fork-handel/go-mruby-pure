@@ -5,7 +5,8 @@ import type {AdapterOptions, CloseableAdapter} from './adapter.types';
 
 // Native (iOS/Android): WatermelonDB's JSI SQLite driver. Web: adapter.web.ts.
 export function createAdapter({dbName, schema, migrations, migrationEvents}: AdapterOptions): DatabaseAdapter {
-    return new SQLiteAdapter({
+    const Adapter = SQLiteAdapter as unknown as typeof import('@nozbe/watermelondb/adapters/sqlite').default;
+    return new Adapter({
         dbName,
         schema,
         migrations,

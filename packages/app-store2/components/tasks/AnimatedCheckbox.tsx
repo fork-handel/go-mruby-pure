@@ -6,8 +6,7 @@ import Animated, {
     useSharedValue,
     withTiming,
 } from 'react-native-reanimated';
-import Svg, {ClipPath, Defs, G, Path} from 'react-native-svg';
-import type {SvgProps} from 'react-native-svg';
+import {ClipPath, Defs, G, Path, Svg} from 'react-native-svg';
 import AnimatedStroke from './animated-stroke';
 
 const MARGIN = 10;

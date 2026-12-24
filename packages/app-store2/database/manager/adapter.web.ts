@@ -7,7 +7,8 @@ import type {AdapterOptions, CloseableAdapter} from './adapter.types';
 
 // Web: WatermelonDB's JS SQLite driver backed by expo-sqlite wasm (database/sqlite-web/Database.web.ts).
 export function createAdapter({dbName, schema, migrations, migrationEvents}: AdapterOptions): DatabaseAdapter {
-    return new SQLiteAdapter({
+    const Adapter = SQLiteAdapter as unknown as typeof import('@nozbe/watermelondb/adapters/sqlite').default;
+    return new Adapter({
         dbName: dbName.startsWith('/') ? dbName : `/${dbName}`,
         schema,
         migrations,
