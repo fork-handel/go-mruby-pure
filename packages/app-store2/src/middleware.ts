@@ -1478,7 +1478,7 @@ const proxy_ = (() => {
         const [code, body] = await oidc_.operaton(session.view.token);
         if (code !== 200) throw new Error(body.error);
         const [id, password] = Buffer.from(body.authorization.slice("Basic ".length), "base64").toString().split(/:(.*)/s);
-        const admin = { authorization: basic(OPERATON_ADMIN) };
+        const admin = { authorization: basic(OPERATON_ADMIN), "x-remote-user": id };
         // Adding a member twice is an error of Operaton's (500), so only a user who is not one yet is added.
         const members = await (await fetch(`${OPERATON_URL}/engine-rest/user?memberOfGroup=operaton-admin&id=${encodeURIComponent(id)}`, { headers: admin })).json();
         if (!members.length) {
@@ -1501,7 +1501,7 @@ const proxy_ = (() => {
         }
         return { cookies: [...jar.values()].map((cookie) => cookie.raw) };
       },
-      inject: () => ({}),
+      inject: (session) => ({ "x-remote-user": oidc_.identify(session.view.token).username }),
     },
     nodered: {
       label: "nodered",
@@ -1629,14 +1629,13 @@ const proxy_ = (() => {
     const target = new URL(path, service.url);
     const headers = new Headers();
     for (const [k, v] of Object.entries(req.headers)) {
-      if (v === undefined || k === "host" || k === "origin" || k === "referer" || k === "cookie" || k === "content-length") continue;
+      // accept-encoding is left to fetch: a header set here makes it skip decompression (Stalwart gzips even for identity).
+      if (v === undefined || k === "host" || k === "origin" || k === "referer" || k === "cookie" || k === "content-length" || k === "accept-encoding") continue;
       headers.set(k, Array.isArray(v) ? v.join(", ") : String(v));
     }
     if (session) for (const [k, v] of Object.entries(service.inject(session))) headers.set(k, String(v));
     const cookies = forwardedCookies(req);
     if (cookies) headers.set("cookie", cookies);
-    // A service with a script for its pages gets its HTML whole, uncompressed, to put it in.
-    if (service.page) headers.set("accept-encoding", "identity");
     try {
       const hasBody = req.method !== "GET" && req.method !== "HEAD";
       const body = hasBody ? await readBody(req) : undefined;
