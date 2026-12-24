@@ -164,6 +164,7 @@ export default function HomeShell({children}: {children: ReactNode}) {
         </AdwApplicationWindow>
     );
 
+    logDebug('HomeShell: shell assembled', serverUrl);
     if (!copilotRuntimeUrl || !serverUrl) {
         return shell;
     }

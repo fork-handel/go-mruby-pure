@@ -32,6 +32,7 @@ import {fetchDrives} from '@plaatfm/core/commands/remote/drive';
 import {fetchResourcesByPath} from '@plaatfm/core/commands/remote/resource';
 import type ResourceModel from '@plaatfm/core/database/models/server/resource';
 import {useServerUrl} from '@plaatfm/core/context/server';
+import {logDebug} from '@plaatfm/core/utils/log';
 import useDidMount from '@plaatfm/ui/useDidMount';
 import {usePrefs} from '@/hooks/prefs';
 import {observeSpaces} from '@plaatfm/core/queries/servers/drive';
@@ -67,6 +68,7 @@ const enhanceResources = withObservables(
 const SpaceForDrive = withDatabase(enhanceResources(SpaceForDriveInner));
 
 function SpaceRoute({drives}: RouteProps) {
+    logDebug('SpaceRoute: rendering', drives.length);
     const params = useLocalSearchParams<{driveAliasAndItem?: string | string[]}>();
     const segments = ([] as string[]).concat(params.driveAliasAndItem ?? []);
     const serverUrl = useServerUrl();
@@ -84,6 +86,7 @@ function SpaceRoute({drives}: RouteProps) {
     });
 
     const {drive, path} = resolveDriveAlias(drives, segments);
+    logDebug('SpaceRoute: resolved drive', drive?.id, path);
 
     const failure = drivesError;
     if (failure) {
@@ -119,6 +122,7 @@ function SpaceForDriveInner({
     resourceModels: ResourceModel[];
     folderModel?: ResourceModel;
 }) {
+    logDebug('SpaceForDriveInner: rendering', drive.id, path, resourceModels.length);
     const serverUrl = useServerUrl();
     const claims = useFileClaims();
     const {activePanel} = useSideBar();
@@ -130,6 +134,7 @@ function SpaceForDriveInner({
     const [error, setError] = useState<unknown>();
 
     const load = useCallback(async () => {
+        logDebug('SpaceForDriveInner: loading resources', drive.id, path);
         setIsFetching(true);
         const result = await fetchResourcesByPath(serverUrl, drive.id, path);
         if ('error' in result) {
