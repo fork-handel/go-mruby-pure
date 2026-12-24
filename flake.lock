@@ -9,11 +9,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796174503,
-        "narHash": "sha256-JccGlR/P4WgjQEHw5CEiZQx4hz6oYKsafastSqmH8y4=",
+        "lastModified": 1796190546,
+        "narHash": "sha256-ADtxzDoKhMA1LMkOaMAA4E0AvNsI9sDuRYMkjwVfpLo=",
         "owner": "n-at-han-k",
         "repo": "cloudfs",
-        "rev": "00d26959652e82d75f435976e43b99504339a7d8",
+        "rev": "d01c40fddedec8dee9aa5132b9ebe8ea4e975d9e",
         "type": "github"
       },
       "original": {
@@ -25,7 +25,7 @@
     "expo-icons-papyrus": {
       "inputs": {
         "nixpkgs-unstable": [
-          "nixpkgs-unstable"
+          "nixpkgs"
         ]
       },
       "locked": {
@@ -33,7 +33,7 @@
         "narHash": "sha256-u3oHg8GgbFHS7vTbTZGA3xjdERoqOPIAcddLbL6sz28=",
         "owner": "n-at-han-k",
         "repo": "expo-icons-papyrus",
-        "rev": "0bcdea9e4c23a377eea56aba8cc2043b8427ec06",
+        "rev": "1cdfb1f6d5d3a2f86284082ffae00a3823632ea6",
         "type": "github"
       },
       "original": {
@@ -117,7 +117,9 @@
     "git-hooks": {
       "inputs": {
         "flake-compat": "flake-compat",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": [
+          "nixpkgs"
+        ]
       },
       "locked": {
         "lastModified": 1796777749,
@@ -136,7 +138,7 @@
     "nix2flatpak": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs_2"
+        "nixpkgs": "nixpkgs"
       },
       "locked": {
         "lastModified": 1791751882,
@@ -154,16 +156,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1787631388,
-        "narHash": "sha256-vMiXptXarfSdJb1Gkc+FYVOAibuBRj7qxGa8z68q1Uw=",
+        "lastModified": 1773389992,
+        "narHash": "sha256-wvfdLLWJ2I9oEpDd9PfMA8osfIZicoQ5MT1jIwNs9Tk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "ac6b2166e7a9375683b8e98f860f273222337b16",
+        "rev": "c06b4ae3d6599a672a6210b7021d699c351eebda",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixpkgs-unstable",
+        "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -186,27 +188,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1773389992,
-        "narHash": "sha256-wvfdLLWJ2I9oEpDd9PfMA8osfIZicoQ5MT1jIwNs9Tk=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c06b4ae3d6599a672a6210b7021d699c351eebda",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs_3": {
-      "locked": {
-        "lastModified": 1794756927,
-        "narHash": "sha256-IfuPcOpwC+bYvBdtUhA9hHhY7xV7k9T5LeOTZFiJB4o=",
+        "lastModified": 1797892221,
+        "narHash": "sha256-prwHy0C0QfNuCFloU3kYw4FWSNToAoMHHJ2wrAoMJSw=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "b349185bb79c7cf7ad8ea8c097931730bf473c71",
+        "rev": "d2459b10f99a84d4807eb2be29a0bb2ff2330323",
         "type": "github"
       },
       "original": {
@@ -220,7 +206,7 @@
       "inputs": {
         "cloudfs": "cloudfs",
         "nixpkgs": [
-          "nixpkgs-unstable"
+          "nixpkgs"
         ]
       },
       "locked": {
@@ -239,7 +225,7 @@
         "flake-parts": "flake-parts",
         "git-hooks": "git-hooks",
         "nix2flatpak": "nix2flatpak",
-        "nixpkgs": "nixpkgs_3",
+        "nixpkgs": "nixpkgs_2",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "plaat-fm-linux": "plaat-fm-linux"
       }
