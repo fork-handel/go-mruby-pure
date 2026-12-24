@@ -1,0 +1,24 @@
+diff --git a/ios/DevTools/ExpoRequestInterceptorProtocol.swift b/ios/DevTools/ExpoRequestInterceptorProtocol.swift
+index 1111111..2222222 100644
+--- a/ios/DevTools/ExpoRequestInterceptorProtocol.swift
++++ b/ios/DevTools/ExpoRequestInterceptorProtocol.swift
+@@ -186,9 +186,16 @@
+       let delegate = originalTask.delegate ?? originalSession.delegate as? URLSessionTaskDelegate else {
+       return
+     }
+-    delegate.urlSession?(
+-      originalSession, task: originalTask, didSendBodyData: bytesSent, totalBytesSent: totalBytesSent, totalBytesExpectedToSend: totalBytesExpectedToSend
+-    )
++    let block = {
++      delegate.urlSession?(
++        originalSession, task: originalTask, didSendBodyData: bytesSent, totalBytesSent: totalBytesSent, totalBytesExpectedToSend: totalBytesExpectedToSend
++      )
++    }
++    if let queue = originalSession.delegateQueue.underlyingQueue {
++      queue.async(execute: block)
++    } else {
++      originalSession.delegateQueue.addOperation(block)
++    }
+   }
+ 
+   /**

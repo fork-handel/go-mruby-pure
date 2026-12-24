@@ -176,8 +176,7 @@
     "y-excalidraw": "^2.0.12",
     "y-protocols": "^1.0.7",
     "yjs": "^13.6.33",
-    "zod": "^4.6.7",
-    "@mattermost/react-native-network-client": "link:vendor/react-native-network-client"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@babel/plugin-proposal-decorators": "7.29.0",
@@ -220,6 +219,7 @@
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.70.0",
-    "ws": "^8.23.2"
+    "ws": "^8.23.2",
+    "@mattermost/react-native-network-client": "^1.12.1"
   }
 }

@@ -1,0 +1,103 @@
+diff --git a/ios/ApiClient/ApiClient.mm b/ios/ApiClient/ApiClient.mm
+index 6af8b6b824d3765e029d9c9dfe313c2f190b5df5..9d43e3aed42afdca65e0869df262a3e0760f14d0 100644
+--- a/ios/ApiClient/ApiClient.mm
++++ b/ios/ApiClient/ApiClient.mm
+@@ -85,6 +85,10 @@ RCT_EXPORT_METHOD(methodDelete:(NSString *)baseUrl forEndpoint:(NSString *)endpo
+     [wrapper deleteWithBaseUrl:baseUrl endpoint:endpoint options:options resolve:resolve reject:reject];
+ }
+ 
++RCT_EXPORT_METHOD(request:(NSString *)baseUrl forEndpoint:(NSString *)endpoint withMethod:(NSString *)method withOptions:(NSDictionary *)options withResolver:(RCTPromiseResolveBlock)resolve withRejecter:(RCTPromiseRejectBlock)reject) {
++    [wrapper requestWithBaseUrl:baseUrl endpoint:endpoint method:method options:options resolve:resolve reject:reject];
++}
++
+ RCT_EXPORT_METHOD(upload:(NSString *)baseUrl forEndpoint:(NSString *)endpoint withFileUrl:(NSString *)fileUrlString withTaskId:(NSString *)taskId withOptions:(NSDictionary *)options withResolver:(RCTPromiseResolveBlock)resolve withRejecter:(RCTPromiseRejectBlock)reject) {
+     [wrapper uploadWithBaseUrlString:baseUrl endpoint:endpoint fileUrlString:fileUrlString taskId:taskId options:options resolve:resolve reject:reject];
+ }
+@@ -212,6 +216,11 @@ RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(getSessionAttributesHeader:(NSString *)se
+     [wrapper deleteWithBaseUrl:baseUrl endpoint:endpoint options:opts resolve:resolve reject:reject];
+ }
+ 
++- (void)request:(NSString *)baseUrl endpoint:(NSString * _Nullable)endpoint method:(NSString *)method options:(JS::NativeApiClient::RequestOptions &)options resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
++    NSDictionary *opts = [self convertRequestOptionsToDictionary:options];
++    [wrapper requestWithBaseUrl:baseUrl endpoint:endpoint method:method options:opts resolve:resolve reject:reject];
++}
++
+ - (void)patch:(NSString *)baseUrl endpoint:(NSString * _Nullable)endpoint options:(JS::NativeApiClient::RequestOptions &)options resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject { 
+     NSDictionary *opts = [self convertRequestOptionsToDictionary:options];
+     [wrapper patchWithBaseUrl:baseUrl endpoint:endpoint options:opts resolve:resolve reject:reject];
+diff --git a/ios/ApiClient/ApiClientWrapper.swift b/ios/ApiClient/ApiClientWrapper.swift
+index c8610b2df866d8774662719858b9a09344777f68..65967e08341be934aea03ea188021013e0998d3e 100644
+--- a/ios/ApiClient/ApiClientWrapper.swift
++++ b/ios/ApiClient/ApiClientWrapper.swift
+@@ -158,6 +158,10 @@ import react_native_network_client_session_attributes
+         handleRequest(for: baseUrl, withEndpoint: endpoint, withMethod: .delete, withOptions: JSON(options), withResolver: resolve, withRejecter: reject)
+     }
+ 
++    @objc public func request(baseUrl: String, endpoint: String, method: String, options: Dictionary<String, Any>, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
++        handleRequest(for: baseUrl, withEndpoint: endpoint, withMethod: HTTPMethod(rawValue: method.uppercased()), withOptions: JSON(options), withResolver: resolve, withRejecter: reject)
++    }
++
+     @objc public func upload(baseUrlString: String, endpoint: String, fileUrlString: String, taskId: String, options: Dictionary<String, Any>, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
+         guard let baseUrl = URL(string: baseUrlString) else {
+             rejectMalformed(url: baseUrlString, withRejecter: reject)
+diff --git a/src/APIClient/NativeApiClient.ts b/src/APIClient/NativeApiClient.ts
+index 29edd2c658f33f4b940b25f5630bad3737ad21e5..f3850367eaefce506a624f0bc6a92ba109073f3a 100644
+--- a/src/APIClient/NativeApiClient.ts
++++ b/src/APIClient/NativeApiClient.ts
+@@ -139,6 +139,12 @@ export interface Spec extends TurboModule {
+         endpoint: string | null,
+         options?: RequestOptions,
+     ): Promise<ClientResponse>;
++    request(
++        baseUrl: string,
++        endpoint: string | null,
++        method: string,
++        options?: RequestOptions,
++    ): Promise<ClientResponse>;
+     upload(
+         baseUrl: string,
+         endpoint: string | null,
+diff --git a/src/APIClient/index.tsx b/src/APIClient/index.tsx
+index e52198d34d551a56514d3c8b909641de299e9753..a94fc2418e20a645452b01750c0f7f20aa3ac7ff 100644
+--- a/src/APIClient/index.tsx
++++ b/src/APIClient/index.tsx
+@@ -164,6 +164,19 @@ class APIClient implements APIClientInterface {
+             options as NativeRequestOptions,
+         ) as Promise<ClientResponse>;
+     };
++    request = (
++        endpoint: string,
++        method: string,
++        options?: RequestOptions,
++    ): Promise<ClientResponse> => {
++        validateRequestOptions(options);
++        return NativeApiClient.request(
++            this.baseUrl,
++            endpoint,
++            method,
++            options as NativeRequestOptions,
++        ) as Promise<ClientResponse>;
++    };
+     upload = (
+         endpoint: string,
+         fileUrl: string,
+diff --git a/src/types/APIClient.ts b/src/types/APIClient.ts
+index 93578883924de58293d34c6cce6151b1dae4e71c..074ffc1c0fd8e88123a93b1cdb7ffb7a7691410e 100644
+--- a/src/types/APIClient.ts
++++ b/src/types/APIClient.ts
+@@ -82,6 +82,7 @@ export interface GenericClientInterface {
+     post(url: string, options?: RequestOptions): Promise<ClientResponse>;
+     patch(url: string, options?: RequestOptions): Promise<ClientResponse>;
+     delete(url: string, options?: RequestOptions): Promise<ClientResponse>;
++    request(url: string, method: string, options?: RequestOptions): Promise<ClientResponse>;
+ }
+ 
+ export interface APIClientInterface {
+@@ -97,6 +98,7 @@ export interface APIClientInterface {
+     post(endpoint: string, options?: RequestOptions): Promise<ClientResponse>;
+     patch(endpoint: string, options?: RequestOptions): Promise<ClientResponse>;
+     delete(endpoint: string, options?: RequestOptions): Promise<ClientResponse>;
++    request(endpoint: string, method: string, options?: RequestOptions): Promise<ClientResponse>;
+     upload(
+         endpoint: string,
+         fileUrl: string,

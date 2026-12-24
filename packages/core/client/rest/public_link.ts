@@ -1,6 +1,7 @@
 import {parse, PROPS, toResource, type Resource} from '@plaatfm/core/client/rest/webdav';
 import {encode as btoa} from 'base-64';
 import {cleanUrlForLogging} from '@plaatfm/core/utils/url';
+import {getOrCreateAPIClient} from '@plaatfm/core/client/network_client';
 
 export type LinkSignature = {signature: string; expiration: string} | undefined;
 
@@ -54,8 +55,8 @@ export async function listLink(
     {depth = 1, password}: {depth?: number; password?: string} = {},
 ) {
     const prefix = linkPath(kind, token, path);
-    const res = await fetch(davUrl(serverUrl, prefix), {
-        method: 'PROPFIND',
+    const {client} = await getOrCreateAPIClient(serverUrl);
+    const res = await (client as any).request(encodePath(prefix).startsWith('/') ? `/dav${encodePath(prefix)}` : `/dav/${encodePath(prefix)}`, 'PROPFIND', {
         headers: {
             Depth: String(depth),
             'Content-Type': 'application/xml',
@@ -65,16 +66,16 @@ export async function listLink(
         body: `<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop>${PROPS}</d:prop></d:propfind>`,
     });
     if (!res.ok) {
-        const err = new Error(`${res.status} ${cleanUrlForLogging(serverUrl, res.url)}`) as Error & {
+        const err = new Error(`${res.code} ${cleanUrlForLogging(serverUrl, davUrl(serverUrl, prefix))}`) as Error & {
             status?: number;
             status_code?: number;
         };
-        err.status = res.status;
-        err.status_code = res.status;
+        err.status = res.code;
+        err.status_code = res.code;
         throw err;
     }
 
-    const [self, ...children] = parse(await res.text(), prefix).map((entry) => toResource(entry));
+    const [self, ...children] = parse(String(res.data ?? ''), prefix).map((entry) => toResource(entry));
     return {self, children};
 }
 
@@ -90,8 +91,8 @@ export async function getLinkSignature(
     password?: string,
 ): Promise<LinkSignature> {
     const prefix = linkPath(kind, token, '/');
-    const res = await fetch(davUrl(serverUrl, prefix), {
-        method: 'PROPFIND',
+    const {client} = await getOrCreateAPIClient(serverUrl);
+    const res = await (client as any).request(`/dav${encodePath(prefix)}`, 'PROPFIND', {
         headers: {
             Depth: '0',
             'Content-Type': 'application/xml',
@@ -103,20 +104,20 @@ export async function getLinkSignature(
             `<d:prop><oc:signature-auth/></d:prop></d:propfind>`,
     });
     if (!res.ok) {
-        const err = new Error(`${res.status} ${cleanUrlForLogging(serverUrl, res.url)}`) as Error & {
+        const err = new Error(`${res.code} ${cleanUrlForLogging(serverUrl, davUrl(serverUrl, prefix))}`) as Error & {
             status?: number;
             status_code?: number;
         };
-        err.status = res.status;
-        err.status_code = res.status;
+        err.status = res.code;
+        err.status_code = res.code;
         throw err;
     }
 
-    const [entry] = parse(await res.text(), prefix);
+    const [entry] = parse(String(res.data ?? ''), prefix);
     return entry?.props['signature-auth'] as LinkSignature;
 }
 
-export function putToLink(
+export async function putToLink(
     serverUrl: string,
     kind: LinkKind,
     token: string,
@@ -125,11 +126,16 @@ export function putToLink(
     mime = 'application/octet-stream',
     headers: Record<string, string> = {},
 ) {
-    return fetch(davUrl(serverUrl, linkPath(kind, token, path)), {
-        method: 'PUT',
+    const {client} = await getOrCreateAPIClient(serverUrl);
+    const endpoint = `/dav${encodePath(linkPath(kind, token, path))}`;
+    const res = await (client as any).request(endpoint, 'PUT', {
         headers: {'Content-Type': mime, ...REQUESTED_WITH, ...headers},
         body,
     });
+    if (!res.ok) {
+        throw new Error(`${res.code} ${cleanUrlForLogging(serverUrl, davUrl(serverUrl, linkPath(kind, token, path)))}`);
+    }
+    return res;
 }
 
 /** For <Image>, players and downloads, which fetch the bytes themselves. */

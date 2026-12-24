@@ -3,6 +3,7 @@ import type {RefObject} from 'react';
 import {getHlsSource} from '@plaatfm/core/client/useWebdavSource';
 import { useServerUrl } from "@plaatfm/core/context/server";
 import {useVideoSource} from '@plaatfm/core/queries/useFileSource';
+import NetworkManager from '@plaatfm/core/managers/network_manager';
 import type {VideoStream, VideoViewHandle} from './useVideoStream.types';
 import type {Resource} from '@plaatfm/extension-system/types';
 
@@ -52,9 +53,15 @@ export function useVideoStream(
         let cancelled = false;
         let promise = manifestInflight.get(key);
         if (!promise) {
-            promise = fetch(current.uri, {method: 'HEAD', headers: current.headers})
-                .then((res) => res.ok)
-                .catch(() => false);
+            promise = Promise.resolve().then(async () => {
+                try {
+                    const client = NetworkManager.getClient(serverUrl!);
+                    const res = await (client as any).doFetchWithTracking(current.uri, {method: 'head', headers: current.headers}, false);
+                    return Boolean((res as any)?.ok ?? true);
+                } catch {
+                    return false;
+                }
+            });
             manifestInflight.set(key, promise);
         }
         promise.then((ok) => {

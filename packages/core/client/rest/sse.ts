@@ -200,16 +200,30 @@ export function subscribeToServerEvents(
 
             const base = client.getBaseUrl().replace(/\/+$/, '');
             const headers = client.getRequestHeaders('get') as Record<string, string>;
-            const res = await fetch(`${base}${ENDPOINT}`, {
-                headers: {
-                    ...headers,
-                    Accept: 'text/event-stream',
-                    ...(lastEventId ? {'Last-Event-ID': lastEventId} : {}),
-                },
-                signal: attemptController.signal,
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', `${base}${ENDPOINT}`);
+            const reqHeaders: Record<string, string> = {
+                ...headers,
+                Accept: 'text/event-stream',
+                ...(lastEventId ? {'Last-Event-ID': lastEventId} : {}),
+            };
+            for (const [k, v] of Object.entries(reqHeaders)) {
+                xhr.setRequestHeader(k, String(v));
+            }
+            xhr.responseType = 'text';
+
+            const status = await new Promise<number>((resolve, reject) => {
+                xhr.onreadystatechange = () => {
+                    if (xhr.readyState === 2) resolve(xhr.status);
+                    if (xhr.readyState === 4 && xhr.status === 0) reject(new Error('sse network error'));
+                };
+                xhr.onerror = () => reject(new Error('sse network error'));
+                xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
+                attemptController.signal.addEventListener('abort', () => xhr.abort(), {once: true});
+                xhr.send();
             });
 
-            if (res.status === 401 && !refreshedAfter401) {
+            if (status === 401 && !refreshedAfter401) {
                 try {
                     const token = await refreshServerToken(serverUrl);
                     client.setClientCredentials(token);
@@ -227,15 +241,39 @@ export function subscribeToServerEvents(
                 return;
             }
 
-            if (!res.ok) {
-                throw new Error(`sse ${res.status}`);
+            if (status < 200 || status >= 300) {
+                throw new Error(`sse ${status}`);
             }
             attempt = 0;
 
-            const reader = (res.body as ReadableStream<Uint8Array> | null)?.getReader?.();
-            if (!reader) {
-                return;
-            }
+            let offset = 0;
+            const readChunk = () => new Promise<string | null>((resolve, reject) => {
+                if (xhr.readyState === 4) {
+                    const chunk = xhr.responseText.slice(offset);
+                    offset = xhr.responseText.length;
+                    resolve(chunk || null);
+                    return;
+                }
+                xhr.onprogress = () => {
+                    const chunk = xhr.responseText.slice(offset);
+                    offset = xhr.responseText.length;
+                    if (chunk) {
+                        xhr.onprogress = null as any;
+                        resolve(chunk);
+                    }
+                };
+                xhr.onloadend = () => {
+                    const chunk = xhr.responseText.slice(offset);
+                    offset = xhr.responseText.length;
+                    resolve(chunk || null);
+                };
+                xhr.onerror = () => reject(new Error('sse network error'));
+            });
+            const reader = {read: async () => {
+                const value = await readChunk();
+                if (value === null) return {done: true, value: undefined};
+                return {done: false, value: new TextEncoder().encode(value)};
+            }};
 
             // A stream that comes back after a drop has lost the events
             // published while it was down; the caller resyncs on reconnect

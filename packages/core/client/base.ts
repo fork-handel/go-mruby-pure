@@ -194,10 +194,10 @@ export default class ClientBase extends ClientTracking {
      * data in them, such as an app's manifest.
      */
     getPublicJson = async <T = unknown>(url: string): Promise<T> => {
-        const response = await fetch(url, {headers: {accept: 'application/json'}});
+        const response = await (this.apiClient as any).request(url, 'GET', {headers: {accept: 'application/json'}});
         if (!response.ok) {
-            throw new Error(`${response.status} ${url}`);
+            throw new Error(`${response.code} ${url}`);
         }
-        return (await response.json()) as T;
+        return response.data as T;
     };
 }

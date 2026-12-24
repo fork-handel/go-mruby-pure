@@ -48,8 +48,10 @@ export async function loadWebConfig(serverUrl: string) {
         return;
     }
     try {
-        const res = await fetch(`${serverUrl}/config.json`);
-        const options = ((await res.json())?.options ?? {}) as Partial<WebConfigState>;
+        const {getOrCreateAPIClient} = await import('@plaatfm/core/client/network_client');
+        const {client} = await getOrCreateAPIClient(serverUrl);
+        const res = await (client as any).request('/config.json', 'GET', {headers: {accept: 'application/json'}});
+        const options = (((res.data as any)?.options ?? {}) as Partial<WebConfigState>);
         setWebConfig(serverUrl, {
             yjsServerUrl: options.yjsServerUrl ?? '',
             copilotRuntimeUrl: options.copilotRuntimeUrl ?? '',
