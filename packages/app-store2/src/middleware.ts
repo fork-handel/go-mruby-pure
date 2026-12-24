@@ -1219,9 +1219,9 @@ const oidc_ = (() => {
     return `${head}.${body}.${b64u(crypto.sign("sha256", Buffer.from(`${head}.${body}`), privateKey))}`;
   };
 
-  function mintCode(user, redirectUri) {
+  function mintCode(user, redirectUri, nonce) {
     const code = b64u(crypto.randomBytes(32));
-    CODES.set(code, { user, redirectUri, expires: Date.now() + CODE_TTL });
+    CODES.set(code, { user, redirectUri, nonce, expires: Date.now() + CODE_TTL });
     return code;
   }
 
@@ -1266,7 +1266,7 @@ const oidc_ = (() => {
 
     const now = Math.floor(Date.now() / 1000);
     const { user } = entry;
-    const idToken = sign({ iss: ISSUER, aud: CLIENT_ID, iat: now, exp: now + ID_TOKEN_TTL, ...claimsOf(user) });
+    const idToken = sign({ iss: ISSUER, aud: CLIENT_ID, iat: now, exp: now + ID_TOKEN_TTL, ...(entry.nonce ? { nonce: entry.nonce } : {}), ...claimsOf(user) });
     // Vikunja asks for the user's profile too whenever the ID token lacks one of its fields (a picture, always).
     const accessToken = b64u(crypto.randomBytes(24));
     ACCESS.set(accessToken, { user, expires: Date.now() + ID_TOKEN_TTL * 1000 });
@@ -1279,6 +1279,7 @@ const oidc_ = (() => {
     email: user.mail,
     email_verified: true,
     name: user.display_name,
+    groups: ["operaton-admin"],
   });
 
   /** The userinfo endpoint: the profile of the user an access token of /token was issued for. */
@@ -1469,39 +1470,38 @@ const proxy_ = (() => {
       label: "operaton",
       url: OPERATON_URL,
       start: "/operaton/app/",
-      /**
-       * Signs the user in to the webapps the way their login form does (a CSRF token first, then a post per app), and hands the
-       * browser the session cookies. The user is created by /operaton/session and made an administrator: the webapps
-       * authorize by group, and PROXY_ADMINS is what lets anybody in.
-       */
       async enter(session) {
-        const [code, body] = await oidc_.operaton(session.view.token);
-        if (code !== 200) throw new Error(body.error);
-        const [id, password] = Buffer.from(body.authorization.slice("Basic ".length), "base64").toString().split(/:(.*)/s);
-        const admin = { authorization: basic(OPERATON_ADMIN), "x-remote-user": id };
-        // Adding a member twice is an error of Operaton's (500), so only a user who is not one yet is added.
-        const members = await (await fetch(`${OPERATON_URL}/engine-rest/user?memberOfGroup=operaton-admin&id=${encodeURIComponent(id)}`, { headers: admin })).json();
-        if (!members.length) {
-          const member = await fetch(`${OPERATON_URL}/engine-rest/group/operaton-admin/members/${encodeURIComponent(id)}`, { method: "PUT", headers: admin });
-          if (!member.ok) throw new Error(`Operaton would not add "${id}" to operaton-admin: ${member.status}`);
-        }
-
-        const jar = new Map();
-        for (const app of ["welcome", "cockpit", "tasklist", "admin"]) {
-          // Each login rotates the session, which the CSRF token belongs to: the app's page gives the next one.
-          collect(jar, await fetch(`${OPERATON_URL}/operaton/app/${app}/default/`, { redirect: "manual", headers: { cookie: jarHeader(jar) } }));
-          const login = await fetch(`${OPERATON_URL}/operaton/api/admin/auth/user/default/login/${app}`, {
-            method: "POST",
-            redirect: "manual",
-            headers: { "content-type": "application/x-www-form-urlencoded", cookie: jarHeader(jar), "x-xsrf-token": jar.get("XSRF-TOKEN")?.pair.split("=")[1] ?? "" },
-            body: new URLSearchParams({ username: id, password }),
-          });
-          if (!login.ok) throw new Error(`Operaton refused the sign-in to ${app}: ${login.status}`);
-          collect(jar, login);
-        }
-        return { cookies: [...jar.values()].map((cookie) => cookie.raw) };
+        user(session);
+        return {};
       },
-      inject: (session) => ({ "x-remote-user": oidc_.identify(session.view.token).username }),
+      inject: () => ({}),
+      async intercept(req, res, url, session) {
+        if (url.pathname !== "/oauth2/authorization/plaat") return false;
+        const cookies = forwardedCookies(req);
+        const start = await fetch(`${OPERATON_URL}${url.pathname}${url.search}`, {
+          redirect: "manual",
+          headers: cookies ? { cookie: cookies } : undefined,
+        });
+        const location = start.headers.get("location");
+        if (!location) {
+          reply(res, 502, `Operaton returned ${start.status} without redirect`);
+          return true;
+        }
+        const authUrl = new URL(location);
+        const redirectUri = authUrl.searchParams.get("redirect_uri") ?? "";
+        const state = authUrl.searchParams.get("state") ?? "";
+        const nonce = authUrl.searchParams.get("nonce") ?? undefined;
+        const code = oidc_.mintCode(user(session), redirectUri, nonce);
+        const callback = new URL(redirectUri);
+        callback.searchParams.set("code", code);
+        callback.searchParams.set("state", state);
+        const headers = { location: `${callback.pathname}${callback.search}`, "cache-control": "no-store" };
+        const setCookies = start.headers.getSetCookie().map(asFramed);
+        if (setCookies.length) headers["set-cookie"] = setCookies;
+        res.writeHead(302, headers);
+        res.end();
+        return true;
+      },
     },
     nodered: {
       label: "nodered",
@@ -1622,7 +1622,7 @@ const proxy_ = (() => {
     // Paths the service's page fetches without credentials, and that hold nothing private (Stalwart's branding).
     const open = service.open?.test(url.pathname) === true;
     if (!session && !open) return reply(res, 401, "Not authorized: open this app from the host.");
-    if (session && (await service.intercept?.(req, res, url))) return;
+    if (session && (await service.intercept?.(req, res, url, session))) return;
 
     // Caddy renames the root (Expo's dev server would answer it).
     const path = url.pathname === "/__index" ? `/${url.search}` : req.url;
