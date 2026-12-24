@@ -14,7 +14,7 @@ export interface TaskLabelHandlerMix {
 }
 
 export type HandleTaskLabelsArgs = {
-    items?: RawTaskLabel[];
+    items: RawTaskLabel[];
     prepareRecordsOnly?: boolean;
 };
 
@@ -26,8 +26,7 @@ const TaskLabelHandler = <TBase extends Constructor<BaseDataOperator>>(superclas
             items,
             prepareRecordsOnly = true,
         }: HandleTaskLabelsArgs): Promise<VikunjaTaskLabelModel[]> => {
-            if (!items?.length) {
-                console.warn('An empty or undefined "items" array has been passed to handleTaskLabels');
+            if (items.length === 0) {
                 return [];
             }
 

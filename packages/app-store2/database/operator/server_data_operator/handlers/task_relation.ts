@@ -14,7 +14,7 @@ export interface TaskRelationHandlerMix {
 }
 
 export type HandleTaskRelationsArgs = {
-    items?: RawTaskRelation[];
+    items: RawTaskRelation[];
     prepareRecordsOnly?: boolean;
 };
 
@@ -26,8 +26,7 @@ const TaskRelationHandler = <TBase extends Constructor<BaseDataOperator>>(superc
             items,
             prepareRecordsOnly = true,
         }: HandleTaskRelationsArgs): Promise<VikunjaTaskRelationModel[]> => {
-            if (!items?.length) {
-                console.warn('An empty or undefined "items" array has been passed to handleTaskRelations');
+            if (items.length === 0) {
                 return [];
             }
 
