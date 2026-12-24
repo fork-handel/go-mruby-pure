@@ -225,20 +225,18 @@ func (s *Service) OpenInApp(
 // Backends are checked in configured order; the first supporting one wins.
 func (s *Service) resolveBackend(fileExt string, viewMode appproviderv1beta1.ViewMode) (string, config.App, bool) {
 	for _, b := range s.appURLs.Backends() {
-		appURL := b.URLs.GetAppURLFor("view", fileExt)
-		if strings.ToLower(b.App.Product) == "collabora" {
-			if appURL == "" {
-				if editURL := b.URLs.GetAppURLFor("edit", fileExt); editURL != "" {
-					appURL = editURL
-				} else if commentURL := b.URLs.GetAppURLFor("view_comment", fileExt); commentURL != "" {
-					appURL = commentURL
-				}
-			}
-		} else {
-			if viewMode == appproviderv1beta1.ViewMode_VIEW_MODE_READ_WRITE {
-				if editAppURL := b.URLs.GetAppURLFor("edit", fileExt); editAppURL != "" {
-					appURL = editAppURL
-				}
+		var appURL string
+		if viewMode == appproviderv1beta1.ViewMode_VIEW_MODE_READ_WRITE {
+			appURL = b.URLs.GetAppURLFor("edit", fileExt)
+		}
+		if appURL == "" {
+			appURL = b.URLs.GetAppURLFor("view", fileExt)
+		}
+		if appURL == "" && strings.ToLower(b.App.Product) == "collabora" {
+			if editURL := b.URLs.GetAppURLFor("edit", fileExt); editURL != "" {
+				appURL = editURL
+			} else if commentURL := b.URLs.GetAppURLFor("view_comment", fileExt); commentURL != "" {
+				appURL = commentURL
 			}
 		}
 		if appURL != "" {
