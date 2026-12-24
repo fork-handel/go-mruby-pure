@@ -137,6 +137,7 @@ function SpaceForDriveInner({
         logDebug('SpaceForDriveInner: loading resources', drive.id, path);
         setIsFetching(true);
         const result = await fetchResourcesByPath(serverUrl, drive.id, path);
+        logDebug('SpaceForDriveInner: resource load finished', 'error' in result);
         if ('error' in result) {
             setError(result.error);
         } else {
