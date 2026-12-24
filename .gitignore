@@ -41,9 +41,6 @@ web-dist
 result
 result*
 
-# from @plaat-fm/lucide-icons (postinstall / ci/import-lucide-icon)
-/assets/fonts/lucide-icons.ttf
-/assets/lucideGlyphMap.ts
 
 # Per-machine docker compose settings
 server/.env
