@@ -227,14 +227,14 @@ export const completeSSOLogin = async (
             });
         }
     } catch (error) {
-        logDebug('error on ssoLogin', getFullErrorMessage(error));
+        logError('error on ssoLogin', {serverUrl, error: getFullErrorMessage(error)});
         return {error, failed: true};
     }
 
     try {
         const {error} = await loginEntry({serverUrl});
         if (error) {
-            logDebug('error on loginEntry', getFullErrorMessage(error));
+            logError('error on loginEntry', {serverUrl, error: getFullErrorMessage(error)});
             return {error, failed: true};
         }
         await DatabaseManager.setActiveServerDatabase(serverUrl);
@@ -243,7 +243,7 @@ export const completeSSOLogin = async (
             .catch(() => undefined);
         return {failed: false};
     } catch (error) {
-        logDebug('error on completeSSOLogin', getFullErrorMessage(error));
+        logError('error on completeSSOLogin', {serverUrl, error: getFullErrorMessage(error)});
         return {error, failed: true};
     }
 };
@@ -315,7 +315,7 @@ export const ssoLoginWithOidcTokens = async (
     try {
         previous = await getServerCredentials(serverUrl);
     } catch (e) {
-        logDebug('error on ssoLoginWithOidcTokens', getFullErrorMessage(e));
+        logError('error on ssoLoginWithOidcTokens', {serverUrl, error: getFullErrorMessage(e)});
         previous = undefined;
     }
 
@@ -334,7 +334,7 @@ export const ssoLoginWithOidcTokens = async (
         );
         await NetworkManager.createClient(serverUrl, tokens.accessToken);
     } catch (error) {
-        logDebug('error on ssoLoginWithOidcTokens', getFullErrorMessage(error));
+        logError('error on ssoLoginWithOidcTokens', {serverUrl, error: getFullErrorMessage(error)});
         await rollbackServerCredentials(serverUrl, previous);
         return {error, failed: true};
     }
@@ -346,7 +346,7 @@ export const ssoLoginWithOidcTokens = async (
         }
         return result;
     } catch (error) {
-        logDebug('error on ssoLoginWithOidcTokens', getFullErrorMessage(error));
+        logError('error on ssoLoginWithOidcTokens', {serverUrl, error: getFullErrorMessage(error)});
         await rollbackServerCredentials(serverUrl, previous);
         return {error, failed: true};
     }

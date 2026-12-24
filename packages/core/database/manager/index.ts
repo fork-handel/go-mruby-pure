@@ -120,17 +120,20 @@ class DatabaseManagerSingleton {
         ];
 
         if (Platform.OS === 'ios') {
-            this.databaseDirectory = getIOSAppGroupDetails().appGroupDatabase;
+            // No @mattermost/rnutils native module in this app: getIOSAppGroupDetails()
+            // returns empty paths, so fall back to the app's Documents directory.
+            const appGroupDb = getIOSAppGroupDetails().appGroupDatabase;
+            this.databaseDirectory = appGroupDb || `${(Paths.document as unknown as {uri: string}).uri}/databases`;
         } else if (Platform.OS === 'web') {
             // expo-file-system has no web implementation, so reading
             // Paths.document there only logs "not supported on web". The web
             // adapter keys its databases (expo-sqlite, OPFS) by name, not a
             // filesystem path.
-            this.databaseDirectory = '/databases/';
+            this.databaseDirectory = '/databases';
         } else {
             // expo-file-system's typings expose the native-only `uri` member
             // only through the platform implementation; this branch is native.
-            this.databaseDirectory = `${(Paths.document as unknown as {uri: string}).uri}/databases/`;
+            this.databaseDirectory = `${(Paths.document as unknown as {uri: string}).uri}/databases`;
         }
     }
 
@@ -178,7 +181,7 @@ class DatabaseManagerSingleton {
         try {
             const databaseName = APP_DATABASE;
 
-            if (Platform.OS === 'android') {
+            if (Platform.OS === 'ios' || Platform.OS === 'android') {
                 (new Directory(this.databaseDirectory) as NativeDirectory).create({
                     intermediates: true,
                     idempotent: true,
@@ -660,9 +663,7 @@ class DatabaseManagerSingleton {
      * getDatabaseFilePath: returns the database file path for the current platform.
      */
     private getDatabaseFilePath = (dbName: string): string => {
-        return Platform.OS === 'ios'
-            ? `${this.databaseDirectory}/${dbName}.db`
-            : `${this.databaseDirectory}${dbName}.db`;
+        return `${this.databaseDirectory}/${dbName}.db`;
     };
 
     /**
