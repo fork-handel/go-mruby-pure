@@ -1,0 +1,1011 @@
+diff --git a/build/NativeDatabase.d.ts b/build/NativeDatabase.d.ts
+index 46f802885497e6ba861f0e03e6ee62ecb653611c..4ee9520da3ba1b1689e0e79b3fc47417ef0e2ead 100644
+--- a/build/NativeDatabase.d.ts
++++ b/build/NativeDatabase.d.ts
+@@ -43,4 +43,22 @@ export interface SQLiteOpenOptions {
+      * @hidden
+      */
+     finalizeUnusedStatementsBeforeClosing?: boolean;
++    /**
++     * Whether to store the database in a way that allows the same database to be opened from more
++     * than one browser tab or worker at a time. Without it, opening a second tab fails with
++     * `NoModificationAllowedError`, because the default web storage backend holds an exclusive
++     * OPFS access handle for the whole origin.
++     *
++     * > **warning** This option changes how the database is laid out in OPFS. Opening an existing
++     * > database with a different `enableMultiTabSupport` value creates a new, empty database
++     * > instead of reading the existing one.
++     *
++     * Opening a database is slower with this option, and so is accessing it from several tabs at the
++     * same time. A transaction cannot access more than one database, such as the main database and
++     * an attached database.
++     *
++     * @default false
++     * @platform web
++     */
++    enableMultiTabSupport?: boolean;
+ }
+diff --git a/src/NativeDatabase.ts b/src/NativeDatabase.ts
+index 9ef1c952ad90dab7fb8e4c48d4613baf858743c6..76d72708658ee7399001e25c8e8ee8fe707a1479 100644
+--- a/src/NativeDatabase.ts
++++ b/src/NativeDatabase.ts
+@@ -57,4 +57,23 @@ export interface SQLiteOpenOptions {
+    * @hidden
+    */
+   finalizeUnusedStatementsBeforeClosing?: boolean;
++
++  /**
++   * Whether to store the database in a way that allows the same database to be opened from more
++   * than one browser tab or worker at a time. Without it, opening a second tab fails with
++   * `NoModificationAllowedError`, because the default web storage backend holds an exclusive
++   * OPFS access handle for the whole origin.
++   *
++   * > **warning** This option changes how the database is laid out in OPFS. Opening an existing
++   * > database with a different `enableMultiTabSupport` value creates a new, empty database
++   * > instead of reading the existing one.
++   *
++   * Opening a database is slower with this option, and so is accessing it from several tabs at the
++   * same time. A transaction cannot access more than one database, such as the main database and
++   * an attached database.
++   *
++   * @default false
++   * @platform web
++   */
++  enableMultiTabSupport?: boolean;
+ }
+diff --git a/web/SQLiteOptions.ts b/web/SQLiteOptions.ts
+index cc9cfc65f1d7c1427ef5c067ceecf0f2635c24bc..3a863081b79c89c1a7f22fd1be416acc72baeef7 100644
+--- a/web/SQLiteOptions.ts
++++ b/web/SQLiteOptions.ts
+@@ -6,19 +6,22 @@ export class SQLiteOptions implements SQLiteOpenOptions {
+   enableChangeListener = false;
+   useNewConnection = false;
+   finalizeUnusedStatementsBeforeClosing = true;
++  enableMultiTabSupport = false;
+ 
+   constructor(optionsObject: SQLiteOpenOptions) {
+     this.enableChangeListener = optionsObject.enableChangeListener ?? false;
+     this.useNewConnection = optionsObject.useNewConnection ?? false;
+     this.finalizeUnusedStatementsBeforeClosing =
+       optionsObject.finalizeUnusedStatementsBeforeClosing ?? true;
++    this.enableMultiTabSupport = optionsObject.enableMultiTabSupport ?? false;
+   }
+ 
+   equals(other: SQLiteOptions): boolean {
+     return (
+       this.enableChangeListener === other.enableChangeListener &&
+       this.finalizeUnusedStatementsBeforeClosing === other.finalizeUnusedStatementsBeforeClosing &&
+-      this.useNewConnection === other.useNewConnection
++      this.useNewConnection === other.useNewConnection &&
++      this.enableMultiTabSupport === other.enableMultiTabSupport
+     );
+   }
+ 
+@@ -27,6 +30,7 @@ export class SQLiteOptions implements SQLiteOpenOptions {
+       enableChangeListener: this.enableChangeListener,
+       finalizeUnusedStatementsBeforeClosing: this.finalizeUnusedStatementsBeforeClosing,
+       useNewConnection: this.useNewConnection,
++      enableMultiTabSupport: this.enableMultiTabSupport,
+     });
+   }
+ }
+diff --git a/web/wa-sqlite/OPFSCoopSyncVFS.js b/web/wa-sqlite/OPFSCoopSyncVFS.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..092901de2c85da45059c702474167eaef239f847
+--- /dev/null
++++ b/web/wa-sqlite/OPFSCoopSyncVFS.js
+@@ -0,0 +1,664 @@
++// Copyright 2024 Roy T. Hashimoto. All Rights Reserved.
++import { FacadeVFS } from './FacadeVFS.js';
++import * as VFS from './VFS.js';
++
++const DEFAULT_TEMPORARY_FILES = 10;
++const LOCK_NOTIFY_INTERVAL = 1000;
++
++const DB_RELATED_FILE_SUFFIXES = ['', '-journal', '-wal'];
++
++const finalizationRegistry = new FinalizationRegistry((releaser) => releaser());
++
++class File {
++  /** @type {string} */ path;
++  /** @type {number} */ flags;
++  /** @type {FileSystemSyncAccessHandle} */ accessHandle;
++
++  /** @type {PersistentFile?} */ persistentFile;
++
++  constructor(path, flags) {
++    this.path = path;
++    this.flags = flags;
++  }
++}
++
++/**
++ * Expo addition, not part of upstream wa-sqlite. Removes one OPFS entry by absolute path,
++ * tolerating a path that no longer exists.
++ *
++ * @param {string} path
++ * @returns {Promise<void>}
++ */
++async function removeOpfsEntry(path) {
++  const segments = path.split('/').filter((segment) => segment);
++  const name = segments.pop();
++  if (!name) {
++    return;
++  }
++  try {
++    let directoryHandle = await navigator.storage.getDirectory();
++    for (const segment of segments) {
++      directoryHandle = await directoryHandle.getDirectoryHandle(segment, { create: false });
++    }
++    await directoryHandle.removeEntry(name);
++  } catch (e) {
++    if (e?.name !== 'NotFoundError') {
++      throw e;
++    }
++  }
++}
++
++class PersistentFile {
++  /** @type {FileSystemFileHandle} */ fileHandle;
++  /** @type {FileSystemSyncAccessHandle} */ accessHandle = null;
++
++  // The following properties are for main database files.
++
++  /** @type {boolean} */ isLockBusy = false;
++  /** @type {boolean} */ isFileLocked = false;
++  /** @type {boolean} */ isRequestInProgress = false;
++  /** @type {function} */ handleLockReleaser = null;
++
++  /** @type {BroadcastChannel} */ handleRequestChannel;
++  /** @type {boolean} */ isHandleRequested = false;
++
++  constructor(fileHandle) {
++    this.fileHandle = fileHandle;
++  }
++}
++
++export class OPFSCoopSyncVFS extends FacadeVFS {
++  /** @type {Map<number, File>} */ mapIdToFile = new Map();
++
++  lastError = null;
++  log = null; //function(...args) { console.log(`[${contextName}]`, ...args) };
++
++  /** @type {Map<string, PersistentFile>} */ persistentFiles = new Map();
++  /** @type {Map<string, FileSystemSyncAccessHandle>} */ boundAccessHandles = new Map();
++  /** @type {Set<FileSystemSyncAccessHandle>} */ unboundAccessHandles = new Set();
++  /** @type {Set<string>} */ accessiblePaths = new Set();
++  releaser = null;
++
++  static async create(name, module) {
++    const vfs = new OPFSCoopSyncVFS(name, module);
++    await Promise.all([vfs.isReady(), vfs.#initialize(DEFAULT_TEMPORARY_FILES)]);
++    return vfs;
++  }
++
++  constructor(name, module) {
++    super(name, module);
++  }
++
++  async #initialize(nTemporaryFiles) {
++    // Delete temporary directories no longer in use.
++    const root = await navigator.storage.getDirectory();
++    // @ts-ignore
++    for await (const entry of root.values()) {
++      if (entry.kind === 'directory' && entry.name.startsWith('.ahp-')) {
++        // A lock with the same name as the directory protects it from
++        // being deleted.
++        await navigator.locks.request(entry.name, { ifAvailable: true }, async (lock) => {
++          if (lock) {
++            this.log?.(`Deleting temporary directory ${entry.name}`);
++            await root.removeEntry(entry.name, { recursive: true });
++          } else {
++            this.log?.(`Temporary directory ${entry.name} is in use`);
++          }
++        });
++      }
++    }
++
++    // Create our temporary directory.
++    const tmpDirName = `.ahp-${Math.random().toString(36).slice(2)}`;
++    this.releaser = await new Promise((resolve) => {
++      navigator.locks.request(tmpDirName, () => {
++        return new Promise((release) => {
++          resolve(release);
++        });
++      });
++    });
++    finalizationRegistry.register(this, this.releaser);
++    const tmpDir = await root.getDirectoryHandle(tmpDirName, { create: true });
++
++    // Populate temporary directory.
++    for (let i = 0; i < nTemporaryFiles; i++) {
++      const tmpFile = await tmpDir.getFileHandle(`${i}.tmp`, { create: true });
++      const tmpAccessHandle = await tmpFile.createSyncAccessHandle();
++      this.unboundAccessHandles.add(tmpAccessHandle);
++    }
++  }
++
++  /**
++   * @param {string?} zName
++   * @param {number} fileId
++   * @param {number} flags
++   * @param {DataView} pOutFlags
++   * @returns {number}
++   */
++  jOpen(zName, fileId, flags, pOutFlags) {
++    try {
++      const url = new URL(zName || Math.random().toString(36).slice(2), 'file://');
++      const path = url.pathname;
++
++      if (flags & VFS.SQLITE_OPEN_MAIN_DB) {
++        const persistentFile = this.persistentFiles.get(path);
++        if (persistentFile?.isRequestInProgress) {
++          // Should not reach here unless SQLite itself retries an open.
++          // Otherwise, asynchronous operations started on a previous
++          // open try should have completed.
++          return VFS.SQLITE_BUSY;
++        } else if (!persistentFile) {
++          // This is the usual starting point for opening a database.
++          // Register a Promise that resolves when the database and related
++          // files are ready to be used.
++          this.log?.(`creating persistent file for ${path}`);
++          const create = !!(flags & VFS.SQLITE_OPEN_CREATE);
++          this._module.retryOps.push(
++            (async () => {
++              try {
++                // Get the path directory handle.
++                let dirHandle = await navigator.storage.getDirectory();
++                const directories = path.split('/').filter((d) => d);
++                const filename = directories.pop();
++                for (const directory of directories) {
++                  dirHandle = await dirHandle.getDirectoryHandle(directory, { create });
++                }
++
++                // Get file handles for the database and related files,
++                // and create persistent file instances.
++                for (const suffix of DB_RELATED_FILE_SUFFIXES) {
++                  const fileHandle = await dirHandle.getFileHandle(filename + suffix, { create });
++                  await this.#createPersistentFile(fileHandle);
++                }
++
++                // Get access handles for the files.
++                const file = new File(path, flags);
++                file.persistentFile = this.persistentFiles.get(path);
++                await this.#requestAccessHandle(file);
++              } catch (e) {
++                // Use an invalid persistent file to signal this error
++                // for the retried open.
++                const persistentFile = new PersistentFile(null);
++                this.persistentFiles.set(path, persistentFile);
++                console.error(e);
++              }
++            })()
++          );
++          return VFS.SQLITE_BUSY;
++        } else if (!persistentFile.fileHandle) {
++          // The asynchronous open operation failed.
++          this.persistentFiles.delete(path);
++          return VFS.SQLITE_CANTOPEN;
++        } else if (!persistentFile.accessHandle) {
++          // This branch is reached if the database was previously opened
++          // and closed.
++          this._module.retryOps.push(
++            (async () => {
++              const file = new File(path, flags);
++              file.persistentFile = this.persistentFiles.get(path);
++              await this.#requestAccessHandle(file);
++            })()
++          );
++          return VFS.SQLITE_BUSY;
++        }
++      }
++
++      if (!this.accessiblePaths.has(path) && !(flags & VFS.SQLITE_OPEN_CREATE)) {
++        throw new Error(`File ${path} not found`);
++      }
++
++      const file = new File(path, flags);
++      this.mapIdToFile.set(fileId, file);
++
++      if (this.persistentFiles.has(path)) {
++        file.persistentFile = this.persistentFiles.get(path);
++      } else if (this.boundAccessHandles.has(path)) {
++        // This temporary file was previously created and closed. Reopen
++        // the same access handle.
++        file.accessHandle = this.boundAccessHandles.get(path);
++      } else if (this.unboundAccessHandles.size) {
++        // Associate an unbound access handle to this file.
++        file.accessHandle = this.unboundAccessHandles.values().next().value;
++        file.accessHandle.truncate(0);
++        this.unboundAccessHandles.delete(file.accessHandle);
++        this.boundAccessHandles.set(path, file.accessHandle);
++      }
++      this.accessiblePaths.add(path);
++
++      pOutFlags.setInt32(0, flags, true);
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_CANTOPEN;
++    }
++  }
++
++  /**
++   * Expo addition, not part of upstream wa-sqlite.
++   *
++   * `jDelete` is synchronous, so it can only empty a file whose sync access handle is currently
++   * held. Closing a main database releases its handles, so deleting a closed database through
++   * `jDelete` silently fails. This VFS is filesystem transparent, so remove the entries through
++   * the asynchronous OPFS API instead and drop the cached state for them.
++   *
++   * @param {string} zName
++   * @returns {Promise<void>}
++   */
++  async deleteFileAsync(zName) {
++    const url = new URL(zName, 'file://');
++    const basePath = url.pathname;
++
++    for (const suffix of DB_RELATED_FILE_SUFFIXES) {
++      const path = basePath + suffix;
++
++      const persistentFile = this.persistentFiles.get(path);
++      if (persistentFile?.accessHandle) {
++        // The file is still open, so the synchronous path keeps SQLite's view consistent.
++        persistentFile.accessHandle.truncate(0);
++        this.accessiblePaths.delete(path);
++        continue;
++      }
++
++      this.boundAccessHandles.get(path)?.truncate(0);
++      this.accessiblePaths.delete(path);
++
++      if (persistentFile) {
++        persistentFile.handleRequestChannel?.close();
++        this.persistentFiles.delete(path);
++      }
++
++      await removeOpfsEntry(path);
++    }
++  }
++
++  /**
++   * @param {string} zName
++   * @param {number} syncDir
++   * @returns {number}
++   */
++  jDelete(zName, syncDir) {
++    try {
++      const url = new URL(zName, 'file://');
++      const path = url.pathname;
++      if (this.persistentFiles.has(path)) {
++        const persistentFile = this.persistentFiles.get(path);
++        persistentFile.accessHandle.truncate(0);
++      } else {
++        this.boundAccessHandles.get(path)?.truncate(0);
++      }
++      this.accessiblePaths.delete(path);
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_DELETE;
++    }
++  }
++
++  /**
++   * @param {string} zName
++   * @param {number} flags
++   * @param {DataView} pResOut
++   * @returns {number}
++   */
++  jAccess(zName, flags, pResOut) {
++    try {
++      const url = new URL(zName, 'file://');
++      const path = url.pathname;
++      pResOut.setInt32(0, this.accessiblePaths.has(path) ? 1 : 0, true);
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_ACCESS;
++    }
++  }
++
++  /**
++   * @param {number} fileId
++   * @returns {number}
++   */
++  jClose(fileId) {
++    try {
++      const file = this.mapIdToFile.get(fileId);
++      this.mapIdToFile.delete(fileId);
++
++      if (file?.flags & VFS.SQLITE_OPEN_MAIN_DB) {
++        if (file.persistentFile?.handleLockReleaser) {
++          this.#releaseAccessHandle(file);
++        }
++      } else if (file?.flags & VFS.SQLITE_OPEN_DELETEONCLOSE) {
++        file.accessHandle.truncate(0);
++        this.accessiblePaths.delete(file.path);
++        if (!this.persistentFiles.has(file.path)) {
++          this.boundAccessHandles.delete(file.path);
++          this.unboundAccessHandles.add(file.accessHandle);
++        }
++      }
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_CLOSE;
++    }
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {Uint8Array} pData
++   * @param {number} iOffset
++   * @returns {number}
++   */
++  jRead(fileId, pData, iOffset) {
++    try {
++      const file = this.mapIdToFile.get(fileId);
++
++      // On Chrome (at least), passing pData to accessHandle.read() is
++      // an error because pData is a Proxy of a Uint8Array. Calling
++      // subarray() produces a real Uint8Array and that works.
++      const accessHandle = file.accessHandle || file.persistentFile.accessHandle;
++      const bytesRead = accessHandle.read(pData.subarray(), { at: iOffset });
++
++      // Opening a database file performs one read without a xLock call.
++      if (file.flags & VFS.SQLITE_OPEN_MAIN_DB && !file.persistentFile.isFileLocked) {
++        this.#releaseAccessHandle(file);
++      }
++
++      if (bytesRead < pData.byteLength) {
++        pData.fill(0, bytesRead);
++        return VFS.SQLITE_IOERR_SHORT_READ;
++      }
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_READ;
++    }
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {Uint8Array} pData
++   * @param {number} iOffset
++   * @returns {number}
++   */
++  jWrite(fileId, pData, iOffset) {
++    try {
++      const file = this.mapIdToFile.get(fileId);
++
++      // On Chrome (at least), passing pData to accessHandle.write() is
++      // an error because pData is a Proxy of a Uint8Array. Calling
++      // subarray() produces a real Uint8Array and that works.
++      const accessHandle = file.accessHandle || file.persistentFile.accessHandle;
++      const nBytes = accessHandle.write(pData.subarray(), { at: iOffset });
++      if (nBytes !== pData.byteLength) throw new Error('short write');
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_WRITE;
++    }
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {number} iSize
++   * @returns {number}
++   */
++  jTruncate(fileId, iSize) {
++    try {
++      const file = this.mapIdToFile.get(fileId);
++      const accessHandle = file.accessHandle || file.persistentFile.accessHandle;
++      accessHandle.truncate(iSize);
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_TRUNCATE;
++    }
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {number} flags
++   * @returns {number}
++   */
++  jSync(fileId, flags) {
++    try {
++      const file = this.mapIdToFile.get(fileId);
++      const accessHandle = file.accessHandle || file.persistentFile.accessHandle;
++      accessHandle.flush();
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_FSYNC;
++    }
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {DataView} pSize64
++   * @returns {number}
++   */
++  jFileSize(fileId, pSize64) {
++    try {
++      const file = this.mapIdToFile.get(fileId);
++      const accessHandle = file.accessHandle || file.persistentFile.accessHandle;
++      const size = accessHandle.getSize();
++      pSize64.setBigInt64(0, BigInt(size), true);
++      return VFS.SQLITE_OK;
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR_FSTAT;
++    }
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {number} lockType
++   * @returns {number}
++   */
++  jLock(fileId, lockType) {
++    const file = this.mapIdToFile.get(fileId);
++    if (file.persistentFile.isRequestInProgress) {
++      file.persistentFile.isLockBusy = true;
++      return VFS.SQLITE_BUSY;
++    }
++
++    file.persistentFile.isFileLocked = true;
++    if (!file.persistentFile.handleLockReleaser) {
++      // Start listening for notifications from other connections.
++      // This is before we actually get access handles, but waiting to
++      // listen until then allows a race condition where notifications
++      // are missed.
++      file.persistentFile.handleRequestChannel.onmessage = () => {
++        this.log?.(`received notification for ${file.path}`);
++        if (file.persistentFile.isFileLocked) {
++          // We're still using the access handle, so mark it to be
++          // released when we're done.
++          file.persistentFile.isHandleRequested = true;
++        } else {
++          // Release the access handles immediately.
++          this.#releaseAccessHandle(file);
++        }
++        file.persistentFile.handleRequestChannel.onmessage = null;
++      };
++
++      this.#requestAccessHandle(file);
++      this.log?.('returning SQLITE_BUSY');
++      file.persistentFile.isLockBusy = true;
++      return VFS.SQLITE_BUSY;
++    }
++    file.persistentFile.isLockBusy = false;
++    return VFS.SQLITE_OK;
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {number} lockType
++   * @returns {number}
++   */
++  jUnlock(fileId, lockType) {
++    const file = this.mapIdToFile.get(fileId);
++    if (lockType === VFS.SQLITE_LOCK_NONE) {
++      // Don't change any state if this unlock is because xLock returned
++      // SQLITE_BUSY.
++      if (!file.persistentFile.isLockBusy) {
++        if (file.persistentFile.isHandleRequested) {
++          // Another connection wants the access handle.
++          this.#releaseAccessHandle(file);
++          file.persistentFile.isHandleRequested = false;
++        }
++        file.persistentFile.isFileLocked = false;
++      }
++    }
++    return VFS.SQLITE_OK;
++  }
++
++  /**
++   * @param {number} fileId
++   * @param {number} op
++   * @param {DataView} pArg
++   * @returns {number|Promise<number>}
++   */
++  jFileControl(fileId, op, pArg) {
++    try {
++      const file = this.mapIdToFile.get(fileId);
++      switch (op) {
++        case VFS.SQLITE_FCNTL_PRAGMA:
++          const key = extractString(pArg, 4);
++          const value = extractString(pArg, 8);
++          this.log?.('xFileControl', file.path, 'PRAGMA', key, value);
++          switch (key.toLowerCase()) {
++            case 'journal_mode':
++              if (value && !['off', 'memory', 'delete', 'wal'].includes(value.toLowerCase())) {
++                throw new Error('journal_mode must be "off", "memory", "delete", or "wal"');
++              }
++              break;
++          }
++          break;
++      }
++    } catch (e) {
++      this.lastError = e;
++      return VFS.SQLITE_IOERR;
++    }
++    return VFS.SQLITE_NOTFOUND;
++  }
++
++  /**
++   * @param {Uint8Array} zBuf
++   * @returns
++   */
++  jGetLastError(zBuf) {
++    if (this.lastError) {
++      console.error(this.lastError);
++      const outputArray = zBuf.subarray(0, zBuf.byteLength - 1);
++      const { written } = new TextEncoder().encodeInto(this.lastError.message, outputArray);
++      zBuf[written] = 0;
++    }
++    return VFS.SQLITE_OK;
++  }
++
++  /**
++   * @param {FileSystemFileHandle} fileHandle
++   * @returns {Promise<PersistentFile>}
++   */
++  async #createPersistentFile(fileHandle) {
++    const persistentFile = new PersistentFile(fileHandle);
++    const root = await navigator.storage.getDirectory();
++    const relativePath = await root.resolve(fileHandle);
++    const path = `/${relativePath.join('/')}`;
++    persistentFile.handleRequestChannel = new BroadcastChannel(`ahp:${path}`);
++    this.persistentFiles.set(path, persistentFile);
++
++    const f = await fileHandle.getFile();
++    if (f.size) {
++      this.accessiblePaths.add(path);
++    }
++    return persistentFile;
++  }
++
++  /**
++   * @param {File} file
++   */
++  #requestAccessHandle(file) {
++    console.assert(!file.persistentFile.handleLockReleaser);
++    if (!file.persistentFile.isRequestInProgress) {
++      file.persistentFile.isRequestInProgress = true;
++      this._module.retryOps.push(
++        (async () => {
++          // Acquire the Web Lock.
++          file.persistentFile.handleLockReleaser = await this.#acquireLock(file.persistentFile);
++          try {
++            // Get access handles for the database and releated files in parallel.
++            this.log?.(`creating access handles for ${file.path}`);
++            await Promise.all(
++              DB_RELATED_FILE_SUFFIXES.map(async (suffix) => {
++                const persistentFile = this.persistentFiles.get(file.path + suffix);
++                if (persistentFile) {
++                  persistentFile.accessHandle =
++                    await persistentFile.fileHandle.createSyncAccessHandle();
++                }
++              })
++            );
++          } catch (e) {
++            this.log?.(`failed to create access handles for ${file.path}`, e);
++            // Close any of the potentially opened access handles
++            this.#releaseAccessHandle(file);
++            throw e;
++          } finally {
++            file.persistentFile.isRequestInProgress = false;
++          }
++        })()
++      );
++      return this._module.retryOps.at(-1);
++    }
++    return Promise.resolve();
++  }
++
++  /**
++   * @param {File} file
++   */
++  #releaseAccessHandle(file) {
++    DB_RELATED_FILE_SUFFIXES.forEach((suffix) => {
++      const persistentFile = this.persistentFiles.get(file.path + suffix);
++      if (persistentFile) {
++        persistentFile.accessHandle?.close();
++        persistentFile.accessHandle = null;
++      }
++    });
++    this.log?.(`access handles closed for ${file.path}`);
++
++    file.persistentFile.handleLockReleaser?.();
++    file.persistentFile.handleLockReleaser = null;
++    this.log?.(`lock released for ${file.path}`);
++  }
++
++  /**
++   * @param {PersistentFile} persistentFile
++   * @returns  {Promise<function>} lock releaser
++   */
++  #acquireLock(persistentFile) {
++    return new Promise((resolve) => {
++      // Tell other connections we want the access handle.
++      const lockName = persistentFile.handleRequestChannel.name;
++      const notify = () => {
++        this.log?.(`notifying for ${lockName}`);
++        persistentFile.handleRequestChannel.postMessage(null);
++      };
++      const notifyId = setInterval(notify, LOCK_NOTIFY_INTERVAL);
++      setTimeout(notify);
++
++      this.log?.(`lock requested: ${lockName}`);
++      navigator.locks.request(lockName, (lock) => {
++        // We have the lock. Stop asking other connections for it.
++        this.log?.(`lock acquired: ${lockName}`, lock);
++        clearInterval(notifyId);
++        return new Promise(resolve);
++      });
++    });
++  }
++}
++
++function extractString(dataView, offset) {
++  const p = dataView.getUint32(offset, true);
++  if (p) {
++    const chars = new Uint8Array(dataView.buffer, p);
++    return new TextDecoder().decode(chars.subarray(0, chars.indexOf(0)));
++  }
++  return null;
++}
+diff --git a/web/worker.ts b/web/worker.ts
+index 0922a2c896c4258d0b6a58644258059e5d567eb1..99305afa15fdb5bc4e4416359a122c62674dd45e 100644
+--- a/web/worker.ts
++++ b/web/worker.ts
+@@ -10,6 +10,7 @@ import { SQLiteOptions } from './SQLiteOptions';
+ import { sendWorkerResult } from './WorkerChannel';
+ import { AccessHandlePoolVFS } from './wa-sqlite/AccessHandlePoolVFS';
+ import { MemoryVFS } from './wa-sqlite/MemoryVFS';
++import { OPFSCoopSyncVFS } from './wa-sqlite/OPFSCoopSyncVFS';
+ import * as SQLite from './wa-sqlite/sqlite-api';
+ import {
+   SQLITE_ROW,
+@@ -51,20 +52,23 @@ interface SessionEntity {
+ }
+ 
+ const VFS_NAME_PERSISTENT = 'expo-sqlite';
++const VFS_NAME_PERSISTENT_MULTI_TAB = 'expo-sqlite-multitab';
+ const VFS_NAME_MEMORY = 'expo-sqlite-memfs';
+ 
+ const MAX_INT32 = 0x7fffffff;
+ const MIN_INT32 = -0x80000000;
+ 
++type PersistentVFS = AccessHandlePoolVFS | OPFSCoopSyncVFS;
++
+ let _sqlite3: SQLiteAPI | null = null;
+ let _wasmModule: any = null;
+ let _vfs: AccessHandlePoolVFS | null = null;
++let _vfsMultiTab: OPFSCoopSyncVFS | null = null;
+ let _vfsMemory: MemoryVFS | null = null;
+ let _webOptions: SQLiteWebOptions = {};
+ let wasmPromise: Promise<SQLiteAPI> | null = null;
+ let vfsPromise: Promise<{
+   sqlite3: SQLiteAPI;
+-  vfs: AccessHandlePoolVFS;
+   vfsMemory: MemoryVFS;
+ }> | null = null;
+ 
+@@ -88,11 +92,13 @@ self.onmessage = async (
+       await wasmPromise?.catch(() => undefined);
+       await vfsPromise?.catch(() => undefined);
+       await _vfs?.close();
++      await _vfsMultiTab?.close();
+       _vfsMemory?.close();
+     } finally {
+       _sqlite3 = null;
+       _wasmModule = null;
+       _vfs = null;
++      _vfsMultiTab = null;
+       _vfsMemory = null;
+       wasmPromise = null;
+       vfsPromise = null;
+@@ -320,12 +326,48 @@ async function closeDatabase(nativeDatabaseId: number) {
+ }
+ 
+ async function deleteDatabase(databasePath: string): Promise<void> {
+-  const { vfs } = await maybeInitAsync();
+-  if (databasePath !== ':memory:') {
+-    vfs.jDelete(databasePath, 0 /* unused arg for AccessHandlePoolVFS */);
++  if (databasePath === ':memory:') {
++    return;
++  }
++  // An app can use both persistent VFS implementations at once, and they lay their files out
++  // differently, so delete from whichever one holds this database rather than guessing.
++  if (_vfs != null && _vfsMultiTab != null) {
++    for (const vfs of [_vfs, _vfsMultiTab]) {
++      if (await persistentVfsHasFileAsync(vfs, databasePath)) {
++        await deleteFromPersistentVfsAsync(vfs, databasePath);
++        return;
++      }
++    }
++  }
++  const { vfs } = await maybeInitPersistentVfsAsync(isMultiTabVfsInUse());
++  await deleteFromPersistentVfsAsync(vfs, databasePath);
++}
++
++async function deleteFromPersistentVfsAsync(
++  vfs: PersistentVFS,
++  databasePath: string
++): Promise<void> {
++  if (vfs instanceof OPFSCoopSyncVFS) {
++    await vfs.deleteFileAsync(databasePath);
++    return;
++  }
++  const result = vfs.jDelete(databasePath, 0 /* unused arg, the implementation ignores it */);
++  if (result !== SQLITE_OK) {
++    throw new SQLiteErrorException(
++      `Failed to delete database - databasePath[${databasePath}] result[${result}]`
++    );
+   }
+ }
+ 
++async function persistentVfsHasFileAsync(
++  vfs: PersistentVFS,
++  databasePath: string
++): Promise<boolean> {
++  const buffer = new DataView(new ArrayBuffer(4));
++  await vfs.jAccess(databasePath, 0 /* unused arg, both implementations ignore it */, buffer);
++  return buffer.getUint8(0) === 1;
++}
++
+ async function deserializeDatabase(
+   sqlite3: SQLiteAPI,
+   serializedData: Uint8Array
+@@ -399,13 +441,10 @@ async function importAssetDatabase(
+   assetDatabasePath: string,
+   forceOverwrite: boolean
+ ): Promise<void> {
+-  const { sqlite3, vfs } = await maybeInitAsync();
+-  if (!forceOverwrite) {
+-    const buffer = new DataView(new ArrayBuffer(4));
+-    await vfs.jAccess(databasePath, 0 /* unused arg for AccessHandlePoolVFS */, buffer);
+-    if (buffer.getUint8(0) === 1) {
+-      return;
+-    }
++  const { sqlite3 } = await maybeInitAsync();
++  const { vfs, vfsName } = await maybeInitPersistentVfsAsync(isMultiTabVfsInUse());
++  if (!forceOverwrite && (await persistentVfsHasFileAsync(vfs, databasePath))) {
++    return;
+   }
+   const response = await fetch(assetDatabasePath);
+   if (!response.ok) {
+@@ -417,10 +456,14 @@ async function importAssetDatabase(
+   const srcDb = await sqlite3.open_v2(
+     databasePath,
+     SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE,
+-    VFS_NAME_PERSISTENT
++    vfsName
+   );
+   await sqlite3.deserialize(srcDb, 'main', serializedData);
+-  const destDb = await sqlite3.open_v2(databasePath);
++  const destDb = await sqlite3.open_v2(
++    databasePath,
++    SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE,
++    vfsName
++  );
+   await sqlite3.backup(destDb, 'main', srcDb, 'main');
+   await sqlite3.close(srcDb);
+   await sqlite3.close(destDb);
+@@ -458,7 +501,12 @@ async function openDatabase(
+     }
+ 
+     const flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE;
+-    const vfsName = databasePath === ':memory:' ? VFS_NAME_MEMORY : VFS_NAME_PERSISTENT;
++    let vfsName: string;
++    if (databasePath === ':memory:') {
++      vfsName = VFS_NAME_MEMORY;
++    } else {
++      ({ vfsName } = await maybeInitPersistentVfsAsync(options.enableMultiTabSupport));
++    }
+     pointer = await sqlite3.open_v2(databasePath, flags, vfsName);
+   }
+ 
+@@ -842,18 +890,14 @@ async function loadWasmAsync(): Promise<SQLiteAPI> {
+ 
+ async function maybeInitAsync(): Promise<{
+   sqlite3: SQLiteAPI;
+-  vfs: AccessHandlePoolVFS;
+   vfsMemory: MemoryVFS;
+ }> {
+   if (vfsPromise == null) {
+     vfsPromise = createVfsAsync().catch(async (error: unknown) => {
+-      // Drop the failed VFS so the next attempt can open the database files again.
+-      const vfs = _vfs;
++      // Drop the failed VFS so the next attempt can create it again.
+       const vfsMemory = _vfsMemory;
+       vfsPromise = null;
+-      _vfs = null;
+       _vfsMemory = null;
+-      await vfs?.close().catch(() => undefined);
+       vfsMemory?.close();
+       throw error;
+     });
+@@ -863,28 +907,66 @@ async function maybeInitAsync(): Promise<{
+ 
+ async function createVfsAsync(): Promise<{
+   sqlite3: SQLiteAPI;
+-  vfs: AccessHandlePoolVFS;
+   vfsMemory: MemoryVFS;
+ }> {
+   const sqlite3 = await loadWasmAsync();
+   const module = _wasmModule;
+-  if (_vfs == null) {
+-    const vfs = await AccessHandlePoolVFS.create(VFS_NAME_PERSISTENT, module);
+-    if (vfs == null) {
+-      throw new Error('Failed to initialize AccessHandlePoolVFS');
+-    }
+-    _vfs = vfs;
+-    sqlite3.vfs_register(_vfs, true);
+-  }
+   if (_vfsMemory == null) {
+     const vfsMemory = await MemoryVFS.create(VFS_NAME_MEMORY, module);
+     if (vfsMemory == null) {
+       throw new Error('Failed to initialize MemoryVFS');
+     }
+     _vfsMemory = vfsMemory;
+-    sqlite3.vfs_register(_vfsMemory, false);
++    sqlite3.vfs_register(_vfsMemory, true);
++  }
++  return { sqlite3, vfsMemory: _vfsMemory };
++}
++
++/**
++ * Whether a multi-tab capable persistent VFS has already been created in this worker.
++ *
++ * Operations that are not scoped to an open database, such as `deleteDatabase`, have no open
++ * options to read the preference from, so they follow whichever persistent VFS this worker
++ * already uses. Only the multi-tab VFS is filesystem transparent, so the two write different
++ * layouts and must not be mixed for the same database.
++ */
++function isMultiTabVfsInUse(): boolean {
++  return _vfsMultiTab != null && _vfs == null;
++}
++
++/**
++ * Lazily creates and registers the persistent VFS for the requested mode.
++ *
++ * `AccessHandlePoolVFS` opens an exclusive OPFS sync access handle for every file in its pool as
++ * soon as it is created, so it must not be created at all in a tab that only uses multi-tab
++ * databases, otherwise a second tab fails with `NoModificationAllowedError` before it ever opens
++ * a database.
++ */
++async function maybeInitPersistentVfsAsync(
++  multiTab: boolean | undefined
++): Promise<{ vfs: PersistentVFS; vfsName: string }> {
++  const { sqlite3 } = await maybeInitAsync();
++  const module = _wasmModule;
++
++  if (multiTab) {
++    if (_vfsMultiTab == null) {
++      _vfsMultiTab = await OPFSCoopSyncVFS.create(VFS_NAME_PERSISTENT_MULTI_TAB, module);
++      if (_vfsMultiTab == null) {
++        throw new Error('Failed to initialize OPFSCoopSyncVFS');
++      }
++      sqlite3.vfs_register(_vfsMultiTab, true);
++    }
++    return { vfs: _vfsMultiTab, vfsName: VFS_NAME_PERSISTENT_MULTI_TAB };
++  }
++
++  if (_vfs == null) {
++    _vfs = await AccessHandlePoolVFS.create(VFS_NAME_PERSISTENT, module);
++    if (_vfs == null) {
++      throw new Error('Failed to initialize AccessHandlePoolVFS');
++    }
++    sqlite3.vfs_register(_vfs, true);
+   }
+-  return { sqlite3, vfs: _vfs, vfsMemory: _vfsMemory };
++  return { vfs: _vfs, vfsName: VFS_NAME_PERSISTENT };
+ }
+ 
+ async function loadWaSQLiteModuleAsync(): Promise<any> {

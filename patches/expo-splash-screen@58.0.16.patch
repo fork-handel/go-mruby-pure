@@ -1,0 +1,24 @@
+diff --git a/build/SplashScreen.js b/build/SplashScreen.js
+index b92093593fbdd23aae32b5ccbbdbd67ea06d06a5..afb511be2de51d79b1b3f3e9e4f1cde7e9943820 100644
+--- a/build/SplashScreen.js
++++ b/build/SplashScreen.js
+@@ -29,10 +29,17 @@
+  * Hides the native splash screen immediately. Be careful to ensure that your app has content ready
+  * to display when you hide the splash screen, or you may see a blank screen briefly. See the
+  * ["Usage"](#usage) section for an example.
+- */ export function hide() {}
++ */ export function hide() {
++    // Web: the splash is the static #boot-splash element in the app's
++    // public/index.html, outside React's root (the native launch screen's
++    // counterpart). Hiding it means removing it.
++    globalThis.document?.getElementById('boot-splash')?.remove();
++}
+ /**
+  * Hides the native splash screen immediately. This method is provided for backwards compatibility. See the
+  * ["Usage"](#usage) section for an example.
+- */ export async function hideAsync() {}
++ */ export async function hideAsync() {
++    hide();
++}
+ 
+ //# sourceMappingURL=SplashScreen.js.map

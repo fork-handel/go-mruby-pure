@@ -53,7 +53,7 @@ touch
 .pre-commit-config.yaml
 
 # --- EAS-only excludes (not needed for Expo/EAS native builds) ---
-.git
+# .git is required by ios/patches/apply_patches.rb (runs during pod install).
 .github
 .agents
 .claude
