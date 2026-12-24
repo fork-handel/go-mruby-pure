@@ -1,7 +1,7 @@
-import type Model from "@nozbe/watermelondb/Model";
+import type Model from '@nozbe/watermelondb/Model';
 
 export default interface VikunjaTaskBucketModelInterface extends Model {
-  taskId: string;
-  bucketId: string;
-  projectViewId: string;
+    taskId: string;
+    bucketId: string;
+    projectViewId: string;
 }

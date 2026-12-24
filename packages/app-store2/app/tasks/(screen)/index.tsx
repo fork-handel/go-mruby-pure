@@ -1,5 +1,5 @@
-import { Tasks } from "@/screens/tasks/Tasks";
+import {Tasks} from '@/screens/tasks/Tasks';
 
 export default function TasksApp() {
-  return <Tasks />;
+    return <Tasks />;
 }

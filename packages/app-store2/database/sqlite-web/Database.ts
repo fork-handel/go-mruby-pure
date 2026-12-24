@@ -7,5 +7,5 @@ export function closeWebDatabase(_path: string): void {}
 export function deleteWebDatabase(_path: string): void {}
 
 export function waitForWebDatabaseEngine(): Promise<void> {
-  return Promise.resolve();
+    return Promise.resolve();
 }

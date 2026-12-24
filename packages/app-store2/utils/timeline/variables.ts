@@ -20,13 +20,13 @@ export const PROGRAM_REFRESH = 120000;
 
 // Theme
 export const THEME_MODE = {
-  DARK: "dark",
-  LIGHT: "light",
+    DARK: 'dark',
+    LIGHT: 'light',
 };
 
 export const TIME_FORMAT = {
-  DEFAULT: "yyyy-MM-dd HH:mm:ss",
-  DATE: "yyyy-MM-dd",
-  HOURS_MIN: "HH:mm",
-  BASE_HOURS_TIME: "h:mm a",
+    DEFAULT: 'yyyy-MM-dd HH:mm:ss',
+    DATE: 'yyyy-MM-dd',
+    HOURS_MIN: 'HH:mm',
+    BASE_HOURS_TIME: 'h:mm a',
 };

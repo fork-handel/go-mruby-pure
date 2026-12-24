@@ -1,4 +1,4 @@
-import { filenameOf, isTestFile } from "./_shared.mjs";
+import {filenameOf, isTestFile} from './_shared.mjs';
 
 // UI uses commands and queries, never the database layer.
 //
@@ -13,62 +13,58 @@ import { filenameOf, isTestFile } from "./_shared.mjs";
 // `@/db` folder is database layer too — this rule is one more reason it goes
 // away when commands are wired.
 const UI_FILE = /^(?:app|components|screens|hooks)\//;
-const ALLOWED = new Set(["@/database/components", "@database/components"]);
+const ALLOWED = new Set(['@/database/components', '@database/components']);
 
 const isDatabaseImport = (source) =>
-  typeof source === "string" &&
-  !ALLOWED.has(source) &&
-  (/^@\/?database(?:\/|$)/.test(source) ||
-    /^@\/?db(?:\/|$)/.test(source) ||
-    /^\.\.\/[^"]*\bdatabase(?:\/|$)/.test(source));
+    typeof source === 'string' &&
+    !ALLOWED.has(source) &&
+    (/^@\/?database(?:\/|$)/.test(source) ||
+        /^@\/?db(?:\/|$)/.test(source) ||
+        /^\.\.\/[^"]*\bdatabase(?:\/|$)/.test(source));
 
 export default {
-  meta: {
-    type: "problem",
-    docs: {
-      description:
-        "UI calls commands and queries, not the database layer directly",
+    meta: {
+        type: 'problem',
+        docs: {
+            description: 'UI calls commands and queries, not the database layer directly',
+        },
+        schema: [],
+        messages: {
+            uiUsesActions:
+                'UI uses commands and queries, not `{{source}}` directly. Move this into a command (`@/commands/…`) or a query (`@/queries/…`) and call that.',
+        },
     },
-    schema: [],
-    messages: {
-      uiUsesActions:
-        "UI uses commands and queries, not `{{source}}` directly. Move this into a command (`@/commands/…`) or a query (`@/queries/…`) and call that.",
+
+    create(context) {
+        const filename = filenameOf(context);
+        if (!UI_FILE.test(filename)) return {};
+        if (isTestFile(filename)) return {};
+
+        const report = (node, source) => context.report({node, messageId: 'uiUsesActions', data: {source}});
+
+        return {
+            ImportDeclaration(node) {
+                if (node.importKind === 'type') return;
+                const source = node.source.value;
+                if (typeof source === 'string' && isDatabaseImport(source)) {
+                    report(node, source);
+                }
+            },
+
+            ImportExpression(node) {
+                const source = node.source;
+                if (source.type === 'Literal' && isDatabaseImport(source.value)) {
+                    report(node, source.value);
+                }
+            },
+
+            CallExpression(node) {
+                if (node.callee.type !== 'Identifier' || node.callee.name !== 'require') return;
+                const [source] = node.arguments;
+                if (source?.type === 'Literal' && isDatabaseImport(source.value)) {
+                    report(node, source.value);
+                }
+            },
+        };
     },
-  },
-
-  create(context) {
-    const filename = filenameOf(context);
-    if (!UI_FILE.test(filename)) return {};
-    if (isTestFile(filename)) return {};
-
-    const report = (node, source) =>
-      context.report({ node, messageId: "uiUsesActions", data: { source } });
-
-    return {
-      ImportDeclaration(node) {
-        if (node.importKind === "type") return;
-        const source = node.source.value;
-        if (typeof source === "string" && isDatabaseImport(source)) {
-          report(node, source);
-        }
-      },
-
-      ImportExpression(node) {
-        const source = node.source;
-        if (source.type === "Literal" && isDatabaseImport(source.value)) {
-          report(node, source.value);
-        }
-      },
-
-      CallExpression(node) {
-        if (
-          node.callee.type !== "Identifier" || node.callee.name !== "require"
-        ) return;
-        const [source] = node.arguments;
-        if (source?.type === "Literal" && isDatabaseImport(source.value)) {
-          report(node, source.value);
-        }
-      },
-    };
-  },
 };

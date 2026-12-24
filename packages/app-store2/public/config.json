@@ -1,359 +1,313 @@
 {
-  "apps": [
-    {
-      "appInfo": {
-        "id": "store-two",
-        "name": "StoreTwo",
-        "icon": "layout-grid",
-        "extensions": []
-      },
-      "extensions": [
+    "apps": [
         {
-          "id": "app.store-two.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "StoreTwo",
-          "icon": "layout-grid",
-          "href": "/a/store-two"
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "todo",
-        "name": "Todo",
-        "icon": "list-todo",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.todo.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Todo",
-          "icon": "list-todo",
-          "href": "/a/todo"
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "timeline",
-        "name": "Timeline",
-        "icon": "calendar-range",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.timeline.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Timeline",
-          "icon": "calendar-range",
-          "href": "/a/timeline"
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "chat",
-        "name": "Chat",
-        "icon": "message-square",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.chat.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Chat",
-          "icon": "message-square",
-          "href": "/a/chat"
-        },
-        {
-          "id": "chats",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Chats",
-          "icon": "message-square",
-          "href": "/a/chat",
-          "priority": 10
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "tasks",
-        "name": "Tasks",
-        "icon": "list-checks",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.tasks.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Tasks",
-          "icon": "list-checks",
-          "href": "/a/tasks"
-        },
-        {
-          "id": "inbox",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Inbox",
-          "icon": "inbox",
-          "href": "/a/tasks/inbox",
-          "priority": 10
-        },
-        {
-          "id": "today",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Today",
-          "icon": "sun",
-          "href": "/a/tasks/today",
-          "priority": 20
-        },
-        {
-          "id": "scheduled",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Scheduled",
-          "icon": "calendar-clock",
-          "href": "/a/tasks/scheduled",
-          "priority": 30
-        },
-        {
-          "id": "labels",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Labels",
-          "icon": "tags",
-          "href": "/a/tasks/labels",
-          "priority": 40
-        },
-        {
-          "id": "pinboard",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Pinboard",
-          "icon": "pin",
-          "href": "/a/tasks/pinboard",
-          "priority": 50
-        },
-        {
-          "id": "all-items",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "All tasks",
-          "icon": "tag",
-          "href": "/a/tasks/all-items",
-          "priority": 60
-        },
-        {
-          "id": "repeating",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Repeating",
-          "icon": "repeat-2",
-          "href": "/a/tasks/repeating",
-          "priority": 70
-        },
-        {
-          "id": "completed",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Completed",
-          "icon": "check-check",
-          "href": "/a/tasks/completed",
-          "priority": 80
-        },
-        {
-          "id": "new-task",
-          "type": "customComponent",
-          "extensionPointIds": [
-            "app.runtime.primary-action"
-          ],
-          "node": {
-            "component": "GtkButton",
-            "props": {
-              "onPress": "new-task",
-              "accessibilityRole": "button",
-              "accessibilityLabel": "New task"
+            "appInfo": {
+                "id": "store-two",
+                "name": "StoreTwo",
+                "icon": "layout-grid",
+                "extensions": []
             },
-            "children": {
-              "children": [
+            "extensions": [
                 {
-                  "component": "GtkImage",
-                  "props": {
-                    "name": "plus",
-                    "size": 16
-                  }
+                    "id": "app.store-two.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "StoreTwo",
+                    "icon": "layout-grid",
+                    "href": "/a/store-two"
+                }
+            ]
+        },
+        {
+            "appInfo": {
+                "id": "todo",
+                "name": "Todo",
+                "icon": "list-todo",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.todo.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Todo",
+                    "icon": "list-todo",
+                    "href": "/a/todo"
+                }
+            ]
+        },
+        {
+            "appInfo": {
+                "id": "timeline",
+                "name": "Timeline",
+                "icon": "calendar-range",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.timeline.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Timeline",
+                    "icon": "calendar-range",
+                    "href": "/a/timeline"
+                }
+            ]
+        },
+        {
+            "appInfo": {
+                "id": "chat",
+                "name": "Chat",
+                "icon": "message-square",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.chat.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Chat",
+                    "icon": "message-square",
+                    "href": "/a/chat"
                 },
                 {
-                  "component": "GtkLabel",
-                  "props": {
-                    "children": "New task"
-                  }
+                    "id": "chats",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Chats",
+                    "icon": "message-square",
+                    "href": "/a/chat",
+                    "priority": 10
                 }
-              ]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "operaton",
-        "name": "Operaton",
-        "icon": "workflow",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.operaton.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Operaton",
-          "icon": "workflow",
-          "href": "/a/operaton"
+            ]
         },
         {
-          "id": "operaton",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Operaton",
-          "icon": "workflow",
-          "href": "/a/operaton",
-          "priority": 10
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "nodered",
-        "name": "Node-RED",
-        "icon": "git-branch",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.nodered.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Node-RED",
-          "icon": "git-branch",
-          "href": "/a/nodered"
+            "appInfo": {
+                "id": "tasks",
+                "name": "Tasks",
+                "icon": "list-checks",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.tasks.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Tasks",
+                    "icon": "list-checks",
+                    "href": "/a/tasks"
+                },
+                {
+                    "id": "inbox",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Inbox",
+                    "icon": "inbox",
+                    "href": "/a/tasks/inbox",
+                    "priority": 10
+                },
+                {
+                    "id": "today",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Today",
+                    "icon": "sun",
+                    "href": "/a/tasks/today",
+                    "priority": 20
+                },
+                {
+                    "id": "scheduled",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Scheduled",
+                    "icon": "calendar-clock",
+                    "href": "/a/tasks/scheduled",
+                    "priority": 30
+                },
+                {
+                    "id": "labels",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Labels",
+                    "icon": "tags",
+                    "href": "/a/tasks/labels",
+                    "priority": 40
+                },
+                {
+                    "id": "pinboard",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Pinboard",
+                    "icon": "pin",
+                    "href": "/a/tasks/pinboard",
+                    "priority": 50
+                },
+                {
+                    "id": "all-items",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "All tasks",
+                    "icon": "tag",
+                    "href": "/a/tasks/all-items",
+                    "priority": 60
+                },
+                {
+                    "id": "repeating",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Repeating",
+                    "icon": "repeat-2",
+                    "href": "/a/tasks/repeating",
+                    "priority": 70
+                },
+                {
+                    "id": "completed",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Completed",
+                    "icon": "check-check",
+                    "href": "/a/tasks/completed",
+                    "priority": 80
+                },
+                {
+                    "id": "new-task",
+                    "type": "customComponent",
+                    "extensionPointIds": ["app.runtime.primary-action"],
+                    "node": {
+                        "component": "GtkButton",
+                        "props": {
+                            "onPress": "new-task",
+                            "accessibilityRole": "button",
+                            "accessibilityLabel": "New task"
+                        },
+                        "children": {
+                            "children": [
+                                {
+                                    "component": "GtkImage",
+                                    "props": {
+                                        "name": "plus",
+                                        "size": 16
+                                    }
+                                },
+                                {
+                                    "component": "GtkLabel",
+                                    "props": {
+                                        "children": "New task"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
         },
         {
-          "id": "nodered",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Node-RED",
-          "icon": "git-branch",
-          "href": "/a/nodered",
-          "priority": 10
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "stalwart",
-        "name": "Mail server",
-        "icon": "mail",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.stalwart.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Mail server",
-          "icon": "mail",
-          "href": "/a/stalwart"
+            "appInfo": {
+                "id": "operaton",
+                "name": "Operaton",
+                "icon": "workflow",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.operaton.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Operaton",
+                    "icon": "workflow",
+                    "href": "/a/operaton"
+                },
+                {
+                    "id": "operaton",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Operaton",
+                    "icon": "workflow",
+                    "href": "/a/operaton",
+                    "priority": 10
+                }
+            ]
         },
         {
-          "id": "stalwart",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Mail server",
-          "icon": "mail",
-          "href": "/a/stalwart",
-          "priority": 10
-        }
-      ]
-    },
-    {
-      "appInfo": {
-        "id": "contacts",
-        "name": "Contacts",
-        "icon": "contact-round",
-        "extensions": []
-      },
-      "extensions": [
-        {
-          "id": "app.contacts.menuItem",
-          "type": "appMenuItem",
-          "extensionPointIds": [
-            "app.runtime.header.app-menu"
-          ],
-          "label": "Contacts",
-          "icon": "contact-round",
-          "href": "/a/contacts"
+            "appInfo": {
+                "id": "nodered",
+                "name": "Node-RED",
+                "icon": "git-branch",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.nodered.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Node-RED",
+                    "icon": "git-branch",
+                    "href": "/a/nodered"
+                },
+                {
+                    "id": "nodered",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Node-RED",
+                    "icon": "git-branch",
+                    "href": "/a/nodered",
+                    "priority": 10
+                }
+            ]
         },
         {
-          "id": "contacts",
-          "type": "sidebarNav",
-          "extensionPointIds": [
-            "app.navItems"
-          ],
-          "label": "Contacts",
-          "icon": "contact-round",
-          "href": "/a/contacts",
-          "priority": 10
+            "appInfo": {
+                "id": "stalwart",
+                "name": "Mail server",
+                "icon": "mail",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.stalwart.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Mail server",
+                    "icon": "mail",
+                    "href": "/a/stalwart"
+                },
+                {
+                    "id": "stalwart",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Mail server",
+                    "icon": "mail",
+                    "href": "/a/stalwart",
+                    "priority": 10
+                }
+            ]
+        },
+        {
+            "appInfo": {
+                "id": "contacts",
+                "name": "Contacts",
+                "icon": "contact-round",
+                "extensions": []
+            },
+            "extensions": [
+                {
+                    "id": "app.contacts.menuItem",
+                    "type": "appMenuItem",
+                    "extensionPointIds": ["app.runtime.header.app-menu"],
+                    "label": "Contacts",
+                    "icon": "contact-round",
+                    "href": "/a/contacts"
+                },
+                {
+                    "id": "contacts",
+                    "type": "sidebarNav",
+                    "extensionPointIds": ["app.navItems"],
+                    "label": "Contacts",
+                    "icon": "contact-round",
+                    "href": "/a/contacts",
+                    "priority": 10
+                }
+            ]
         }
-      ]
-    }
-  ]
+    ]
 }

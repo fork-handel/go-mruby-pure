@@ -1,7 +1,7 @@
-import { createContext, useContext } from "react";
+import {createContext, useContext} from 'react';
 
-import { Theme } from "@/types/timeline/interfaces";
-import { theme } from "@/lib/timeline/theme";
+import {Theme} from '@/types/timeline/interfaces';
+import {theme} from '@/lib/timeline/theme';
 
 const ThemeContext = createContext<Theme>(theme);
 

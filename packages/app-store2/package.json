@@ -1,5 +1,5 @@
 {
-  "name": "app-store2",
-  "private": true,
-  "main": "expo-router/entry"
+    "name": "app-store2",
+    "private": true,
+    "main": "expo-router/entry"
 }

@@ -9,6 +9,13 @@
         "includes": [
             "src/**",
             "test/**",
+            "packages/app-store2/**",
+            "!packages/app-store2/deno.lock",
+            "!packages/app-store2/dist/**",
+            "!packages/app-store2/.expo/**",
+            "!packages/app-store2/patches/**",
+            "!packages/app-store2/assets/**",
+            "!packages/app-store2/uniwind-types.d.ts",
             "!test/**/fixtures/**",
             "!src/extensions/**",
             "!packages/extension-system/**",

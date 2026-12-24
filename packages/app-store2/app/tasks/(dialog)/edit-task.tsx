@@ -1,6 +1,6 @@
-import { router } from "expo-router";
+import {router} from 'expo-router';
 
-import FormDialog from "@/components/dialogs/FormDialog";
+import FormDialog from '@/components/dialogs/FormDialog';
 
 /**
  * Edit-task dialog (scaffold).
@@ -9,14 +9,14 @@ import FormDialog from "@/components/dialogs/FormDialog";
  * repeat_after/mode, is_favorite, labels — submitted via commands/remote/task.updateTask.
  */
 export default function EditTaskDialog() {
-  return (
-    <FormDialog
-      heading="Edit task"
-      confirmLabel="Save"
-      onSubmit={() => {
-        throw new Error("Not implemented: tasks/(dialog)/edit-task");
-      }}
-      onCancel={() => router.back()}
-    />
-  );
+    return (
+        <FormDialog
+            heading='Edit task'
+            confirmLabel='Save'
+            onSubmit={() => {
+                throw new Error('Not implemented: tasks/(dialog)/edit-task');
+            }}
+            onCancel={() => router.back()}
+        />
+    );
 }

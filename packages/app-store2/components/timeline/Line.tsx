@@ -1,44 +1,37 @@
-import * as React from "react";
-import { isToday } from "date-fns";
+import * as React from 'react';
+import {isToday} from 'date-fns';
 
 // Import types
-import { DateTime } from "@/types/timeline/types";
+import {DateTime} from '@/types/timeline/types';
 
 // Import styles
-import { LineStyled } from "./styles";
+import {LineStyled} from './styles';
 
 // Import components
-import { useLine } from "@/hooks/timeline/useLine";
+import {useLine} from '@/hooks/timeline/useLine';
 
 interface LineProps {
-  height: number;
-  startDate: DateTime;
-  endDate: DateTime;
-  dayWidth: number;
-  hourWidth: number;
-  sidebarWidth: number;
+    height: number;
+    startDate: DateTime;
+    endDate: DateTime;
+    dayWidth: number;
+    hourWidth: number;
+    sidebarWidth: number;
 }
 
-const { Box } = LineStyled;
+const {Box} = LineStyled;
 
-export function Line({
-  height,
-  startDate,
-  endDate,
-  dayWidth,
-  hourWidth,
-  sidebarWidth,
-}: LineProps) {
-  const { positionX } = useLine({
-    startDate,
-    endDate,
-    dayWidth,
-    hourWidth,
-    sidebarWidth,
-  });
+export function Line({height, startDate, endDate, dayWidth, hourWidth, sidebarWidth}: LineProps) {
+    const {positionX} = useLine({
+        startDate,
+        endDate,
+        dayWidth,
+        hourWidth,
+        sidebarWidth,
+    });
 
-  const date = new Date(startDate);
-  if (!isToday(date)) return null;
+    const date = new Date(startDate);
+    if (!isToday(date)) return null;
 
-  return <Box height={height} left={positionX} />;
+    return <Box height={height} left={positionX} />;
 }

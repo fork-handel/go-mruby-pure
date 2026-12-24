@@ -1,5 +1,5 @@
-import { ContactPane } from "@/screens/contacts/ContactPane";
+import {ContactPane} from '@/screens/contacts/ContactPane';
 
 export default function ContactRoute() {
-  return <ContactPane />;
+    return <ContactPane />;
 }
