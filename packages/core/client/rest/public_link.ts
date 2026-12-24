@@ -4,6 +4,29 @@ import {cleanUrlForLogging} from '@plaatfm/core/utils/url';
 import {getOrCreateAPIClient} from '@plaatfm/core/client/network_client';
 
 export type LinkSignature = {signature: string; expiration: string} | undefined;
+async function requestAny(serverUrl: string, endpoint: string, method: string, options: any) {
+    const {client} = await getOrCreateAPIClient(serverUrl);
+    const c: any = client as any;
+    if (typeof c.request === 'function') return c.request(endpoint, method, options);
+    const m = method.toLowerCase();
+    if (typeof c[m] === 'function') return c[m](endpoint, options);
+    return await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const url = endpoint.startsWith('http') ? endpoint : `${serverUrl}${endpoint}`;
+        xhr.open(method.toUpperCase(), url);
+        const headers = (options?.headers || {}) as Record<string,string>;
+        for (const [k,v] of Object.entries(headers)) xhr.setRequestHeader(k, String(v));
+        xhr.onload = () => {
+            const raw = xhr.responseText;
+            let data: any = raw;
+            try { data = JSON.parse(raw); } catch {}
+            resolve({ok: xhr.status >= 200 && xhr.status < 300, code: xhr.status, headers: {}, data});
+        };
+        xhr.onerror = () => reject(new Error('Network request failed'));
+        xhr.send((options?.body as any) ?? null);
+    });
+}
+
 
 /**
  * Public and OCM links address their own DAV trees, not `/spaces/<driveId>` —
@@ -55,8 +78,7 @@ export async function listLink(
     {depth = 1, password}: {depth?: number; password?: string} = {},
 ) {
     const prefix = linkPath(kind, token, path);
-    const {client} = await getOrCreateAPIClient(serverUrl);
-    const res = await (client as any).request(encodePath(prefix).startsWith('/') ? `/dav${encodePath(prefix)}` : `/dav/${encodePath(prefix)}`, 'PROPFIND', {
+    const res = await requestAny(serverUrl, encodePath(prefix).startsWith('/') ? `/dav${encodePath(prefix)}` : `/dav/${encodePath(prefix)}`, 'PROPFIND', {
         headers: {
             Depth: String(depth),
             'Content-Type': 'application/xml',
@@ -91,8 +113,7 @@ export async function getLinkSignature(
     password?: string,
 ): Promise<LinkSignature> {
     const prefix = linkPath(kind, token, '/');
-    const {client} = await getOrCreateAPIClient(serverUrl);
-    const res = await (client as any).request(`/dav${encodePath(prefix)}`, 'PROPFIND', {
+    const res = await requestAny(serverUrl, `/dav${encodePath(prefix)}`, 'PROPFIND', {
         headers: {
             Depth: '0',
             'Content-Type': 'application/xml',
@@ -126,9 +147,8 @@ export async function putToLink(
     mime = 'application/octet-stream',
     headers: Record<string, string> = {},
 ) {
-    const {client} = await getOrCreateAPIClient(serverUrl);
     const endpoint = `/dav${encodePath(linkPath(kind, token, path))}`;
-    const res = await (client as any).request(endpoint, 'PUT', {
+    const res = await requestAny(serverUrl, endpoint, 'PUT', {
         headers: {'Content-Type': mime, ...REQUESTED_WITH, ...headers},
         body,
     });

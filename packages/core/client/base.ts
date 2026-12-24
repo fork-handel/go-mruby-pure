@@ -53,10 +53,36 @@ export default class ClientBase extends ClientTracking {
             const method = (init.method || 'GET').toUpperCase();
             const endpoint = this.toClientEndpoint(url);
             logDebug('fetchDavWithRefresh: requesting', method, endpoint);
-            const response = await (this.apiClient as any).request(endpoint, method, {
-                headers: (init.headers as Record<string, string>) || undefined,
-                body: init.body as any,
-            });
+            const client: any = this.apiClient as any;
+            let response: any;
+            if (typeof client.request === 'function') {
+                response = await client.request(endpoint, method, {
+                    headers: (init.headers as Record<string, string>) || undefined,
+                    body: init.body as any,
+                });
+            } else {
+                // Fallback for installed native clients without generic request().
+                response = await new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open(method, url);
+                    const headers = (init.headers as Record<string, string>) || {};
+                    for (const [k, v] of Object.entries(headers)) xhr.setRequestHeader(k, String(v));
+                    xhr.onload = () => {
+                        const raw = xhr.responseText;
+                        let data: any = raw;
+                        try { data = JSON.parse(raw); } catch {}
+                        const respHeaders: Record<string, string> = {};
+                        const headerStr = xhr.getAllResponseHeaders?.() || '';
+                        headerStr.trim().split(/[\r\n]+/).forEach((line) => {
+                            const idx = line.indexOf(': ');
+                            if (idx > 0) respHeaders[line.slice(0, idx).toLowerCase()] = line.slice(idx + 2);
+                        });
+                        resolve({ok: xhr.status >= 200 && xhr.status < 300, code: xhr.status, headers: respHeaders, data});
+                    };
+                    xhr.onerror = () => reject(new Error('Network request failed'));
+                    xhr.send((init.body as any) ?? null);
+                });
+            }
             logDebug('fetchDavWithRefresh: response', method, response.code, endpoint);
             if (!response.ok) {
                 const body = response.data as {message?: string} | undefined;
@@ -194,7 +220,7 @@ export default class ClientBase extends ClientTracking {
      * data in them, such as an app's manifest.
      */
     getPublicJson = async <T = unknown>(url: string): Promise<T> => {
-        const response = await (this.apiClient as any).request(url, 'GET', {headers: {accept: 'application/json'}});
+        const response = await this.apiClient.get(url, {headers: {accept: 'application/json'}});
         if (!response.ok) {
             throw new Error(`${response.code} ${url}`);
         }
