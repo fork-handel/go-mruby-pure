@@ -1,8 +1,8 @@
 diff --git a/ios/DevTools/ExpoRequestInterceptorProtocol.swift b/ios/DevTools/ExpoRequestInterceptorProtocol.swift
-index 1111111..2222222 100644
+index c8f0511eb33763f69b8ff715a96ee06780963f2f..c1fdbcc3df075eb4e08a6909ee8879ed7a77bfbc 100644
 --- a/ios/DevTools/ExpoRequestInterceptorProtocol.swift
 +++ b/ios/DevTools/ExpoRequestInterceptorProtocol.swift
-@@ -186,9 +186,16 @@
+@@ -199,9 +199,16 @@ public final class ExpoRequestInterceptorProtocol: URLProtocol, URLSessionDataDe
        let delegate = originalTask.delegate ?? originalSession.delegate as? URLSessionTaskDelegate else {
        return
      }
