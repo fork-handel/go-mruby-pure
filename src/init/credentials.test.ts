@@ -1,6 +1,7 @@
 describe('credentials cache', () => {
     const SERVER = 'https://a.example.com';
     let store: Map<string, {username: string; password: string}>;
+    let oidcStore: Map<string, {username: string; password: string}>;
     let deferredRead: Promise<{username: string; password: string} | false> | undefined;
 
     const loadCredentials = () => {
@@ -9,6 +10,12 @@ describe('credentials cache', () => {
             getAllGenericPasswordServices: jest.fn(async () => [...store.keys()]),
             getAllInternetCredentialServers: jest.fn(async () => [...store.keys()]),
             getInternetCredentials: jest.fn(() => deferredRead ?? store.get(SERVER) ?? false),
+            getGenericPassword: jest.fn(async ({service}: {service: string}) => oidcStore.get(service) ?? false),
+            setGenericPassword: jest.fn(async (username: string, password: string, {service}: {service: string}) => {
+                oidcStore.set(service, {username, password});
+                return {service};
+            }),
+            resetGenericPassword: jest.fn(async ({service}: {service: string}) => oidcStore.delete(service)),
             resetInternetCredentials: jest.fn(async ({server}: {server?: string}) => {
                 if (server) {
                     store.delete(server);
@@ -46,6 +53,7 @@ describe('credentials cache', () => {
         jest.resetModules();
         jest.clearAllMocks();
         store = new Map([[SERVER, {username: 'token,user-1', password: 'token-abc'}]]);
+        oidcStore = new Map();
         deferredRead = undefined;
     });
 

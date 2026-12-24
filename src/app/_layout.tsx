@@ -19,6 +19,7 @@ import {BRAND_GROUND, BRAND_ON_GROUND, BRAND_RUST} from '@plaatfm/core/constants
 import {startFileProviderSync} from '@plaatfm/core/managers/file_provider';
 import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 import {isSignInRedirect} from '@plaatfm/core/utils/oidc';
+import {logDebug, logError} from '@plaatfm/core/utils/log';
 import {cleanup, initialize} from '@/init/app';
 import {hideBootSplash} from '@/lib/boot_splash';
 import '@/init/actions';
@@ -62,8 +63,9 @@ export default function RootLayout() {
         async function initializeApp() {
             try {
                 await initialize();
-            } catch {
-                // Still show UI with error state.
+                logDebug('RootLayout: initialize completed');
+            } catch (error) {
+                logError('RootLayout: initialize failed', error);
             } finally {
                 setAppReady(true);
             }
@@ -144,15 +146,24 @@ export default function RootLayout() {
     // Compiled-in extensions register once, before anything renders them.
     const [extensionsReady, setExtensionsReady] = useState(false);
     useEffect(() => {
+        logDebug('RootLayout: loading extensions');
         const dispose = loadExtensions();
+        logDebug('RootLayout: extensions loaded');
         setExtensionsReady(true);
         return dispose;
     }, []);
+
+    useEffect(() => {
+        if (appReady && extensionsReady) {
+            logDebug('RootLayout: navigation stack committed');
+        }
+    }, [appReady, extensionsReady]);
 
     if (!appReady || !extensionsReady) {
         return null;
     }
 
+    logDebug('RootLayout: rendering navigation stack');
     return (
         <GestureHandlerRootView style={styles.gestureHandlerRootView}>
             <SafeAreaProvider>

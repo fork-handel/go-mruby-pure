@@ -2,6 +2,7 @@ import {Redirect, type Href} from 'expo-router';
 import {useEffect, useState} from 'react';
 
 import {determineInitialExpoRoute, type ExpoRouterLaunchResult} from '@plaatfm/core/auth/launch';
+import {logDebug} from '@plaatfm/core/utils/log';
 import {propsToParams} from '@plaatfm/core/utils/route_params';
 
 export default function RootIndex() {
@@ -10,6 +11,7 @@ export default function RootIndex() {
     useEffect(() => {
         async function initializeLaunch() {
             const result = await determineInitialExpoRoute();
+            logDebug('RootIndex: initial route', result.route);
             setLaunchResult(result);
         }
 
