@@ -136,9 +136,11 @@
       "appleTeamId": "A79KWU5V46",
       "entitlements": {
         "com.apple.security.application-groups": [
+          "group.fm.plaat.app",
           "group.fm.plaat.app"
         ],
         "keychain-access-groups": [
+          "$(AppIdentifierPrefix)fm.plaat.shared",
           "$(AppIdentifierPrefix)fm.plaat.shared"
         ]
       },
@@ -151,8 +153,10 @@
         },
         "NSLocalNetworkUsageDescription": "Allow plaat.fm to connect to the local Expo development server.",
         "NSBonjourServices": [
+          "_expo._tcp",
           "_expo._tcp"
-        ]
+        ],
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "experiments": {
@@ -172,7 +176,9 @@
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
-        "android.permission.READ_MEDIA_AUDIO"
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/icon-1024.png",

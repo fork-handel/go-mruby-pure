@@ -1,0 +1,104 @@
+# Based on .gitignore (EAS uses this file instead of .gitignore when present).
+__pycache__
+.pnpm-store
+module_conf.json
+node_modules
+.direnv
+dist
+.expo
+vendor
+!linux/vendor/
+!linux/vendor/plaat-fm-web-gtk.tar.xz
+!server/opencloud/overlay/vendor/
+!server/opencloud/overlay/vendor/**
+public/theme.css
+public/excalidraw-index.css
+
+# The compiled GSettings cache is a build artefact; the schema XML beside it is tracked and checked against Configuration's settings by test/shared/configuration.rb.
+linux/data/glib-2.0/schemas/gschemas.compiled
+
+# Mirrored from @excalidraw/excalidraw at build time (hack/excalidraw-assets.mjs).
+public/excalidraw-assets/
+
+# CNG: app.json and the config plugins are the source of truth, and `expo
+# prebuild` regenerates these. Committing them meant EAS ignored every native
+# key in app.json -- scheme, orientation, plugins, ios, android -- so the two
+# drifted apart and native config had to be written twice.
+/ios
+/android
+
+*.bak
+refs
+*.log
+
+# Playwright / e2e run artifacts
+/test/e2e/playwright/playwright-report/
+/nix/android-emulator/.android/
+/nix/android-emulator/detox_pixel_8_api_*/
+/artifacts/
+/test/e2e/playwright/artifacts/
+/test-results/
+web-dist
+result
+result*
+
+# from @plaat-fm/lucide-icons (postinstall / ci/import-lucide-icon)
+/assets/fonts/lucide-icons.ttf
+/assets/lucideGlyphMap.ts
+
+# Per-machine docker compose settings
+server/.env
+.pm2
+.browser-profile
+/test/e2e/web/artifacts/
+.pnpm-store
+touch
+*.pid
+.pre-commit-config.yaml
+
+# --- EAS-only excludes (not needed for Expo/EAS native builds) ---
+.git
+.github
+.agents
+.claude
+.opencode
+
+# Backend / self-hosted server
+server
+
+# Linux desktop build
+linux
+
+# Local iOS/fastlane tooling
+fastlane
+
+# Tests and fixtures (large)
+test
+
+# Docs and notes
+docs
+AGENTS.md
+NOTES.md
+EXTENSIONS.md
+
+# Nix/dev environment
+nix
+flake.nix
+flake.lock
+.envrc
+.direnv
+
+packages/app-store1
+packages/app-store2
+# Local scripts/tooling
+bin
+hack
+Gemfile
+Gemfile.lock
+.ruby-version
+.nvmrc
+.detoxrc.json
+.mcp.json
+opencode.json
+.tbls.yml
+reactDevtools.js
