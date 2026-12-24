@@ -1,19 +1,24 @@
-import type { EmailSubmission } from '@/client/mail/types';
-import { MM_TABLES, OperationType } from '@/constants/database';
-import type JmapEmailSubmissionModel from '@/database/models/jmap_email_submission';
-import type { TransformerArgs } from '@/database/operator/base_data_operator';
-import { prepareBaseRecord } from '@/database/operator/server_data_operator/transformers';
+import type { EmailSubmission } from "@/client/mail/types";
+import { MM_TABLES, OperationType } from "@/constants/database";
+import type JmapEmailSubmissionModel from "@/database/models/jmap_email_submission";
+import type { TransformerArgs } from "@/database/operator/base_data_operator";
+import { prepareBaseRecord } from "@/database/operator/server_data_operator/transformers";
 
 export type RawEmailSubmission = EmailSubmission & { remote_id?: string };
 
 const { EMAIL_SUBMISSION } = MM_TABLES.SERVER;
 
-export const transformEmailSubmissionRecord = ({ action, database, value }: TransformerArgs<JmapEmailSubmissionModel, RawEmailSubmission>) => {
+export const transformEmailSubmissionRecord = (
+  { action, database, value }: TransformerArgs<
+    JmapEmailSubmissionModel,
+    RawEmailSubmission
+  >,
+) => {
   const raw = value.raw;
   const record = value.record;
   const isCreateAction = action === OperationType.CREATE;
   if (!isCreateAction && !record) {
-    throw new Error('Record not found for non create action');
+    throw new Error("Record not found for non create action");
   }
 
   const fieldsMapper = (record: JmapEmailSubmissionModel) => {

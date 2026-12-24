@@ -1,19 +1,26 @@
-import type { CalendarEventObject } from '@/client/calendar/types';
-import { MM_TABLES, OperationType } from '@/constants/database';
-import type JmapCalendarEventModel from '@/database/models/jmap_calendar_event';
-import type { TransformerArgs } from '@/database/operator/base_data_operator';
-import { prepareBaseRecord } from '@/database/operator/server_data_operator/transformers';
+import type { CalendarEventObject } from "@/client/calendar/types";
+import { MM_TABLES, OperationType } from "@/constants/database";
+import type JmapCalendarEventModel from "@/database/models/jmap_calendar_event";
+import type { TransformerArgs } from "@/database/operator/base_data_operator";
+import { prepareBaseRecord } from "@/database/operator/server_data_operator/transformers";
 
-export type RawCalendarEventObject = CalendarEventObject & { remote_id?: string };
+export type RawCalendarEventObject = CalendarEventObject & {
+  remote_id?: string;
+};
 
 const { CALENDAR_EVENT } = MM_TABLES.SERVER;
 
-export const transformCalendarEventObjectRecord = ({ action, database, value }: TransformerArgs<JmapCalendarEventModel, RawCalendarEventObject>) => {
+export const transformCalendarEventObjectRecord = (
+  { action, database, value }: TransformerArgs<
+    JmapCalendarEventModel,
+    RawCalendarEventObject
+  >,
+) => {
   const raw = value.raw;
   const record = value.record;
   const isCreateAction = action === OperationType.CREATE;
   if (!isCreateAction && !record) {
-    throw new Error('Record not found for non create action');
+    throw new Error("Record not found for non create action");
   }
 
   const fieldsMapper = (record: JmapCalendarEventModel) => {

@@ -1,13 +1,13 @@
-import { type Database, type Model, Q } from '@nozbe/watermelondb';
+import { type Database, type Model, Q } from "@nozbe/watermelondb";
 
-import { OperationType } from '@/constants/database';
+import { OperationType } from "@/constants/database";
 import {
   getRangeOfValues,
   getValidRecordsForUpdate,
-  retrieveRecords,
   type RawValue,
   type RecordPair,
-} from '@/database/operator/utils/general';
+  retrieveRecords,
+} from "@/database/operator/utils/general";
 
 export type ProcessRecordsArgs<R extends RawValue> = {
   createOrUpdateRawValues?: R[];
@@ -78,7 +78,9 @@ export default class BaseDataOperator {
     const getRecords = async (rawValues: R[]) => {
       const columnValues = getRangeOfValues({ fieldName, raws: rawValues });
       if (!columnValues.length && rawValues.length) {
-        throw new Error(`Invalid "fieldName" or "tableName" for ${tableName} ${fieldName}`);
+        throw new Error(
+          `Invalid "fieldName" or "tableName" for ${tableName} ${fieldName}`,
+        );
       }
       if (!rawValues.length) {
         return [] as T[];
@@ -94,20 +96,31 @@ export default class BaseDataOperator {
     const updateRaws: Array<RecordPair<T, R>> = [];
     const deleteRaws = await getRecords(deleteRawValues);
     const createOrUpdateRaws = await getRecords(createOrUpdateRawValues);
-    const recordsByKeys = createOrUpdateRaws.reduce((result: Record<string, T>, record) => {
-      const key = buildKeyRecordBy?.(record as any) ?? String((record as any)[fieldName]);
-      result[key] = record;
-      return result;
-    }, {});
+    const recordsByKeys = createOrUpdateRaws.reduce(
+      (result: Record<string, T>, record) => {
+        const key = buildKeyRecordBy?.(record as any) ??
+          String((record as any)[fieldName]);
+        result[key] = record;
+        return result;
+      },
+      {},
+    );
 
     for (const newElement of createOrUpdateRawValues) {
-      const key = buildKeyRecordBy?.(newElement) ?? String((newElement as any)[fieldName]);
+      const key = buildKeyRecordBy?.(newElement) ??
+        String((newElement as any)[fieldName]);
       const existingRecord = recordsByKeys[key];
       if (existingRecord) {
         if (shouldUpdate && !shouldUpdate(existingRecord, newElement)) {
           continue;
         }
-        updateRaws.push(getValidRecordsForUpdate<T, R>({ tableName, existingRecord, newValue: newElement }));
+        updateRaws.push(
+          getValidRecordsForUpdate<T, R>({
+            tableName,
+            existingRecord,
+            newValue: newElement,
+          }),
+        );
         continue;
       }
       createRaws.push({ record: undefined, raw: newElement });
@@ -133,7 +146,7 @@ export default class BaseDataOperator {
             tableName,
             value: createRecord,
             action: OperationType.CREATE,
-          }),
+          })
         ),
       );
     }
@@ -146,7 +159,7 @@ export default class BaseDataOperator {
             tableName,
             value: updateRecord,
             action: OperationType.UPDATE,
-          }),
+          })
         ),
       );
     }
@@ -162,7 +175,11 @@ export default class BaseDataOperator {
     return results;
   };
 
-  async batchRecords(models: Model[], description: string, propagateError = false): Promise<void> {
+  async batchRecords(
+    models: Model[],
+    description: string,
+    propagateError = false,
+  ): Promise<void> {
     try {
       if (models.length > 0) {
         await this.database.write(async (writer) => {
@@ -170,7 +187,7 @@ export default class BaseDataOperator {
         }, description);
       }
     } catch (e) {
-      console.warn('batchRecords error', description, e);
+      console.warn("batchRecords error", description, e);
       if (propagateError) {
         throw e;
       }
@@ -192,11 +209,16 @@ export default class BaseDataOperator {
   ): Promise<Model[]> =>
     this.enqueue(async () => {
       if (!createOrUpdateRawValues.length && !deleteRawValues.length) {
-        console.warn(`An empty "rawValues" array has been passed to handleRecords for tableName ${tableName}`);
+        console.warn(
+          `An empty "rawValues" array has been passed to handleRecords for tableName ${tableName}`,
+        );
         return [];
       }
 
-      const { createRaws, deleteRaws, updateRaws } = await this.processRecords<T, R>({
+      const { createRaws, deleteRaws, updateRaws } = await this.processRecords<
+        T,
+        R
+      >({
         createOrUpdateRawValues,
         deleteRawValues,
         tableName,
@@ -205,9 +227,16 @@ export default class BaseDataOperator {
         shouldUpdate,
       });
 
-      let models: Model[] = deleteRaws.map((record) => record.prepareDestroyPermanently());
+      let models: Model[] = deleteRaws.map((record) =>
+        record.prepareDestroyPermanently()
+      );
       if (createRaws.length || updateRaws.length) {
-        const prepared = await this.prepareRecords<T, R>({ tableName, createRaws, updateRaws, transformer });
+        const prepared = await this.prepareRecords<T, R>({
+          tableName,
+          createRaws,
+          updateRaws,
+          transformer,
+        });
         models = models.concat(prepared);
       }
 

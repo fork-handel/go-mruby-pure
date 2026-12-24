@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * New-label dialog (scaffold).
@@ -10,10 +10,10 @@ import FormDialog from '@/components/dialogs/FormDialog';
 export default function NewLabelDialog() {
   return (
     <FormDialog
-      heading='New label'
-      confirmLabel='Create'
+      heading="New label"
+      confirmLabel="Create"
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/new-label');
+        throw new Error("Not implemented: tasks/(dialog)/new-label");
       }}
       onCancel={() => router.back()}
     />

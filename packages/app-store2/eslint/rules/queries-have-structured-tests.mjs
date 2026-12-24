@@ -93,7 +93,9 @@ export default {
               dirEntries.set(dir, []);
             }
           }
-          const testPattern = new RegExp(`^${escapeRegExp(logical)}(\\.[^.]+)?\\.(test|spec)\\.[^.]+$`);
+          const testPattern = new RegExp(
+            `^${escapeRegExp(logical)}(\\.[^.]+)?\\.(test|spec)\\.[^.]+$`,
+          );
           if (!dirEntries.get(dir).some((entry) => testPattern.test(entry))) {
             context.report({
               node,
@@ -121,7 +123,13 @@ export default {
       CallExpression(node) {
         const testName = denoTestName(node);
         if (testName !== null) {
-          const record = { name: testName, node, hasCase: false, children: new Map(), kind: "test" };
+          const record = {
+            name: testName,
+            node,
+            hasCase: false,
+            children: new Map(),
+            kind: "test",
+          };
           if (stack.length === 0) tops.push(record);
           stack.push(record);
           return;
@@ -130,10 +138,19 @@ export default {
           const name = stringValue(node.arguments[0]);
           const parent = stack[stack.length - 1];
           let record;
-          if (parent?.kind === "test" && name !== null && parent.children.has(name)) {
+          if (
+            parent?.kind === "test" && name !== null &&
+            parent.children.has(name)
+          ) {
             record = parent.children.get(name);
           } else {
-            record = { name, node, hasCase: false, children: new Map(), kind: "step" };
+            record = {
+              name,
+              node,
+              hasCase: false,
+              children: new Map(),
+              kind: "step",
+            };
             if (parent?.kind === "test") {
               if (name !== null) parent.children.set(name, record);
             } else if (parent?.kind === "step") {
@@ -158,14 +175,20 @@ export default {
             data: {
               logical: `${logical}.ts`,
               expected,
-              found: tops.length ? tops.map((record) => `'${record.name}'`).join(", ") : "no top-level Deno.test",
+              found: tops.length
+                ? tops.map((record) => `'${record.name}'`).join(", ")
+                : "no top-level Deno.test",
             },
           });
           return;
         }
         for (const record of tops) {
           if (record === top) continue;
-          context.report({ node: record.node, messageId: "unexpectedTopLevel", data: { name: record.name, expected } });
+          context.report({
+            node: record.node,
+            messageId: "unexpectedTopLevel",
+            data: { name: record.name, expected },
+          });
         }
         for (const method of methods) {
           const child = top.children.get(method);
@@ -176,7 +199,11 @@ export default {
               data: { method, expected, logical: `${logical}.ts` },
             });
           } else if (!child.hasCase) {
-            context.report({ node: child.node, messageId: "emptyMethodStep", data: { method } });
+            context.report({
+              node: child.node,
+              messageId: "emptyMethodStep",
+              data: { method },
+            });
           }
         }
       },

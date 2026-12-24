@@ -1,5 +1,15 @@
-import type Model from '@nozbe/watermelondb/Model';
-import type { Bucket, Label, Subscription, Task, TaskAttachment, TaskComment, TaskPosition, TaskReminder, User } from '@/client/tasks/types';
+import type Model from "@nozbe/watermelondb/Model";
+import type {
+  Bucket,
+  Label,
+  Subscription,
+  Task,
+  TaskAttachment,
+  TaskComment,
+  TaskPosition,
+  TaskReminder,
+  User,
+} from "@/client/tasks/types";
 
 export default interface VikunjaTaskModelInterface extends Model {
   remoteId: number;

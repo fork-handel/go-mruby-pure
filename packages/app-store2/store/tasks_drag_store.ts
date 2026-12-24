@@ -1,11 +1,11 @@
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject } from "rxjs";
 
-import type { TaskDropTarget } from '@/utils/tasks/tree';
+import type { TaskDropTarget } from "@/utils/tasks/tree";
 
 export type TaskDragState = {
   listId: string;
   taskId: number;
-  phase: 'dragging' | 'settling';
+  phase: "dragging" | "settling";
   target: TaskDropTarget | null;
 } | null;
 
@@ -17,24 +17,35 @@ class TasksDragStoreSingleton {
   getState = () => this.subject.value;
 
   begin = (listId: string, taskId: number) => {
-    this.subject.next({ listId, taskId, phase: 'dragging', target: null });
+    this.subject.next({ listId, taskId, phase: "dragging", target: null });
   };
 
   hover = (listId: string, target: TaskDropTarget | null) => {
     const current = this.subject.value;
-    if (!current || current.listId !== listId || current.phase !== 'dragging') return;
+    if (!current || current.listId !== listId || current.phase !== "dragging") {
+      return;
+    }
     const old = current.target;
     if (old === null && target === null) return;
-    if (old?.kind === 'end' && target?.kind === 'end' && old.parentId === target.parentId) return;
-    if (old?.kind === 'subtask' && target?.kind === 'subtask' && old.taskId === target.taskId) return;
-    if (old?.kind === 'before' && target?.kind === 'before' && old.taskId === target.taskId) return;
+    if (
+      old?.kind === "end" && target?.kind === "end" &&
+      old.parentId === target.parentId
+    ) return;
+    if (
+      old?.kind === "subtask" && target?.kind === "subtask" &&
+      old.taskId === target.taskId
+    ) return;
+    if (
+      old?.kind === "before" && target?.kind === "before" &&
+      old.taskId === target.taskId
+    ) return;
     this.subject.next({ ...current, target });
   };
 
   finish = (listId: string): TaskDragState => {
     const current = this.subject.value;
-    if (current?.listId !== listId || current.phase !== 'dragging') return null;
-    this.subject.next({ ...current, phase: 'settling', target: null });
+    if (current?.listId !== listId || current.phase !== "dragging") return null;
+    this.subject.next({ ...current, phase: "settling", target: null });
     return current;
   };
 

@@ -1,4 +1,4 @@
-import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import AdwStatusPage from "@plaatfm/ui/AdwStatusPage";
 
 interface NoticeProps {
   title: string;

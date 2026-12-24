@@ -9,12 +9,12 @@ import Animated, {
 
 // Import types
 import {
-  ProgramItem,
-  ProgramWithPosition,
+  BaseTimeFormat,
   ChannelWithPosition,
   DateTime,
   Position,
-  BaseTimeFormat,
+  ProgramItem,
+  ProgramWithPosition,
 } from "@/types/timeline/types";
 
 // Import helpers
@@ -81,204 +81,208 @@ const { ScrollBox, Content } = EpgStyled;
 
 const TIMELINE_OFFSET = ITEM_HEIGHT - 20;
 
-export const Layout =
-  ({ ref: scrollBoxRef, ...props }: LayoutProps) => {
-    const { channels, programs, startDate, endDate } = props;
-    const { dayWidth, hourWidth, sidebarWidth, itemHeight } = props;
-    const { numberOfHoursInDay, offsetStartHoursRange } = props;
-    const {
-      isSidebar = true,
-      isTimeline = true,
-      isLine = true,
-      isBaseTimeFormat = false,
-      isRTL = false,
-    } = props;
+export const Layout = ({ ref: scrollBoxRef, ...props }: LayoutProps) => {
+  const { channels, programs, startDate, endDate } = props;
+  const { dayWidth, hourWidth, sidebarWidth, itemHeight } = props;
+  const { numberOfHoursInDay, offsetStartHoursRange } = props;
+  const {
+    isSidebar = true,
+    isTimeline = true,
+    isLine = true,
+    isBaseTimeFormat = false,
+    isRTL = false,
+  } = props;
 
-    const {
-      onScroll,
-      isProgramVisible,
-      isChannelVisible,
-      renderProgram,
-      renderChannel,
-      renderTimeline,
-    } = props;
+  const {
+    onScroll,
+    isProgramVisible,
+    isChannelVisible,
+    renderProgram,
+    renderChannel,
+    renderTimeline,
+  } = props;
 
-    const channelsLength = channels.length;
-    const contentHeight = React.useMemo(() => channelsLength * itemHeight, [
-      channelsLength,
-      itemHeight,
-    ]);
-    const isFuture = isFutureTime(endDate);
+  const channelsLength = channels.length;
+  const contentHeight = React.useMemo(() => channelsLength * itemHeight, [
+    channelsLength,
+    itemHeight,
+  ]);
+  const isFuture = isFutureTime(endDate);
 
-    // The timeline and the sidebar stay in view while the content scrolls beneath them.
-    const topOffset = isTimeline ? TIMELINE_OFFSET : 0;
-    const sidebarOffset = isSidebar ? sidebarWidth : 0;
-    const verticalRef = React.useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
-    const horizontalRef = React.useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  // The timeline and the sidebar stay in view while the content scrolls beneath them.
+  const topOffset = isTimeline ? TIMELINE_OFFSET : 0;
+  const sidebarOffset = isSidebar ? sidebarWidth : 0;
+  const verticalRef = React.useRef<
+    React.ComponentRef<typeof Animated.ScrollView>
+  >(null);
+  const horizontalRef = React.useRef<
+    React.ComponentRef<typeof Animated.ScrollView>
+  >(null);
 
-    // The overlays follow the scroll on the UI thread: the offsets live in shared values,
-    // so a scroll never re-renders the layout. Only the (debounced) virtualization window
-    // is reported back to JS.
-    const scrollX = useSharedValue(0);
-    const scrollY = useSharedValue(0);
+  // The overlays follow the scroll on the UI thread: the offsets live in shared values,
+  // so a scroll never re-renders the layout. Only the (debounced) virtualization window
+  // is reported back to JS.
+  const scrollX = useSharedValue(0);
+  const scrollY = useSharedValue(0);
 
-    React.useImperativeHandle(
-      scrollBoxRef,
-      () => ({
-        scrollTo: ({ x, y, animated = true }) => {
-          if (x !== undefined) horizontalRef.current?.scrollTo({ x, animated });
-          if (y !== undefined) verticalRef.current?.scrollTo({ y, animated });
-        },
-      }),
-      []
-    );
+  React.useImperativeHandle(
+    scrollBoxRef,
+    () => ({
+      scrollTo: ({ x, y, animated = true }) => {
+        if (x !== undefined) horizontalRef.current?.scrollTo({ x, animated });
+        if (y !== undefined) verticalRef.current?.scrollTo({ y, animated });
+      },
+    }),
+    [],
+  );
 
-    const report = React.useCallback(
-      (x: number, y: number) => onScroll({ x, y }),
-      [onScroll]
-    );
+  const report = React.useCallback(
+    (x: number, y: number) => onScroll({ x, y }),
+    [onScroll],
+  );
 
-    const handleScrollX = useAnimatedScrollHandler((e) => {
-      scrollX.value = e.contentOffset.x;
-      runOnJS(report)(scrollX.value, scrollY.value);
-    });
+  const handleScrollX = useAnimatedScrollHandler((e) => {
+    scrollX.value = e.contentOffset.x;
+    runOnJS(report)(scrollX.value, scrollY.value);
+  });
 
-    const handleScrollY = useAnimatedScrollHandler((e) => {
-      scrollY.value = e.contentOffset.y;
-      runOnJS(report)(scrollX.value, scrollY.value);
-    });
+  const handleScrollY = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+    runOnJS(report)(scrollX.value, scrollY.value);
+  });
 
-    const timelineStyle = useAnimatedStyle(() => ({
-      transform: [{ translateX: -scrollX.value }],
-    }));
+  const timelineStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: -scrollX.value }],
+  }));
 
-    const sidebarStyle = useAnimatedStyle(() => ({
-      transform: [{ translateY: -scrollY.value }],
-    }));
+  const sidebarStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -scrollY.value }],
+  }));
 
-    const renderPrograms = (program: ProgramWithPosition) => {
-      const { position } = program;
-      const isVisible = isProgramVisible(position);
+  const renderPrograms = (program: ProgramWithPosition) => {
+    const { position } = program;
+    const isVisible = isProgramVisible(position);
 
-      if (isVisible) {
-        const options = getProgramOptions(program);
-        if (renderProgram)
-          return renderProgram({
-            program: options,
-            isRTL,
-            isBaseTimeFormat,
-          });
-        return (
-          <Program
-            key={program.data.id}
-            isRTL={isRTL}
-            isBaseTimeFormat={isBaseTimeFormat}
-            program={options}
-          />
-        );
+    if (isVisible) {
+      const options = getProgramOptions(program);
+      if (renderProgram) {
+        return renderProgram({
+          program: options,
+          isRTL,
+          isBaseTimeFormat,
+        });
       }
-      return null;
-    };
+      return (
+        <Program
+          key={program.data.id}
+          isRTL={isRTL}
+          isBaseTimeFormat={isBaseTimeFormat}
+          program={options}
+        />
+      );
+    }
+    return null;
+  };
 
-    const renderTopbar = () => {
-      const props = {
-        sidebarWidth,
-        isSidebar,
-        isRTL,
-        dayWidth,
-        numberOfHoursInDay,
-      };
-      const timeProps = {
-        offsetStartHoursRange,
-        numberOfHoursInDay,
-        isBaseTimeFormat,
-        hourWidth,
-      };
-      if (renderTimeline) {
-        return renderTimeline({ ...timeProps, ...props });
-      }
-      return <Timeline {...timeProps} {...props} />;
+  const renderTopbar = () => {
+    const props = {
+      sidebarWidth,
+      isSidebar,
+      isRTL,
+      dayWidth,
+      numberOfHoursInDay,
     };
+    const timeProps = {
+      offsetStartHoursRange,
+      numberOfHoursInDay,
+      isBaseTimeFormat,
+      hourWidth,
+    };
+    if (renderTimeline) {
+      return renderTimeline({ ...timeProps, ...props });
+    }
+    return <Timeline {...timeProps} {...props} />;
+  };
 
-    return (
-      <ScrollBox isRTL={isRTL}>
+  return (
+    <ScrollBox isRTL={isRTL}>
+      <Animated.ScrollView
+        ref={verticalRef}
+        nestedScrollEnabled
+        scrollEventThrottle={16}
+        onScroll={handleScrollY}
+      >
         <Animated.ScrollView
-          ref={verticalRef}
+          horizontal
+          ref={horizontalRef}
           nestedScrollEnabled
           scrollEventThrottle={16}
-          onScroll={handleScrollY}
+          onScroll={handleScrollX}
         >
-          <Animated.ScrollView
-            horizontal
-            ref={horizontalRef}
-            nestedScrollEnabled
-            scrollEventThrottle={16}
-            onScroll={handleScrollX}
+          <View
+            style={{
+              width: sidebarOffset + dayWidth,
+              height: topOffset + contentHeight,
+            }}
           >
-            <View
-              style={{
-                width: sidebarOffset + dayWidth,
-                height: topOffset + contentHeight,
-              }}
-            >
-              {isLine && isFuture && (
-                <Line
-                  dayWidth={dayWidth}
-                  hourWidth={hourWidth}
-                  sidebarWidth={sidebarWidth}
-                  startDate={startDate}
-                  endDate={endDate}
-                  height={contentHeight}
-                />
-              )}
-              <Content
-                testID="content"
+            {isLine && isFuture && (
+              <Line
+                dayWidth={dayWidth}
+                hourWidth={hourWidth}
                 sidebarWidth={sidebarWidth}
-                isSidebar={isSidebar}
-                top={topOffset}
-                width={dayWidth}
+                startDate={startDate}
+                endDate={endDate}
                 height={contentHeight}
-              >
-                {programs.map((program) =>
-                  renderPrograms(program as ProgramWithPosition)
-                )}
-              </Content>
-            </View>
-          </Animated.ScrollView>
-        </Animated.ScrollView>
-        {isTimeline && (
-          <View
-            pointerEvents="box-none"
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              height: TIMELINE_OFFSET,
-              overflow: "hidden",
-              zIndex: Layers.Timeline,
-            }}
-          >
-            <Animated.View
-              style={[{ width: sidebarOffset + dayWidth }, timelineStyle]}
+              />
+            )}
+            <Content
+              testID="content"
+              sidebarWidth={sidebarWidth}
+              isSidebar={isSidebar}
+              top={topOffset}
+              width={dayWidth}
+              height={contentHeight}
             >
-              {renderTopbar()}
-            </Animated.View>
+              {programs.map((program) =>
+                renderPrograms(program as ProgramWithPosition)
+              )}
+            </Content>
           </View>
-        )}
-        {isSidebar && (
-          <View
-            pointerEvents="box-none"
-            style={{
-              position: "absolute",
-              top: topOffset,
-              bottom: 0,
-              left: 0,
-              overflow: "hidden",
-              zIndex: Layers.Sidebar,
-            }}
+        </Animated.ScrollView>
+      </Animated.ScrollView>
+      {isTimeline && (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: TIMELINE_OFFSET,
+            overflow: "hidden",
+            zIndex: Layers.Timeline,
+          }}
+        >
+          <Animated.View
+            style={[{ width: sidebarOffset + dayWidth }, timelineStyle]}
           >
-            <Animated.View style={sidebarStyle}>
+            {renderTopbar()}
+          </Animated.View>
+        </View>
+      )}
+      {isSidebar && (
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: "absolute",
+            top: topOffset,
+            bottom: 0,
+            left: 0,
+            overflow: "hidden",
+            zIndex: Layers.Sidebar,
+          }}
+        >
+          <Animated.View style={sidebarStyle}>
             <Channels
               isRTL={isRTL}
               isTimeline={isTimeline}
@@ -288,9 +292,9 @@ export const Layout =
               scrollY={0}
               renderChannel={renderChannel}
             />
-            </Animated.View>
-          </View>
-        )}
-      </ScrollBox>
-    );
-  }
+          </Animated.View>
+        </View>
+      )}
+    </ScrollBox>
+  );
+};

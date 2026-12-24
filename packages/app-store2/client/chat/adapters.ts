@@ -9,7 +9,7 @@ import type {
   LocalFile,
   MatrixAdapters,
   ShareAdapter,
-} from 'react-native-matrix';
+} from "react-native-matrix";
 
 /**
  * The platform adapters of the browser: every capability the library asks the host for, answered with the web
@@ -17,12 +17,15 @@ import type {
  */
 
 /** Opens the file dialog and resolves the chosen file, or null when it is dismissed. */
-function chooseFile(accept?: string, capture?: 'environment'): Promise<File | null> {
+function chooseFile(
+  accept?: string,
+  capture?: "environment",
+): Promise<File | null> {
   return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
+    const input = document.createElement("input");
+    input.type = "file";
     if (accept) input.accept = accept;
-    if (capture) input.setAttribute('capture', capture);
+    if (capture) input.setAttribute("capture", capture);
     input.onchange = () => resolve(input.files?.[0] ?? null);
     input.oncancel = () => resolve(null);
     input.click();
@@ -32,37 +35,49 @@ function chooseFile(accept?: string, capture?: 'environment'): Promise<File | nu
 const imageSize = (url: string) =>
   new Promise<{ width?: number; height?: number }>((resolve) => {
     const image = new Image();
-    image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    image.onload = () =>
+      resolve({ width: image.naturalWidth, height: image.naturalHeight });
     image.onerror = () => resolve({});
     image.src = url;
   });
 
-async function toLocalFile(file: File | null, measure = false): Promise<LocalFile | null> {
+async function toLocalFile(
+  file: File | null,
+  measure = false,
+): Promise<LocalFile | null> {
   if (!file) return null;
   const uri = URL.createObjectURL(file);
   return {
     uri,
     name: file.name,
-    mimeType: file.type || 'application/octet-stream',
+    mimeType: file.type || "application/octet-stream",
     size: file.size,
     ...(measure ? await imageSize(uri) : {}),
   };
 }
 
 const imagePicker: ImagePickerAdapter = {
-  pickFromLibrary: async () => toLocalFile(await chooseFile('image/*'), true),
-  takePhoto: async () => toLocalFile(await chooseFile('image/*', 'environment'), true),
+  pickFromLibrary: async () => toLocalFile(await chooseFile("image/*"), true),
+  takePhoto: async () =>
+    toLocalFile(await chooseFile("image/*", "environment"), true),
 };
 
 const documentPicker: DocumentPickerAdapter = {
-  pick: async (mimeTypes) => toLocalFile(await chooseFile(mimeTypes?.join(','))),
+  pick: async (mimeTypes) =>
+    toLocalFile(await chooseFile(mimeTypes?.join(","))),
 };
 
-const clipboard: ClipboardAdapter = { setString: (value) => navigator.clipboard.writeText(value) };
+const clipboard: ClipboardAdapter = {
+  setString: (value) => navigator.clipboard.writeText(value),
+};
 
 const share: ShareAdapter = {
   async share({ message, url, title }) {
-    await navigator.share({ ...(title ? { title } : {}), ...(message ? { text: message } : {}), ...(url ? { url } : {}) });
+    await navigator.share({
+      ...(title ? { title } : {}),
+      ...(message ? { text: message } : {}),
+      ...(url ? { url } : {}),
+    });
   },
 };
 
@@ -70,7 +85,8 @@ let recorder: MediaRecorder | null = null;
 let chunks: Blob[] = [];
 let startedAt = 0;
 
-const stopTracks = (r: MediaRecorder) => r.stream.getTracks().forEach((track) => track.stop());
+const stopTracks = (r: MediaRecorder) =>
+  r.stream.getTracks().forEach((track) => track.stop());
 
 const audioRecorder: AudioRecorderAdapter = {
   async start() {
@@ -89,11 +105,13 @@ const audioRecorder: AudioRecorderAdapter = {
         stopTracks(active);
         recorder = null;
         if (!chunks.length) return resolve(null);
-        const mimeType = active.mimeType || 'audio/webm';
+        const mimeType = active.mimeType || "audio/webm";
         const blob = new Blob(chunks, { type: mimeType });
         resolve({
           uri: URL.createObjectURL(blob),
-          name: `voice-${Date.now()}.${mimeType.includes('mp4') ? 'm4a' : 'webm'}`,
+          name: `voice-${Date.now()}.${
+            mimeType.includes("mp4") ? "m4a" : "webm"
+          }`,
           mimeType,
           size: blob.size,
           durationMs: Date.now() - startedAt,
@@ -108,7 +126,7 @@ const audioRecorder: AudioRecorderAdapter = {
     chunks = [];
     if (!active) return;
     active.onstop = null;
-    if (active.state !== 'inactive') active.stop();
+    if (active.state !== "inactive") active.stop();
     stopTracks(active);
   },
 };
@@ -126,7 +144,10 @@ const audioPlayer: AudioPlayerAdapter = {
     const audio = new Audio(uri);
     playing = audio;
     const report = () =>
-      onProgress({ positionMs: audio.currentTime * 1000, durationMs: Number.isFinite(audio.duration) ? audio.duration * 1000 : 0 });
+      onProgress({
+        positionMs: audio.currentTime * 1000,
+        durationMs: Number.isFinite(audio.duration) ? audio.duration * 1000 : 0,
+      });
     audio.ontimeupdate = report;
     audio.onended = report;
     await audio.play();
@@ -146,7 +167,7 @@ const fileSystem: FileSystemAdapter = {
     const blob = await (await fetch(uri)).blob();
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+      reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
       reader.onerror = () => reject(reader.error);
       reader.readAsDataURL(blob);
     });
@@ -159,20 +180,51 @@ const fileSystem: FileSystemAdapter = {
 
 const emojiSource: EmojiSourceAdapter = {
   categories: () => [
-    { key: 'smileys', title: 'Smileys', emojis: ['😀', '😂', '🥹', '😊', '😍', '😎', '🤔', '😢', '😡', '🥳', '🙃', '😴'] },
-    { key: 'gestures', title: 'Gestures', emojis: ['👍', '👎', '👏', '🙌', '🙏', '👋', '🤝', '💪', '✌️', '🤞'] },
-    { key: 'hearts', title: 'Hearts', emojis: ['❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '💔', '🔥', '✨'] },
-    { key: 'things', title: 'Things', emojis: ['🎉', '🎂', '☕', '🍕', '🚀', '💡', '📌', '✅', '❌', '👀'] },
+    {
+      key: "smileys",
+      title: "Smileys",
+      emojis: [
+        "😀",
+        "😂",
+        "🥹",
+        "😊",
+        "😍",
+        "😎",
+        "🤔",
+        "😢",
+        "😡",
+        "🥳",
+        "🙃",
+        "😴",
+      ],
+    },
+    {
+      key: "gestures",
+      title: "Gestures",
+      emojis: ["👍", "👎", "👏", "🙌", "🙏", "👋", "🤝", "💪", "✌️", "🤞"],
+    },
+    {
+      key: "hearts",
+      title: "Hearts",
+      emojis: ["❤️", "🧡", "💛", "💚", "💙", "💜", "🖤", "💔", "🔥", "✨"],
+    },
+    {
+      key: "things",
+      title: "Things",
+      emojis: ["🎉", "🎂", "☕", "🍕", "🚀", "💡", "📌", "✅", "❌", "👀"],
+    },
   ],
 };
 
 export const adapters: MatrixAdapters = {
   imagePicker,
   documentPicker,
-  audioRecorder: typeof MediaRecorder === 'undefined' ? undefined : audioRecorder,
+  audioRecorder: typeof MediaRecorder === "undefined"
+    ? undefined
+    : audioRecorder,
   audioPlayer,
   clipboard: navigator.clipboard ? clipboard : undefined,
-  share: typeof navigator.share === 'function' ? share : undefined,
+  share: typeof navigator.share === "function" ? share : undefined,
   fileSystem,
   emojiSource,
 };

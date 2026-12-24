@@ -13,9 +13,9 @@ const OBSERVE_PROPS = new Set(["observe", "observeWithColumns"]);
 
 const memberProp = (node) =>
   node?.type === "CallExpression" &&
-  node.callee?.type === "MemberExpression" &&
-  !node.callee.computed &&
-  node.callee.property?.type === "Identifier"
+    node.callee?.type === "MemberExpression" &&
+    !node.callee.computed &&
+    node.callee.property?.type === "Identifier"
     ? node.callee.property.name
     : null;
 
@@ -50,9 +50,9 @@ function isRowObserveCall(node) {
 function hasSingleUnwrap(node) {
   let found = false;
   walk(node, (child) => {
-    const isSwitchMap =
-      child?.type === "CallExpression" &&
-      ((child.callee.type === "Identifier" && child.callee.name === "switchMap") ||
+    const isSwitchMap = child?.type === "CallExpression" &&
+      ((child.callee.type === "Identifier" &&
+        child.callee.name === "switchMap") ||
         memberProp(child) === "switchMap");
     if (found || !isSwitchMap) return;
     walk(child.arguments[0], (inner) => {
@@ -73,7 +73,9 @@ function returnExpressions(fnNode) {
   if (!fnNode.body) return exprs;
   if (fnNode.body.type !== "BlockStatement") return [fnNode.body];
   walk(fnNode.body, (node) => {
-    if (node.type === "ReturnStatement" && node.argument) exprs.push(node.argument);
+    if (node.type === "ReturnStatement" && node.argument) {
+      exprs.push(node.argument);
+    }
   });
   return exprs;
 }
@@ -128,12 +130,19 @@ export default {
           for (const expr of returnExpressions(fnNode)) {
             let observesSingle = false;
             walk(expr, (child) => {
-              if (OBSERVE_PROPS.has(memberProp(child)) && hasTake1(child.callee.object)) {
+              if (
+                OBSERVE_PROPS.has(memberProp(child)) &&
+                hasTake1(child.callee.object)
+              ) {
                 observesSingle = true;
               }
             });
             if (observesSingle && !hasSingleUnwrap(expr)) {
-              context.report({ node: expr, messageId: "unwrap", data: { name } });
+              context.report({
+                node: expr,
+                messageId: "unwrap",
+                data: { name },
+              });
             }
           }
         }

@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Forget this room? dialog — scaffold (FluffyChat room functionality).
@@ -13,7 +13,7 @@ export default function ForgetRoomDialog() {
       confirmLabel="Forget"
       destructive={true}
       onSubmit={() => {
-        throw new Error('Not implemented: chat/(dialog)/forget-room');
+        throw new Error("Not implemented: chat/(dialog)/forget-room");
       }}
       onCancel={() => router.back()}
     />

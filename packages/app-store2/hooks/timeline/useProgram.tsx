@@ -2,10 +2,15 @@ import React from "react";
 import { format } from "date-fns";
 
 // Import types
-import { ProgramItem, BaseTimeFormat } from "@/types/timeline/types";
+import { BaseTimeFormat, ProgramItem } from "@/types/timeline/types";
 
 // Import helpers
-import { PROGRAM_REFRESH, TIME_FORMAT, getLiveStatus, omit } from "@/utils/timeline";
+import {
+  getLiveStatus,
+  omit,
+  PROGRAM_REFRESH,
+  TIME_FORMAT,
+} from "@/utils/timeline";
 
 // Import hooks
 import { useInterval } from "./useInterval";
@@ -35,7 +40,7 @@ export function useProgram<T extends ProgramItem>({
 
   const formatTime = (
     date: string | number | Date,
-    formatType: string = TIME_FORMAT.HOURS_MIN
+    formatType: string = TIME_FORMAT.HOURS_MIN,
   ) => format(new Date(date), formatType).replace(/\s/g, "");
 
   const set12HoursTimeFormat = () => {
@@ -45,8 +50,7 @@ export function useProgram<T extends ProgramItem>({
 
   const getRTLSinceTime = (since: string | number | Date) =>
     isRTL ? till : since;
-  const getRTLTillTime = (till: string | number | Date) =>
-    isRTL ? since : till;
+  const getRTLTillTime = (till: string | number | Date) => isRTL ? since : till;
 
   useInterval(() => {
     const status = getLiveStatus(since, till);

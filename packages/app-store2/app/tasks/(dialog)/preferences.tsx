@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Preferences — scaffold (Planify: Dialogs/Preferences/PreferencesWindow).
@@ -13,7 +13,7 @@ export default function PreferencesDialog() {
       confirmLabel="OK"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/preferences');
+        throw new Error("Not implemented: tasks/(dialog)/preferences");
       }}
       onCancel={() => router.back()}
     />

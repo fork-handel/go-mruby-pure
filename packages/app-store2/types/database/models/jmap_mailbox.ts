@@ -1,5 +1,5 @@
-import type Model from '@nozbe/watermelondb/Model';
-import type { MailboxRights } from '@/client/mail/types';
+import type Model from "@nozbe/watermelondb/Model";
+import type { MailboxRights } from "@/client/mail/types";
 
 export default interface JmapMailboxModelInterface extends Model {
   remoteId: string;

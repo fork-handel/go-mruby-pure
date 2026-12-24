@@ -23,7 +23,7 @@ export type CalendarAlert = {
   offset?: string;
   relativeTo?: string;
   action?: string;
-  '@type'?: string;
+  "@type"?: string;
   [key: string]: unknown;
 };
 
@@ -51,7 +51,7 @@ export interface JSCalendarLocation {
   name?: string;
   coordinates?: string;
   timeZone?: string;
-  '@type'?: string;
+  "@type"?: string;
   [key: string]: unknown;
 }
 
@@ -68,7 +68,7 @@ export interface JSCalendarParticipant {
 
 /** A JSCalendar event object plus its JMAP CalendarEvent properties (calendarIds, utcStart/utcEnd, …). */
 export interface CalendarEventObject {
-  '@type'?: string;
+  "@type"?: string;
   id: JmapId;
   uid?: string;
   created?: string;

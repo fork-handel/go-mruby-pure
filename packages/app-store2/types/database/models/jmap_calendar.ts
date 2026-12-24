@@ -1,5 +1,5 @@
-import type Model from '@nozbe/watermelondb/Model';
-import type { CalendarAlert, CalendarRights } from '@/client/calendar/types';
+import type Model from "@nozbe/watermelondb/Model";
+import type { CalendarAlert, CalendarRights } from "@/client/calendar/types";
 
 export default interface JmapCalendarModelInterface extends Model {
   remoteId: string;

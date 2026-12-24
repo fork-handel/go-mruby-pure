@@ -1,6 +1,6 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type Model from "@nozbe/watermelondb/Model";
 
-import type { AddressBookRights } from '@/client/contacts/types';
+import type { AddressBookRights } from "@/client/contacts/types";
 
 export default interface JmapAddressBookModelInterface extends Model {
   remoteId: string;

@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Share contact — scaffold (GNOME Contacts: contacts-qr-code-dialog).
@@ -13,7 +13,7 @@ export default function QrCodeDialog() {
       confirmLabel="Done"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: contacts/(dialog)/qr-code');
+        throw new Error("Not implemented: contacts/(dialog)/qr-code");
       }}
       onCancel={() => router.back()}
     />

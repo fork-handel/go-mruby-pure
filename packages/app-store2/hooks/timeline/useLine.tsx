@@ -5,7 +5,11 @@ import { startOfDay } from "date-fns";
 import { DateTime } from "@/types/timeline/types";
 
 // Import helpers
-import { HOUR_IN_MINUTES, PROGRAM_REFRESH, getPositionX } from "@/utils/timeline";
+import {
+  getPositionX,
+  HOUR_IN_MINUTES,
+  PROGRAM_REFRESH,
+} from "@/utils/timeline";
 
 // Import hooks
 import { useInterval } from "./useInterval";
@@ -25,14 +29,13 @@ export function useLine({
   hourWidth,
   sidebarWidth,
 }: useLineProps) {
-  const initialState =
-    getPositionX(
-      startOfDay(new Date(startDate)),
-      new Date(),
-      startDate,
-      endDate,
-      hourWidth
-    ) + sidebarWidth;
+  const initialState = getPositionX(
+    startOfDay(new Date(startDate)),
+    new Date(),
+    startDate,
+    endDate,
+    hourWidth,
+  ) + sidebarWidth;
   const [positionX, setPositionX] = React.useState<number>(() => initialState);
 
   const isDayEnd = positionX <= dayWidth;
@@ -53,7 +56,7 @@ export function useLine({
       new Date(),
       startDate,
       endDate,
-      hourWidth
+      hourWidth,
     );
     const newPositionX = positionX + sidebarWidth;
     setPositionX(newPositionX);

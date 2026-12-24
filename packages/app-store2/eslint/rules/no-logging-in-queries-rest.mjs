@@ -26,7 +26,8 @@ export default {
 
   create(context) {
     const relative = filenameOf(context);
-    const inScope = relative.startsWith("queries/") || relative.startsWith("client/");
+    const inScope = relative.startsWith("queries/") ||
+      relative.startsWith("client/");
     if (!inScope || isTestFile(relative)) return {};
 
     return {
@@ -37,10 +38,18 @@ export default {
         const isErrors = ERRORS_SOURCE.test(source);
         if (!isLog && !isErrors) return;
         for (const specifier of node.specifiers) {
-          const imported = specifier.imported?.name ?? specifier.imported?.value;
+          const imported = specifier.imported?.name ??
+            specifier.imported?.value;
           if (!imported) continue;
-          if ((isLog && LOG_NAMES.has(imported)) || (isErrors && imported === "getFullErrorMessage")) {
-            context.report({ node: specifier, messageId: "banned", data: { name: imported } });
+          if (
+            (isLog && LOG_NAMES.has(imported)) ||
+            (isErrors && imported === "getFullErrorMessage")
+          ) {
+            context.report({
+              node: specifier,
+              messageId: "banned",
+              data: { name: imported },
+            });
           }
         }
       },

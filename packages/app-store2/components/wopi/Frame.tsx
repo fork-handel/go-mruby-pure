@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { Notice } from './Notice';
+import { Notice } from "./Notice";
 
 interface FrameProps {
   ended: boolean;
@@ -9,6 +9,6 @@ interface FrameProps {
 
 /** The app is the whole page. */
 export function Frame({ ended, children }: FrameProps) {
-  if (ended) return <Notice title='Document closed' />;
+  if (ended) return <Notice title="Document closed" />;
   return <>{children}</>;
 }

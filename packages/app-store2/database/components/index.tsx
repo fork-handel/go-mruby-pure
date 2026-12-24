@@ -1,8 +1,8 @@
-import type { Database } from '@nozbe/watermelondb';
-import { DatabaseProvider } from '@nozbe/watermelondb/react';
-import { useEffect, useState, type ReactNode } from 'react';
+import type { Database } from "@nozbe/watermelondb";
+import { DatabaseProvider } from "@nozbe/watermelondb/react";
+import { type ReactNode, useEffect, useState } from "react";
 
-import DatabaseManager from '@/database/manager';
+import DatabaseManager from "@/database/manager";
 
 type Props = {
   dbKey: string;
@@ -14,8 +14,12 @@ type Props = {
  * Initializes the SQLite-backed WatermelonDB instance for `dbKey` via DatabaseManager
  * and wraps descendants in DatabaseProvider so components can use withDatabase / withObservables.
  */
-export function AppDatabaseProvider({ dbKey, children, fallback = null }: Props) {
-  const [database, setDatabase] = useState<Database | undefined>(() => DatabaseManager.databases[dbKey]?.database);
+export function AppDatabaseProvider(
+  { dbKey, children, fallback = null }: Props,
+) {
+  const [database, setDatabase] = useState<Database | undefined>(() =>
+    DatabaseManager.databases[dbKey]?.database
+  );
 
   useEffect(() => {
     let active = true;
@@ -30,7 +34,7 @@ export function AppDatabaseProvider({ dbKey, children, fallback = null }: Props)
         if (active) setDatabase(db);
       })
       .catch((error) => {
-        console.error('Database initialization failed', error);
+        console.error("Database initialization failed", error);
       });
 
     return () => {

@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Crop photo — scaffold (GNOME Contacts: contacts-crop-dialog / cc-crop-area).
@@ -13,7 +13,7 @@ export default function AvatarCropDialog() {
       confirmLabel="Use photo"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: contacts/(dialog)/avatar-crop');
+        throw new Error("Not implemented: contacts/(dialog)/avatar-crop");
       }}
       onCancel={() => router.back()}
     />

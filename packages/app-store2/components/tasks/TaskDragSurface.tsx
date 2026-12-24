@@ -1,10 +1,27 @@
-import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ScrollView, View, type LayoutChangeEvent, type ScrollViewInstance, type ViewInstance } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  type LayoutChangeEvent,
+  ScrollView,
+  type ScrollViewInstance,
+  View,
+  type ViewInstance,
+} from "react-native";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 
-import { TaskRow } from './TaskRow';
-import type { Row } from '@/utils/tasks/tree';
+import { TaskRow } from "./TaskRow";
+import type { Row } from "@/utils/tasks/tree";
 
 type Rect = { x: number; y: number; width: number; height: number };
 type Preview = { row: Row; rect: Rect; root: Rect; expanded: boolean };
@@ -22,7 +39,7 @@ const Context = createContext<Surface | null>(null);
 
 export function useTaskDragSurface() {
   const surface = useContext(Context);
-  if (!surface) throw new Error('TaskList must be inside TaskDragSurface');
+  if (!surface) throw new Error("TaskList must be inside TaskDragSurface");
   return surface;
 }
 
@@ -37,7 +54,9 @@ export function TaskDragSurface({ children }: { children: ReactNode }) {
   const previewRef = useRef<Preview | null>(null);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { translateY: y.value }] }));
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: x.value }, { translateY: y.value }],
+  }));
 
   const surface = useMemo<Surface>(() => ({
     scrollY,
@@ -68,16 +87,29 @@ export function TaskDragSurface({ children }: { children: ReactNode }) {
         });
         return;
       }
-      x.value = withTiming(target.x - (previewRef.current?.rect.x ?? target.x), { duration: 150 });
-      y.value = withTiming(target.y - (previewRef.current?.rect.y ?? target.y), { duration: 150 }, (finished) => {
-        if (finished) {
-          scheduleOnRN(setPreview, null);
-          scheduleOnRN(onFinish);
-        }
-      });
+      x.value = withTiming(
+        target.x - (previewRef.current?.rect.x ?? target.x),
+        { duration: 150 },
+      );
+      y.value = withTiming(
+        target.y - (previewRef.current?.rect.y ?? target.y),
+        { duration: 150 },
+        (finished) => {
+          if (finished) {
+            scheduleOnRN(setPreview, null);
+            scheduleOnRN(onFinish);
+          }
+        },
+      );
     },
     scrollBy: (dy) => {
-      scrollY.current = Math.max(0, Math.min(contentHeight.current - viewport.current.height, scrollY.current + dy));
+      scrollY.current = Math.max(
+        0,
+        Math.min(
+          contentHeight.current - viewport.current.height,
+          scrollY.current + dy,
+        ),
+      );
       scrollRef.current?.scrollTo({ y: scrollY.current, animated: false });
     },
   }), [x, y]);
@@ -90,27 +122,48 @@ export function TaskDragSurface({ children }: { children: ReactNode }) {
 
   return (
     <Context.Provider value={surface}>
-      <View ref={rootRef} className='flex-1 bg-window-bg-color' onLayout={onLayout}>
+      <View
+        ref={rootRef}
+        className="flex-1 bg-window-bg-color"
+        onLayout={onLayout}
+      >
         <ScrollView
           ref={scrollRef}
-          className='flex-1'
-          contentContainerClassName='items-center p-6'
+          className="flex-1"
+          contentContainerClassName="items-center p-6"
           scrollEventThrottle={16}
-          onScroll={(event) => { scrollY.current = event.nativeEvent.contentOffset.y; }}
-          onContentSizeChange={(_width, height) => { contentHeight.current = height; }}
+          onScroll={(event) => {
+            scrollY.current = event.nativeEvent.contentOffset.y;
+          }}
+          onContentSizeChange={(_width, height) => {
+            contentHeight.current = height;
+          }}
         >
           {children}
         </ScrollView>
-        {preview ? (
-          <Animated.View
-            pointerEvents='none'
-            style={[{ position: 'absolute', left: preview.rect.x - preview.root.x, top: preview.rect.y - preview.root.y, width: preview.rect.width, zIndex: 100 }, style]}
-          >
-            <View className='rounded-xl border border-window-fg-color bg-window-bg-color shadow-lg'>
-              <TaskRow task={preview.row.task} open={false} expanded={preview.expanded} onOpen={() => {}} />
-            </View>
-          </Animated.View>
-        ) : null}
+        {preview
+          ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[{
+                position: "absolute",
+                left: preview.rect.x - preview.root.x,
+                top: preview.rect.y - preview.root.y,
+                width: preview.rect.width,
+                zIndex: 100,
+              }, style]}
+            >
+              <View className="rounded-xl border border-window-fg-color bg-window-bg-color shadow-lg">
+                <TaskRow
+                  task={preview.row.task}
+                  open={false}
+                  expanded={preview.expanded}
+                  onOpen={() => {}}
+                />
+              </View>
+            </Animated.View>
+          )
+          : null}
       </View>
     </Context.Provider>
   );

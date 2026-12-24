@@ -191,7 +191,7 @@ export interface JSContactCryptoKey {
 
 /** A JSContact card (Stalwart `ContactCard`): an open JSON object keyed by JSContact property names. */
 export interface JSContact {
-  '@type'?: 'Card';
+  "@type"?: "Card";
   id: JmapId;
   uid?: string;
   version?: string;
@@ -215,7 +215,9 @@ export interface JSContact {
   personalInfo?: Record<string, JSContactPersonalInfo | null> | null;
   pronouns?: Record<string, JSContactPronouns | null> | null;
   preferredLanguages?: Record<string, JSContactLanguagePref | null> | null;
-  schedulingAddresses?: Record<string, JSContactSchedulingAddress | null> | null;
+  schedulingAddresses?:
+    | Record<string, JSContactSchedulingAddress | null>
+    | null;
   links?: Record<string, JSContactLink | null> | null;
   keywords?: Record<string, JSContactKeyword | null> | null;
   addressBookIds?: Record<string, boolean> | null;

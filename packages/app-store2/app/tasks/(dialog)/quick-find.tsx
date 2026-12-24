@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Quick find — scaffold (Planify: Dialogs/QuickFind).
@@ -13,7 +13,7 @@ export default function QuickFindDialog() {
       confirmLabel="OK"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/quick-find');
+        throw new Error("Not implemented: tasks/(dialog)/quick-find");
       }}
       onCancel={() => router.back()}
     />

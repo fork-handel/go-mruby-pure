@@ -1,7 +1,7 @@
-import Model, { type Associations } from '@nozbe/watermelondb/Model';
+import Model, { type Associations } from "@nozbe/watermelondb/Model";
 
-import { MM_TABLES } from '@/constants/database';
-import type MatrixSyncStateModelInterface from '@/types/database/models/sync_state';
+import { MM_TABLES } from "@/constants/database";
+import type MatrixSyncStateModelInterface from "@/types/database/models/sync_state";
 
 const { SYNC_STATE } = MM_TABLES.SERVER;
 
@@ -12,7 +12,8 @@ const { SYNC_STATE } = MM_TABLES.SERVER;
  * the row is ours. Accessors read/write the raw record directly (no legacy
  * decorators in this package).
  */
-export default class MatrixSyncStateModel extends Model implements MatrixSyncStateModelInterface {
+export default class MatrixSyncStateModel extends Model
+  implements MatrixSyncStateModelInterface {
   static table = SYNC_STATE;
 
   static associations: Associations = {};
@@ -25,13 +26,13 @@ export default class MatrixSyncStateModel extends Model implements MatrixSyncSta
     return this.raw.key as string;
   }
   set key(value: string) {
-    this._setRaw('key', value as never);
+    this._setRaw("key", value as never);
   }
 
   get value(): string {
     return this.raw.value as string;
   }
   set value(value: string) {
-    this._setRaw('value', value as never);
+    this._setRaw("value", value as never);
   }
 }

@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no"
+    />
     <meta name="theme-color" content="#1e1e20" />
     <link rel="icon" href="data:," />
 
@@ -16,9 +19,18 @@
     <!-- react-native-web's recommended reset:
          https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
-      html, body { height: 100%; }
-      body { overflow: hidden; margin: 0; }
-      #root { display: flex; height: 100%; flex: 1; }
+      html, body {
+        height: 100%;
+      }
+      body {
+        overflow: hidden;
+        margin: 0;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
     </style>
 
     <!-- The bundle has not booted yet, so nothing else knows which scheme
@@ -29,7 +41,9 @@
         font-family: -webkit-system-font, system-ui, sans-serif;
       }
       @media (prefers-color-scheme: dark) {
-        html, body, #root { background-color: #1e1e20; }
+        html, body, #root {
+          background-color: #1e1e20;
+        }
       }
 
       /* Boot spinner: a sibling of #root, never inside it, so React owns an
@@ -46,7 +60,9 @@
         transition: opacity 250ms;
       }
       @media (prefers-color-scheme: dark) {
-        #boot-splash { background-color: #1e1e20; }
+        #boot-splash {
+          background-color: #1e1e20;
+        }
       }
       #boot-splash::after {
         content: "";
@@ -61,9 +77,12 @@
         border-radius: 50%;
         animation: boot-spin 0.75s linear infinite;
       }
-      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
     </style>
-
   </head>
 
   <body>

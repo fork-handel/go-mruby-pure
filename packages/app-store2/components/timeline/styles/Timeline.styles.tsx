@@ -72,7 +72,11 @@ export const TimelineWrapper = ({
   sidebarWidth,
   style,
   ...rest
-}: ViewProps & { isSidebar: boolean; dayWidth: number; sidebarWidth: number }) => {
+}: ViewProps & {
+  isSidebar: boolean;
+  dayWidth: number;
+  sidebarWidth: number;
+}) => {
   const theme = useTheme();
   return (
     <View

@@ -19,7 +19,13 @@ const targets = [
 
 async function hashOf(attr: string): Promise<string> {
   const { code, stderr } = await new Deno.Command("nix", {
-    args: ["build", `path:${flakeRoot}#${attr}`, "--no-link", "--impure", "--print-out-paths"],
+    args: [
+      "build",
+      `path:${flakeRoot}#${attr}`,
+      "--no-link",
+      "--impure",
+      "--print-out-paths",
+    ],
     env: { ...Deno.env.toObject(), APP_STORE_DEPS_HASH_FAKE: "1" },
     stdout: "piped",
     stderr: "piped",
@@ -29,7 +35,9 @@ async function hashOf(attr: string): Promise<string> {
   const got = log.match(/got:\s+(sha256-[A-Za-z0-9+/=]+)/);
   if (got) return got[1];
   if (code === 0) {
-    throw new Error(`expected a hash mismatch while building ${attr}, but the build succeeded`);
+    throw new Error(
+      `expected a hash mismatch while building ${attr}, but the build succeeded`,
+    );
   }
   throw new Error(`could not find the hash for ${attr} in nix output:\n${log}`);
 }

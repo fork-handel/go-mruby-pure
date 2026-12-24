@@ -1,15 +1,16 @@
 export const isErrorWithMessage = (obj: unknown): obj is { message: string } =>
-  typeof obj === 'object' && obj !== null && 'message' in obj && typeof obj.message === 'string';
+  typeof obj === "object" && obj !== null && "message" in obj &&
+  typeof obj.message === "string";
 
 export const isErrorWithDetails = (obj: unknown): obj is { details: Error } =>
-  typeof obj === 'object' &&
+  typeof obj === "object" &&
   obj !== null &&
-  'details' in obj &&
-  typeof obj.details !== 'undefined' &&
+  "details" in obj &&
+  typeof obj.details !== "undefined" &&
   obj.details !== null;
 
 export const getErrorMessage = (error: unknown): string => {
-  if (typeof error === 'string') {
+  if (typeof error === "string") {
     return error;
   }
   if (isErrorWithMessage(error)) {

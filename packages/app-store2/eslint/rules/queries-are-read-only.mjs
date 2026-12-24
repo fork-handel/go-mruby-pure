@@ -16,16 +16,23 @@ const FORBIDDEN = [
 export default {
   meta: {
     type: "problem",
-    docs: { description: "queries read data, they do not call commands or write operators" },
+    docs: {
+      description:
+        "queries read data, they do not call commands or write operators",
+    },
     schema: [],
     messages: {
-      readOnly: "`queries/` is read-only: `{{source}}` belongs in a command or a component, not a query.",
+      readOnly:
+        "`queries/` is read-only: `{{source}}` belongs in a command or a component, not a query.",
     },
   },
 
   create(context) {
-    const filename = String(context.filename ?? context.getFilename()).replaceAll("\\", "/");
-    if (!filename.includes("/queries/") && !filename.startsWith("queries/")) return {};
+    const filename = String(context.filename ?? context.getFilename())
+      .replaceAll("\\", "/");
+    if (!filename.includes("/queries/") && !filename.startsWith("queries/")) {
+      return {};
+    }
     if (!/(^|\/)queries\//.test(filename)) return {};
     if (/\.(test|spec)\.[cm]?[jt]sx?$/.test(filename)) return {};
 

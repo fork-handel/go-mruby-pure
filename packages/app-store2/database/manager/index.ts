@@ -1,41 +1,44 @@
-import { Database } from '@nozbe/watermelondb';
-import type Model from '@nozbe/watermelondb/Model';
-import type { Class } from '@nozbe/watermelondb/types';
-import { Platform } from 'react-native';
+import { Database } from "@nozbe/watermelondb";
+import type Model from "@nozbe/watermelondb/Model";
+import type { Class } from "@nozbe/watermelondb/types";
+import { Platform } from "react-native";
 
 import {
+  JmapAddressBookModel,
+  JmapCalendarEventCalendarModel,
+  JmapCalendarEventModel,
+  JmapCalendarModel,
+  JmapContactAddressBookModel,
+  JmapContactModel,
+  JmapEmailMailboxModel,
+  JmapEmailModel,
+  JmapEmailSubmissionModel,
+  JmapIdentityModel,
+  JmapMailboxModel,
+  JmapThreadModel,
+  JmapVacationResponseModel,
+  MatrixSyncStateModel,
   VikunjaBucketModel,
   VikunjaLabelModel,
   VikunjaProjectModel,
   VikunjaProjectViewModel,
   VikunjaTaskAssigneeModel,
   VikunjaTaskBucketModel,
-  MatrixSyncStateModel,
-  JmapAddressBookModel,
-  JmapContactModel,
-  JmapContactAddressBookModel,
-  JmapMailboxModel,
-  JmapEmailModel,
-  JmapEmailMailboxModel,
-  JmapThreadModel,
-  JmapEmailSubmissionModel,
-  JmapIdentityModel,
-  JmapVacationResponseModel,
-  JmapCalendarModel,
-  JmapCalendarEventModel,
-  JmapCalendarEventCalendarModel,
   VikunjaTaskLabelModel,
   VikunjaTaskModel,
   VikunjaTaskPositionModel,
   VikunjaTaskRelationModel,
   VikunjaUserModel,
-} from '@/database/models';
-import ServerDataOperator from '@/database/operator/server_data_operator';
-import { serverSchema } from '@/database/schema';
-import { deleteWebDatabase, waitForWebDatabaseEngine } from '@/database/sqlite-web/Database';
+} from "@/database/models";
+import ServerDataOperator from "@/database/operator/server_data_operator";
+import { serverSchema } from "@/database/schema";
+import {
+  deleteWebDatabase,
+  waitForWebDatabaseEngine,
+} from "@/database/sqlite-web/Database";
 
-import { closeAdapterConnection, createAdapter } from './adapter';
-import type { CloseableAdapter } from './adapter.types';
+import { closeAdapterConnection, createAdapter } from "./adapter";
+import type { CloseableAdapter } from "./adapter.types";
 
 type Models = Array<Class<Model>>;
 
@@ -73,7 +76,7 @@ class DatabaseManagerSingleton {
     JmapCalendarEventModel,
     JmapCalendarEventCalendarModel,
   ];
-  private readonly databaseDirectory = '/databases/';
+  private readonly databaseDirectory = "/databases/";
 
   public initDatabase = async (dbKey: string): Promise<AppDatabase> => {
     const existing = this.databases[dbKey];
@@ -99,7 +102,8 @@ class DatabaseManagerSingleton {
     return entry;
   };
 
-  public getDatabase = (dbKey: string): Database => this.getDatabaseAndOperator(dbKey).database;
+  public getDatabase = (dbKey: string): Database =>
+    this.getDatabaseAndOperator(dbKey).database;
 
   public closeDatabase = (dbKey: string): void => {
     const entry = this.databases[dbKey];
@@ -112,13 +116,13 @@ class DatabaseManagerSingleton {
 
   public deleteDatabase = (dbKey: string): void => {
     this.closeDatabase(dbKey);
-    if (Platform.OS === 'web') {
+    if (Platform.OS === "web") {
       deleteWebDatabase(`${this.databaseDirectory}${dbKey}.db`);
     }
   };
 
   private closeWebConnection = (adapter?: CloseableAdapter): void => {
-    if (Platform.OS !== 'web' || !adapter) {
+    if (Platform.OS !== "web" || !adapter) {
       return;
     }
     closeAdapterConnection(adapter);

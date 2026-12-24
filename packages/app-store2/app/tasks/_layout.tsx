@@ -1,11 +1,11 @@
-import { Stack } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Stack } from "expo-router";
+import { useEffect, useState } from "react";
 
-import { AppDatabaseProvider } from '@/database/components';
-import { initTasksSession } from '@/init/tasks';
-import { Launch, Notice } from '@/lib/wopi';
+import { AppDatabaseProvider } from "@/database/components";
+import { initTasksSession } from "@/init/tasks";
+import { Launch, Notice } from "@/lib/wopi";
 
-export const unstable_settings = { anchor: '(screen)' };
+export const unstable_settings = { anchor: "(screen)" };
 
 /**
  * Tasks is one launch: establish the Vikunja session once (registers the
@@ -15,14 +15,16 @@ export const unstable_settings = { anchor: '(screen)' };
 export default function TasksLayout() {
   return (
     <Launch>
-      {(store) => <TasksSession token={store.token} origin={store.postMessageOrigin} />}
+      {(store) => (
+        <TasksSession token={store.token} origin={store.postMessageOrigin} />
+      )}
     </Launch>
   );
 }
 
 function TasksSession({ token, origin }: { token: string; origin?: string }) {
   const [dbKey, setDbKey] = useState<string>();
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -38,14 +40,17 @@ function TasksSession({ token, origin }: { token: string; origin?: string }) {
     };
   }, [token, origin]);
 
-  if (error) return <Notice title='Tasks' description={error} />;
+  if (error) return <Notice title="Tasks" description={error} />;
   if (!dbKey) return null;
 
   return (
     <AppDatabaseProvider dbKey={dbKey}>
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name='(screen)' />
-        <Stack.Screen name='(dialog)' options={{ presentation: 'transparentModal', animation: 'fade' }} />
+        <Stack.Screen name="(screen)" />
+        <Stack.Screen
+          name="(dialog)"
+          options={{ presentation: "transparentModal", animation: "fade" }}
+        />
       </Stack>
     </AppDatabaseProvider>
   );

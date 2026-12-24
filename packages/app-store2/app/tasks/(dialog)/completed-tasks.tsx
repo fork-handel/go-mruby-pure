@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Completed tasks — scaffold (Planify: Dialogs/CompletedTasks).
@@ -13,7 +13,7 @@ export default function CompletedTasksDialog() {
       confirmLabel="Done"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/completed-tasks');
+        throw new Error("Not implemented: tasks/(dialog)/completed-tasks");
       }}
       onCancel={() => router.back()}
     />

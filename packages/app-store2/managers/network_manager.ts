@@ -1,5 +1,5 @@
-import type { Api } from '@/client/tasks/api';
-import type { JmapApi } from '@/client/contacts/api';
+import type { Api } from "@/client/tasks/api";
+import type { JmapApi } from "@/client/contacts/api";
 
 /**
  * The Vikunja clients, one per launched user/database (`dbKey`), mirroring the

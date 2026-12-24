@@ -47,7 +47,7 @@ export interface Project {
 
 export interface ProjectView {
   bucket_configuration?: ProjectViewBucketConfiguration[] | null;
-  bucket_configuration_mode?: 'none' | 'manual' | 'filter';
+  bucket_configuration_mode?: "none" | "manual" | "filter";
   created?: string;
   default_bucket_id?: number;
   done_bucket_id?: number;
@@ -57,7 +57,7 @@ export interface ProjectView {
   project_id?: number;
   title?: string;
   updated?: string;
-  view_kind?: 'list' | 'gantt' | 'table' | 'kanban';
+  view_kind?: "list" | "gantt" | "table" | "kanban";
 }
 
 export interface TaskCollection {
@@ -76,7 +76,7 @@ export interface ProjectViewBucketConfiguration {
 
 export interface Subscription {
   created?: string;
-  entity?: 'project' | 'task';
+  entity?: "project" | "task";
   entity_id?: number;
   id?: number;
 }
@@ -128,7 +128,18 @@ export interface TaskRelation {
   created?: string;
   created_by?: User;
   other_task_id?: number;
-  relation_kind?: 'subtask' | 'parenttask' | 'related' | 'duplicateof' | 'duplicates' | 'blocking' | 'blocked' | 'precedes' | 'follows' | 'copiedfrom' | 'copiedto';
+  relation_kind?:
+    | "subtask"
+    | "parenttask"
+    | "related"
+    | "duplicateof"
+    | "duplicates"
+    | "blocking"
+    | "blocked"
+    | "precedes"
+    | "follows"
+    | "copiedfrom"
+    | "copiedto";
   task_id?: number;
 }
 

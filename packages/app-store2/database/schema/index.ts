@@ -1,10 +1,62 @@
-import { appSchema, type AppSchema } from '@nozbe/watermelondb';
+import { type AppSchema, appSchema } from "@nozbe/watermelondb";
 
-import { VikunjaUserSchema, VikunjaProjectSchema, VikunjaProjectViewSchema, VikunjaLabelSchema, VikunjaBucketSchema, VikunjaTaskSchema, VikunjaTaskLabelSchema, VikunjaTaskAssigneeSchema, VikunjaTaskRelationSchema, VikunjaTaskPositionSchema, VikunjaTaskBucketSchema, MatrixSyncStateSchema, JmapAddressBookSchema, JmapContactSchema, JmapContactAddressBookSchema, JmapMailboxSchema, JmapEmailSchema, JmapEmailMailboxSchema, JmapThreadSchema, JmapEmailSubmissionSchema, JmapIdentitySchema, JmapVacationResponseSchema, JmapCalendarSchema, JmapCalendarEventSchema, JmapCalendarEventCalendarSchema } from './table_schemas';
+import {
+  JmapAddressBookSchema,
+  JmapCalendarEventCalendarSchema,
+  JmapCalendarEventSchema,
+  JmapCalendarSchema,
+  JmapContactAddressBookSchema,
+  JmapContactSchema,
+  JmapEmailMailboxSchema,
+  JmapEmailSchema,
+  JmapEmailSubmissionSchema,
+  JmapIdentitySchema,
+  JmapMailboxSchema,
+  JmapThreadSchema,
+  JmapVacationResponseSchema,
+  MatrixSyncStateSchema,
+  VikunjaBucketSchema,
+  VikunjaLabelSchema,
+  VikunjaProjectSchema,
+  VikunjaProjectViewSchema,
+  VikunjaTaskAssigneeSchema,
+  VikunjaTaskBucketSchema,
+  VikunjaTaskLabelSchema,
+  VikunjaTaskPositionSchema,
+  VikunjaTaskRelationSchema,
+  VikunjaTaskSchema,
+  VikunjaUserSchema,
+} from "./table_schemas";
 
 export const serverSchema: AppSchema = appSchema({
   version: 1,
-  tables: [VikunjaUserSchema, VikunjaProjectSchema, VikunjaProjectViewSchema, VikunjaLabelSchema, VikunjaBucketSchema, VikunjaTaskSchema, VikunjaTaskLabelSchema, VikunjaTaskAssigneeSchema, VikunjaTaskRelationSchema, VikunjaTaskPositionSchema, VikunjaTaskBucketSchema, MatrixSyncStateSchema, JmapAddressBookSchema, JmapContactSchema, JmapContactAddressBookSchema, JmapMailboxSchema, JmapEmailSchema, JmapEmailMailboxSchema, JmapThreadSchema, JmapEmailSubmissionSchema, JmapIdentitySchema, JmapVacationResponseSchema, JmapCalendarSchema, JmapCalendarEventSchema, JmapCalendarEventCalendarSchema],
+  tables: [
+    VikunjaUserSchema,
+    VikunjaProjectSchema,
+    VikunjaProjectViewSchema,
+    VikunjaLabelSchema,
+    VikunjaBucketSchema,
+    VikunjaTaskSchema,
+    VikunjaTaskLabelSchema,
+    VikunjaTaskAssigneeSchema,
+    VikunjaTaskRelationSchema,
+    VikunjaTaskPositionSchema,
+    VikunjaTaskBucketSchema,
+    MatrixSyncStateSchema,
+    JmapAddressBookSchema,
+    JmapContactSchema,
+    JmapContactAddressBookSchema,
+    JmapMailboxSchema,
+    JmapEmailSchema,
+    JmapEmailMailboxSchema,
+    JmapThreadSchema,
+    JmapEmailSubmissionSchema,
+    JmapIdentitySchema,
+    JmapVacationResponseSchema,
+    JmapCalendarSchema,
+    JmapCalendarEventSchema,
+    JmapCalendarEventCalendarSchema,
+  ],
 });
 
 export default serverSchema;

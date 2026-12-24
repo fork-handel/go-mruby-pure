@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Invite member dialog — scaffold (FluffyChat room functionality).
@@ -13,7 +13,7 @@ export default function InviteMemberDialog() {
       confirmLabel="Invite"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: chat/(dialog)/invite-member');
+        throw new Error("Not implemented: chat/(dialog)/invite-member");
       }}
       onCancel={() => router.back()}
     />

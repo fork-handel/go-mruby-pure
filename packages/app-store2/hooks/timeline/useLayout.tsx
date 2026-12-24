@@ -1,7 +1,7 @@
 import React from "react";
 import { LayoutChangeEvent, View } from "react-native";
 import { useDebouncedCallback } from "use-debounce";
-import { startOfToday, isToday as isTodayFns } from "date-fns";
+import { isToday as isTodayFns, startOfToday } from "date-fns";
 
 // Import types
 import { DateTime } from "@/types/timeline/types";
@@ -44,7 +44,7 @@ export function useLayout({
   const [scrollX, setScrollX] = React.useState<number>(0);
   const [layoutWidth, setLayoutWidth] = React.useState<number>(width as number);
   const [layoutHeight, setLayoutHeight] = React.useState<number>(
-    height as number
+    height as number,
   );
   const isToday = isTodayFns(new Date(startDate));
 
@@ -55,7 +55,7 @@ export function useLayout({
       setScrollX(value.x);
     },
     DEBOUNCE_WAIT,
-    { maxWait: DEBOUNCE_WAIT_MAX }
+    { maxWait: DEBOUNCE_WAIT_MAX },
   );
 
   const handleOnScroll = React.useCallback(
@@ -63,7 +63,7 @@ export function useLayout({
       offsetRef.current = offset;
       handleScrollDebounced(offset);
     },
-    [handleScrollDebounced]
+    [handleScrollDebounced],
   );
 
   const handleOnLayout = React.useCallback(
@@ -72,7 +72,7 @@ export function useLayout({
       if (!width) setLayoutWidth(clientWidth);
       if (!height) setLayoutHeight(clientHeight);
     },
-    [width, height]
+    [width, height],
   );
 
   const handleOnScrollToNow = React.useCallback(() => {
@@ -85,32 +85,40 @@ export function useLayout({
         newDate,
         startDate,
         endDate,
-        hourWidth
+        hourWidth,
       );
       const scrollNow = scrollPosition - clientWidth / 2 + sidebarWidth;
       scrollBoxRef.current.scrollTo({ x: scrollNow, animated: false });
     }
-  }, [isToday, startDate, endDate, width, layoutWidth, sidebarWidth, hourWidth]);
+  }, [
+    isToday,
+    startDate,
+    endDate,
+    width,
+    layoutWidth,
+    sidebarWidth,
+    hourWidth,
+  ]);
 
   const handleOnScrollTop = React.useCallback(
     (value: number = hourWidth) => {
       scrollBoxRef.current?.scrollTo({ y: offsetRef.current.y + value });
     },
-    [hourWidth]
+    [hourWidth],
   );
 
   const handleOnScrollRight = React.useCallback(
     (value: number = hourWidth) => {
       scrollBoxRef.current?.scrollTo({ x: offsetRef.current.x + value });
     },
-    [hourWidth]
+    [hourWidth],
   );
 
   const handleOnScrollLeft = React.useCallback(
     (value: number = hourWidth) => {
       scrollBoxRef.current?.scrollTo({ x: offsetRef.current.x - value });
     },
-    [hourWidth]
+    [hourWidth],
   );
 
   // -------- Efffects --------

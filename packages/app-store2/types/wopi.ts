@@ -1,6 +1,6 @@
 export type Store = {
   appName: string;
-  encoding: 'base64';
+  encoding: "base64";
   lang: string;
   fileName: string;
   breadcrumbName: string;
@@ -33,7 +33,7 @@ export type Store = {
 /** What the app on top of the session supplies. */
 export type Hooks = {
   /** The file as it is now. */
-  getContent(): { content: string; encoding: 'utf8' | 'base64' };
+  getContent(): { content: string; encoding: "utf8" | "base64" };
   setStatus(text: string): void;
   /** The session turned read-only (the lock was lost). */
   readOnly(): void;
@@ -45,4 +45,4 @@ export type Hooks = {
 };
 
 /** What an app supplies; the session's own hooks (status, read-only, ended) are the client hook's. */
-export type AppHandlers = Omit<Hooks, 'setStatus' | 'readOnly' | 'ended'>;
+export type AppHandlers = Omit<Hooks, "setStatus" | "readOnly" | "ended">;

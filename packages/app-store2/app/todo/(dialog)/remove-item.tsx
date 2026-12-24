@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Remove-item confirmation (scaffold) — the dialog-route form of TodoRow's
@@ -10,11 +10,11 @@ import FormDialog from '@/components/dialogs/FormDialog';
 export default function RemoveItemDialog() {
   return (
     <FormDialog
-      heading='Remove item?'
-      confirmLabel='Remove'
+      heading="Remove item?"
+      confirmLabel="Remove"
       destructive
       onSubmit={() => {
-        throw new Error('Not implemented: todo/(dialog)/remove-item');
+        throw new Error("Not implemented: todo/(dialog)/remove-item");
       }}
       onCancel={() => router.back()}
     />

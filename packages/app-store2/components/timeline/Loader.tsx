@@ -33,7 +33,13 @@ export function Loader() {
   return (
     <Box accessibilityLabel="loading">
       <View>
-        <View style={{ flexDirection: "row", justifyContent: "flex-end", marginBottom: 16 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            marginBottom: 16,
+          }}
+        >
           <Element
             animate={{
               right: ["0px", "75px", "0px"],
@@ -57,7 +63,13 @@ export function Loader() {
             }}
           />
         </View>
-        <View style={{ flexDirection: "row", justifyContent: "flex-end", marginBottom: 16 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            marginBottom: 16,
+          }}
+        >
           <Element
             width={267}
             color={theme.loader.pink}

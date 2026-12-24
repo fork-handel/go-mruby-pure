@@ -1,10 +1,10 @@
 export type Item = { text: string; done: boolean };
 
-const KEY = 'todo:items';
+const KEY = "todo:items";
 
 export function loadItems(): Item[] {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    return JSON.parse(localStorage.getItem(KEY) ?? "[]");
   } catch {
     return [];
   }

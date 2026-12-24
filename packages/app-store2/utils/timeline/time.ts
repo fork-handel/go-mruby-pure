@@ -1,4 +1,4 @@
-import { format, roundToNearestMinutes, startOfDay, addDays } from "date-fns";
+import { addDays, format, roundToNearestMinutes, startOfDay } from "date-fns";
 
 // Import types
 import { DateTime as DateRangeTime } from "@/types/timeline/types";
@@ -38,7 +38,7 @@ export const isFutureTime = (date: DateTime) => {
 
 export const getTimeRangeDates = (
   startDate: DateRangeTime,
-  endDate: DateRangeTime
+  endDate: DateRangeTime,
 ) => {
   let endDateValue = endDate;
   if (endDate === "") {

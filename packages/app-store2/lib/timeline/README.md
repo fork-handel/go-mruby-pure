@@ -13,7 +13,7 @@
   </a>
   <a href="https://npmjs.org/package/planby">
     <img alt="downloads" src="https://img.shields.io/npm/dt/planby?color=%2327ae60&label=recent%20downloads" />
-  </a> 
+  </a>
  <a href="https://opencollective.com/planby#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
 </div>
 
@@ -21,7 +21,12 @@
 
 ## Description
 
-Planby is a React based component for a quick implementation of Epg, schedules, live streaming, music events, timelines and many more ideas. It uses a custom virtual view which allows you to operate on a really big number of data. The component has a simple API that you can easily integrate with other third party UI libraries. The component theme is customised to the needs of the application design.
+Planby is a React based component for a quick implementation of Epg, schedules,
+live streaming, music events, timelines and many more ideas. It uses a custom
+virtual view which allows you to operate on a really big number of data. The
+component has a simple API that you can easily integrate with other third party
+UI libraries. The component theme is customised to the needs of the application
+design.
 
 <div align="center" style="margin-bottom: 10px">
   <a href="https://planby.netlify.app/">
@@ -55,7 +60,8 @@ Planby is a React based component for a quick implementation of Epg, schedules, 
 Planby is coming to React Native, and the beta is open for free testing. It is a
 separate package from this one; the web component documented here is unaffected.
 
-👉 **[Sign up for the Planby Native beta](https://planby.app/planby-native-beta)**
+👉
+**[Sign up for the Planby Native beta](https://planby.app/planby-native-beta)**
 
 ## Codesandbox example
 
@@ -80,7 +86,8 @@ separate package from this one; the web component documented here is unaffected.
 
 ## 🚀 [Become a Sponsor!](https://opencollective.com/planby) 🚀
 
-Become a sponsor, support, and help us in continuing our development. -> [Opencollective](https://opencollective.com/planby)
+Become a sponsor, support, and help us in continuing our development. ->
+[Opencollective](https://opencollective.com/planby)
 
 ## Getting Started
 
@@ -123,9 +130,9 @@ One command wires the skill into every agent you use:
 | Windsurf                          | `.windsurf/rules/planby.md` |
 | Codex, Gemini CLI, Antigravity, … | a section in `AGENTS.md`    |
 
-Each file is a thin pointer to the skill bundled inside `node_modules/planby`, so
-the guidance always matches the version you actually installed. Re-run it after
-upgrading — it is safe to run repeatedly.
+Each file is a thin pointer to the skill bundled inside `node_modules/planby`,
+so the guidance always matches the version you actually installed. Re-run it
+after upgrading — it is safe to run repeatedly.
 
 Using ChatGPT or another tool without a rules file? Paste
 `node_modules/planby/skills/planby/SKILL.md` into the conversation.
@@ -135,44 +142,44 @@ Using ChatGPT or another tool without a rules file? Paste
 > **"Build me a conference schedule with five stages from 9:00 to 17:00."**
 
 ```tsx
-import React from 'react';
-import { useEpg, Epg, Layout } from 'planby';
+import React from "react";
+import { Epg, Layout, useEpg } from "planby";
 
 const channels = [
-  { uuid: 'stage-a', logo: '/stage-a.png' },
-  { uuid: 'stage-b', logo: '/stage-b.png' },
-  { uuid: 'stage-c', logo: '/stage-c.png' },
-  { uuid: 'stage-d', logo: '/stage-d.png' },
-  { uuid: 'stage-e', logo: '/stage-e.png' },
+  { uuid: "stage-a", logo: "/stage-a.png" },
+  { uuid: "stage-b", logo: "/stage-b.png" },
+  { uuid: "stage-c", logo: "/stage-c.png" },
+  { uuid: "stage-d", logo: "/stage-d.png" },
+  { uuid: "stage-e", logo: "/stage-e.png" },
 ];
 
 const epg = [
   {
-    id: 'p-1',
-    channelUuid: 'stage-a', // must match a channels[].uuid
-    title: 'Opening Keynote',
-    description: 'Welcome & vision', // required by the Program type
-    image: '/keynote.png',
-    since: '2022-02-02T09:00:00',
-    till: '2022-02-02T10:00:00',
+    id: "p-1",
+    channelUuid: "stage-a", // must match a channels[].uuid
+    title: "Opening Keynote",
+    description: "Welcome & vision", // required by the Program type
+    image: "/keynote.png",
+    since: "2022-02-02T09:00:00",
+    till: "2022-02-02T10:00:00",
   },
   {
-    id: 'p-2',
-    channelUuid: 'stage-b',
-    title: 'Workshop: Data',
-    description: 'Hands-on session',
-    image: '/workshop.png',
-    since: '2022-02-02T10:30:00',
-    till: '2022-02-02T12:00:00',
+    id: "p-2",
+    channelUuid: "stage-b",
+    title: "Workshop: Data",
+    description: "Hands-on session",
+    image: "/workshop.png",
+    since: "2022-02-02T10:30:00",
+    till: "2022-02-02T12:00:00",
   },
   {
-    id: 'p-3',
-    channelUuid: 'stage-e',
-    title: 'Closing Panel',
-    description: 'Q&A with the speakers',
-    image: '/panel.png',
-    since: '2022-02-02T16:00:00',
-    till: '2022-02-02T17:00:00',
+    id: "p-3",
+    channelUuid: "stage-e",
+    title: "Closing Panel",
+    description: "Q&A with the speakers",
+    image: "/panel.png",
+    since: "2022-02-02T16:00:00",
+    till: "2022-02-02T17:00:00",
   },
 ];
 
@@ -183,13 +190,13 @@ export function Schedule() {
   const { getEpgProps, getLayoutProps } = useEpg({
     channels: channelsData,
     epg: epgData,
-    startDate: '2022-02-02T09:00:00',
-    endDate: '2022-02-02T17:00:00',
+    startDate: "2022-02-02T09:00:00",
+    endDate: "2022-02-02T17:00:00",
     dayWidth: 2400, // 8h range × 300px per hour
   });
 
   return (
-    <div style={{ height: '600px', width: '1200px' }}>
+    <div style={{ height: "600px", width: "1200px" }}>
       <Epg {...getEpgProps()}>
         <Layout {...getLayoutProps()} />
       </Epg>
@@ -200,7 +207,8 @@ export function Schedule() {
 
 ### Example: ask for your branding
 
-> **"Now restyle it to match our light theme, add shadows, and show each session’s duration."**
+> **"Now restyle it to match our light theme, add shadows, and show each
+> session’s duration."**
 
 The assistant layers customization on top without rebuilding the data wiring — a
 full `theme`, and `globalStyles` for the font and the shadow around the whole
@@ -237,7 +245,7 @@ const Program = ({ program, ...rest }) => {
         <ProgramStack>
           <ProgramTitle>{title}</ProgramTitle>
           <ProgramText>
-            {formatTime(since)} - {formatTime(till)} ·{' '}
+            {formatTime(since)} - {formatTime(till)} ·{" "}
             {formatDuration(since, till)}
           </ProgramText>
         </ProgramStack>
@@ -271,12 +279,13 @@ every session card.
 ### Other things worth asking for
 
 - _"Switch the guide to 12-hour time and right-to-left."_
-- _"Make the program cards match this Figma — rounded corners, our brand hover."_
+- _"Make the program cards match this Figma — rounded corners, our brand
+  hover."_
 - _"Load the programs from our API and show the spinner while it fetches."_
-- _"Why is my guide zoomed in so far?"_ — a classic: `dayWidth` is spread across the
-  whole `startDate`…`endDate` range, not per day.
-- _"Nothing renders."_ — usually an un-memoized array, a `channelUuid` that matches
-  no channel, or a container with no explicit height.
+- _"Why is my guide zoomed in so far?"_ — a classic: `dayWidth` is spread across
+  the whole `startDate`…`endDate` range, not per day.
+- _"Nothing renders."_ — usually an un-memoized array, a `channelUuid` that
+  matches no channel, or a container with no explicit height.
 
 ### What the skill covers
 
@@ -294,10 +303,11 @@ Two runnable, type-checked examples ship alongside them in
 
 ### What it will not do
 
-The skill knows which features belong to [Planby PRO](https://planby.app) and will
-tell you instead of generating code that cannot work: vertical / single-track mode,
-drag-and-drop, resizing, week and month calendar views, timezone conversion, grid
-cells, highlighted areas, mobile controllers, and scroll-based lazy loading.
+The skill knows which features belong to [Planby PRO](https://planby.app) and
+will tell you instead of generating code that cannot work: vertical /
+single-track mode, drag-and-drop, resizing, week and month calendar views,
+timezone conversion, grid cells, highlighted areas, mobile controllers, and
+scroll-based lazy loading.
 
 ## Usage
 
@@ -382,7 +392,6 @@ return (
         />
       </Epg>
   </div>
-
 ```
 
 or
@@ -411,7 +420,6 @@ return (
         />
       </Epg>
   </div>
-
 ```
 
 ## API
@@ -459,7 +467,8 @@ Available options in useEpg
 
 #### Note about width and height props
 
-Without declaring the `width` and `length` properties, the component takes the dimensions of the parent element.
+Without declaring the `width` and `length` properties, the component takes the
+dimensions of the parent element.
 
 #### globalStyles
 
@@ -533,12 +542,12 @@ Properties returned from useEpg
 
 | Property          | Type      | Status   | Description                                                          | Access   |
 | ----------------- | --------- | -------- | -------------------------------------------------------------------- | -------- |
-| `channelUuid`     | `string`  | required |
-| `id`              | `string`  | required |
-| `image`           | `string`  | required |
-| `since`           | `string`  | required |
-| `till`            | `string`  | required |
-| `title`           | `string`  | required |
+| `channelUuid`     | `string`  | required |                                                                      |          |
+| `id`              | `string`  | required |                                                                      |          |
+| `image`           | `string`  | required |                                                                      |          |
+| `since`           | `string`  | required |                                                                      |          |
+| `till`            | `string`  | required |                                                                      |          |
+| `title`           | `string`  | required |                                                                      |          |
 | `fixedVisibility` | `boolean` | optional | The element is always visible in the layout during the scroll events | Sponsors |
 
 ### Epg
@@ -560,19 +569,22 @@ Available props in Layout.
 
 | Property            | Type                                                                                  | Description                                                                                                     | Status   | Access     |
 | ------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------- | ---------- |
-| `renderProgram`     | `function({ program: { data: object, position: object})`                              | `data` object contains all properties related to the program, `position` object includes all position styles    | optional |
-| `renderChannel`     | `function({ channel: { ..., position: object})`                                       | `channel` object contains all properties related to the channel, `position` object includes all position styles | optional |
-| `renderTimeline`    | `function({sidebarWidth: number})`                                                    | `sidebarWidth` value of the channel's sidebar width                                                             | optional |
+| `renderProgram`     | `function({ program: { data: object, position: object})`                              | `data` object contains all properties related to the program, `position` object includes all position styles    | optional |            |
+| `renderChannel`     | `function({ channel: { ..., position: object})`                                       | `channel` object contains all properties related to the channel, `position` object includes all position styles | optional |            |
+| `renderTimeline`    | `function({sidebarWidth: number})`                                                    | `sidebarWidth` value of the channel's sidebar width                                                             | optional |            |
 | `renderLine`        | `function({styles: object})`                                                          | basic `styles` and `position` values for the custom live tracking Line                                          | optional | `Sponsors` |
 | `renderCurrentTime` | `function({styles: object, isRTL: boolean, isBaseTimeFormat: boolean, time: string})` | basic `styles` values for the custom current time                                                               | optional | `Sponsors` |
 
 # Render functions
 
-You can use Plaby's style components to develop main features. Moreover, you can integrate with third party UI library eg. Chakra UI, Material UI etc or make custom styles.
+You can use Plaby's style components to develop main features. Moreover, you can
+integrate with third party UI library eg. Chakra UI, Material UI etc or make
+custom styles.
 
 ## renderProgram
 
-Below is an example that allows you to render your custom Program component using Plaby's style components.
+Below is an example that allows you to render your custom Program component
+using Plaby's style components.
 
 ```tsx
 import {
@@ -655,7 +667,8 @@ export default App;
 
 ## renderProgram - 12 hours time format
 
-Below is an example that allows you to render your custom Program component with 12 hours time format using Plaby's style components.
+Below is an example that allows you to render your custom Program component with
+12 hours time format using Plaby's style components.
 
 ```tsx
 ...
@@ -719,7 +732,8 @@ export default App;
 
 ## renderProgram - RTL direction
 
-Below is an example that allows you to render your custom Program component with RTL direction using Plaby's style components.
+Below is an example that allows you to render your custom Program component with
+RTL direction using Plaby's style components.
 
 ```tsx
 ...
@@ -789,7 +803,8 @@ export default App;
 
 ## renderChannel
 
-Below is an example that allows you to render your custom Channel component using Plaby's style components.
+Below is an example that allows you to render your custom Channel component
+using Plaby's style components.
 
 ```tsx
 import { useEpg, Epg, Layout, ChannelBox, ChannelLogo, Channel } from 'planby';
@@ -840,12 +855,12 @@ function App() {
     </div>
   );
 }
-
 ```
 
 ## renderTimeline
 
-Below is an example that allows you to render your custom Timeline component using Plaby's style components.
+Below is an example that allows you to render your custom Timeline component
+using Plaby's style components.
 
 ```tsx
 import {
@@ -938,7 +953,8 @@ export default App;
 
 ## renderTimeline - RTL direction
 
-Below is an example that allows you to render your custom Timeline component using Plaby's style components.
+Below is an example that allows you to render your custom Timeline component
+using Plaby's style components.
 
 ```tsx
 import {
@@ -987,54 +1003,54 @@ export function Timeline({
 
  ...
 }
-
 ```
 
 ## Theme
 
 ### Schema
 
-Make your theme custom. Below is theme schema that you can pass as one of the options to `useEpg` hook.
+Make your theme custom. Below is theme schema that you can pass as one of the
+options to `useEpg` hook.
 
 ```jsx
 const theme = {
   primary: {
-    600: '#1a202c',
-    900: '#171923',
+    600: "#1a202c",
+    900: "#171923",
   },
-  grey: { 300: '#d1d1d1' },
-  white: '#fff',
+  grey: { 300: "#d1d1d1" },
+  white: "#fff",
   green: {
-    300: '#2C7A7B',
+    300: "#2C7A7B",
   },
   loader: {
-    teal: '#5DDADB',
-    purple: '#3437A2',
-    pink: '#F78EB6',
-    bg: '#171923db',
+    teal: "#5DDADB",
+    purple: "#3437A2",
+    pink: "#F78EB6",
+    bg: "#171923db",
   },
   scrollbar: {
-    border: '#ffffff',
+    border: "#ffffff",
     thumb: {
-      bg: '#e1e1e1',
+      bg: "#e1e1e1",
     },
   },
   gradient: {
     blue: {
-      300: '#002eb3',
-      600: '#002360',
-      900: '#051937',
+      300: "#002eb3",
+      600: "#002360",
+      900: "#051937",
     },
   },
   text: {
     grey: {
-      300: '#a0aec0',
-      500: '#718096',
+      300: "#a0aec0",
+      500: "#718096",
     },
   },
   timeline: {
     divider: {
-      bg: '#718096',
+      bg: "#718096",
     },
   },
 };
@@ -1044,37 +1060,39 @@ const theme = {
 
 ```tsx
 import {
-  Epg,
-  Layout,
+  Channel, // Interface
   ChannelBox,
   ChannelLogo,
+  Epg,
+  Layout,
+  Program, // Interface
   ProgramBox,
   ProgramContent,
   ProgramFlex,
-  ProgramStack,
-  ProgramTitle,
-  ProgramText,
   ProgramImage,
-  TimelineWrapper,
+  ProgramItem, // Interface for program render
+  ProgramStack,
+  ProgramText,
+  ProgramTitle,
+  Theme, // Interface
   TimelineBox,
-  TimelineTime,
   TimelineDividers,
+  TimelineTime,
+  TimelineWrapper,
   useEpg,
   useProgram,
   useTimeline,
-  Program, // Interface
-  Channel, // Interface
-  ProgramItem, // Interface for program render
-  Theme, // Interface
-} from 'planby';
+} from "planby";
 ```
 
 ## License
 
-Custom License - All Rights Reserved. [See `LICENSE` for more information](https://planby.app/docs/planby-license.pdf).
+Custom License - All Rights Reserved.
+[See `LICENSE` for more information](https://planby.app/docs/planby-license.pdf).
 
 ## Contact
 
 Karol Kozer - [@kozerkarol_twitter](https://twitter.com/kozerkarol)
 
-Project Link: [https://github.com/karolkozer/planby](https://github.com/karolkozer/planby)
+Project Link:
+[https://github.com/karolkozer/planby](https://github.com/karolkozer/planby)

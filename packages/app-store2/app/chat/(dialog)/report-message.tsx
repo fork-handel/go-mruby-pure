@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Report message dialog — scaffold (FluffyChat room functionality).
@@ -13,7 +13,7 @@ export default function ReportMessageDialog() {
       confirmLabel="Report"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: chat/(dialog)/report-message');
+        throw new Error("Not implemented: chat/(dialog)/report-message");
       }}
       onCancel={() => router.back()}
     />

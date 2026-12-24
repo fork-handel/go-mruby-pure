@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Delete this message? dialog — scaffold (FluffyChat room functionality).
@@ -13,7 +13,7 @@ export default function RedactMessageDialog() {
       confirmLabel="Delete"
       destructive={true}
       onSubmit={() => {
-        throw new Error('Not implemented: chat/(dialog)/redact-message');
+        throw new Error("Not implemented: chat/(dialog)/redact-message");
       }}
       onCancel={() => router.back()}
     />

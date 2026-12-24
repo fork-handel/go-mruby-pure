@@ -37,8 +37,12 @@ export default {
         if (node.importKind === "type") return;
         if (!REMOTE_ACTIONS.test(node.source?.value ?? "")) return;
         for (const specifier of node.specifiers) {
-          const imported = specifier.imported?.name ?? specifier.imported?.value;
-          if (typeof imported === "string" && imported.startsWith("fetch") && specifier.local?.name) {
+          const imported = specifier.imported?.name ??
+            specifier.imported?.value;
+          if (
+            typeof imported === "string" && imported.startsWith("fetch") &&
+            specifier.local?.name
+          ) {
             fetchLocals.set(specifier.local.name, imported);
           }
         }
@@ -50,7 +54,11 @@ export default {
         if (!imported) return;
         const last = node.arguments[node.arguments.length - 1];
         if (last?.type === "Literal" && last.value === true) {
-          context.report({ node: last, messageId: "fetchOnly", data: { name: imported } });
+          context.report({
+            node: last,
+            messageId: "fetchOnly",
+            data: { name: imported },
+          });
         }
       },
     };

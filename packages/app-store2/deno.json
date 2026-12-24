@@ -19,6 +19,7 @@
     "./patches/expo-sqlite"
   ],
   "imports": {
+    "@/": "./",
     "@eslint/js": "npm:@eslint/js@^10.0.1",
     "@expo/ui": "npm:@expo/ui@~58.1.1",
     "@nozbe/watermelondb": "npm:@nozbe/watermelondb@0.28.1-0",

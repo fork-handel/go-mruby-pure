@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Task history — scaffold (Planify: Dialogs/ItemChangeHistory).
@@ -13,7 +13,7 @@ export default function ItemHistoryDialog() {
       confirmLabel="OK"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/item-history');
+        throw new Error("Not implemented: tasks/(dialog)/item-history");
       }}
       onCancel={() => router.back()}
     />

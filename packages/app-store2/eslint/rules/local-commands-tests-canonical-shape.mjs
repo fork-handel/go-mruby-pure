@@ -32,7 +32,8 @@ function testHasErrorWiring(callback) {
     if (
       node.type === "CallExpression" &&
       node.callee?.type === "Identifier" &&
-      (node.callee.name === "assertRejects" || node.callee.name === "assertRejectsAsync")
+      (node.callee.name === "assertRejects" ||
+        node.callee.name === "assertRejectsAsync")
     ) {
       found = true;
     }
@@ -88,7 +89,9 @@ export default {
           if (!required.length) return;
           let hasTest;
           try {
-            hasTest = fs.readdirSync(dir).some((entry) => new RegExp(`^${logical}\\.(test|spec)\\.`).test(entry));
+            hasTest = fs.readdirSync(dir).some((entry) =>
+              new RegExp(`^${logical}\\.(test|spec)\\.`).test(entry)
+            );
           } catch {
             hasTest = false;
           }
@@ -96,7 +99,11 @@ export default {
             context.report({
               node,
               messageId: "missingTest",
-              data: { logical: `${logical}.ts`, test: `${logical}.test.ts`, methods: required.join(", ") },
+              data: {
+                logical: `${logical}.ts`,
+                test: `${logical}.test.ts`,
+                methods: required.join(", "),
+              },
             });
           }
         },
@@ -106,7 +113,12 @@ export default {
     const sibling = siblingModule(filename);
     if (!sibling?.names.length) return {};
     const required = sibling.names
-      .map((name) => [name, sibling.fnBodies.get(name) ?? { usesDatabase: false, hasCatch: false }])
+      .map((
+        name,
+      ) => [
+        name,
+        sibling.fnBodies.get(name) ?? { usesDatabase: false, hasCatch: false },
+      ])
       .filter(([, info]) => info.usesDatabase || info.hasCatch);
     if (!required.length) return {};
 
@@ -123,7 +135,8 @@ export default {
         if (
           node.callee?.type === "MemberExpression" &&
           node.callee.object?.name === "DatabaseManager" &&
-          (node.callee.property?.name === "initDatabase" || node.callee.property?.name === "init")
+          (node.callee.property?.name === "initDatabase" ||
+            node.callee.property?.name === "init")
         ) {
           hasDbInit = true;
         }
@@ -132,7 +145,9 @@ export default {
           const callback = callbackOf(node);
           const errorWiring = callback ? testHasErrorWiring(callback) : false;
           // Flat "<fn>" test (cases are its steps) or flat "<fn> should …" case.
-          const fn = required.map(([n]) => n).find((n) => name === n || name.startsWith(`${n} `));
+          const fn = required.map(([n]) => n).find((n) =>
+            name === n || name.startsWith(`${n} `)
+          );
           if (fn) recordCase(fn, name, errorWiring);
           if (callback) {
             walk(callback, (child) => {
@@ -143,7 +158,11 @@ export default {
               ) {
                 const stepName = child.arguments[0]?.value;
                 if (typeof stepName === "string" && fn) {
-                  recordCase(fn, stepName, testHasErrorWiring(callbackOf(child) ?? child));
+                  recordCase(
+                    fn,
+                    stepName,
+                    testHasErrorWiring(callbackOf(child) ?? child),
+                  );
                 }
               }
             });
@@ -167,18 +186,41 @@ export default {
         for (const [fn, info] of required) {
           const cases = casesByFn.get(fn);
           if (!cases?.length) {
-            context.report({ node, messageId: "missingFunctionTest", data: { fn, logical: `${logical}.ts` } });
+            context.report({
+              node,
+              messageId: "missingFunctionTest",
+              data: { fn, logical: `${logical}.ts` },
+            });
             continue;
           }
           const names = cases.map((c) => c.name);
           if (!names.some((n) => n.includes("not found database"))) {
-            context.report({ node, messageId: "missingNotFoundDbTest", data: { fn } });
+            context.report({
+              node,
+              messageId: "missingNotFoundDbTest",
+              data: { fn },
+            });
           }
-          if (!names.some((n) => n.includes("successfully") || n.includes("base case"))) {
-            context.report({ node, messageId: "missingSuccessTest", data: { fn } });
+          if (
+            !names.some((n) =>
+              n.includes("successfully") || n.includes("base case")
+            )
+          ) {
+            context.report({
+              node,
+              messageId: "missingSuccessTest",
+              data: { fn },
+            });
           }
-          if (info.hasCatch && !cases.some((c) => c.errorWiring || c.name.includes("error"))) {
-            context.report({ node, messageId: "missingErrorTest", data: { fn } });
+          if (
+            info.hasCatch &&
+            !cases.some((c) => c.errorWiring || c.name.includes("error"))
+          ) {
+            context.report({
+              node,
+              messageId: "missingErrorTest",
+              data: { fn },
+            });
           }
         }
       },

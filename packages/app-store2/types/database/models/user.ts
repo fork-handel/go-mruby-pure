@@ -1,5 +1,5 @@
-import type Model from '@nozbe/watermelondb/Model';
-import type { User } from '@/client/tasks/types';
+import type Model from "@nozbe/watermelondb/Model";
+import type { User } from "@/client/tasks/types";
 
 export default interface VikunjaUserModelInterface extends Model {
   remoteId: number;

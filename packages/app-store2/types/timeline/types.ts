@@ -1,5 +1,5 @@
 // Interfaces
-import { Program, Channel } from "./interfaces";
+import { Channel, Program } from "./interfaces";
 
 export type Position = {
   width: number;

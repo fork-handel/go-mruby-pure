@@ -1,8 +1,8 @@
-import { View } from 'react-native';
-import GtkButton from '@plaatfm/ui/GtkButton';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import { RoomList, useMatrix } from 'react-native-matrix';
-import type { RoomSummary } from 'react-native-matrix';
+import { View } from "react-native";
+import GtkButton from "@plaatfm/ui/GtkButton";
+import GtkLabel from "@plaatfm/ui/GtkLabel";
+import { RoomList, useMatrix } from "react-native-matrix";
+import type { RoomSummary } from "react-native-matrix";
 
 interface RoomsScreenProps {
   onSelectRoom: (room: RoomSummary) => void;
@@ -14,12 +14,12 @@ export function RoomsScreen({ onSelectRoom, onSignOut }: RoomsScreenProps) {
   const { status, userId } = useMatrix();
 
   return (
-    <View className='flex-1 bg-window-bg-color'>
-      <View className='flex-row items-center justify-between gap-3 p-3'>
+    <View className="flex-1 bg-window-bg-color">
+      <View className="flex-row items-center justify-between gap-3 p-3">
         <GtkLabel>
           {userId} · {status.syncState}
-          {status.totalUnread > 0 ? ` · ${status.totalUnread} unread` : ''}
-          {status.isCryptoEnabled ? ' · encrypted' : ''}
+          {status.totalUnread > 0 ? ` · ${status.totalUnread} unread` : ""}
+          {status.isCryptoEnabled ? " · encrypted" : ""}
         </GtkLabel>
         <GtkButton onPress={onSignOut}>
           <GtkLabel>Close</GtkLabel>

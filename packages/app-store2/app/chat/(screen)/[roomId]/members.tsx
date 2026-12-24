@@ -1,8 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from "expo-router";
 
-import { RoomMembers } from '@/screens/chat/RoomMembers';
+import { RoomMembers } from "@/screens/chat/RoomMembers";
 
 export default function RoomMembersScreenRoute() {
   const { roomId } = useLocalSearchParams<{ roomId: string }>();
-  return <RoomMembers roomId={roomId ?? ''} />;
+  return <RoomMembers roomId={roomId ?? ""} />;
 }

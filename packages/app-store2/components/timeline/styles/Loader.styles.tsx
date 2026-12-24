@@ -55,13 +55,16 @@ export const Shape = ({
   const progress = useSharedValue(0);
 
   React.useEffect(() => {
-    const half = { duration: (duration * 1000) / 2, easing: Easing.inOut(Easing.ease) };
+    const half = {
+      duration: (duration * 1000) / 2,
+      easing: Easing.inOut(Easing.ease),
+    };
     progress.value = withRepeat(
       withSequence(
         withDelay(delay * 1000, withTiming(1, half)),
-        withTiming(0, half)
+        withTiming(0, half),
       ),
-      -1
+      -1,
     );
   }, [progress, duration, delay]);
 

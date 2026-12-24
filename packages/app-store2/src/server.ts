@@ -33,7 +33,10 @@ const MIME: Record<string, string> = {
   ".xml": "application/xml; charset=utf-8",
 };
 
-async function serveApp(req: Request, extraHeaders: Headers): Promise<Response> {
+async function serveApp(
+  req: Request,
+  extraHeaders: Headers,
+): Promise<Response> {
   // expo-sqlite's web build blocks on SharedArrayBuffer, which requires cross-origin isolation.
   extraHeaders.set("Cross-Origin-Opener-Policy", "same-origin");
   extraHeaders.set("Cross-Origin-Embedder-Policy", "credentialless");
@@ -42,12 +45,20 @@ async function serveApp(req: Request, extraHeaders: Headers): Promise<Response> 
     const upstream = new URL(url.pathname + url.search, EXPO_URL);
     const headers = new Headers(req.headers);
     headers.set("host", upstream.host);
-    const res = await fetch(upstream, { method: req.method, headers, body: req.body, redirect: "manual" });
+    const res = await fetch(upstream, {
+      method: req.method,
+      headers,
+      body: req.body,
+      redirect: "manual",
+    });
     const out = new Headers(res.headers);
     for (const [k, v] of extraHeaders) out.set(k, v);
     return new Response(res.body, { status: res.status, headers: out });
   }
-  const rel = path.normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.(\/|\\|$))+/, "");
+  const rel = path.normalize(decodeURIComponent(url.pathname)).replace(
+    /^(\.\.(\/|\\|$))+/,
+    "",
+  );
   const filePath = path.join(DIST, rel);
   if (filePath.startsWith(DIST + path.sep)) {
     try {
@@ -56,15 +67,24 @@ async function serveApp(req: Request, extraHeaders: Headers): Promise<Response> 
         const ext = path.extname(filePath).toLowerCase();
         const headers = new Headers(extraHeaders);
         headers.set("content-type", MIME[ext] ?? "application/octet-stream");
-        return new Response(await Deno.readFile(filePath), { status: 200, headers });
+        return new Response(await Deno.readFile(filePath), {
+          status: 200,
+          headers,
+        });
       }
     } catch { /* fall through */ }
   }
-  if ((req.method === "GET" || req.method === "HEAD") && !path.extname(url.pathname)) {
+  if (
+    (req.method === "GET" || req.method === "HEAD") &&
+    !path.extname(url.pathname)
+  ) {
     try {
       const headers = new Headers(extraHeaders);
       headers.set("content-type", "text/html; charset=utf-8");
-      return new Response(await Deno.readFile(path.join(DIST, "index.html")), { status: 200, headers });
+      return new Response(await Deno.readFile(path.join(DIST, "index.html")), {
+        status: 200,
+        headers,
+      });
     } catch { /* fall through */ }
   }
   return new Response("Not Found", { status: 404, headers: extraHeaders });
@@ -76,7 +96,10 @@ function handleUpgrade(req: Request): Response | null {
   const upstreamUrl = service?.url ?? EXPO_URL;
   if (!upstreamUrl) return null;
   const url = new URL(req.url);
-  const target = new URL(url.pathname + url.search, upstreamUrl.replace(/^http/, "ws"));
+  const target = new URL(
+    url.pathname + url.search,
+    upstreamUrl.replace(/^http/, "ws"),
+  );
   const { socket, response } = Deno.upgradeWebSocket(req);
   const upstream = new WebSocket(target.toString());
   upstream.binaryType = "arraybuffer";
@@ -113,7 +136,9 @@ function runMiddleware(req: Request): Promise<Response> {
     nodeReq.method = req.method;
     nodeReq.headers = Object.fromEntries(req.headers.entries());
     nodeReq.socket = {};
-    nodeReq.pipe = (dest: EventEmitter & { write?: (c: unknown) => void; end?: () => void }) => {
+    nodeReq.pipe = (
+      dest: EventEmitter & { write?: (c: unknown) => void; end?: () => void },
+    ) => {
       nodeReq.on("data", (c) => dest.write?.(c));
       nodeReq.on("end", () => dest.end?.());
       return dest;
@@ -127,13 +152,21 @@ function runMiddleware(req: Request): Promise<Response> {
     const finish = (resp?: Response) => {
       if (resolved) return;
       resolved = true;
-      resolve(resp ?? new Response(Buffer.concat(chunks), { status: statusCode, headers: outHeaders }));
+      resolve(
+        resp ??
+          new Response(Buffer.concat(chunks), {
+            status: statusCode,
+            headers: outHeaders,
+          }),
+      );
     };
 
     const resEmitter = new EventEmitter();
     const nodeRes = Object.assign(resEmitter, {
       writable: true,
-      get headersSent() { return headersSent; },
+      get headersSent() {
+        return headersSent;
+      },
       setHeader(k: string, v: string | string[]) {
         if (Array.isArray(v)) {
           outHeaders.delete(k);
@@ -142,11 +175,15 @@ function runMiddleware(req: Request): Promise<Response> {
           outHeaders.set(k, String(v));
         }
       },
-      getHeader(k: string) { return outHeaders.get(k); },
+      getHeader(k: string) {
+        return outHeaders.get(k);
+      },
       writeHead(code: number, hdrs?: Record<string, string | string[]>) {
         statusCode = code;
         headersSent = true;
-        if (hdrs) for (const [k, v] of Object.entries(hdrs)) this.setHeader(k, v);
+        if (hdrs) {
+          for (const [k, v] of Object.entries(hdrs)) this.setHeader(k, v);
+        }
       },
       write(chunk: Uint8Array | string) {
         headersSent = true;
@@ -158,7 +195,9 @@ function runMiddleware(req: Request): Promise<Response> {
         resEmitter.emit("finish");
         finish();
       },
-      destroy() { finish(new Response("Upstream error", { status: 502 })); },
+      destroy() {
+        finish(new Response("Upstream error", { status: 502 }));
+      },
     });
 
     const next = () => {
@@ -167,7 +206,9 @@ function runMiddleware(req: Request): Promise<Response> {
 
     const handler = middleware(() => next());
     Promise.resolve(handler(nodeReq, nodeRes, next)).catch((err: unknown) => {
-      finish(new Response(String((err as Error)?.stack ?? err), { status: 500 }));
+      finish(
+        new Response(String((err as Error)?.stack ?? err), { status: 500 }),
+      );
     });
 
     if (req.body) {
@@ -181,7 +222,11 @@ function runMiddleware(req: Request): Promise<Response> {
   });
 }
 
-Deno.serve({ hostname: HOST, port: PORT, onListen: () => console.log(`app-store2 listening on http://${HOST}:${PORT}`) }, async (req) => {
+Deno.serve({
+  hostname: HOST,
+  port: PORT,
+  onListen: () => console.log(`app-store2 listening on http://${HOST}:${PORT}`),
+}, async (req) => {
   const ws = handleUpgrade(req);
   if (ws) return ws;
   const res = await runMiddleware(req);

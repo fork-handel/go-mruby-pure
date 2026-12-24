@@ -1,19 +1,24 @@
-import type { VacationResponse } from '@/client/mail/types';
-import { MM_TABLES, OperationType } from '@/constants/database';
-import type JmapVacationResponseModel from '@/database/models/jmap_vacation_response';
-import type { TransformerArgs } from '@/database/operator/base_data_operator';
-import { prepareBaseRecord } from '@/database/operator/server_data_operator/transformers';
+import type { VacationResponse } from "@/client/mail/types";
+import { MM_TABLES, OperationType } from "@/constants/database";
+import type JmapVacationResponseModel from "@/database/models/jmap_vacation_response";
+import type { TransformerArgs } from "@/database/operator/base_data_operator";
+import { prepareBaseRecord } from "@/database/operator/server_data_operator/transformers";
 
 export type RawVacationResponse = VacationResponse & { remote_id?: string };
 
 const { VACATION_RESPONSE } = MM_TABLES.SERVER;
 
-export const transformVacationResponseRecord = ({ action, database, value }: TransformerArgs<JmapVacationResponseModel, RawVacationResponse>) => {
+export const transformVacationResponseRecord = (
+  { action, database, value }: TransformerArgs<
+    JmapVacationResponseModel,
+    RawVacationResponse
+  >,
+) => {
   const raw = value.raw;
   const record = value.record;
   const isCreateAction = action === OperationType.CREATE;
   if (!isCreateAction && !record) {
-    throw new Error('Record not found for non create action');
+    throw new Error("Record not found for non create action");
   }
 
   const fieldsMapper = (record: JmapVacationResponseModel) => {

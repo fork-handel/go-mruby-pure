@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * New-todo dialog (scaffold) — the dialog-route form of the inline draft
@@ -10,10 +10,10 @@ import FormDialog from '@/components/dialogs/FormDialog';
 export default function NewTodoDialog() {
   return (
     <FormDialog
-      heading='New item'
-      confirmLabel='Add'
+      heading="New item"
+      confirmLabel="Add"
       onSubmit={() => {
-        throw new Error('Not implemented: todo/(dialog)/new-todo');
+        throw new Error("Not implemented: todo/(dialog)/new-todo");
       }}
       onCancel={() => router.back()}
     />

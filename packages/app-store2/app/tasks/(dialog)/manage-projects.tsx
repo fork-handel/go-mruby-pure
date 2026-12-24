@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Manage projects — scaffold (Planify: Dialogs/ManageProjects).
@@ -13,7 +13,7 @@ export default function ManageProjectsDialog() {
       confirmLabel="Done"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/manage-projects');
+        throw new Error("Not implemented: tasks/(dialog)/manage-projects");
       }}
       onCancel={() => router.back()}
     />

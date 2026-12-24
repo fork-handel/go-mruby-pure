@@ -23,6 +23,9 @@ Deno.test("Sync State Queries", async (t) => {
   });
 
   await t.step("prepareDeleteSyncState", async (t) => {
-    await t.step("should prepare the row for deletion successfully", async () => {});
+    await t.step(
+      "should prepare the row for deletion successfully",
+      async () => {},
+    );
   });
 });

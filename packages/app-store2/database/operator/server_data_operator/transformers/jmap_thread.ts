@@ -1,19 +1,21 @@
-import type { Thread } from '@/client/mail/types';
-import { MM_TABLES, OperationType } from '@/constants/database';
-import type JmapThreadModel from '@/database/models/jmap_thread';
-import type { TransformerArgs } from '@/database/operator/base_data_operator';
-import { prepareBaseRecord } from '@/database/operator/server_data_operator/transformers';
+import type { Thread } from "@/client/mail/types";
+import { MM_TABLES, OperationType } from "@/constants/database";
+import type JmapThreadModel from "@/database/models/jmap_thread";
+import type { TransformerArgs } from "@/database/operator/base_data_operator";
+import { prepareBaseRecord } from "@/database/operator/server_data_operator/transformers";
 
 export type RawThread = Thread & { remote_id?: string };
 
 const { THREAD } = MM_TABLES.SERVER;
 
-export const transformThreadRecord = ({ action, database, value }: TransformerArgs<JmapThreadModel, RawThread>) => {
+export const transformThreadRecord = (
+  { action, database, value }: TransformerArgs<JmapThreadModel, RawThread>,
+) => {
   const raw = value.raw;
   const record = value.record;
   const isCreateAction = action === OperationType.CREATE;
   if (!isCreateAction && !record) {
-    throw new Error('Record not found for non create action');
+    throw new Error("Record not found for non create action");
   }
 
   const fieldsMapper = (record: JmapThreadModel) => {

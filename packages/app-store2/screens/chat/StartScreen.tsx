@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import AdwClamp from '@plaatfm/ui/AdwClamp';
-import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
-import AdwSwitchRow from '@plaatfm/ui/AdwSwitchRow';
-import GtkButton from '@plaatfm/ui/GtkButton';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
-import { engineCryptoLimitation } from 'react-native-matrix/crypto';
+import { useMemo, useState } from "react";
+import { ScrollView, View } from "react-native";
+import AdwClamp from "@plaatfm/ui/AdwClamp";
+import AdwPreferencesGroup from "@plaatfm/ui/AdwPreferencesGroup";
+import AdwSwitchRow from "@plaatfm/ui/AdwSwitchRow";
+import GtkButton from "@plaatfm/ui/GtkButton";
+import GtkLabel from "@plaatfm/ui/GtkLabel";
+import { engineCryptoLimitation } from "react-native-matrix/crypto";
 
 interface StartScreenProps {
   userId: string;
@@ -19,23 +19,27 @@ export function StartScreen({ userId, onStart }: StartScreenProps) {
   const cryptoLimitation = useMemo(() => engineCryptoLimitation(), []);
 
   return (
-    <ScrollView className='flex-1 bg-window-bg-color' contentContainerClassName='items-center p-6'>
+    <ScrollView
+      className="flex-1 bg-window-bg-color"
+      contentContainerClassName="items-center p-6"
+    >
       <AdwClamp>
-        <View className='gap-4'>
+        <View className="gap-4">
           <AdwPreferencesGroup title={userId}>
             <AdwSwitchRow
-              title='End-to-end encryption'
-              subtitle={
-                cryptoLimitation
-                  ? `Unavailable on this device: ${cryptoLimitation}.`
-                  : 'Room keys are kept in this browser only; clearing its data loses them.'
-              }
+              title="End-to-end encryption"
+              subtitle={cryptoLimitation
+                ? `Unavailable on this device: ${cryptoLimitation}.`
+                : "Room keys are kept in this browser only; clearing its data loses them."}
               value={encrypted && !cryptoLimitation}
               onValueChange={setEncrypted}
               disabled={Boolean(cryptoLimitation)}
             />
           </AdwPreferencesGroup>
-          <GtkButton variant='suggested-action' onPress={() => onStart(encrypted && !cryptoLimitation)}>
+          <GtkButton
+            variant="suggested-action"
+            onPress={() => onStart(encrypted && !cryptoLimitation)}
+          >
             <GtkLabel>Open chats</GtkLabel>
           </GtkButton>
         </View>

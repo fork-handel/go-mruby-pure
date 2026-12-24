@@ -1,5 +1,5 @@
-import { handleHostMessage } from '@/utils/wopi/messages';
-import type { Hooks, Store } from '@/types/wopi';
+import { handleHostMessage } from "@/utils/wopi/messages";
+import type { Hooks, Store } from "@/types/wopi";
 
 // per_document.idlesave_duration_secs / autosave_duration_secs of coolwsd.xml: a modified document is saved after this
 // long without activity, and at the latest this long after the last save.
@@ -47,7 +47,7 @@ export class Wopi {
   expiryTimeout?: ReturnType<typeof setTimeout>;
   expiryWarningCount = 0;
   refreshTimeout?: ReturnType<typeof setTimeout>;
-  cachedGoodOrigin = '';
+  cachedGoodOrigin = "";
   allowedOrigins?: RegExp[];
   loadedAt = Date.now();
   lastActivity = Date.now();
@@ -57,11 +57,15 @@ export class Wopi {
     readonly hooks: Hooks,
   ) {
     this.writable = store.writable;
-    this.accessTokenTtl = String(store.tokenTtl || '0');
+    this.accessTokenTtl = String(store.tokenTtl || "0");
   }
 
   get status() {
-    return this.writable ? 'editing' : this.store.lockFailure ? `read only (${this.store.lockFailure})` : 'read only';
+    return this.writable
+      ? "editing"
+      : this.store.lockFailure
+      ? `read only (${this.store.lockFailure})`
+      : "read only";
   }
 
   // ---- lifecycle ----
@@ -70,19 +74,26 @@ export class Wopi {
     const onMessage = (e: MessageEvent) => void this.onMessage(e);
     const onActivity = () => (this.lastActivity = Date.now());
     const onHide = () => this.leave();
-    window.addEventListener('message', onMessage);
-    window.addEventListener('pagehide', onHide);
-    for (const ev of ['keydown', 'pointerdown', 'pointermove']) window.addEventListener(ev, onActivity, { passive: true });
+    window.addEventListener("message", onMessage);
+    window.addEventListener("pagehide", onHide);
+    for (const ev of ["keydown", "pointerdown", "pointermove"]) {
+      window.addEventListener(ev, onActivity, { passive: true });
+    }
 
     this.resetTokenExpiryTimer();
     this.autoSaveTimer = setInterval(() => this.autoSave(), 1000);
     // Frame_Ready: the host answers with Host_PostmessageReady.
-    this.post('App_LoadingStatus', { Status: 'Frame_Ready', Features: { VersionStates: true } });
+    this.post("App_LoadingStatus", {
+      Status: "Frame_Ready",
+      Features: { VersionStates: true },
+    });
 
     return () => {
-      window.removeEventListener('message', onMessage);
-      window.removeEventListener('pagehide', onHide);
-      for (const ev of ['keydown', 'pointerdown', 'pointermove']) window.removeEventListener(ev, onActivity);
+      window.removeEventListener("message", onMessage);
+      window.removeEventListener("pagehide", onHide);
+      for (const ev of ["keydown", "pointerdown", "pointermove"]) {
+        window.removeEventListener(ev, onActivity);
+      }
       this.clearTimers();
     };
   }
@@ -97,23 +108,30 @@ export class Wopi {
   // ---- postMessage ----
   post(id: string, values: Record<string, unknown> | unknown[] = {}) {
     if (window.parent === window.self) return;
-    if (id === 'Action_Save_Resp') {
+    if (id === "Action_Save_Resp") {
       if (!this.notifySave) return; // Collabora filters unrequested save responses
       this.notifySave = false;
     }
-    window.parent.postMessage(JSON.stringify({ MessageId: id, SendTime: Date.now(), Values: values }), this.store.postMessageOrigin);
+    window.parent.postMessage(
+      JSON.stringify({ MessageId: id, SendTime: Date.now(), Values: values }),
+      this.store.postMessageOrigin,
+    );
   }
 
   /** Map.WOPI.js's _allowMessageOrigin: the parent, the frame ancestors the server computed, or an ancestor origin. */
   originAllowed(e: MessageEvent) {
     // e.origin === 'null' when sandboxed
-    if (e.origin === 'null') return false;
+    if (e.origin === "null") return false;
 
     // cache - to avoid regexps.
-    if (this.cachedGoodOrigin && this.cachedGoodOrigin === e.origin) return true;
+    if (this.cachedGoodOrigin && this.cachedGoodOrigin === e.origin) {
+      return true;
+    }
 
     try {
-      if (e.origin === (window.parent as Window & { origin?: string }).origin) return true;
+      if (e.origin === (window.parent as Window & { origin?: string }).origin) {
+        return true;
+      }
     } catch {
       // security error de-referencing window.parent.origin.
     }
@@ -123,8 +141,10 @@ export class Wopi {
       // convert to JS regexps from localhost:* to https*://localhost:.*
       this.allowedOrigins = this.store.frameAncestors
         .trim()
-        .split(' ')
-        .map((ancestor) => new RegExp(`^(http|https)://${ancestor.replace(/:\*/, ':?.*')}$`));
+        .split(" ")
+        .map((ancestor) =>
+          new RegExp(`^(http|https)://${ancestor.replace(/:\*/, ":?.*")}$`)
+        );
     }
 
     for (const allowed of this.allowedOrigins ?? []) {
@@ -146,20 +166,25 @@ export class Wopi {
   // ---- the session ----
   /** The launch's session: the page names it, and the server calls the host with the session's own authorization. */
   get session() {
-    return new URLSearchParams(location.search).get('s') ?? '';
+    return new URLSearchParams(location.search).get("s") ?? "";
   }
 
   async op(name: string, body: Record<string, unknown>) {
     const res = await fetch(`/wopi/${name}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      method: "POST",
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ s: this.session, ...body }),
     });
     return res.json();
   }
 
   beacon(name: string, body: Record<string, unknown>) {
-    navigator.sendBeacon(`/wopi/${name}`, new Blob([JSON.stringify({ s: this.session, ...body })], { type: 'application/json' }));
+    navigator.sendBeacon(
+      `/wopi/${name}`,
+      new Blob([JSON.stringify({ s: this.session, ...body })], {
+        type: "application/json",
+      }),
+    );
   }
 
   // ---- state ----
@@ -167,8 +192,8 @@ export class Wopi {
     if (m === this.modified) return;
     this.modified = m;
     this.everModified = this.everModified || m;
-    this.hooks.setStatus(m ? 'modified' : 'saved');
-    this.post('Doc_ModifiedStatus', { Modified: m });
+    this.hooks.setStatus(m ? "modified" : "saved");
+    this.post("Doc_ModifiedStatus", { Modified: m });
   }
 
   /** The app changed the file. */
@@ -184,59 +209,91 @@ export class Wopi {
     const now = Date.now();
     const inactivity = now - this.lastEditAt;
     const sinceLastSave = now - this.lastSaveAt;
-    const idle = inactivity >= IDLE_SAVE_INTERVAL && sinceLastSave >= IDLE_SAVE_INTERVAL;
-    if (idle || sinceLastSave >= AUTO_SAVE_INTERVAL) void this.save({ autosave: true, dontSaveIfUnmodified: true });
+    const idle = inactivity >= IDLE_SAVE_INTERVAL &&
+      sinceLastSave >= IDLE_SAVE_INTERVAL;
+    if (idle || sinceLastSave >= AUTO_SAVE_INTERVAL) {
+      void this.save({ autosave: true, dontSaveIfUnmodified: true });
+    }
   }
 
-  async save({ autosave = false, exitSave = false, dontSaveIfUnmodified = false, extendedData }: { autosave?: boolean; exitSave?: boolean; dontSaveIfUnmodified?: boolean; extendedData?: string } = {}) {
+  async save(
+    {
+      autosave = false,
+      exitSave = false,
+      dontSaveIfUnmodified = false,
+      extendedData,
+    }: {
+      autosave?: boolean;
+      exitSave?: boolean;
+      dontSaveIfUnmodified?: boolean;
+      extendedData?: string;
+    } = {},
+  ) {
     if (!this.writable) {
-      this.post('Action_Save_Resp', { success: false, result: 'readonly', errorMsg: 'Document is read-only' });
+      this.post("Action_Save_Resp", {
+        success: false,
+        result: "readonly",
+        errorMsg: "Document is read-only",
+      });
       return false;
     }
     if (dontSaveIfUnmodified && !this.modified) {
-      this.post('Action_Save_Resp', { success: true, result: 'unmodified' });
+      this.post("Action_Save_Resp", { success: true, result: "unmodified" });
       return true;
     }
-    this.hooks.setStatus('saving...');
+    this.hooks.setStatus("saving...");
     this.saving = true;
     this.lastSaveAt = Date.now();
     let r;
     try {
-      r = await this.op('save', { ...this.hooks.getContent(), autosave, exitSave, modifiedByUser: this.modified, ...(extendedData && { extendedData }) });
+      r = await this.op("save", {
+        ...this.hooks.getContent(),
+        autosave,
+        exitSave,
+        modifiedByUser: this.modified,
+        ...(extendedData && { extendedData }),
+      });
     } catch (e) {
       r = { ok: false, reason: String(e) };
     }
     this.saving = false;
     this.lastSaveAt = Date.now();
-    if (!r.ok && r.kind === 'tokenexpired') {
+    if (!r.ok && r.kind === "tokenexpired") {
       // Server got a 401 on save. Ask the host for a fresh token; Reset_Access_Token retries the save.
-      this.hooks.setStatus('waiting for a new access token');
-      this.post('App_TokenExpired', {});
+      this.hooks.setStatus("waiting for a new access token");
+      this.post("App_TokenExpired", {});
       clearTimeout(this.refreshTimeout);
-      this.refreshTimeout = setTimeout(() => void this.save({ autosave }), REFRESH_TIMEOUT + 1000);
+      this.refreshTimeout = setTimeout(
+        () => void this.save({ autosave }),
+        REFRESH_TIMEOUT + 1000,
+      );
       return false;
     }
     if (!r.ok) {
-      this.hooks.setStatus(`save failed: ${r.status || ''} ${r.reason ?? ''}`);
-      this.post('Action_Save_Resp', { success: false, result: r.reason ?? 'error', errorMsg: r.reason ?? '' });
+      this.hooks.setStatus(`save failed: ${r.status || ""} ${r.reason ?? ""}`);
+      this.post("Action_Save_Resp", {
+        success: false,
+        result: r.reason ?? "error",
+        errorMsg: r.reason ?? "",
+      });
       return false;
     }
     this.setModified(false);
-    this.hooks.setStatus('saved');
-    this.post('Action_Save_Resp', { success: true });
+    this.hooks.setStatus("saved");
+    this.post("Action_Save_Resp", { success: true });
     return true;
   }
 
   uiSave(source: string) {
     if (!this.writable || this.store.info.hideSaveOption) return;
-    this.post('UI_Save', { source });
+    this.post("UI_Save", { source });
     if (!this.disabledDefaults.UI_Save) void this.save();
   }
 
   /** Close: UI_Close (+ the deprecated 'close') first, the host decides; unless it disabled the default we end ourselves as well. */
   uiClose() {
-    this.post('close', { EverModified: this.everModified, Deprecated: true });
-    this.post('UI_Close', { EverModified: this.everModified });
+    this.post("close", { EverModified: this.everModified, Deprecated: true });
+    this.post("UI_Close", { EverModified: this.everModified });
     if (!this.disabledDefaults.UI_Close) void this.teardown();
   }
 
@@ -245,17 +302,23 @@ export class Wopi {
     this.closed = true;
     this.clearTimers();
     if (this.writable && this.modified) await this.save({ exitSave: true });
-    await this.op('close', {}).catch(() => {});
+    await this.op("close", {}).catch(() => {});
     this.hooks.ended();
-    this.post('Session_Closed', {});
+    this.post("Session_Closed", {});
   }
 
   /** Leaving the page without Close: exit-save + unlock, atomically, via beacon. */
   leave() {
     if (this.closed || !this.writable) return;
     this.closed = true;
-    if (this.modified) this.beacon('save', { ...this.hooks.getContent(), exitSave: true, modifiedByUser: true, unlockAfter: true });
-    else this.beacon('close', {});
+    if (this.modified) {
+      this.beacon("save", {
+        ...this.hooks.getContent(),
+        exitSave: true,
+        modifiedByUser: true,
+        unlockAfter: true,
+      });
+    } else this.beacon("close", {});
   }
 
   // ---- token expiry (Socket.ts) ----
@@ -268,13 +331,19 @@ export class Wopi {
       const tokenExpiryWarning = 900 * 1000; // Warn when 15 minutes remain
       const delayMs = ttl - Date.now() - tokenExpiryWarning;
       if (delayMs > 0) {
-        this.expiryTimeout = setTimeout(() => this.sessionExpiredWarning(), delayMs);
+        this.expiryTimeout = setTimeout(
+          () => this.sessionExpiredWarning(),
+          delayMs,
+        );
       } else {
         // Token is already inside the 15-minute warning window (or has expired). Fire immediately.
         this.sessionExpiredWarning();
         // Retrigger every 2 minutes, as a reminder (in place of the repeat that sessionExpiredWarning armed).
         clearTimeout(this.expiryTimeout);
-        this.expiryTimeout = setTimeout(() => this.resetTokenExpiryTimer(), 2 * 60 * 1000);
+        this.expiryTimeout = setTimeout(
+          () => this.resetTokenExpiryTimer(),
+          2 * 60 * 1000,
+        );
       }
     }
   }
@@ -283,24 +352,33 @@ export class Wopi {
     clearTimeout(this.expiryTimeout);
     const ttl = parseInt(this.accessTokenTtl, 10);
     const remainingMs = ttl - Date.now();
-    this.hooks.setStatus(remainingMs <= 0 ? 'session expired' : `session expires at ${new Date(ttl).toLocaleString()}`);
+    this.hooks.setStatus(
+      remainingMs <= 0
+        ? "session expired"
+        : `session expires at ${new Date(ttl).toLocaleString()}`,
+    );
 
     // Notify the host so it can refresh the token programmatically.
-    this.post('App_TokenExpiring', { Timeout: Math.max(remainingMs, 0) });
+    this.post("App_TokenExpiring", { Timeout: Math.max(remainingMs, 0) });
 
     // If the user still doesn't refresh the session, warn again periodically. Cap at 10 retries (~20 minutes, i.e.
     // ~5 minutes after the access_token expires) so we don't spam the host indefinitely.
     this.expiryWarningCount++;
     if (this.expiryWarningCount < 10) {
-      this.expiryTimeout = setTimeout(() => this.sessionExpiredWarning(), 120 * 1000);
+      this.expiryTimeout = setTimeout(
+        () => this.sessionExpiredWarning(),
+        120 * 1000,
+      );
     }
   }
 
   /** Reset_Access_Token: the new token goes to the server (resetaccesstoken), and an upload that waited for it is retried. */
   resetAccessToken(values: { token?: string; ttl?: string }) {
     // No ttl implies no expiry tracking, matching the legacy single-arg form of the resetaccesstoken command.
-    const ttl = values.ttl ? String(values.ttl) : '0';
-    void this.op('token', { token: values.token, ttl }).then((r) => r.retry && this.save());
+    const ttl = values.ttl ? String(values.ttl) : "0";
+    void this.op("token", { token: values.token, ttl }).then((r) =>
+      r.retry && this.save()
+    );
     this.accessTokenTtl = ttl;
     clearTimeout(this.refreshTimeout);
     this.resetTokenExpiryTimer();
@@ -310,39 +388,52 @@ export class Wopi {
   async saveAs(filename: string, notify: boolean) {
     if (this.store.info.userCanNotWriteRelative) {
       this.notifySave = Boolean(notify);
-      return this.post('Action_Save_Resp', { success: false, result: 'unsupported', errorMsg: 'The host does not allow Save As' });
+      return this.post("Action_Save_Resp", {
+        success: false,
+        result: "unsupported",
+        errorMsg: "The host does not allow Save As",
+      });
     }
     this.notifySave = Boolean(notify);
-    this.hooks.setStatus('creating copy...');
+    this.hooks.setStatus("creating copy...");
     let r;
     try {
-      r = await this.op('saveas', { filename, ...this.hooks.getContent() });
+      r = await this.op("saveas", { filename, ...this.hooks.getContent() });
     } catch (e) {
       r = { ok: false, reason: String(e) };
     }
     if (!r.ok) {
       this.hooks.setStatus(`save as failed: ${r.reason ?? r.status}`);
-      return this.post('Action_Save_Resp', { success: false, result: r.reason ?? 'error', errorMsg: r.reason ?? '' });
+      return this.post("Action_Save_Resp", {
+        success: false,
+        result: r.reason ?? "error",
+        errorMsg: r.reason ?? "",
+      });
     }
-    this.hooks.setStatus('saved a copy');
+    this.hooks.setStatus("saved a copy");
     // The host resolves fileName against the folder of the current file, so keep the sub-path the host asked for
     // and use the name the host chose.
-    const dir = filename.includes('/') ? filename.slice(0, filename.lastIndexOf('/') + 1) : '';
-    this.post('Action_Save_Resp', { success: true, fileName: encodeURIComponent(dir + r.Name).replaceAll('%2F', '/') });
+    const dir = filename.includes("/")
+      ? filename.slice(0, filename.lastIndexOf("/") + 1)
+      : "";
+    this.post("Action_Save_Resp", {
+      success: true,
+      fileName: encodeURIComponent(dir + r.Name).replaceAll("%2F", "/"),
+    });
   }
 
   // ---- host -> client messages ----
   private async onMessage(e: MessageEvent) {
     if (!this.originAllowed(e)) return;
     let msg = e.data;
-    if (typeof msg === 'string') {
+    if (typeof msg === "string") {
       try {
         msg = JSON.parse(msg);
       } catch {
         return;
       }
     }
-    if (!msg || typeof msg !== 'object' || !('MessageId' in msg)) return;
+    if (!msg || typeof msg !== "object" || !("MessageId" in msg)) return;
     await handleHostMessage(this, msg);
   }
 }

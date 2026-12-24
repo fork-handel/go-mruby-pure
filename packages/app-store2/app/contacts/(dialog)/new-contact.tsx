@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * New contact — scaffold (GNOME Contacts: contacts-contact-editor (new)).
@@ -13,7 +13,7 @@ export default function NewContactDialog() {
       confirmLabel="Create"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: contacts/(dialog)/new-contact');
+        throw new Error("Not implemented: contacts/(dialog)/new-contact");
       }}
       onCancel={() => router.back()}
     />

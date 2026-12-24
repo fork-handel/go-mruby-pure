@@ -1,19 +1,21 @@
-import type { JSContact } from '@/client/contacts/types';
-import { MM_TABLES, OperationType } from '@/constants/database';
-import type JmapContactModel from '@/database/models/jmap_contact';
-import type { TransformerArgs } from '@/database/operator/base_data_operator';
-import { prepareBaseRecord } from '@/database/operator/server_data_operator/transformers';
+import type { JSContact } from "@/client/contacts/types";
+import { MM_TABLES, OperationType } from "@/constants/database";
+import type JmapContactModel from "@/database/models/jmap_contact";
+import type { TransformerArgs } from "@/database/operator/base_data_operator";
+import { prepareBaseRecord } from "@/database/operator/server_data_operator/transformers";
 
 export type RawContact = JSContact & { remote_id?: string };
 
 const { CONTACT } = MM_TABLES.SERVER;
 
-export const transformContactRecord = ({ action, database, value }: TransformerArgs<JmapContactModel, RawContact>) => {
+export const transformContactRecord = (
+  { action, database, value }: TransformerArgs<JmapContactModel, RawContact>,
+) => {
   const raw = value.raw;
   const record = value.record;
   const isCreateAction = action === OperationType.CREATE;
   if (!isCreateAction && !record) {
-    throw new Error('Record not found for non create action');
+    throw new Error("Record not found for non create action");
   }
 
   const fieldsMapper = (contact: JmapContactModel) => {

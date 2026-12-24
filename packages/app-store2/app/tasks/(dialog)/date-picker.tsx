@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Pick a date — scaffold (Planify: Dialogs/DatePicker).
@@ -13,7 +13,7 @@ export default function DatePickerDialog() {
       confirmLabel="OK"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/date-picker');
+        throw new Error("Not implemented: tasks/(dialog)/date-picker");
       }}
       onCancel={() => router.back()}
     />

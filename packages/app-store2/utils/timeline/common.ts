@@ -1,4 +1,4 @@
-import { useLayoutEffect, useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { differenceInHours, startOfDay } from "date-fns";
 import { HOURS_IN_DAY } from "./variables";
 
@@ -51,13 +51,13 @@ export const getDayWidthResources = ({
 
   if (endDateTime < startDateTime) {
     console.error(
-      `Invalid endDate property. Value of endDate must be greater than startDate. Props: startDateTime: ${startDateTime}, endDateTime: ${endDateTime}`
+      `Invalid endDate property. Value of endDate must be greater than startDate. Props: startDateTime: ${startDateTime}, endDateTime: ${endDateTime}`,
     );
   }
 
   const offsetStartHoursRange = differenceInHours(
     startDateTime,
-    startOfDay(startDateTime)
+    startOfDay(startDateTime),
   );
 
   const numberOfHoursInDay = differenceInHours(endDateTime, startDateTime);

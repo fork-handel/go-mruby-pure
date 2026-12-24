@@ -25,7 +25,10 @@ const isDatabaseImport = (source) =>
 export default {
   meta: {
     type: "problem",
-    docs: { description: "UI calls commands and queries, not the database layer directly" },
+    docs: {
+      description:
+        "UI calls commands and queries, not the database layer directly",
+    },
     schema: [],
     messages: {
       uiUsesActions:
@@ -58,7 +61,9 @@ export default {
       },
 
       CallExpression(node) {
-        if (node.callee.type !== "Identifier" || node.callee.name !== "require") return;
+        if (
+          node.callee.type !== "Identifier" || node.callee.name !== "require"
+        ) return;
         const [source] = node.arguments;
         if (source?.type === "Literal" && isDatabaseImport(source.value)) {
           report(node, source.value);

@@ -4,11 +4,11 @@ import { format } from "date-fns";
 import { BaseTimeFormat } from "@/types/timeline/types";
 
 // Import helpers
-import { TIME_FORMAT, generateArray } from "@/utils/timeline";
+import { generateArray, TIME_FORMAT } from "@/utils/timeline";
 
 export function useTimeline(
   numberOfHoursInDay: number,
-  isBaseTimeFormat: BaseTimeFormat
+  isBaseTimeFormat: BaseTimeFormat,
 ) {
   const time = generateArray(numberOfHoursInDay);
   const dividers = generateArray(4);

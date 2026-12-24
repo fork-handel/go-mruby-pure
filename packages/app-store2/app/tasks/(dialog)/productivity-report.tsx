@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Productivity report — scaffold (Planify: Dialogs/ProductivityReport).
@@ -13,7 +13,7 @@ export default function ProductivityReportDialog() {
       confirmLabel="OK"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/productivity-report');
+        throw new Error("Not implemented: tasks/(dialog)/productivity-report");
       }}
       onCancel={() => router.back()}
     />

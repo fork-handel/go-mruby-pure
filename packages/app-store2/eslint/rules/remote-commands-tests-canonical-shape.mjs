@@ -32,7 +32,12 @@ import {
 // (initDatabase must appear) — never a stubbed manager, and mockApi is
 // never rebuilt per test.
 function analyzeTest(callback) {
-  const found = { usesMockApi: false, configuresMockApi: false, errorWiring: false, perTestLiteral: false };
+  const found = {
+    usesMockApi: false,
+    configuresMockApi: false,
+    errorWiring: false,
+    perTestLiteral: false,
+  };
   walk(callback, (node) => {
     if (node.type === "VariableDeclarator" && node.id?.name === "mockApi") {
       found.perTestLiteral = true;
@@ -40,7 +45,11 @@ function analyzeTest(callback) {
     if (node.type === "Identifier" && node.name === "mockApi") {
       found.usesMockApi = true;
     }
-    if (node.type === "AssignmentExpression" && node.left?.type === "MemberExpression" && node.left.object?.name === "mockApi") {
+    if (
+      node.type === "AssignmentExpression" &&
+      node.left?.type === "MemberExpression" &&
+      node.left.object?.name === "mockApi"
+    ) {
       found.configuresMockApi = true;
       walk(node.right, (child) => {
         if (child.type === "ThrowStatement") found.errorWiring = true;
@@ -49,7 +58,8 @@ function analyzeTest(callback) {
     if (
       node.type === "CallExpression" &&
       node.callee?.type === "Identifier" &&
-      (node.callee.name === "assertRejects" || node.callee.name === "assertRejectsAsync")
+      (node.callee.name === "assertRejects" ||
+        node.callee.name === "assertRejectsAsync")
     ) {
       found.errorWiring = true;
     }
@@ -86,11 +96,15 @@ export default {
   create(context) {
     const filename = String(context.filename ?? context.getFilename());
     const relative = filenameOf(context);
-    if (!relative.startsWith("commands/remote/") || !isTestFile(relative)) return {};
+    if (!relative.startsWith("commands/remote/") || !isTestFile(relative)) {
+      return {};
+    }
 
     const sibling = siblingModule(filename);
     if (!sibling?.names.length) return {};
-    const logical = `${path.basename(filename).replace(/\.(test|spec)\.[cm]?[jt]sx?$/, "")}.ts`;
+    const logical = `${
+      path.basename(filename).replace(/\.(test|spec)\.[cm]?[jt]sx?$/, "")
+    }.ts`;
 
     const tests = new Map();
     let hasModuleMockApi = false;
@@ -100,13 +114,23 @@ export default {
     const atModuleScope = (node) =>
       !context.sourceCode
         .getAncestors(node)
-        .some((a) => a.type === "ArrowFunctionExpression" || a.type === "FunctionExpression" || a.type === "FunctionDeclaration");
+        .some((a) =>
+          a.type === "ArrowFunctionExpression" ||
+          a.type === "FunctionExpression" || a.type === "FunctionDeclaration"
+        );
 
     return {
       VariableDeclarator(node) {
-        if (node.id?.name !== "mockApi" || node.init?.type !== "ObjectExpression") return;
+        if (
+          node.id?.name !== "mockApi" || node.init?.type !== "ObjectExpression"
+        ) return;
         const ancestors = context.sourceCode.getAncestors(node);
-        if (ancestors.some((a) => a.type === "ArrowFunctionExpression" || a.type === "FunctionExpression")) return;
+        if (
+          ancestors.some((a) =>
+            a.type === "ArrowFunctionExpression" ||
+            a.type === "FunctionExpression"
+          )
+        ) return;
         hasModuleMockApi = true;
       },
 
@@ -123,7 +147,9 @@ export default {
           node.callee?.type === "MemberExpression" &&
           node.callee.object?.name === "NetworkManager" &&
           node.callee.property?.name === "setClient" &&
-          node.arguments.some((arg) => arg?.type === "Identifier" && arg.name === "mockApi")
+          node.arguments.some((arg) =>
+            arg?.type === "Identifier" && arg.name === "mockApi"
+          )
         ) {
           hasClientAssignment = true;
         }
@@ -149,7 +175,8 @@ export default {
           left.property?.name === "getClient" &&
           node.right?.type === "ArrowFunctionExpression" &&
           (node.right.body?.name === "mockApi" ||
-            (node.right.body?.type === "Identifier" && node.right.body.name === "mockApi"))
+            (node.right.body?.type === "Identifier" &&
+              node.right.body.name === "mockApi"))
         ) {
           hasClientAssignment = true;
         }
@@ -168,16 +195,33 @@ export default {
         for (const fn of sibling.names) {
           const record = tests.get(fn);
           if (!record) {
-            context.report({ node, messageId: "missingFunctionTest", data: { fn, logical } });
+            context.report({
+              node,
+              messageId: "missingFunctionTest",
+              data: { fn, logical },
+            });
             continue;
           }
           const flags = sibling.fnBodies.get(fn) ?? { hasCatch: false };
           const wired = record.entries.some((t) => t.configuresMockApi);
           if (!wired) {
-            context.report({ node: record.node, messageId: "missingMockApiSetup", data: { fn } });
+            context.report({
+              node: record.node,
+              messageId: "missingMockApiSetup",
+              data: { fn },
+            });
           }
-          if (flags.hasCatch && !record.entries.some((t) => t.errorWiring || t.name.toLowerCase().includes("error"))) {
-            context.report({ node: record.node, messageId: "missingErrorTest", data: { fn } });
+          if (
+            flags.hasCatch &&
+            !record.entries.some((t) =>
+              t.errorWiring || t.name.toLowerCase().includes("error")
+            )
+          ) {
+            context.report({
+              node: record.node,
+              messageId: "missingErrorTest",
+              data: { fn },
+            });
           }
         }
       },

@@ -1,5 +1,5 @@
-import type Model from '@nozbe/watermelondb/Model';
-import type { EmailAddress } from '@/client/mail/types';
+import type Model from "@nozbe/watermelondb/Model";
+import type { EmailAddress } from "@/client/mail/types";
 
 export default interface JmapIdentityModelInterface extends Model {
   remoteId: string;

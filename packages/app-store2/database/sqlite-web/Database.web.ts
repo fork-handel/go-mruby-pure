@@ -4,7 +4,7 @@ import {
   openDatabaseSync,
   type SQLiteBindValue,
   type SQLiteDatabase,
-} from 'expo-sqlite';
+} from "expo-sqlite";
 
 /**
  * Web stand-in for WatermelonDB's `adapters/sqlite/sqlite-node/Database.js`.
@@ -19,10 +19,10 @@ import {
 type Args = SQLiteBindValue[];
 
 function fileName(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1);
+  return path.slice(path.lastIndexOf("/") + 1);
 }
 
-const MEMORY = ':memory:';
+const MEMORY = ":memory:";
 const open = new Map<string, Database>();
 
 export default class Database {
@@ -30,7 +30,9 @@ export default class Database {
   path: string;
 
   constructor(path: string = MEMORY) {
-    this.path = path === 'file::memory:' || path.includes('?mode=memory') ? MEMORY : path;
+    this.path = path === "file::memory:" || path.includes("?mode=memory")
+      ? MEMORY
+      : path;
     this.open();
   }
 
@@ -38,11 +40,16 @@ export default class Database {
     try {
       // enableMultiTabSupport (patches/expo-sqlite@58.0.19.patch, linked via deno.json):
       // without it a second tab fails with NoModificationAllowedError.
-      this.instance = openDatabaseSync(this.isInMemoryDatabase() ? MEMORY : fileName(this.path), {
-        enableMultiTabSupport: true,
-      });
+      this.instance = openDatabaseSync(
+        this.isInMemoryDatabase() ? MEMORY : fileName(this.path),
+        {
+          enableMultiTabSupport: true,
+        },
+      );
     } catch (error) {
-      throw new Error(`Failed to open the database. - ${(error as Error).message}`);
+      throw new Error(
+        `Failed to open the database. - ${(error as Error).message}`,
+      );
     }
     if (!this.isInMemoryDatabase()) {
       open.set(fileName(this.path), this);
@@ -79,13 +86,16 @@ export default class Database {
   }
 
   count(query: string, args: Args = []): number {
-    const results = this.db.getAllSync<{ count?: number | string }>(query, args);
+    const results = this.db.getAllSync<{ count?: number | string }>(
+      query,
+      args,
+    );
     if (results.length === 0) {
-      throw new Error('Invalid count query, can`t find next() on the result');
+      throw new Error("Invalid count query, can`t find next() on the result");
     }
     const { count } = results[0];
     if (count === undefined) {
-      throw new Error('Invalid count query, can`t find `count` column');
+      throw new Error("Invalid count query, can`t find `count` column");
     }
     return Number.parseInt(String(count), 10);
   }
@@ -93,10 +103,14 @@ export default class Database {
   unsafeDestroyEverything(): void {
     if (this.isInMemoryDatabase()) {
       this.inTransaction(() => {
-        for (const { name } of this.queryRaw("SELECT name FROM sqlite_master WHERE type = 'table'")) {
+        for (
+          const { name } of this.queryRaw(
+            "SELECT name FROM sqlite_master WHERE type = 'table'",
+          )
+        ) {
           this.execute(`DROP TABLE IF EXISTS '${String(name)}'`);
         }
-        this.execute('PRAGMA user_version=0');
+        this.execute("PRAGMA user_version=0");
       });
       return;
     }
@@ -106,7 +120,7 @@ export default class Database {
   }
 
   unsafeVacuum(): void {
-    this.db.execSync('VACUUM');
+    this.db.execSync("VACUUM");
   }
 
   isInMemoryDatabase(): boolean {
@@ -114,7 +128,8 @@ export default class Database {
   }
 
   get userVersion(): number {
-    return this.db.getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
+    return this.db.getFirstSync<{ user_version: number }>("PRAGMA user_version")
+      ?.user_version ?? 0;
   }
 
   set userVersion(version: number) {

@@ -10,7 +10,8 @@ import { filenameOf, isTestFile, walk } from "./_shared.mjs";
 const LOG_CALLEES = new Set(["logDebug", "logError", "logWarning", "logInfo"]);
 
 const isCallTo = (node, name) =>
-  node?.type === "CallExpression" && node.callee?.type === "Identifier" && node.callee.name === name;
+  node?.type === "CallExpression" && node.callee?.type === "Identifier" &&
+  node.callee.name === name;
 
 const firstArgString = (node) => {
   const arg = node.arguments[0];
@@ -40,10 +41,15 @@ export default {
 
     return {
       CatchClause(node) {
-        const param = node.param?.type === "Identifier" ? node.param.name : null;
+        const param = node.param?.type === "Identifier"
+          ? node.param.name
+          : null;
         let satisfied = false;
         walk(node.body, (child) => {
-          if (satisfied || child.type !== "CallExpression" || child.callee?.type !== "Identifier") return;
+          if (
+            satisfied || child.type !== "CallExpression" ||
+            child.callee?.type !== "Identifier"
+          ) return;
           if (!param) return;
           const callee = child.callee.name;
           if (remote) {
@@ -60,7 +66,9 @@ export default {
             }
           } else if (
             LOG_CALLEES.has(callee) &&
-            child.arguments.some((arg) => arg?.type === "Identifier" && arg.name === param)
+            child.arguments.some((arg) =>
+              arg?.type === "Identifier" && arg.name === param
+            )
           ) {
             satisfied = true;
           }

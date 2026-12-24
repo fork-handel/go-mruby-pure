@@ -34,27 +34,34 @@ export default {
     if (ALLOWED_ZONE.test(relative)) return {};
     if (isTestFile(relative)) return {};
 
-    const report = (node, name) => context.report({ node, messageId: "outsideQueries", data: { name } });
+    const report = (node, name) =>
+      context.report({ node, messageId: "outsideQueries", data: { name } });
 
     return {
       ImportDeclaration(node) {
-        if (node.importKind === "type" || node.source?.value !== MAIN_ENTRY) return;
+        if (node.importKind === "type" || node.source?.value !== MAIN_ENTRY) {
+          return;
+        }
         for (const specifier of node.specifiers) {
           if (specifier.importKind === "type") continue;
-          const name =
-            specifier.imported?.name ?? specifier.imported?.value ?? specifier.local?.name ?? MAIN_ENTRY;
+          const name = specifier.imported?.name ?? specifier.imported?.value ??
+            specifier.local?.name ?? MAIN_ENTRY;
           report(specifier, String(name));
         }
       },
 
       ImportExpression(node) {
-        if (node.source?.type === "Literal" && node.source.value === MAIN_ENTRY) {
+        if (
+          node.source?.type === "Literal" && node.source.value === MAIN_ENTRY
+        ) {
           report(node.source, MAIN_ENTRY);
         }
       },
 
       CallExpression(node) {
-        if (node.callee.type !== "Identifier" || node.callee.name !== "require") return;
+        if (
+          node.callee.type !== "Identifier" || node.callee.name !== "require"
+        ) return;
         const [source] = node.arguments;
         if (source?.type === "Literal" && source.value === MAIN_ENTRY) {
           report(source, MAIN_ENTRY);

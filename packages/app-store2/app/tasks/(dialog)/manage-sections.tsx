@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Manage sections — scaffold (Planify: Dialogs/ManageSectionOrder).
@@ -13,7 +13,7 @@ export default function ManageSectionsDialog() {
       confirmLabel="Done"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: tasks/(dialog)/manage-sections');
+        throw new Error("Not implemented: tasks/(dialog)/manage-sections");
       }}
       onCancel={() => router.back()}
     />

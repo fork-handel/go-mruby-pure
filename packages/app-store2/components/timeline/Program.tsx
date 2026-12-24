@@ -56,11 +56,11 @@ export function Program<T extends ProgramItem>({
 
   const sinceTime = formatTime(
     getRTLSinceTime(since),
-    set12HoursTimeFormat()
+    set12HoursTimeFormat(),
   ).toLowerCase();
   const tillTime = formatTime(
     getRTLTillTime(till),
-    set12HoursTimeFormat()
+    set12HoursTimeFormat(),
   ).toLowerCase();
 
   return (

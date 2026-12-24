@@ -1,6 +1,6 @@
-import { signIn, vikunja } from '@/client/tasks/api';
-import DatabaseManager from '@/database/manager';
-import NetworkManager from '@/managers/network_manager';
+import { signIn, vikunja } from "@/client/tasks/api";
+import DatabaseManager from "@/database/manager";
+import NetworkManager from "@/managers/network_manager";
 
 /**
  * Tasks session establishment (root pattern: `init/` owns the transport):
@@ -10,22 +10,27 @@ import NetworkManager from '@/managers/network_manager';
  */
 
 let currentDbKey: string | null = null;
-let currentOrigin = '*';
+let currentOrigin = "*";
 
 export const getTasksOrigin = (): string => currentOrigin;
 
 export const getCurrentTasksDbKey = (): string => {
-  if (!currentDbKey) throw new Error('Tasks session not initialized');
+  if (!currentDbKey) throw new Error("Tasks session not initialized");
   return currentDbKey;
 };
 
 /** Who a Vikunja session is, from its token (a JWT). */
 function userOf(token: string): string {
-  const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+  const claims = JSON.parse(
+    atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+  );
   return String(claims.id ?? claims.username);
 }
 
-export const initTasksSession = async (launchToken: string, origin?: string): Promise<string> => {
+export const initTasksSession = async (
+  launchToken: string,
+  origin?: string,
+): Promise<string> => {
   if (origin) currentOrigin = origin;
   const session = await signIn(launchToken);
   const dbKey = `vikunja-${userOf(session.token)}`;

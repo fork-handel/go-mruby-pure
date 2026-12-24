@@ -12,7 +12,11 @@ import { denoTestName, filenameOf, isTestFile } from "./_shared.mjs";
 //
 // An init inside a shared setup helper needs its delete in that helper or in
 // a cleanup/teardown/reset helper. Init at module scope never pairs cleanly.
-const DESTROYS = new Set(["deleteDatabase", "closeDatabase", "destroyDatabase"]);
+const DESTROYS = new Set([
+  "deleteDatabase",
+  "closeDatabase",
+  "destroyDatabase",
+]);
 const CLEANUP_NAME = /clean|teardown|reset|destroy|dispose/i;
 
 /** Nearest enclosing Deno.test call, function, or module scope for a node. */
@@ -41,7 +45,9 @@ function enclosingScope(context, node) {
         continue;
       }
       let name = ancestor.id?.name ?? null;
-      if (!name && ancestor.parent?.type === "VariableDeclarator") name = ancestor.parent.id?.name ?? null;
+      if (!name && ancestor.parent?.type === "VariableDeclarator") {
+        name = ancestor.parent.id?.name ?? null;
+      }
       return { kind: "helper", fn: ancestor, name };
     }
   }
@@ -78,7 +84,9 @@ export default {
   create(context) {
     const relative = filenameOf(context);
     if (!isTestFile(relative)) return {};
-    if (!(relative.startsWith("queries/") || relative.startsWith("commands/"))) return {};
+    if (
+      !(relative.startsWith("queries/") || relative.startsWith("commands/"))
+    ) return {};
     if (relative.startsWith("database/manager/")) return {};
 
     const inits = [];
@@ -98,13 +106,18 @@ export default {
       "Program:exit"() {
         for (const init of inits) {
           if (init.kind === "test") {
-            if (!destroys.some((d) => d.kind === "test" && d.call === init.call)) {
+            if (
+              !destroys.some((d) => d.kind === "test" && d.call === init.call)
+            ) {
               context.report({ node: init.node, messageId: "missingInTest" });
             }
           } else if (init.kind === "helper") {
-            const paired =
-              destroys.some((d) => d.kind === "helper" && d.fn === init.fn) ||
-              destroys.some((d) => d.kind === "helper" && d.name && CLEANUP_NAME.test(d.name));
+            const paired = destroys.some((d) =>
+              d.kind === "helper" && d.fn === init.fn
+            ) ||
+              destroys.some((d) =>
+                d.kind === "helper" && d.name && CLEANUP_NAME.test(d.name)
+              );
             if (!paired) {
               context.report({ node: init.node, messageId: "missingInHelper" });
             }

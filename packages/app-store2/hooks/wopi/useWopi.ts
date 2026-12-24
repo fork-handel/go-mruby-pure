@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
-import { Wopi } from '@/client/wopi/Wopi';
-import type { AppHandlers, Store } from '@/types/wopi';
+import { Wopi } from "@/client/wopi/Wopi";
+import type { AppHandlers, Store } from "@/types/wopi";
 
 /**
  * One launch of an app: runs the WOPI client over the session for as long as the app is shown, and says where the
@@ -10,7 +10,7 @@ import type { AppHandlers, Store } from '@/types/wopi';
  */
 export function useWopi(store: Store, handlers: AppHandlers) {
   const [wopi, setWopi] = useState<Wopi>();
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState("");
   const [writable, setWritable] = useState(store.writable);
   const [ended, setEnded] = useState(false);
 
@@ -25,7 +25,7 @@ export function useWopi(store: Store, handlers: AppHandlers) {
       getContent: () => latest.current.getContent(),
       focus: () => latest.current.focus?.(),
       insertText: (text) => latest.current.insertText?.(text),
-      selectedText: () => latest.current.selectedText?.() ?? '',
+      selectedText: () => latest.current.selectedText?.() ?? "",
       setStatus,
       readOnly: () => setWritable(false),
       ended: () => setEnded(true),

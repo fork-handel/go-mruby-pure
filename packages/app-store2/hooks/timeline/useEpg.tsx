@@ -5,15 +5,15 @@ import { startOfToday } from "date-fns";
 import { Channel, Program, Theme } from "@/types/timeline/interfaces";
 
 // Import types
-import { DateTime, BaseTimeFormat, Position } from "@/types/timeline/types";
+import { BaseTimeFormat, DateTime, Position } from "@/types/timeline/types";
 
 // Import helpers
 import {
   DAY_WIDTH,
-  ITEM_HEIGHT,
-  ITEM_OVERSCAN,
   getDayWidthResources,
   getTimeRangeDates,
+  ITEM_HEIGHT,
+  ITEM_OVERSCAN,
 } from "@/utils/timeline";
 
 // Import theme
@@ -21,12 +21,12 @@ import { theme as defaultTheme } from "@/lib/timeline/theme";
 
 // Import helpers
 import {
-  SIDEBAR_WIDTH,
   formatTime,
   getConvertedChannels,
   getConvertedPrograms,
   getItemVisibility,
   getSidebarItemVisibility,
+  SIDEBAR_WIDTH,
 } from "@/utils/timeline";
 
 // Import components
@@ -74,14 +74,14 @@ export function useEpg({
   // Get converted start and end dates
   const { startDate, endDate } = getTimeRangeDates(
     startDateInput,
-    endDateInput
+    endDateInput,
   );
 
   // Get day and hour width of the day
   const { hourWidth, dayWidth, ...dayWidthResourcesProps } = React.useMemo(
     () =>
       getDayWidthResources({ dayWidth: customDayWidth, startDate, endDate }),
-    [customDayWidth, startDate, endDate]
+    [customDayWidth, startDate, endDate],
   );
 
   // -------- Effects --------
@@ -107,7 +107,7 @@ export function useEpg({
   //-------- Variables --------
   const channels = React.useMemo(
     () => getConvertedChannels(channelsEpg, itemHeight),
-    [channelsEpg, itemHeight]
+    [channelsEpg, itemHeight],
   );
 
   const startDateTime = formatTime(startDate);
@@ -122,7 +122,7 @@ export function useEpg({
         itemHeight,
         hourWidth,
       }),
-    [epg, channels, startDateTime, endDateTime, itemHeight, hourWidth]
+    [epg, channels, startDateTime, endDateTime, itemHeight, hourWidth],
   );
 
   const theme: Theme = customTheme || defaultTheme;
@@ -136,15 +136,15 @@ export function useEpg({
         scrollX,
         layoutHeight,
         layoutWidth,
-        itemOverscan
+        itemOverscan,
       ),
-    [scrollY, scrollX, layoutHeight, layoutWidth, itemOverscan]
+    [scrollY, scrollX, layoutHeight, layoutWidth, itemOverscan],
   );
 
   const isChannelVisible = React.useCallback(
     (position: Pick<Position, "top">) =>
       getSidebarItemVisibility(position, scrollY, layoutHeight, itemOverscan),
-    [scrollY, layoutHeight, itemOverscan]
+    [scrollY, layoutHeight, itemOverscan],
   );
 
   const getEpgProps = () => ({

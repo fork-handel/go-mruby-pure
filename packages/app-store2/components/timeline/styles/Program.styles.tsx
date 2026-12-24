@@ -27,7 +27,11 @@ export const ProgramBox = ({
   <View
     {...rest}
     style={[
-      { position: "absolute", padding: width === 0 ? 0 : 4, overflow: "hidden" },
+      {
+        position: "absolute",
+        padding: width === 0 ? 0 : 4,
+        overflow: "hidden",
+      },
       style,
     ]}
   />
@@ -36,7 +40,9 @@ export const ProgramBox = ({
 // React Native Web and the native renderer both take a CSS gradient as the background image.
 const gradient = (...colors: string[]) =>
   ({
-    experimental_backgroundImage: `linear-gradient(to right, ${colors.join(", ")})`,
+    experimental_backgroundImage: `linear-gradient(to right, ${
+      colors.join(", ")
+    })`,
     backgroundImage: `linear-gradient(to right, ${colors.join(", ")})`,
   }) as object;
 
@@ -54,7 +60,11 @@ export const ProgramContent = ({
   onHoverIn,
   onHoverOut,
   ...rest
-}: Omit<PressableProps, "style" | "children"> & { isLive: boolean; width: number; children?: React.ReactNode }) => {
+}: Omit<PressableProps, "style" | "children"> & {
+  isLive: boolean;
+  width: number;
+  children?: React.ReactNode;
+}) => {
   const { primary, gradient: g } = useTheme();
   const hover = useSharedValue(0);
   const live = useSharedValue(isLive ? 1 : 0);
@@ -93,7 +103,10 @@ export const ProgramContent = ({
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
-          { backgroundColor: g.blue[600], ...gradient(g.blue[900], g.blue[600]) },
+          {
+            backgroundColor: g.blue[600],
+            ...gradient(g.blue[900], g.blue[600]),
+          },
           hoverStyle,
         ]}
       />
@@ -116,7 +129,11 @@ export const ProgramContent = ({
 export const ProgramFlex = ({ style, ...rest }: ViewProps) => (
   <View
     {...rest}
-    style={[{ width: "100%", flexDirection: "row", justifyContent: "flex-start" }, style]}
+    style={[{
+      width: "100%",
+      flexDirection: "row",
+      justifyContent: "flex-start",
+    }, style]}
   />
 );
 

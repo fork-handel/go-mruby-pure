@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
+import { router } from "expo-router";
 
-import FormDialog from '@/components/dialogs/FormDialog';
+import FormDialog from "@/components/dialogs/FormDialog";
 
 /**
  * Link contacts — scaffold (GNOME Contacts: contacts-link-operation / contacts-link-suggestion-grid).
@@ -13,7 +13,7 @@ export default function LinkContactsDialog() {
       confirmLabel="Link"
       destructive={false}
       onSubmit={() => {
-        throw new Error('Not implemented: contacts/(dialog)/link-contacts');
+        throw new Error("Not implemented: contacts/(dialog)/link-contacts");
       }}
       onCancel={() => router.back()}
     />

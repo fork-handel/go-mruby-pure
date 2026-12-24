@@ -1,7 +1,7 @@
-import type { AppSchema } from '@nozbe/watermelondb';
-import type { DatabaseAdapter } from '@nozbe/watermelondb/adapters/type';
-import type { MigrationEvents } from '@nozbe/watermelondb/adapters/sqlite/type';
-import type { SchemaMigrations } from '@nozbe/watermelondb/Schema/migrations';
+import type { AppSchema } from "@nozbe/watermelondb";
+import type { DatabaseAdapter } from "@nozbe/watermelondb/adapters/type";
+import type { MigrationEvents } from "@nozbe/watermelondb/adapters/sqlite/type";
+import type { SchemaMigrations } from "@nozbe/watermelondb/Schema/migrations";
 
 export type AdapterOptions = {
   dbName: string;
@@ -10,4 +10,6 @@ export type AdapterOptions = {
   migrationEvents?: MigrationEvents;
 };
 
-export type CloseableAdapter = DatabaseAdapter | { underlyingAdapter: DatabaseAdapter };
+export type CloseableAdapter = DatabaseAdapter | {
+  underlyingAdapter: DatabaseAdapter;
+};

@@ -7,16 +7,24 @@ import { fileURLToPath } from "node:url";
 
 import tseslint from "typescript-eslint";
 
-export const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+export const PACKAGE_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../..",
+);
 
 export const filenameOf = (context) => {
-  const raw = String(context.filename ?? context.getFilename()).replaceAll("\\", "/");
+  const raw = String(context.filename ?? context.getFilename()).replaceAll(
+    "\\",
+    "/",
+  );
   const root = String(PACKAGE_ROOT).replaceAll("\\", "/").replace(/\/+$/, "");
   return raw.startsWith(`${root}/`) ? raw.slice(root.length + 1) : raw;
 };
 
 export function stringValue(node) {
-  if (node?.type === "Literal" && typeof node.value === "string") return node.value;
+  if (node?.type === "Literal" && typeof node.value === "string") {
+    return node.value;
+  }
   if (node?.type === "TemplateLiteral" && node.expressions.length === 0) {
     return node.quasis[0]?.value.cooked ?? null;
   }
@@ -50,7 +58,8 @@ function unwrap(node) {
 }
 
 const isFunctionValue = (node) =>
-  node?.type === "ArrowFunctionExpression" || node?.type === "FunctionExpression";
+  node?.type === "ArrowFunctionExpression" ||
+  node?.type === "FunctionExpression";
 
 /** Exported functions of a module AST, in declaration order, with per-fn flags. */
 export function exportedFunctions(ast) {
@@ -72,12 +81,16 @@ export function exportedFunctions(ast) {
     locals.set(name, { usesDatabase, hasCatch });
   };
   for (const stmt of ast.body) {
-    const decl =
-      stmt.type === "ExportNamedDeclaration" || stmt.type === "ExportDefaultDeclaration" ? stmt.declaration : stmt;
+    const decl = stmt.type === "ExportNamedDeclaration" ||
+        stmt.type === "ExportDefaultDeclaration"
+      ? stmt.declaration
+      : stmt;
     if (decl?.type === "FunctionDeclaration") note(decl.id?.name, decl.body);
     if (decl?.type === "VariableDeclaration") {
       for (const declarator of decl.declarations) {
-        if (declarator.id.type === "Identifier") note(declarator.id.name, unwrap(declarator.init)?.body);
+        if (declarator.id.type === "Identifier") {
+          note(declarator.id.name, unwrap(declarator.init)?.body);
+        }
       }
     }
   }
@@ -92,7 +105,10 @@ export function exportedFunctions(ast) {
       if (decl?.type === "FunctionDeclaration") add(decl.id?.name);
       if (decl?.type === "VariableDeclaration") {
         for (const declarator of decl.declarations) {
-          if (declarator.id.type === "Identifier" && isFunctionValue(unwrap(declarator.init))) {
+          if (
+            declarator.id.type === "Identifier" &&
+            isFunctionValue(unwrap(declarator.init))
+          ) {
             add(declarator.id.name);
           }
         }
@@ -104,8 +120,13 @@ export function exportedFunctions(ast) {
       }
     }
     if (stmt.type === "ExportDefaultDeclaration") {
-      if (stmt.declaration?.type === "FunctionDeclaration") add(stmt.declaration.id?.name);
-      if (stmt.declaration?.type === "Identifier" && locals.has(stmt.declaration.name)) {
+      if (stmt.declaration?.type === "FunctionDeclaration") {
+        add(stmt.declaration.id?.name);
+      }
+      if (
+        stmt.declaration?.type === "Identifier" &&
+        locals.has(stmt.declaration.name)
+      ) {
         add(stmt.declaration.name);
       }
     }
@@ -117,7 +138,10 @@ const siblingCache = new Map();
 
 /** Exported functions (with DatabaseManager/catch flags) of the source module a test file belongs to. */
 export function siblingModule(testFilename) {
-  const logical = path.basename(testFilename).replace(/\.(test|spec)\.[cm]?[jt]sx?$/, "");
+  const logical = path.basename(testFilename).replace(
+    /\.(test|spec)\.[cm]?[jt]sx?$/,
+    "",
+  );
   const dir = path.dirname(testFilename);
   const sourcePath = ["ts", "tsx", "js", "jsx"]
     .map((ext) => path.join(dir, `${logical}.${ext}`))
@@ -125,7 +149,11 @@ export function siblingModule(testFilename) {
   if (!sourcePath) return null;
   if (!siblingCache.has(sourcePath)) {
     const code = fs.readFileSync(sourcePath, "utf8");
-    const { ast } = tseslint.parser.parseForESLint(code, { loc: true, range: true, filePath: sourcePath });
+    const { ast } = tseslint.parser.parseForESLint(code, {
+      loc: true,
+      range: true,
+      filePath: sourcePath,
+    });
     siblingCache.set(sourcePath, exportedFunctions(ast));
   }
   return siblingCache.get(sourcePath);
@@ -135,12 +163,20 @@ export function siblingModule(testFilename) {
 export function callbackOf(call) {
   const fn = [...call.arguments]
     .reverse()
-    .find((arg) => arg?.type === "ArrowFunctionExpression" || arg?.type === "FunctionExpression");
+    .find((arg) =>
+      arg?.type === "ArrowFunctionExpression" ||
+      arg?.type === "FunctionExpression"
+    );
   if (fn) return fn;
   for (const arg of call.arguments) {
     if (arg?.type !== "ObjectExpression") continue;
-    const prop = arg.properties.find((p) => p.key?.name === "fn" || p.key?.value === "fn");
-    if (prop?.value?.type === "ArrowFunctionExpression" || prop?.value?.type === "FunctionExpression") {
+    const prop = arg.properties.find((p) =>
+      p.key?.name === "fn" || p.key?.value === "fn"
+    );
+    if (
+      prop?.value?.type === "ArrowFunctionExpression" ||
+      prop?.value?.type === "FunctionExpression"
+    ) {
       return prop.value;
     }
   }
@@ -151,14 +187,19 @@ export function callbackOf(call) {
 export function denoTestName(node) {
   if (node?.type !== "CallExpression") return null;
   const callee = node.callee;
-  if (callee?.type !== "MemberExpression" || callee.object?.name !== "Deno" || callee.property?.name !== "test") {
+  if (
+    callee?.type !== "MemberExpression" || callee.object?.name !== "Deno" ||
+    callee.property?.name !== "test"
+  ) {
     return null;
   }
   const [first] = node.arguments;
   const direct = stringValue(first);
   if (direct !== null) return direct;
   if (first?.type === "ObjectExpression") {
-    const prop = first.properties.find((p) => p.key?.name === "name" || p.key?.value === "name");
+    const prop = first.properties.find((p) =>
+      p.key?.name === "name" || p.key?.value === "name"
+    );
     return stringValue(prop?.value);
   }
   return null;
@@ -172,4 +213,5 @@ export const isStepCall = (node) =>
   node.callee?.type === "MemberExpression" &&
   node.callee.property?.name === "step";
 
-export const isTestFile = (relative) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(relative);
+export const isTestFile = (relative) =>
+  /\.(test|spec)\.[cm]?[jt]sx?$/.test(relative);
