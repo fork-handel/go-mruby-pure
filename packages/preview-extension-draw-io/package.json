@@ -10,7 +10,7 @@
     "@plaatfm/core": "workspace:*",
     "@plaatfm/extension-system": "workspace:*",
     "@plaatfm/ui": "workspace:*",
-    "expo-router": "~58.0.34",
+    "expo-router": "~58.1.2",
     "react-native-webview": "14.0.1"
   },
   "peerDependencies": {

@@ -12,8 +12,8 @@
     "@plaatfm/core": "workspace:*",
     "@plaatfm/extension-system": "workspace:*",
     "@plaatfm/ui": "workspace:*",
-    "expo": "~58.1.1",
-    "expo-router": "~58.0.34",
+    "expo": "~58.1.5",
+    "expo-router": "~58.1.2",
     "fractional-indexing": "^4.0.0",
     "y-excalidraw": "^2.0.12",
     "yjs": "^13.6.33"

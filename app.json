@@ -142,7 +142,8 @@
         "keychain-access-groups": [
           "$(AppIdentifierPrefix)fm.plaat.shared",
           "$(AppIdentifierPrefix)fm.plaat.shared"
-        ]
+        ],
+        "com.apple.developer.healthkit": true
       },
       "infoPlist": {
         "NSCameraUsageDescription": "Allow plaat.fm to use the camera for video calls in Element and Rooms.",

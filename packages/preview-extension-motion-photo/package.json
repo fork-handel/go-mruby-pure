@@ -10,7 +10,7 @@
     "@plaatfm/extension-system": "workspace:*",
     "@plaatfm/preview-extension-image": "workspace:*",
     "@plaatfm/ui": "workspace:*",
-    "expo": "~58.1.1",
+    "expo": "~58.1.5",
     "expo-video": "^58.0.14",
     "uniwind": "~1.13.0"
   },
