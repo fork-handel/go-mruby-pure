@@ -1273,14 +1273,19 @@ const oidc_ = (() => {
     return [200, { access_token: accessToken, token_type: "Bearer", expires_in: ID_TOKEN_TTL, id_token: idToken }];
   }
 
-  const claimsOf = (user) => ({
-    sub: user.id.opaque_id,
-    preferred_username: user.username,
-    email: user.mail,
-    email_verified: true,
-    name: user.display_name,
-    groups: ["operaton-admin"],
-  });
+  const claimsOf = (user) => {
+    const [given, ...rest] = String(user.display_name ?? user.username ?? "").trim().split(/\s+/);
+    return {
+      sub: user.id.opaque_id,
+      preferred_username: user.username,
+      email: user.mail,
+      email_verified: true,
+      name: user.display_name,
+      given_name: given || user.username,
+      family_name: rest.join(" "),
+      groups: ["operaton-admin"],
+    };
+  };
 
   /** The userinfo endpoint: the profile of the user an access token of /token was issued for. */
   function userinfo(req) {
