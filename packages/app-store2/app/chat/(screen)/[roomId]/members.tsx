@@ -1,6 +1,8 @@
-import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import { useLocalSearchParams } from 'expo-router';
 
-/** Room members — scaffold (FluffyChat: pages/chat_members). TODO: implement against the Matrix session. */
-export default function RoomMembersRoute() {
-  return <AdwStatusPage title="Room members" description="Not implemented yet." />;
+import { RoomMembers } from '@/screens/chat/RoomMembers';
+
+export default function RoomMembersScreenRoute() {
+  const { roomId } = useLocalSearchParams<{ roomId: string }>();
+  return <RoomMembers roomId={roomId ?? ''} />;
 }

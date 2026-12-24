@@ -1,7 +1,12 @@
-import { Chat } from '@/screens/chat/Chat';
-import { useStore } from '@/lib/wopi';
+import { router } from 'expo-router';
 
-export default function ChatRoute() {
-  const store = useStore();
-  return <Chat store={store} />;
+import { RoomsScreen } from '@/screens/chat/RoomsScreen';
+
+export default function ChatIndexRoute() {
+  return (
+    <RoomsScreen
+      onSelectRoom={(room) => router.push(`/chat/${room.id}` as never)}
+      onSignOut={() => router.push('/chat/sign-out' as never)}
+    />
+  );
 }

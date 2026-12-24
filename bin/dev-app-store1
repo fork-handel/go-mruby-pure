@@ -5,4 +5,4 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root/packages/app-store1"
 
 nix_bin="${NIX_BIN:-$(command -v nix || echo /run/current-system/sw/bin/nix)}"
-exec "$nix_bin" develop "$root#app-store1" --command deno run -A --node-modules-dir=none src/server.ts
+exec "$nix_bin" develop "$root#app-store1" --command deno task dev

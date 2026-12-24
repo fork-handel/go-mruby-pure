@@ -1,6 +1,8 @@
 import type Model from '@nozbe/watermelondb/Model';
 import type { Subscription } from '@/client/tasks/types';
 
+import type { Project } from '@/client/tasks/types';
+
 export default interface VikunjaProjectModelInterface extends Model {
   remoteId: number;
   title: string;
@@ -23,4 +25,5 @@ export default interface VikunjaProjectModelInterface extends Model {
   subscription: Subscription | null | undefined;
   rawJson: string;
   lastFetchedAt: number;
+  toProject(): Project;
 }

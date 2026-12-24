@@ -121,7 +121,7 @@
         runtimeInputs = [ deno ];
         text = ''
           ${env}
-          exec deno task serve
+          exec deno task dev
         '';
       };
     in

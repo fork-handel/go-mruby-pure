@@ -1,6 +1,8 @@
-import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import { useLocalSearchParams } from 'expo-router';
 
-/** Label tasks — scaffold (Planify: Views/Label/Label). TODO: implement against Vikunja queries/commands. */
-export default function LabelTasksRoute() {
-  return <AdwStatusPage title="Label tasks" description="Not implemented yet." />;
+import { LabelTasks } from '@/screens/tasks/LabelTasks';
+
+export default function LabelRoute() {
+  const { labelId } = useLocalSearchParams<{ labelId: string }>();
+  return <LabelTasks labelId={labelId ?? ''} />;
 }

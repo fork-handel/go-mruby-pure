@@ -1,11 +1,23 @@
-import { View } from 'react-native';
+import AdwActionRow from '@plaatfm/ui/AdwActionRow';
+import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
+import GtkImage from '@plaatfm/ui/GtkImage';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 
-/** Pinned — scaffold (Planify: Widgets/PinnedItemsBox). TODO: implement. */
-export function PinnedItemsBox(_props: Record<string, unknown>) {
+import type { Task } from '@/client/tasks/types';
+
+/** Pinned tasks box (Planify Widgets/PinnedItemsBox): favourited tasks pinned above a project list. */
+export function PinnedItemsBox({ tasks, onSelect }: { tasks: Task[]; onSelect?: (task: Task) => void }) {
+  if (!tasks.length) return null;
   return (
-    <View>
-      <GtkLabel>Pinned</GtkLabel>
-    </View>
+    <AdwPreferencesGroup title='Pinned'>
+      {tasks.map((task) => (
+        <AdwActionRow
+          key={task.id}
+          title={<GtkLabel>{task.title ?? ''}</GtkLabel>}
+          prefix={<GtkImage name='pin' size={16} />}
+          onPress={onSelect ? () => onSelect(task) : undefined}
+        />
+      ))}
+    </AdwPreferencesGroup>
   );
 }

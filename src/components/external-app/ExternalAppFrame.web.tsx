@@ -10,7 +10,7 @@ import type {ExternalAppFrameProps} from '@/components/external-app/form';
  */
 let frameCount = 0;
 
-const DEFAULT_ALLOW = 'clipboard-read; clipboard-write; fullscreen';
+const DEFAULT_ALLOW = 'clipboard-read; clipboard-write; fullscreen; cross-origin-isolated';
 
 export default function ExternalAppFrame({
     appId,

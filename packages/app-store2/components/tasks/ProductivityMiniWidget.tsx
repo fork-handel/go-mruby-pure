@@ -1,11 +1,11 @@
-import { View } from 'react-native';
+import GtkButton from '@plaatfm/ui/GtkButton';
 import GtkLabel from '@plaatfm/ui/GtkLabel';
 
-/** Productivity — scaffold (Planify: Widgets/ProductivityMiniWidget). TODO: implement. */
-export function ProductivityMiniWidget(_props: Record<string, unknown>) {
+/** Daily-goal summary button (Planify Widgets/ProductivityMiniWidget): "x of y done today"; press opens the full report. */
+export function ProductivityMiniWidget({ done, total, onPress }: { done: number; total: number; onPress?: () => void }) {
   return (
-    <View>
-      <GtkLabel>Productivity</GtkLabel>
-    </View>
+    <GtkButton variant='flat' accessibilityLabel='Daily goal' onPress={onPress}>
+      <GtkLabel>{`Daily Goal · ${done}/${total} done today`}</GtkLabel>
+    </GtkButton>
   );
 }

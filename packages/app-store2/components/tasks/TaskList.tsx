@@ -8,7 +8,7 @@ import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
 import GtkImage from '@plaatfm/ui/GtkImage';
 
 import type { Task } from '@/client/tasks/api';
-import { TaskRow } from './TaskRow';
+import { TaskRow, type TaskRowActions } from './TaskRow';
 import { flatten, landing, nest, subtree, type Move, type Row } from '@/utils/tasks/tree';
 
 const INDENT = 28;
@@ -21,6 +21,8 @@ interface TaskListProps {
   onToggle: (task: Task) => void;
   onPin: (task: Task) => void;
   onMove: (move: Move) => void;
+  onSelect?: (task: Task) => void;
+  actions?: TaskRowActions;
 }
 
 /**
@@ -28,7 +30,7 @@ interface TaskListProps {
  * animation of the rows making way, its scrolling at the edges). A task is held by its handle, and how far the handle is
  * taken sideways is what makes it a subtask, or a top-level task again.
  */
-export function TaskList({ title, tasks, reorder, onToggle, onPin, onMove }: TaskListProps) {
+export function TaskList({ title, tasks, reorder, onToggle, onPin, onMove, onSelect, actions }: TaskListProps) {
   const [collapsed, setCollapsed] = useState<Set<number>>(new Set());
   const tree = useMemo(() => nest(tasks), [tasks]);
   const rows = useMemo(() => flatten(tree, collapsed), [tree, collapsed]);
@@ -105,6 +107,8 @@ export function TaskList({ title, tasks, reorder, onToggle, onPin, onMove }: Tas
             onToggleOpen={toggleOpen}
             onToggle={onToggle}
             onPin={onPin}
+            onSelect={onSelect}
+            actions={actions}
           />
         )}
       />
@@ -121,9 +125,11 @@ interface TaskItemProps {
   onToggleOpen: (id: number) => void;
   onToggle: (task: Task) => void;
   onPin: (task: Task) => void;
+  onSelect?: (task: Task) => void;
+  actions?: TaskRowActions;
 }
 
-const TaskItem = memo(function TaskItem({ row, index, collapsed, dragging, dx, onToggleOpen, onToggle, onPin }: TaskItemProps) {
+const TaskItem = memo(function TaskItem({ row, index, collapsed, dragging, dx, onToggleOpen, onToggle, onPin, onSelect, actions }: TaskItemProps) {
   const drag = useReorderableDrag();
   const id = row.task.id!;
 
@@ -170,6 +176,8 @@ const TaskItem = memo(function TaskItem({ row, index, collapsed, dragging, dx, o
           onOpen={() => onToggleOpen(id)}
           onToggle={() => onToggle(row.task)}
           onPin={() => onPin(row.task)}
+          onSelect={onSelect ? () => onSelect(row.task) : undefined}
+          actions={actions}
         />
       </View>
     </Animated.View>

@@ -1,6 +1,8 @@
-import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import { useLocalSearchParams } from 'expo-router';
 
-/** Project board — scaffold (Planify: Views/Project/Board). TODO: implement against Vikunja queries/commands. */
+import { ProjectBoard } from '@/screens/tasks/ProjectBoard';
+
 export default function ProjectBoardRoute() {
-  return <AdwStatusPage title="Project board" description="Not implemented yet." />;
+  const { projectId } = useLocalSearchParams<{ projectId: string }>();
+  return <ProjectBoard projectId={projectId ?? ''} />;
 }

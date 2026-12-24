@@ -1,6 +1,6 @@
 import type { IconName } from '@plaatfm/ui/GtkImage';
 
-import type { Api, Task } from '@/client/tasks/api';
+import type { Task } from '@/client/tasks/api';
 
 // Vikunja spells an unset date as Go's zero time.
 const UNSET = '0001-01-01T00:00:00Z';
@@ -10,30 +10,24 @@ export type View = {
   id: string;
   label: string;
   icon: IconName;
-  /** What the view shows: a filter over the user's tasks. Labels is a list of its own. */
-  load?: (api: Api) => Promise<Task[]>;
+  /** Sidebar dot colour, as in Planify's filter definitions (core/Objects/Filters). */
+  color: string;
+  /** Whether a locally stored task belongs in this view (the fetch side is commands/remote/task.fetchTasksForView). */
+  includes: (task: Task, today: string) => boolean;
 };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const due = (task: Task) => dueOf(task);
 
 // The sidebar's entries are app chrome, not records: fixed filters over the task set, as Planify has them.
 export const VIEWS: readonly View[] = [
-  {
-    id: 'inbox',
-    label: 'Inbox',
-    icon: 'inbox',
-    load: async (api) => {
-      const inbox = await api.inbox();
-      return inbox ? api.inProject(inbox) : [];
-    },
-  },
-  { id: 'today', label: 'Today', icon: 'sun', load: async (api) => (await api.open('due_date')).filter((t) => dueOf(t) && dueOf(t)!.slice(0, 10) <= today()) },
-  { id: 'scheduled', label: 'Scheduled', icon: 'calendar-clock', load: async (api) => (await api.open('due_date')).filter((t) => dueOf(t)) },
-  { id: 'labels', label: 'Labels', icon: 'tags' },
-  { id: 'pinboard', label: 'Pinboard', icon: 'pin', load: async (api) => (await api.open('due_date')).filter((t) => t.is_favorite) },
-  { id: 'all-items', label: 'All tasks', icon: 'tag', load: (api) => api.open('due_date') },
-  { id: 'repeating', label: 'Repeating', icon: 'repeat-2', load: async (api) => (await api.open('due_date')).filter((t) => (t.repeat_after ?? 0) > 0) },
-  { id: 'completed', label: 'Completed', icon: 'check-check', load: (api) => api.done() },
+  { id: 'inbox', color: '#3584e4', label: 'Inbox', icon: 'inbox', includes: (t) => !t.done },
+  { id: 'today', color: '#33d17a', label: 'Today', icon: 'sun', includes: (t, today) => !t.done && !!due(t) && due(t)!.slice(0, 10) <= today },
+  { id: 'scheduled', color: '#9141ac', label: 'Scheduled', icon: 'calendar-clock', includes: (t) => !t.done && !!due(t) },
+  { id: 'labels', color: '#986a44', label: 'Labels', icon: 'tags', includes: () => false },
+  { id: 'pinboard', color: '#ed333b', label: 'Pinboard', icon: 'pin', includes: (t) => !t.done && !!t.is_favorite },
+  { id: 'all-items', color: '#3584e4', label: 'All tasks', icon: 'tag', includes: (t) => !t.done },
+  { id: 'repeating', color: '#9141ac', label: 'Repeating', icon: 'repeat-2', includes: (t) => !t.done && (t.repeat_after ?? 0) > 0 },
+  { id: 'completed', color: '#ff7800', label: 'Completed', icon: 'check-check', includes: (t) => !!t.done },
 ];
 
 export const NEW_TASK = 'new-task';

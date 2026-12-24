@@ -1,6 +1,8 @@
-import AdwStatusPage from '@plaatfm/ui/AdwStatusPage';
+import { useLocalSearchParams } from 'expo-router';
 
-/** Room encryption settings — scaffold (FluffyChat: pages/chat_encryption_settings). TODO: implement against the Matrix session. */
-export default function RoomEncryptionRoute() {
-  return <AdwStatusPage title="Room encryption settings" description="Not implemented yet." />;
+import { RoomEncryption } from '@/screens/chat/RoomEncryption';
+
+export default function RoomEncryptionScreenRoute() {
+  const { roomId } = useLocalSearchParams<{ roomId: string }>();
+  return <RoomEncryption roomId={roomId ?? ''} />;
 }

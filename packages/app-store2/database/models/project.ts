@@ -1,6 +1,6 @@
 import Model, { type Associations } from '@nozbe/watermelondb/Model';
 
-import type { Subscription } from '@/client/tasks/types';
+import type { Project, Subscription } from '@/client/tasks/types';
 import { MM_TABLES } from '@/constants/database';
 import type VikunjaProjectModelInterface from '@/types/database/models/project';
 
@@ -154,5 +154,27 @@ export default class VikunjaProjectModel extends Model implements VikunjaProject
   }
   set lastFetchedAt(value: number) {
     this._setRaw('last_fetched_at', value as never);
+  }
+
+  toProject(): Project {
+    return {
+      id: this.remoteId,
+      title: this.title,
+      identifier: this.identifier,
+      description: this.description,
+      hex_color: this.hexColor,
+      background_blur_hash: this.backgroundBlurHash,
+      background_information: this.backgroundInformation,
+      is_archived: this.isArchived,
+      is_favorite: this.isFavorite,
+      is_shared: this.isShared,
+      max_permission: this.maxPermission,
+      parent_project_id: this.parentProjectId,
+      position: this.position,
+      created: this.created,
+      updated: this.updated,
+      deleted_at: this.deletedAt,
+      subscription: this.subscription ?? undefined,
+    };
   }
 }

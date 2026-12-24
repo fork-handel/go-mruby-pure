@@ -12,7 +12,8 @@
     },
     "build": "sh -c 'CI=1 EXPO_NO_TELEMETRY=1 deno run -A npm:expo export --platform web --output-dir dist'",
     "start": "deno run -A src/server.ts",
-    "deps-hash": "deno run -A scripts/deps-hash.ts"
+    "deps-hash": "deno run -A scripts/deps-hash.ts",
+    "dev": "sh -c 'EXPO_NO_TELEMETRY=1 deno run -A --node-modules-dir=auto npm:expo start --web --localhost --port 19003 & pid=$!; trap \"kill $pid 2>/dev/null\" EXIT; EXPO_URL=http://127.0.0.1:19003 deno run -A src/server.ts'"
   },
   "links": [
     "./patches/expo-sqlite"

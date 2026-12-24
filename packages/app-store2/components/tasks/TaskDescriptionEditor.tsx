@@ -1,11 +1,22 @@
-import { View } from 'react-native';
-import GtkLabel from '@plaatfm/ui/GtkLabel';
+import GtkEntry from '@plaatfm/ui/GtkEntry';
 
-/** Description — scaffold (Planify: Widgets/EditableTextView). TODO: implement. */
-export function TaskDescriptionEditor(_props: Record<string, unknown>) {
+/** Description editor (Planify Widgets/EditableTextView + MarkdownEditor): a multi-line first cut over GtkEntry; rich editing lands with the detail pane. */
+export function TaskDescriptionEditor({
+  value,
+  onChangeText,
+  onSubmitEditing,
+}: {
+  value: string;
+  onChangeText?: (text: string) => void;
+  onSubmitEditing?: () => void;
+}) {
   return (
-    <View>
-      <GtkLabel>Description</GtkLabel>
-    </View>
+    <GtkEntry
+      value={value}
+      onChangeText={onChangeText}
+      onSubmitEditing={onSubmitEditing}
+      placeholder='Description…'
+      accessibilityLabel='Description'
+    />
   );
 }
