@@ -48,6 +48,11 @@
         outputHash = if regenerateHashes then lib.fakeHash else depsHash.denoDepsHash;
       };
 
+      lucideIcons = pkgs.fetchzip {
+        url = "https://codeload.github.com/plaat-fm/lucide-icons/tar.gz/1957e85c6fcff28b9c49828f924686c51197aa12";
+        hash = "sha256-oM31LeKgvaey4UZFG4clyT5WCaXRHjNZzWYPKP95Jjo=";
+      };
+
       app = pkgs.stdenvNoCC.mkDerivation {
         inherit name src;
         nativeBuildInputs = [ deno ];
@@ -58,6 +63,10 @@
           export CI=1 EXPO_NO_TELEMETRY=1
           cp -r ${denoDeps} "$DENO_DIR"
           chmod -R u+w "$DENO_DIR"
+          mkdir -p assets/fonts node_modules/@plaat-fm
+          cp --no-preserve=mode ${lucideIcons}/font/lucide-icons.ttf assets/fonts/
+          ln -sfn ${lucideIcons} node_modules/@plaat-fm/lucide-icons
+          deno run -A hack/generate-lucide-glyph-map.mjs
           cd "packages/${name}"
           mkdir -p node_modules
           ln -sfn "$PWD/node_modules" ../ui/node_modules
