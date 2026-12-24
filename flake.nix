@@ -10,14 +10,15 @@
 
     expo-icons-papyrus = {
       url = "github:n-at-han-k/expo-icons-papyrus";
-      inputs.nixpkgs-unstable.follows = "nixpkgs-unstable";
+      inputs.nixpkgs-unstable.follows = "nixpkgs";
     };
 
     git-hooks.url = "github:cachix/git-hooks.nix";
+    git-hooks.inputs.nixpkgs.follows = "nixpkgs";
 
     plaat-fm-linux = {
       url = "path:./linux";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -37,13 +38,21 @@
       ];
 
       # ./server is its own flake (server/flake.nix); it owns the opencloud
-      # ./server is its own flake (server/flake.nix); it owns the opencloud
       # devShells and packages.
 
       perSystem =
-        { config, system, ... }:
+        {
+          config,
+          lib,
+          system,
+          ...
+        }:
         let
-          pkgs = inputs.nixpkgs-unstable.legacyPackages.${system};
+          pkgs =
+            if system == "x86_64-darwin" then
+              inputs.nixpkgs.legacyPackages.${system}
+            else
+              inputs.nixpkgs-unstable.legacyPackages.${system};
           expoIcons =
             let
               package = inputs.expo-icons-papyrus.packages.${system}.expo-icons-papyrus;
@@ -68,6 +77,20 @@
           plaat-fm-web = pkgs.callPackage ./nix/package/plaat-fm-web { expo-icons-papyrus = expoIcons; };
           web-container = pkgs.callPackage ./web-container.nix { dist = plaat-fm-web; };
           linuxPackages = inputs.plaat-fm-linux.packages.${system} or { };
+
+          hasGitHooks = inputs.git-hooks.lib ? ${system};
+          preCommitCheck =
+            if hasGitHooks then
+              inputs.git-hooks.lib.${system}.run {
+                src = ./.;
+                hooks = {
+                  biome.enable = true;
+                  # Files outside biome.json's includes (e.g. test/) are skipped, not an error.
+                  biome.settings.flags = "--no-errors-on-unmatched";
+                };
+              }
+            else
+              null;
         in
         {
           packages = {
@@ -77,17 +100,12 @@
           } // linuxPackages;
 
           # Run the hooks with `nix fmt`.
-          formatter = config.checks.pre-commit-check.formatter;
+          formatter = if hasGitHooks then preCommitCheck.formatter else pkgs.nixfmt;
 
           # Run the hooks in a sandbox with `nix flake check`.
           # Read-only filesystem and no internet access.
-          checks.pre-commit-check = inputs.git-hooks.lib.${system}.run {
-            src = ./.;
-            hooks = {
-              biome.enable = true;
-              # Files outside biome.json's includes (e.g. test/) are skipped, not an error.
-              biome.settings.flags = "--no-errors-on-unmatched";
-            };
+          checks = lib.optionalAttrs hasGitHooks {
+            pre-commit-check = preCommitCheck;
           };
 
           # Enter a development shell with `nix develop`.
@@ -98,41 +116,47 @@
           # that pnpm build.
           devShells.default =
             let
-              inherit (config.checks.pre-commit-check) enabledPackages;
-              hooks = config.checks.pre-commit-check.config;
+              enabledPackages = if hasGitHooks then preCommitCheck.enabledPackages else [ ];
+              gitHookShell =
+                if hasGitHooks then
+                  ''
+                    ln -sfn ${preCommitCheck.config.configFile} .pre-commit-config.yaml
+                    ${preCommitCheck.config.package}/bin/prek install \
+                      --git-dir "$(git rev-parse --path-format=absolute --git-common-dir)" \
+                      -c .pre-commit-config.yaml -t pre-commit >/dev/null
+                  ''
+                else
+                  "";
             in
             pkgs.mkShell {
-            buildInputs = enabledPackages;
-            packages = [
-              pkgs.nodejs
-              pkgs.pnpm
-              pkgs.pm2
-              expoIcons
-              pkgs.librsvg
-              pkgs.imagemagick
-              pkgs.fontconfig
-              pkgs.tbls
-            ];
+              buildInputs = enabledPackages;
+              packages = [
+                pkgs.nodejs
+                pkgs.pnpm
+                pkgs.pm2
+                expoIcons
+                pkgs.librsvg
+                pkgs.imagemagick
+                pkgs.fontconfig
+                pkgs.tbls
+              ] ++ lib.optionals (!hasGitHooks) [ pkgs.biome ];
 
-            # git-hooks.nix's own shellHook installs into git's effective hooks
-            # dir, which is a global core.hooksPath when one is set. Install
-            # into this repo's .git/hooks instead; a global hook that delegates
-            # to .git/hooks then runs it.
-            shellHook = ''
-              ln -sfn ${hooks.configFile} .pre-commit-config.yaml
-              ${hooks.package}/bin/prek install \
-                --git-dir "$(git rev-parse --path-format=absolute --git-common-dir)" \
-                -c .pre-commit-config.yaml -t pre-commit >/dev/null
+              # git-hooks.nix's own shellHook installs into git's effective hooks
+              # dir, which is a global core.hooksPath when one is set. Install
+              # into this repo's .git/hooks instead; a global hook that delegates
+              # to .git/hooks then runs it.
+              shellHook = ''
+                ${gitHookShell}
 
-              export E2E_PLATFORM="''${E2E_PLATFORM:-web}"
-              export EXPO_UNSTABLE_MCP_SERVER="''${EXPO_UNSTABLE_MCP_SERVER-1}"
-              export PM2_HOME="$PWD/.pm2"
-              unset name
+                export E2E_PLATFORM="''${E2E_PLATFORM:-web}"
+                export EXPO_UNSTABLE_MCP_SERVER="''${EXPO_UNSTABLE_MCP_SERVER-1}"
+                export PM2_HOME="$PWD/.pm2"
+                unset name
 
-              if [ ! -d node_modules ]; then
-                echo "node_modules not found — running 'pnpm install'..."
-                pnpm install
-              fi
+                if [ ! -d node_modules ]; then
+                  echo "node_modules not found — running 'pnpm install'..."
+                  pnpm install
+                fi
 
               if [ ! -f assets/fonts/lucide-icons.ttf ]; then
                 echo "assets/fonts/lucide-icons.ttf not found — importing from @plaat-fm/lucide-icons..."
@@ -159,3 +183,4 @@
         };
     };
 }
+
