@@ -141,7 +141,10 @@
                 pkgs.tbls
               ]
               ++ lib.optionals (!hasGitHooks) [ pkgs.biome ]
-              ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.cocoapods ];
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+                pkgs.cocoapods
+                pkgs.ruby
+              ];
 
               # git-hooks.nix's own shellHook installs into git's effective hooks
               # dir, which is a global core.hooksPath when one is set. Install
