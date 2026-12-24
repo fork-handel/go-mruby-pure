@@ -95,10 +95,8 @@ export async function startApp(env: Record<string, string> = {}) {
     Object.assign(process.env, {BASE_URL: base, WOPI_HOSTS: 'localhost', ...env});
     // A fresh load of metro.config.js, as a fresh server: its sessions, hosts and proof key are its own.
     const require = createRequire(import.meta.url);
-    const file = require.resolve('../metro.config.js');
-    delete require.cache[file];
-    const config = require(file);
-    middleware = config.server.enhanceMiddleware((_req: http.IncomingMessage, res: http.ServerResponse) => res.writeHead(404).end('metro'));
+    const config = await import(`../middleware.ts?t=${Date.now()}-${Math.random()}`);
+    middleware = config.middleware((_req: http.IncomingMessage, res: http.ServerResponse) => res.writeHead(404).end('metro'));
     for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
     Object.assign(process.env, saved);
 

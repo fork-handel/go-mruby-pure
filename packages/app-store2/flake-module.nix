@@ -4,30 +4,28 @@
     let
       name = "app-store2";
       deno = pkgs.deno;
-
-      # Fixed-output hash for the dependency cache. Regenerate with
-      # `deno task deps-hash` whenever deno.json/deno.lock change.
       depsHash = import ./deps-hash.nix;
-      # The task sets this and runs `nix build --impure`, forcing a rebuild with
-      # a fake hash so nix reports the real one instead of reusing a stale cache.
       regenerateHashes = builtins.getEnv "APP_STORE_DEPS_HASH_FAKE" == "1";
 
-      # Same defaults docker-compose.yaml passes the container.
       env = ''
         export PORT="''${PORT:-18003}"
         export BASE_URL="''${BASE_URL:-https://store2.localhost}"
       '';
 
-      # Never include node_modules: deno builds it from DENO_DIR at run time.
       src = lib.cleanSourceWith {
-        src = ./.;
-        filter = path: type: lib.cleanSourceFilter path type && baseNameOf path != "node_modules";
+        src = ../..;
+        filter = path: type:
+          lib.cleanSourceFilter path type
+          && baseNameOf path != "node_modules"
+          && baseNameOf path != "dist";
       };
 
-      # Dependencies, fetched with network access (fixed-output derivation).
       denoDeps = pkgs.stdenvNoCC.mkDerivation {
         name = "${name}-deps";
-        inherit src;
+        src = lib.cleanSourceWith {
+          src = ./.;
+          filter = path: type: lib.cleanSourceFilter path type && baseNameOf path != "node_modules";
+        };
         nativeBuildInputs = [
           deno
           pkgs.cacert
@@ -37,8 +35,6 @@
           export DENO_DIR=$out
           deno install --frozen
         '';
-        # Keep only the extracted packages: sqlite caches, registry packuments
-        # and jsr manifests change over time and would break the hash.
         installPhase = ''
           find $out -maxdepth 1 -type f -delete
           rm -rf $out/gen $out/location_data
@@ -52,36 +48,40 @@
         outputHash = if regenerateHashes then lib.fakeHash else depsHash.denoDepsHash;
       };
 
-      # The Metro server wrapper, as a package so deploys can build exactly
-      # what pm2 runs (`nix build .#${name}`) before restarting anything.
+      app = pkgs.stdenvNoCC.mkDerivation {
+        inherit name src;
+        nativeBuildInputs = [ deno ];
+        dontConfigure = true;
+        buildPhase = ''
+          export HOME="$TMPDIR"
+          export DENO_DIR="$TMPDIR/deno"
+          export CI=1 EXPO_NO_TELEMETRY=1
+          cp -r ${denoDeps} "$DENO_DIR"
+          chmod -R u+w "$DENO_DIR"
+          cd "packages/${name}"
+          deno task build
+        '';
+        installPhase = ''
+          mkdir -p "$out"
+          cp -r dist src public deno.json package.json app.json "$out/"
+        '';
+        dontFixup = true;
+      };
+
       pkg = pkgs.writeShellApplication {
         inherit name;
         runtimeInputs = [ deno ];
         text = ''
-              ${env}
-              # Deno writes into DENO_DIR and the project; the store is read-only.
-              # A fixed directory, wiped on start, so deno can be exec'd and
-              # pm2 signals it directly.
-              work="''${XDG_CACHE_HOME:-$HOME/.cache}/${name}"
-              if [ -e "$work" ]; then chmod -R u+w "$work"; rm -rf "$work"; fi
-              mkdir -p "$work/packages"
-              cp -r ${src} "$work/packages/${name}"
-              cp -r ${../../packages/ui} "$work/packages/ui"
-              cp -r ${../../assets} "$work/assets"
-              cp -r ${denoDeps} "$work/deno"
-              chmod -R u+w "$work"
-              export DENO_DIR="$work/deno"
-              cd "$work/packages/${name}"
-              exec deno run -A --cached-only npm:metro@0.88.2 serve --host 0.0.0.0 --port "$PORT"
-            '';
+          ${env}
+          cd "${app}"
+          exec deno run -A --node-modules-dir=none src/server.ts
+        '';
       };
     in
     {
       packages.${name} = pkg;
-      # Built directly by `deno task deps-hash` to compute its hash.
       packages."${name}-deps" = denoDeps;
 
-      # `nix run .#${name}` (from server/) starts the Metro server.
       apps.${name} = {
         type = "app";
         program = lib.getExe pkg;

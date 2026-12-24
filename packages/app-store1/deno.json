@@ -2,6 +2,8 @@
   "nodeModulesDir": "auto",
   "tasks": {
     "serve": "sh -c 'CI=1 EXPO_NO_TELEMETRY=1 deno run -A npm:expo start --host lan --port ${PORT:-8081}'",
+    "build": "sh -c 'CI=1 EXPO_NO_TELEMETRY=1 deno run -A npm:expo export --platform web --output-dir dist'",
+    "start": "deno run -A src/server.ts",
     "deps-hash": "deno run -A scripts/deps-hash.ts"
   },
   "imports": {

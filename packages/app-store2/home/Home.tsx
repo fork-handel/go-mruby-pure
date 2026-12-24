@@ -5,7 +5,7 @@ import AdwActionRow from '@plaatfm/ui/AdwActionRow';
 import AdwClamp from '@plaatfm/ui/AdwClamp';
 import AdwPreferencesGroup from '@plaatfm/ui/AdwPreferencesGroup';
 
-import config from '../../public/config.json';
+import config from '../public/config.json';
 import { hideBootSplash } from '../lib/boot_splash';
 
 /** The host's own landing page: its apps, each at its own endpoint. */
