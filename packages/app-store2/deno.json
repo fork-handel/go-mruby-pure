@@ -4,7 +4,6 @@
     "compilerOptions": {
         "strict": true,
         "noImplicitOverride": false,
-        "esModuleInterop": true,
         "jsx": "react-jsx",
         "jsxImportSource": "react",
         "lib": ["dom", "dom.iterable", "dom.asynciterable", "esnext", "deno.ns"],
