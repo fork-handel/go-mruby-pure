@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+pnpx -y eas-cli@latest build --platform ios --profile development-device --non-interactive --no-wait --json
