@@ -27,6 +27,7 @@ import {TABLET_BREAKPOINT} from '@/components/shell/AppFloatingActionButton';
 import {appIdForRoute, setRoute} from '@plaatfm/core/store/route_store';
 import {closeSideBar} from '@plaatfm/core/store/side_bar_store';
 import {useSideBar} from '@/hooks/side_bar';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 /** `--spacing-sidebar`, for the arithmetic the class form cannot be measured by. */
 const PLACES_WIDTH = 260;
@@ -46,6 +47,7 @@ export default function HomeShell({children}: {children: ReactNode}) {
     const pathname = usePathname();
     const {width} = useWindowDimensions();
     const serverUrl = useServerUrl();
+    logDebug('HomeShell: rendering', serverUrl);
     // The app the route belongs to, which is what scopes every per-app point.
     const appId = appIdForRoute(pathname);
     useEffect(() => setRoute(pathname), [pathname]);

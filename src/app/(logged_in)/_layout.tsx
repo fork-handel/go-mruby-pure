@@ -3,6 +3,7 @@ import {Platform} from 'react-native';
 
 import {useHasCredentials} from '@/hooks/use_has_credentials';
 import {withServerDatabase} from '@plaatfm/core/database/components';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 export const unstable_settings = {anchor: '(home)'};
 
@@ -48,6 +49,7 @@ const AuthenticatedStackWithDatabase = withServerDatabase(AuthenticatedStack);
 export default function AuthenticatedLayout() {
     const hasCredentials = useHasCredentials();
     const pathname = usePathname();
+    logDebug('AuthenticatedLayout: credential gate', hasCredentials, pathname);
 
     if (hasCredentials === null) {
         return null; // Loading
