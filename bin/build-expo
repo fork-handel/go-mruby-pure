@@ -22,14 +22,14 @@ if [ -z "${EXPO_TOKEN:-}" ] && ! grep -q '"sessionSecret"' "$state" 2>/dev/null;
 fi
 
 echo "==> building"
-id=$(npx eas-cli build --platform ios --profile development-device \
-       --non-interactive --no-wait --json 2>/dev/null \
+id=$(pnpx -y eas-cli@latest build --platform ios --profile development-device \
+       --non-interactive --no-wait --json \
      | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')
 echo "    https://expo.dev/accounts/n-at-han-k/projects/plaat-fm/builds/$id"
 
 while :; do
   sleep 20
-  view=$(npx eas-cli build:view "$id" --json 2>/dev/null)
+  view=$(pnpx -y eas-cli@latest build:view "$id" --json)
   status=$(printf '%s' "$view" | python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])')
   case "$status" in
     FINISHED|ERRORED|CANCELED) break ;;

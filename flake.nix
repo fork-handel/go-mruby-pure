@@ -139,7 +139,9 @@
                 pkgs.imagemagick
                 pkgs.fontconfig
                 pkgs.tbls
-              ] ++ lib.optionals (!hasGitHooks) [ pkgs.biome ];
+              ]
+              ++ lib.optionals (!hasGitHooks) [ pkgs.biome ]
+              ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ pkgs.cocoapods ];
 
               # git-hooks.nix's own shellHook installs into git's effective hooks
               # dir, which is a global core.hooksPath when one is set. Install
