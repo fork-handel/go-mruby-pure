@@ -1,4 +1,5 @@
-import Model, {type Associations} from '@nozbe/watermelondb/Model';
+import {Model} from '@nozbe/watermelondb';
+import type {Associations} from '@nozbe/watermelondb/Model';
 import type {CalendarAlert, JSCalendarLocation, JSCalendarParticipant} from '@/client/calendar/types';
 
 import {MM_TABLES} from '@/constants/database';

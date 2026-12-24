@@ -1,4 +1,5 @@
-import Model, {type Associations} from '@nozbe/watermelondb/Model';
+import {Model} from '@nozbe/watermelondb';
+import type {Associations} from '@nozbe/watermelondb/Model';
 
 import type {Project, Subscription} from '@/client/tasks/types';
 import {MM_TABLES} from '@/constants/database';

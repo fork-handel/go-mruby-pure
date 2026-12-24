@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {CalendarAlert, JSCalendarLocation, JSCalendarParticipant} from '@/client/calendar/types';
 
 export default interface JmapCalendarEventModelInterface extends Model {

@@ -1,5 +1,5 @@
 import {Database} from '@nozbe/watermelondb';
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {Class} from '@nozbe/watermelondb/types';
 import {Platform} from 'react-native';
 

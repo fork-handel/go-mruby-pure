@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {ProjectViewBucketConfiguration, TaskCollection} from '@/client/tasks/types';
 
 export default interface VikunjaProjectViewModelInterface extends Model {

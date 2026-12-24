@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {TaskRelation} from '@/client/tasks/types';
 
 export default interface VikunjaTaskRelationModelInterface extends Model {

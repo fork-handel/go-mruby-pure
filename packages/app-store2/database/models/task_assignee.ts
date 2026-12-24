@@ -1,4 +1,5 @@
-import Model, {type Associations} from '@nozbe/watermelondb/Model';
+import {Model} from '@nozbe/watermelondb';
+import type {Associations} from '@nozbe/watermelondb/Model';
 
 import {MM_TABLES} from '@/constants/database';
 import type VikunjaTaskAssigneeModelInterface from '@/types/database/models/task_assignee';

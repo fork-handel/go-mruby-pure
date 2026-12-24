@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {EmailAddress, EmailBodyValue, EmailPart} from '@/client/mail/types';
 
 export default interface JmapEmailModelInterface extends Model {

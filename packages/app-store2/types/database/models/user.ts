@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {User} from '@/client/tasks/types';
 
 export default interface VikunjaUserModelInterface extends Model {

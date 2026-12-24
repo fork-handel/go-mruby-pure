@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 
 import {OperationType} from '@/constants/database';
 import type {TransformerArgs} from '@/database/operator/base_data_operator';

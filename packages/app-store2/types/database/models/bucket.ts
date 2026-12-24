@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 
 export default interface VikunjaBucketModelInterface extends Model {
     remoteId: number;

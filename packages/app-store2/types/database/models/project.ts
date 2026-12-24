@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {Subscription} from '@/client/tasks/types';
 
 import type {Project} from '@/client/tasks/types';

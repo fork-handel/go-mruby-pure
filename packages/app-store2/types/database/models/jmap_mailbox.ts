@@ -1,4 +1,4 @@
-import type Model from '@nozbe/watermelondb/Model';
+import type {Model} from '@nozbe/watermelondb';
 import type {MailboxRights} from '@/client/mail/types';
 
 export default interface JmapMailboxModelInterface extends Model {
