@@ -5,7 +5,7 @@
         "EXPO_NO_BUNDLE_SPLITTING": "1"
       }
     },
-    "development": {
+    "development-simulator": {
       "extends": "base",
       "ios": {
         "simulator": true
