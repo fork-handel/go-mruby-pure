@@ -1,14 +1,7 @@
-# Multi-backend configuration for the collaboration service (overlayed).
-# OpenCloud still sees one provider; collaboration aggregates backends internally.
 app:
   name: Collabora
   product: Collabora
   icon: image-edit
-
-# Each backend is reached the way a browser/WebView reaches it: through
-# Traefik on its own https subdomain. The discovery document each backend
-# serves carries that same origin in its urlsrcs, so the app_url /app/launch
-# hands the client is loadable as-is -- no per-app special-casing client-side.
 apps:
   - id: store-one
     name: StoreOne
@@ -16,10 +9,6 @@ apps:
     addr: https://store1.localhost
     manifest: /config.json
     insecure: true
-  # StoreTwo is a regular app, not a file editor: no discovery document. It
-  # declares the mime type it registers with the app provider here, the way
-  # an editor's discovery declares its extensions; /app/list then lists it and
-  # /app/launch?app_name=store-two launches it.
   - id: store-two
     name: StoreTwo
     product: Collabora
@@ -35,8 +24,6 @@ apps:
       - application/vnd.plaat.fm+operaton
       - application/vnd.plaat.fm+nodered
       - application/vnd.plaat.fm+stalwart
-  # Listed last: backends are matched in order, so StoreOne wins for the
-  # extensions it shares with Collabora (txt, csv).
   - id: collabora
     name: Collabora
     product: Collabora

@@ -1,13 +1,6 @@
 clients:
-  # application_type defaults to `web`, which only accepts https redirect URIs.
-  # The desktop shell's plaat.fm://<host> origin is a native (custom-scheme)
-  # client, so its redirects live on `plaat-fm-desktop` below. Mixing them in
-  # here makes Lico skip the whole client at startup ("invalid redirect_uri ...
-  # make sure to use https"), and an unregistered client cannot use the
-  # refresh_token grant: that request has no redirect_uri for Lico to implicitly
-  # trust, so it answers "unknown client_id" and the app logs the user out.
   - id: web
-    name: OpenCloud Web App
+    name: Web
     trusted: true
     redirect_uris:
       - "https://opencloud.localhost/"
@@ -22,10 +15,26 @@ clients:
       - "https://opencloud.localhost"
       - "{{OC_URL}}"
 
-  # Native clients may only use http on a loopback host or a custom scheme;
-  # an https redirect makes Lico skip the client entirely.
-  - id: plaat-fm-desktop
-    name: Plaat.fm Desktop/Web Dev
+  - id: ios
+    name: iOS
+    trusted: true
+    application_type: native
+    redirect_uris:
+      - "acme://oidc-callback"
+    post_logout_redirect_uris:
+      - "acme://oidc-callback"
+
+  - id: android
+    name: Android
+    trusted: true
+    application_type: native
+    redirect_uris:
+      - "acme://oidc-callback"
+    post_logout_redirect_uris:
+      - "acme://oidc-callback"
+
+  - id: linux
+    name: Linux
     trusted: true
     application_type: native
     redirect_uris:
@@ -36,47 +45,3 @@ clients:
       - "http://localhost"
     origins:
       - "plaat.fm://127.0.0.1"
-
-  # The iOS/Android app (src/constants CLIENT_ID): a public native client per platform,
-  # redirecting to the app's custom scheme (src/utils/oidc/client_config.ts).
-  - id: plaat-fm-ios
-    name: Plaat.fm iOS
-    trusted: true
-    application_type: native
-    redirect_uris:
-      - "acme://oidc-callback"
-    post_logout_redirect_uris:
-      - "acme://oidc-callback"
-
-  - id: plaat-fm-android
-    name: Plaat.fm Android
-    trusted: true
-    application_type: native
-    redirect_uris:
-      - "acme://oidc-callback"
-    post_logout_redirect_uris:
-      - "acme://oidc-callback"
-
-  - id: desktop
-    name: Desktop Client
-    trusted: true
-    application_type: native
-    redirect_uris:
-      - "http://127.0.0.1"
-      - "http://localhost"
-
-  - id: android
-    name: Android App
-    application_type: native
-    redirect_uris:
-      - "oc://android.opencloud.eu"
-    post_logout_redirect_uris:
-      - "oc://android.opencloud.eu"
-
-  - id: ios
-    name: iOS App
-    application_type: native
-    redirect_uris:
-      - "oc://ios.opencloud.eu"
-    post_logout_redirect_uris:
-      - "oc://ios.opencloud.eu"

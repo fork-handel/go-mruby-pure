@@ -154,7 +154,7 @@ actor Session {
                 accessToken: accessToken,
                 refreshToken: SharedKeychain.string(forKey: "refreshToken.\(id)") ?? "",
                 expiresAt: expiresAt,
-                clientId: d.string(forKey: "clientId") ?? "plaat-fm-ios"
+                clientId: d.string(forKey: "clientId") ?? "ios"
             )
         }
     }

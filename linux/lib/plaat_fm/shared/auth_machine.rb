@@ -29,8 +29,7 @@ module PlaatFm
 
       define_method("signal_do_state-changed") { |_new_state, _old_state, _event| }
 
-      # server/docker/idp.yaml registers the desktop client as `desktop` (the old linux compose used `OpenCloudDesktop`).
-      CLIENT_ID = ENV.fetch("OPEN_CLOUD_CLIENT_ID", "desktop").freeze
+      CLIENT_ID = ENV.fetch("OPEN_CLOUD_CLIENT_ID", "linux").freeze
       SCOPE = "openid profile email offline_access".freeze
 
       LOGO_PATH = File.expand_path("../../../data/plaatfm-logo.png", __dir__).freeze

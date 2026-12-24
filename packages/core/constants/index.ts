@@ -10,12 +10,10 @@ export const BRAND_GROUND_LIGHT = '#fafafa';
 export const BRAND_ON_GROUND = '#ecedee';
 
 export const CLIENT_ID: string = Platform.select({
-    ios: 'plaat-fm-ios',
-    android: 'plaat-fm-android',
-    default: 'plaat-fm-web',
+    ios: 'ios',
+    android: 'android',
+    default: 'web',
 });
-
-export const DESKTOP_CLIENT_ID = 'plaat-fm-desktop';
 
 export const APP_GROUP = 'group.fm.plaat.app';
 

@@ -1,21 +1,3 @@
-# Extra Content-Security-Policy sources for the proxy.
-#
-# The proxy stamps its CSP on every response it returns, including the ones it
-# proxies from our front end (services/proxy/pkg/middleware/security.go), and the
-# built-in policy is written for the stock OpenCloud Web UI:
-# default-src 'none' with font-src 'self' and media-src 'self'
-# (services/proxy/pkg/config/csp.yaml). An Expo SPA needs a bit more than that.
-#
-# PROXY_CSP_CONFIG_FILE_LOCATION deep-merges this file into the built-in policy
-# (middleware.Security -> deepMerge: lists are concatenated, new keys are added),
-# so this only ever adds sources -- the defaults stay in place. Use
-# PROXY_CSP_CONFIG_FILE_OVERRIDE_LOCATION instead if the defaults have to go.
-#
-# Everything here applies to every response the proxy returns, the IDP sign-in
-# page included, so keep it to what the dev front end actually needs. The WOPI
-# backends (server/docker/collaboration.yaml) live on their own subdomains, so
-# the web build's external-app iframe needs them named explicitly; 'self' no
-# longer covers them.
 directives:
   child-src:
     - "blob:"
@@ -23,11 +5,7 @@ directives:
   frame-src:
     - "https://*.localhost"
   connect-src:
-    # Expo's dev client fetches its source map as http://<page origin>, i.e. the
-    # scheme it assumes a dev server has, not the https one Traefik terminated.
     - "http://opencloud.localhost"
-    # Regular apps' public config.json: fetched cross-origin from
-    # each app server at boot, before any frame opens.
     - "https://*.localhost"
   font-src:
     - "data:"
@@ -35,12 +13,7 @@ directives:
     - "blob:"
     - "data:"
   script-src:
-    # Expo's async require evaluates lazily fetched bundles with `eval`
-    # (expo/build/async-require/fetchThenEvalJs.js), so a dev build cannot run
-    # without this.
     - "'unsafe-eval'"
-    # The Cast sender SDK, which only Google serves -- there is no self-hosted
-    # build of it, and without it `chrome.cast` never exists.
     - "https://www.gstatic.com"
   worker-src:
     - "'self'"

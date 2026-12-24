@@ -45,7 +45,7 @@ const tokens = {
     accessToken: 'new-access',
     refreshToken: 'new-refresh',
     expiresAt: 9999999999,
-    clientId: 'plaat-fm-web',
+    clientId: 'web',
 };
 const user = TestHelper.fakeUser({id: 'u1', onPremisesSamAccountName: 'alice', displayName: 'Alice'});
 
@@ -275,7 +275,7 @@ describe('ssoLoginWithOidcTokens', () => {
         expect(setServerCredentials).toHaveBeenCalledWith(
             serverUrl,
             'new-access',
-            {refreshToken: 'new-refresh', expiresAt: 9999999999, clientId: 'plaat-fm-web'},
+            {refreshToken: 'new-refresh', expiresAt: 9999999999, clientId: 'web'},
             {allowAfterRemoval: true},
         );
         expect(NetworkManager.createClient).toHaveBeenCalledWith(serverUrl, 'new-access');
