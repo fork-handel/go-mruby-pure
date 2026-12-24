@@ -126,7 +126,9 @@ function runMiddleware(req: Request): Promise<Response> {
       resolve(resp ?? new Response(Buffer.concat(chunks), { status: statusCode, headers: outHeaders }));
     };
 
-    const nodeRes = {
+    const resEmitter = new EventEmitter();
+    const nodeRes = Object.assign(resEmitter, {
+      writable: true,
       get headersSent() { return headersSent; },
       setHeader(k: string, v: string | string[]) {
         if (Array.isArray(v)) {
@@ -145,13 +147,15 @@ function runMiddleware(req: Request): Promise<Response> {
       write(chunk: Uint8Array | string) {
         headersSent = true;
         chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+        return true;
       },
       end(chunk?: Uint8Array | string) {
         if (chunk) this.write(chunk);
+        resEmitter.emit("finish");
         finish();
       },
       destroy() { finish(new Response("Upstream error", { status: 502 })); },
-    };
+    });
 
     const next = () => {
       serveApp(req, outHeaders).then(finish);

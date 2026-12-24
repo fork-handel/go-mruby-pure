@@ -1,6 +1,12 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@std/assert@^1.0.19": "1.0.19",
+    "jsr:@std/expect@1": "1.0.20",
+    "jsr:@std/internal@^1.0.12": "1.0.14",
+    "jsr:@std/internal@^1.0.14": "1.0.14",
+    "jsr:@std/path@^1.1.6": "1.1.6",
+    "jsr:@std/testing@1": "1.0.21",
     "npm:@expo/ui@~58.1.1": "58.1.2_@babel+core@7.29.21_expo@58.1.4_react@19.3.0_react-dom@19.3.0__react@19.3.0_react-native@0.88.2__@types+react@19.3.4__react@19.3.0__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21_react-native-worklets@0.13.0__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21__react@19.3.0__react-native@0.88.2___@types+react@19.3.4___react@19.3.0___@babel+core@7.29.21___@react-native+metro-config@0.89.1____@babel+core@7.29.21__@types+react@19.3.4_@expo+dom-webview@58.0.2_@expo+metro-runtime@58.0.19_@react-native+metro-config@0.89.1__@babel+core@7.29.21_@types+react@19.3.4_expo-linking@58.0.17_expo-router@58.0.35_expo-symbols@58.0.5_react-native-gesture-handler@3.3.0__react@19.3.0__react-native@0.88.2___@types+react@19.3.4___react@19.3.0___@babel+core@7.29.21___@react-native+metro-config@0.89.1____@babel+core@7.29.21__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21__@types+react@19.3.4_react-native-reanimated@4.7.1__react@19.3.0__react-native@0.88.2___@types+react@19.3.4___react@19.3.0___@babel+core@7.29.21___@react-native+metro-config@0.89.1____@babel+core@7.29.21__react-native-worklets@0.13.0___@babel+core@7.29.21___@react-native+metro-config@0.89.1____@babel+core@7.29.21___react@19.3.0___react-native@0.88.2____@types+react@19.3.4____react@19.3.0____@babel+core@7.29.21____@react-native+metro-config@0.89.1_____@babel+core@7.29.21___@types+react@19.3.4__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21__@types+react@19.3.4_react-native-safe-area-context@5.11.1__react@19.3.0__react-native@0.88.2___@types+react@19.3.4___react@19.3.0___@babel+core@7.29.21___@react-native+metro-config@0.89.1____@babel+core@7.29.21__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21__@types+react@19.3.4_react-native-screens@4.31.0__react@19.3.0__react-native@0.88.2___@types+react@19.3.4___react@19.3.0___@babel+core@7.29.21___@react-native+metro-config@0.89.1____@babel+core@7.29.21__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21__@types+react@19.3.4_react-native-web@0.21.4__react@19.3.0__react-dom@19.3.0___react@19.3.0_typescript@6.0.3",
     "npm:@react-native-vector-icons/common@^13.0.3": "13.0.4_expo-font@58.0.12__expo@58.1.4__react@19.3.0__react-native@0.88.2___@types+react@19.3.4___react@19.3.0___@babel+core@7.29.21___@react-native+metro-config@0.89.1____@babel+core@7.29.21__@babel+core@7.29.21__@expo+dom-webview@58.0.2__@expo+metro-runtime@58.0.19__@react-native+metro-config@0.89.1___@babel+core@7.29.21__@types+react@19.3.4__react-dom@19.3.0___react@19.3.0__react-native-web@0.21.4___react@19.3.0___react-dom@19.3.0____react@19.3.0_react@19.3.0_react-native@0.88.2__@types+react@19.3.4__react@19.3.0__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21",
     "npm:@rn-primitives/portal@^1.5.3": "1.5.3_react@19.3.0_react-native@0.88.2__@types+react@19.3.4__react@19.3.0__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21_react-native-web@0.21.4__react@19.3.0__react-dom@19.3.0___react@19.3.0_@types+react@19.3.4",
@@ -37,6 +43,38 @@
     "npm:typescript@6.0.3": "6.0.3",
     "npm:typescript@~6.0.3": "6.0.3",
     "npm:uniwind@1.13": "1.13.2_metro@0.88.2_react@19.3.0_react-native@0.88.2__@types+react@19.3.4__react@19.3.0__@babel+core@7.29.21__@react-native+metro-config@0.89.1___@babel+core@7.29.21_tailwindcss@4.1.18"
+  },
+  "jsr": {
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal@^1.0.12"
+      ]
+    },
+    "@std/expect@1.0.20": {
+      "integrity": "ffc4f3c33f732417e3e9acf3d995818c89984313c37d933b9ebbb4571d2887e9",
+      "dependencies": [
+        "jsr:@std/assert",
+        "jsr:@std/internal@^1.0.14",
+        "jsr:@std/path"
+      ]
+    },
+    "@std/internal@1.0.14": {
+      "integrity": "291516b3d4c35024d6ffbc0a9df5bf4c64116e05b50012cf846710152d2ffdf7"
+    },
+    "@std/path@1.1.6": {
+      "integrity": "c68485c2a4dfbb5ae3cc74fae4e8c4e5d874cf8a8ed12927917235c758b46cbe",
+      "dependencies": [
+        "jsr:@std/internal@^1.0.14"
+      ]
+    },
+    "@std/testing@1.0.21": {
+      "integrity": "a0d14b2519005242821565091127c7d6fa96ca1b330e84e9249afcd602ee764f",
+      "dependencies": [
+        "jsr:@std/assert",
+        "jsr:@std/internal@^1.0.14"
+      ]
+    }
   },
   "npm": {
     "2g@1.0.1_typescript@6.0.3": {

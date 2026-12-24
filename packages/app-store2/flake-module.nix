@@ -77,14 +77,28 @@
           exec deno run -A --node-modules-dir=none src/server.ts
         '';
       };
+
+      dev = pkgs.writeShellApplication {
+        name = "${name}-dev";
+        runtimeInputs = [ deno ];
+        text = ''
+          ${env}
+          exec deno task serve
+        '';
+      };
     in
     {
       packages.${name} = pkg;
+      packages."${name}-dev" = dev;
       packages."${name}-deps" = denoDeps;
 
       apps.${name} = {
         type = "app";
         program = lib.getExe pkg;
+      };
+      apps."${name}-dev" = {
+        type = "app";
+        program = lib.getExe dev;
       };
 
       devShells.${name} = pkgs.mkShell {

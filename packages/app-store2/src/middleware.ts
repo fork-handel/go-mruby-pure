@@ -1629,32 +1629,43 @@ const proxy_ = (() => {
 
     // Caddy renames the root (Expo's dev server would answer it).
     const path = url.pathname === "/__index" ? `/${url.search}` : req.url;
-    const target = new URL(service.url);
-    const headers = { ...req.headers, ...(session ? service.inject(session) : {}), host: target.host };
-    delete headers.origin;
-    delete headers.referer;
-    headers.cookie = forwardedCookies(req);
-    if (!headers.cookie) delete headers.cookie;
+    const target = new URL(path, service.url);
+    const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers)) {
+      if (v === undefined || k === "host" || k === "origin" || k === "referer" || k === "cookie" || k === "content-length") continue;
+      headers.set(k, Array.isArray(v) ? v.join(", ") : String(v));
+    }
+    if (session) for (const [k, v] of Object.entries(service.inject(session))) headers.set(k, String(v));
+    const cookies = forwardedCookies(req);
+    if (cookies) headers.set("cookie", cookies);
     // A service with a script for its pages gets its HTML whole, uncompressed, to put it in.
-    if (service.page) headers["accept-encoding"] = "identity";
-    const upstream = http.request({ hostname: target.hostname, port: target.port, method: req.method, path, headers }, (response) => {
-      const out = responseHeaders(service, response.headers, session ?? { frameAncestors: "" });
+    if (service.page) headers.set("accept-encoding", "identity");
+    try {
+      const hasBody = req.method !== "GET" && req.method !== "HEAD";
+      const body = hasBody ? await readBody(req) : undefined;
+      const response = await fetch(target, { method: req.method, headers, body, redirect: "manual" });
+      const upstreamHeaders = {};
+      for (const [k, v] of response.headers.entries()) {
+        if (k === "set-cookie" || k === "content-encoding" || k === "transfer-encoding") continue;
+        upstreamHeaders[k] = v;
+      }
+      const setCookies = response.headers.getSetCookie();
+      if (setCookies.length) upstreamHeaders["set-cookie"] = setCookies;
+      const out = responseHeaders(service, upstreamHeaders, session ?? { frameAncestors: "" });
       if (service.page && /^text\/html/i.test(String(out["content-type"] ?? ""))) {
-        const chunks = [];
-        response.on("data", (chunk) => chunks.push(chunk));
-        response.on("end", () => {
-          const html = Buffer.concat(chunks).toString().replace("</head>", `${service.page()}</head>`);
-          delete out["content-length"];
-          res.writeHead(response.statusCode ?? 502, { ...out, "content-length": Buffer.byteLength(html) });
-          res.end(html);
-        });
+        const html = (await response.text()).replace("</head>", `${service.page()}</head>`);
+        delete out["content-length"];
+        res.writeHead(response.status, { ...out, "content-length": Buffer.byteLength(html) });
+        res.end(html);
         return;
       }
-      res.writeHead(response.statusCode ?? 502, out);
-      response.pipe(res);
-    });
-    upstream.on("error", (err) => (res.headersSent ? res.destroy() : reply(res, 502, `${service.label} is not reachable: ${err.message}`)));
-    req.pipe(upstream);
+      const buf = Buffer.from(await response.arrayBuffer());
+      delete out["content-length"];
+      res.writeHead(response.status, { ...out, "content-length": buf.length });
+      res.end(buf);
+    } catch (err) {
+      if (!res.headersSent) reply(res, 502, `${service.label} is not reachable: ${err.message}`);
+    }
   }
 
   /** A WebSocket (Node-RED's comms channel): the request is replayed to the service with its credentials, then bytes go both ways. */

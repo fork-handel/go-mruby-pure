@@ -73,10 +73,6 @@ services:
     depends_on:
       collabora:
         condition: service_healthy
-      app-store1:
-        condition: service_healthy
-      app-store2:
-        condition: service_healthy
 
   yjs:
     image: opencloudeu/yjs:1.1.0
@@ -107,64 +103,6 @@ services:
     tmpfs:
       - /db:uid=1000,gid=1000
       - /app/vikunja/files:uid=1000,gid=1000
-
-  app-store1:
-    build:
-      context: ../packages/app-store1
-    network_mode: host
-    restart: unless-stopped
-    volumes:
-      - ../packages/app-store1:/app
-      - ../packages/ui:/packages/ui:ro
-      - ../packages/app-store1/node_modules:/packages/ui/node_modules:ro
-      - ../assets:/assets:ro
-      - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
-    environment:
-      PORT: "18002"
-      BASE_URL: https://store1.localhost
-      WOPI_HOSTS: localhost
-      DENO_CERT: /certs/caddy-root.crt
-    healthcheck:
-      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:18002/healthz'); if (!r.ok) Deno.exit(1)"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 5s
-
-  app-store2:
-    build:
-      context: ../packages/app-store2
-    network_mode: host
-    restart: unless-stopped
-    volumes:
-      - ../packages/app-store2:/app
-      - ../packages/ui:/packages/ui:ro
-      - ../packages/app-store2/node_modules:/packages/ui/node_modules:ro
-      - ../assets:/assets:ro
-      - ./docker/caddy-root.crt:/certs/caddy-root.crt:ro
-      - ./docker/oidc-signing.key:/certs/oidc-signing.key:ro
-    environment:
-      WOPI_SECRET: dev-only-wopi-secret
-      OC_JWT_SECRET: dev-only-oc-jwt-secret
-      OIDC_CLIENT_SECRET: plaat-dev-secret
-      OIDC_SIGNING_KEY_FILE: /certs/oidc-signing.key
-      OPERATON_ADMIN: operaton-admin:Dev-only-Zx9-secret!
-      OPERATON_USER_SECRET: dev-only-operaton-user-secret
-      PROXY_ADMINS: admin
-      STALWART_ADMIN: admin:dev-only-stalwart-admin
-      NODE_RED_JWT_SECRET: dev-only-node-red-jwt-secret
-      MATRIX_JWT_SECRET: dev-only-matrix-jwt-secret
-      MATRIX_SERVER_NAME: matrix.localhost
-      PORT: "18003"
-      BASE_URL: https://store2.localhost
-      WOPI_HOSTS: localhost
-      DENO_CERT: /certs/caddy-root.crt
-    healthcheck:
-      test: ["CMD", "deno", "eval", "const r = await fetch('http://127.0.0.1:18003/healthz'); if (!r.ok) Deno.exit(1)"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 5s
 
   collabora:
     image: collabora/code:25.04.2.1.1
