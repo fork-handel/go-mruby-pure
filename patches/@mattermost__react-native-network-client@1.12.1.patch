@@ -1,0 +1,168 @@
+diff --git a/ios/ApiClient/ApiClient.mm b/ios/ApiClient/ApiClient.mm
+--- a/ios/ApiClient/ApiClient.mm
++++ b/ios/ApiClient/ApiClient.mm
+@@ -85,6 +85,10 @@
+     [wrapper deleteWithBaseUrl:baseUrl endpoint:endpoint options:options resolve:resolve reject:reject];
+ }
+ 
++RCT_EXPORT_METHOD(request:(NSString *)baseUrl forEndpoint:(NSString *)endpoint withMethod:(NSString *)method withOptions:(NSDictionary *)options withResolver:(RCTPromiseResolveBlock)resolve withRejecter:(RCTPromiseRejectBlock)reject) {
++    [wrapper requestWithBaseUrl:baseUrl endpoint:endpoint method:method options:options resolve:resolve reject:reject];
++}
++
+ RCT_EXPORT_METHOD(upload:(NSString *)baseUrl forEndpoint:(NSString *)endpoint withFileUrl:(NSString *)fileUrlString withTaskId:(NSString *)taskId withOptions:(NSDictionary *)options withResolver:(RCTPromiseResolveBlock)resolve withRejecter:(RCTPromiseRejectBlock)reject) {
+     [wrapper uploadWithBaseUrlString:baseUrl endpoint:endpoint fileUrlString:fileUrlString taskId:taskId options:options resolve:resolve reject:reject];
+ }
+@@ -210,6 +214,11 @@
+ - (void)methodDelete:(NSString *)baseUrl endpoint:(NSString * _Nullable)endpoint options:(JS::NativeApiClient::RequestOptions &)options resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject { 
+     NSDictionary *opts = [self convertRequestOptionsToDictionary:options];
+     [wrapper deleteWithBaseUrl:baseUrl endpoint:endpoint options:opts resolve:resolve reject:reject];
++}
++
++- (void)request:(NSString *)baseUrl endpoint:(NSString * _Nullable)endpoint method:(NSString *)method options:(JS::NativeApiClient::RequestOptions &)options resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
++    NSDictionary *opts = [self convertRequestOptionsToDictionary:options];
++    [wrapper requestWithBaseUrl:baseUrl endpoint:endpoint method:method options:opts resolve:resolve reject:reject];
+ }
+ 
+ - (void)patch:(NSString *)baseUrl endpoint:(NSString * _Nullable)endpoint options:(JS::NativeApiClient::RequestOptions &)options resolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject { 
+diff --git a/ios/ApiClient/ApiClientWrapper.swift b/ios/ApiClient/ApiClientWrapper.swift
+--- a/ios/ApiClient/ApiClientWrapper.swift
++++ b/ios/ApiClient/ApiClientWrapper.swift
+@@ -158,6 +158,10 @@
+         handleRequest(for: baseUrl, withEndpoint: endpoint, withMethod: .delete, withOptions: JSON(options), withResolver: resolve, withRejecter: reject)
+     }
+ 
++    @objc public func request(baseUrl: String, endpoint: String, method: String, options: Dictionary<String, Any>, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
++        handleRequest(for: baseUrl, withEndpoint: endpoint, withMethod: HTTPMethod(rawValue: method.uppercased()), withOptions: JSON(options), withResolver: resolve, withRejecter: reject)
++    }
++
+     @objc public func upload(baseUrlString: String, endpoint: String, fileUrlString: String, taskId: String, options: Dictionary<String, Any>, resolve: @escaping RCTPromiseResolveBlock, reject: @escaping RCTPromiseRejectBlock) -> Void {
+         guard let baseUrl = URL(string: baseUrlString) else {
+             rejectMalformed(url: baseUrlString, withRejecter: reject)
+diff --git a/ios/NetworkClient.swift b/ios/NetworkClient.swift
+--- a/ios/NetworkClient.swift
++++ b/ios/NetworkClient.swift
+@@ -60,10 +60,19 @@
+     }
+     
+     func handleRequest(for url: URL, withMethod method: HTTPMethod, withSession session: Session, withOptions options: JSON, withResolver resolve: @escaping RCTPromiseResolveBlock, withRejecter reject: @escaping RCTPromiseRejectBlock) -> Void {
+-        let parameters = options["body"] == JSON.null ? nil : options["body"]
++        // String bodies are sent raw (e.g. WebDAV XML): JSONParameterEncoder would
++        // quote/escape them and the server rejects the mangled payload.
++        let rawBody = options["body"].string
++        let parameters = (rawBody != nil || options["body"] == JSON.null) ? nil : options["body"]
+         let encoder: ParameterEncoder = parameters != nil ? JSONParameterEncoder.default : URLEncodedFormParameterEncoder.default
+         let headers = getHTTPHeaders(from: options)
+-        let requestModifer = getRequestModifier(from: options)
++        let baseRequestModifer = getRequestModifier(from: options)
++        let requestModifer: Session.RequestModifier? = { request in
++            baseRequestModifer?(request)
++            if let rawBody = rawBody {
++                request.httpBody = rawBody.data(using: .utf8)
++            }
++        }
+ 
+         let request = session.request(url, method: method, parameters: parameters, encoder: encoder, headers: headers, requestModifier: requestModifer)
+             
+diff --git a/src/APIClient/NativeApiClient.ts b/src/APIClient/NativeApiClient.ts
+--- a/src/APIClient/NativeApiClient.ts
++++ b/src/APIClient/NativeApiClient.ts
+@@ -139,6 +139,12 @@
+         endpoint: string | null,
+         options?: RequestOptions,
+     ): Promise<ClientResponse>;
++    request(
++        baseUrl: string,
++        endpoint: string | null,
++        method: string,
++        options?: RequestOptions,
++    ): Promise<ClientResponse>;
+     upload(
+         baseUrl: string,
+         endpoint: string | null,
+diff --git a/src/APIClient/index.tsx b/src/APIClient/index.tsx
+--- a/src/APIClient/index.tsx
++++ b/src/APIClient/index.tsx
+@@ -161,6 +161,19 @@
+         return NativeApiClient.methodDelete(
+             this.baseUrl,
+             endpoint,
++            options as NativeRequestOptions,
++        ) as Promise<ClientResponse>;
++    };
++    request = (
++        endpoint: string,
++        method: string,
++        options?: RequestOptions,
++    ): Promise<ClientResponse> => {
++        validateRequestOptions(options);
++        return NativeApiClient.request(
++            this.baseUrl,
++            endpoint,
++            method,
+             options as NativeRequestOptions,
+         ) as Promise<ClientResponse>;
+     };
+diff --git a/src/types/APIClient.ts b/src/types/APIClient.ts
+--- a/src/types/APIClient.ts
++++ b/src/types/APIClient.ts
+@@ -82,6 +82,7 @@
+     post(url: string, options?: RequestOptions): Promise<ClientResponse>;
+     patch(url: string, options?: RequestOptions): Promise<ClientResponse>;
+     delete(url: string, options?: RequestOptions): Promise<ClientResponse>;
++    request(url: string, method: string, options?: RequestOptions): Promise<ClientResponse>;
+ }
+ 
+ export interface APIClientInterface {
+@@ -97,6 +98,7 @@
+     post(endpoint: string, options?: RequestOptions): Promise<ClientResponse>;
+     patch(endpoint: string, options?: RequestOptions): Promise<ClientResponse>;
+     delete(endpoint: string, options?: RequestOptions): Promise<ClientResponse>;
++    request(endpoint: string, method: string, options?: RequestOptions): Promise<ClientResponse>;
+     upload(
+         endpoint: string,
+         fileUrl: string,
+diff --git a/android/src/main/java/com/mattermost/networkclient/ApiClientModuleImpl.kt b/android/src/main/java/com/mattermost/networkclient/ApiClientModuleImpl.kt
+--- a/android/src/main/java/com/mattermost/networkclient/ApiClientModuleImpl.kt
++++ b/android/src/main/java/com/mattermost/networkclient/ApiClientModuleImpl.kt
+@@ -386,7 +386,7 @@
+         }
+     }
+ 
+-    private fun request(method: String, baseUrl: String, endpoint: String, options: ReadableMap?, promise: Promise) {
++    fun request(method: String, baseUrl: String, endpoint: String, options: ReadableMap?, promise: Promise) {
+         try {
+             val url = baseUrl.toHttpUrl()
+             val client = clients[url]
+diff --git a/android/src/newarch/java/com/ApiClientModule.kt b/android/src/newarch/java/com/ApiClientModule.kt
+--- a/android/src/newarch/java/com/ApiClientModule.kt
++++ b/android/src/newarch/java/com/ApiClientModule.kt
+@@ -62,6 +62,14 @@
+             return
+         }
+         implementation.delete(baseUrl, endpoint, options, promise)
++    }
++
++    override fun request(baseUrl: String?, endpoint: String?, method: String?, options: ReadableMap?, promise: Promise?) {
++        if (baseUrl.isNullOrEmpty() || endpoint.isNullOrEmpty() || method.isNullOrEmpty() || promise == null) {
++            promise?.reject(Exception("invalid request"))
++            return
++        }
++        implementation.request(method, baseUrl, endpoint, options, promise)
+     }
+ 
+     override fun upload(baseUrl: String?, endpoint: String?, fileUrl: String?, taskId: String?, options: ReadableMap?, promise: Promise?) {
+diff --git a/android/src/oldarch/java/com/ApiClientModule.kt b/android/src/oldarch/java/com/ApiClientModule.kt
+--- a/android/src/oldarch/java/com/ApiClientModule.kt
++++ b/android/src/oldarch/java/com/ApiClientModule.kt
+@@ -55,6 +55,11 @@
+     @ReactMethod
+     fun methodDelete(baseUrl: String, endpoint: String, options: ReadableMap?, promise: Promise) {
+         implementation.delete(baseUrl, endpoint, options, promise)
++    }
++
++    @ReactMethod
++    fun request(baseUrl: String, endpoint: String, method: String, options: ReadableMap?, promise: Promise) {
++        implementation.request(method, baseUrl, endpoint, options, promise)
+     }
+ 
+     @ReactMethod

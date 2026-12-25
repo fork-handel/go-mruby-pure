@@ -129,13 +129,22 @@ export default class ClientTracking {
                     });
                 }
 
+                // A 401 alone is not an error: OpenCloud access tokens expire
+                // every few minutes and the REST/DAV layers refresh + retry
+                // once. Log it at debug here; the layer that gives up logs the
+                // final failure as an error. Everything else stays an error.
+                const logFailure = (status_code: number | undefined, ...rest: unknown[]) =>
+                    status_code === 401
+                        ? logDebug('doFetchWithTracking: request failed', ...rest)
+                        : logError('doFetchWithTracking: request failed', ...rest);
+
                 let response: ClientResponse;
                 try {
                     response = await request!(toClientEndpoint(this.apiClient.baseUrl, url), requestOptions);
                 } catch (error) {
                     const response_error = error as ClientError;
                     const status_code = isErrorWithStatusCode(error) ? error.status_code : undefined;
-                    logError('doFetchWithTracking: request failed', 'method', method, 'status_code', status_code, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url), 'full_url', url, 'baseUrl', this.apiClient.baseUrl, 'error', getFullErrorMessage(error));
+                    logFailure(status_code, 'method', method, 'status_code', status_code, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url), 'full_url', url, 'baseUrl', this.apiClient.baseUrl, 'error', getFullErrorMessage(error));
                     throw new ClientError(this.apiClient.baseUrl, {
                         message: 'Received invalid response from the server.',
                         url,
@@ -165,7 +174,7 @@ export default class ClientTracking {
                     url,
                     headers,
                 });
-                logError('doFetchWithTracking: request failed', 'method', method, 'status_code', response.code, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url), 'full_url', url, 'baseUrl', this.apiClient.baseUrl);
+                logFailure(response.code, 'method', method, 'status_code', response.code, 'url', cleanUrlForLogging(this.apiClient.baseUrl, url), 'full_url', url, 'baseUrl', this.apiClient.baseUrl);
                 throw error;
             },
         );

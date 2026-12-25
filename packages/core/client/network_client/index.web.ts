@@ -101,17 +101,20 @@ class WebAPIClient implements APIClientInterface {
         delete API_CLIENTS[this.baseUrl];
     };
 
-    head = (endpoint: string, options?: RequestOptions) => this.request('HEAD', endpoint, options);
-    get = (endpoint: string, options?: RequestOptions) => this.request('GET', endpoint, options);
-    put = (endpoint: string, options?: RequestOptions) => this.request('PUT', endpoint, options);
-    post = (endpoint: string, options?: RequestOptions) => this.request('POST', endpoint, options);
-    patch = (endpoint: string, options?: RequestOptions) => this.request('PATCH', endpoint, options);
-    delete = (endpoint: string, options?: RequestOptions) => this.request('DELETE', endpoint, options);
+    head = (endpoint: string, options?: RequestOptions) => this.doRequest('HEAD', endpoint, options);
+    get = (endpoint: string, options?: RequestOptions) => this.doRequest('GET', endpoint, options);
+    put = (endpoint: string, options?: RequestOptions) => this.doRequest('PUT', endpoint, options);
+    post = (endpoint: string, options?: RequestOptions) => this.doRequest('POST', endpoint, options);
+    patch = (endpoint: string, options?: RequestOptions) => this.doRequest('PATCH', endpoint, options);
+    delete = (endpoint: string, options?: RequestOptions) => this.doRequest('DELETE', endpoint, options);
+    // Generic request for non-standard methods (e.g. WebDAV PROPFIND/REPORT/MKCOL/MOVE).
+    // Signature matches the native network client: (endpoint, method, options).
+    request = (endpoint: string, method: string, options?: RequestOptions) => this.doRequest(method, endpoint, options);
 
     upload = (_endpoint: string, _fileUrl: string) => unsupported('APIClient.upload');
     download = (_endpoint: string, _filePath: string) => unsupported('APIClient.download');
 
-    private request = async (
+    private doRequest = async (
         method: string,
         endpoint: string,
         options: RequestOptions = {},

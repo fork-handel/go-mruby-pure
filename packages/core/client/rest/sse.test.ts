@@ -11,7 +11,7 @@ jest.mock('@react-native-community/netinfo', () => ({
 }));
 jest.mock('@plaatfm/core/managers/network_manager', () => ({
     __esModule: true,
-    default: {getClient: jest.fn()},
+    default: {getClient: jest.fn(), openStream: jest.fn()},
 }));
 jest.mock('@plaatfm/core/utils/credentials', () => ({getServerCredentials: jest.fn()}));
 jest.mock('@plaatfm/core/auth/token_refresh', () => ({
@@ -104,7 +104,7 @@ describe('subscribeToServerEvents resilience', () => {
 
     it('watchdog reconnects a stream that goes silent after keepalives', async () => {
         const fetchMock = jest.fn(async () => streamResponse([':keepalive\n\n']));
-        global.fetch = fetchMock as unknown as typeof fetch;
+        (NetworkManager.openStream as jest.Mock).mockImplementation(fetchMock);
 
         unsubscribe = subscribeToServerEvents(serverUrl, jest.fn());
         await flush();
@@ -120,7 +120,7 @@ describe('subscribeToServerEvents resilience', () => {
 
     it('does not trip the watchdog on a silent stream that never sent keepalives', async () => {
         const fetchMock = jest.fn(async () => streamResponse(['event: folder-created\ndata: {}\n\n']));
-        global.fetch = fetchMock as unknown as typeof fetch;
+        (NetworkManager.openStream as jest.Mock).mockImplementation(fetchMock);
 
         unsubscribe = subscribeToServerEvents(serverUrl, jest.fn());
         await flush();
@@ -137,7 +137,7 @@ describe('subscribeToServerEvents resilience', () => {
             .fn()
             .mockRejectedValueOnce(new Error('network down'))
             .mockImplementation(async () => streamResponse([]));
-        global.fetch = fetchMock as unknown as typeof fetch;
+        (NetworkManager.openStream as jest.Mock).mockImplementation(fetchMock);
 
         unsubscribe = subscribeToServerEvents(serverUrl, jest.fn());
         await flush();

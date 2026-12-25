@@ -103,6 +103,25 @@ describe('REST Client token refresh', () => {
         expect(apiClient.get).toHaveBeenCalledTimes(2);
     });
 
+    test('a retry still returning 401 ends the session via the access-token-rejected handler', async () => {
+        const apiClient = TestHelper.createMockApiClient();
+        jest.mocked(apiClient.get)
+            .mockResolvedValueOnce({ok: false, code: 401, headers: {}, data: {message: 'unauthorized'}})
+            .mockResolvedValueOnce({ok: false, code: 401, headers: {}, data: {message: 'still unauthorized'}});
+
+        const client = new Client(apiClient);
+        client.setTokenRefresher(jest.fn().mockResolvedValue('new-token'));
+        const onFailure = jest.fn();
+        const onRejected = jest.fn();
+        client.setAuthFailureHandler(onFailure);
+        client.setAccessTokenRejectedHandler(onRejected);
+
+        await expect(client.get('https://example.com/api')).rejects.toMatchObject({status_code: 401});
+        expect(onRejected).toHaveBeenCalledTimes(1);
+        expect(onFailure).not.toHaveBeenCalled();
+        expect(apiClient.get).toHaveBeenCalledTimes(2);
+    });
+
     test('other errors do not refresh', async () => {
         const apiClient = TestHelper.createMockApiClient();
         jest.mocked(apiClient.get).mockResolvedValue({ok: false, code: 500, headers: {}, data: {message: 'boom'}});
@@ -117,8 +136,8 @@ describe('REST Client token refresh', () => {
 });
 
 describe('DAV Client token refresh', () => {
-    // WebDAV methods bypass doFetchWithTracking (fetchDav is a raw transport),
-    // so they share the 401 refresh-retry via ClientBase.fetchDavWithRefresh:
+    // WebDAV methods bypass doFetchWithTracking, so they share the 401
+    // refresh-retry via NetworkManager.fetchDavWithRefresh:
     // a folder listing after the access token expired renews instead of
     // failing (specs/10.4).
     const emptyListing =
@@ -128,46 +147,44 @@ describe('DAV Client token refresh', () => {
         '<d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop>' +
         '<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>';
 
-    const fakeResponse = (status: number, body = '') => ({
+    // DAV goes through the network client (apiClient.request); mock that.
+    const davResponse = (status: number, body = '') => ({
         ok: status >= 200 && status < 300,
-        status,
-        headers: new Map<string, string>(),
-        text: async () => body,
-        arrayBuffer: async () => new ArrayBuffer(0),
+        code: status,
+        headers: {},
+        data: body,
     });
+
+    const mockDavRequest = (...responses: ReturnType<typeof davResponse>[]) => {
+        const request = jest.fn();
+        for (const r of responses) request.mockResolvedValueOnce(r);
+        return request;
+    };
 
     afterEach(() => {
         delete (globalThis as any).fetch;
     });
 
     test('a PROPFIND 401 refreshes once and retries with the new token', async () => {
-        const fetchMock = jest
-            .fn()
-            .mockResolvedValueOnce(fakeResponse(401, 'unauthorized'))
-            .mockResolvedValueOnce(fakeResponse(207, emptyListing));
-        (globalThis as any).fetch = fetchMock;
-
         const client = TestHelper.createClient('https://example.com', 'stale-token');
+        const request = mockDavRequest(davResponse(401, 'unauthorized'), davResponse(207, emptyListing));
+        (client.apiClient as any).request = request;
         const refresher = jest.fn().mockResolvedValue('new-token');
         client.setTokenRefresher(refresher);
 
         const {children} = await client.list('drive1', '/');
         expect(children).toEqual([]);
         expect(refresher).toHaveBeenCalledTimes(1);
-        expect(fetchMock).toHaveBeenCalledTimes(2);
-        const firstHeaders = getFirstCall(fetchMock)[1].headers as Record<string, string>;
-        const retryHeaders = getLastCall(fetchMock)[1].headers as Record<string, string>;
+        expect(request).toHaveBeenCalledTimes(2);
+        const firstHeaders = request.mock.calls[0][2].headers as Record<string, string>;
+        const retryHeaders = request.mock.calls[1][2].headers as Record<string, string>;
         expect(firstHeaders.Authorization).toContain('stale-token');
         expect(retryHeaders.Authorization).toContain('new-token');
     });
 
     test('a PROPFIND retry failing with a non-401 propagates its own error and does not end the session', async () => {
-        (globalThis as any).fetch = jest
-            .fn()
-            .mockResolvedValueOnce(fakeResponse(401, 'unauthorized'))
-            .mockResolvedValueOnce(fakeResponse(500, 'boom'));
-
         const client = TestHelper.createClient('https://example.com', 'stale-token');
+        (client.apiClient as any).request = mockDavRequest(davResponse(401, 'unauthorized'), davResponse(500, 'boom'));
         client.setTokenRefresher(jest.fn().mockResolvedValue('new-token'));
         const onFailure = jest.fn();
         client.setAuthFailureHandler(onFailure);
@@ -177,9 +194,8 @@ describe('DAV Client token refresh', () => {
     });
 
     test('a rejected refresh on a PROPFIND calls the failure handler and keeps the error', async () => {
-        (globalThis as any).fetch = jest.fn().mockResolvedValue(fakeResponse(401, 'unauthorized'));
-
         const client = TestHelper.createClient('https://example.com', 'stale-token');
+        (client.apiClient as any).request = jest.fn().mockResolvedValue(davResponse(401, 'unauthorized'));
         client.setTokenRefresher(jest.fn().mockRejectedValue(new Error('refresh rejected')));
         const onFailure = jest.fn();
         client.setAuthFailureHandler(onFailure);
@@ -189,6 +205,13 @@ describe('DAV Client token refresh', () => {
     });
 
     test('a raw GET 401 (getBytes) refreshes once and retries', async () => {
+        const fakeResponse = (status: number) => ({
+            ok: status >= 200 && status < 300,
+            status,
+            headers: new Map<string, string>(),
+            text: async () => '',
+            arrayBuffer: async () => new ArrayBuffer(0),
+        });
         const fetchMock = jest.fn().mockResolvedValueOnce(fakeResponse(401)).mockResolvedValueOnce(fakeResponse(200));
         (globalThis as any).fetch = fetchMock;
 

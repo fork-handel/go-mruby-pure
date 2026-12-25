@@ -1,6 +1,13 @@
+import type {RawClientResponse} from '@plaatfm/core/client/raw_response';
 import type ClientBase from '@plaatfm/core/client/base';
 import type {Constructor} from '@plaatfm/core/client/client_types';
 import {parse, spacesPath} from '@plaatfm/core/client/rest/webdav';
+
+// Lazy: NetworkManager imports the REST client (which mixes in this file), so a
+// static import here is a require cycle. Resolved at call time, after init.
+const fetchDav = (client: ClientBase, url: string, makeInit: () => RequestInit, baseUrl?: string): Promise<RawClientResponse> =>
+    require('@plaatfm/core/managers/network_manager').default.fetchDavWithRefresh(client, url, makeInit, baseUrl);
+
 
 export type FileVersion = {
     /** The version id, which is the last segment of its meta path. */
@@ -21,7 +28,7 @@ const ClientVersions = <TBase extends Constructor<ClientBase>>(superclass: TBase
     class extends superclass {
         listFileVersions = async (fileId: string): Promise<FileVersion[]> => {
             const prefix = `/meta/${fileId}/v`;
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(prefix),
                 () => ({
                     method: 'PROPFIND',
@@ -45,7 +52,7 @@ const ClientVersions = <TBase extends Constructor<ClientBase>>(superclass: TBase
          * from restoreFileVersion.ts.
          */
         restoreFileVersion = async (driveId: string, fileId: string, versionKey: string, path: string) => {
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(`/meta/${fileId}/v/${versionKey}`),
                 () => ({
                     method: 'COPY',

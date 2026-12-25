@@ -187,9 +187,10 @@ export function subscribeToServerEvents(
                 credential.expiresAt &&
                 credential.expiresAt - Date.now() <= 60_000
             ) {
-                // Access tokens live ~5 minutes (specs/02). SSE uses raw fetch so it
-                // bypasses the API client's 401-refresh; proactively refresh to avoid
-                // connecting with a stale token and then spinning on 401 retries.
+                // Access tokens live ~5 minutes (specs/02). SSE streams via
+                // NetworkManager.openStream, which bypasses the API client's
+                // 401-refresh; proactively refresh to avoid connecting with a
+                // stale token and then spinning on 401 retries.
                 try {
                     const token = await refreshServerToken(serverUrl);
                     client.setClientCredentials(token);
@@ -200,14 +201,15 @@ export function subscribeToServerEvents(
 
             const base = client.getBaseUrl().replace(/\/+$/, '');
             const headers = client.getRequestHeaders('get') as Record<string, string>;
-            const res = await fetch(`${base}${ENDPOINT}`, {
-                headers: {
+            const res = await NetworkManager.openStream(
+                `${base}${ENDPOINT}`,
+                {
                     ...headers,
                     Accept: 'text/event-stream',
                     ...(lastEventId ? {'Last-Event-ID': lastEventId} : {}),
                 },
-                signal: attemptController.signal,
-            });
+                attemptController.signal,
+            );
 
             if (res.status === 401 && !refreshedAfter401) {
                 try {

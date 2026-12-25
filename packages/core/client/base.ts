@@ -1,6 +1,4 @@
 import ClientTracking from '@plaatfm/core/client/tracking';
-import {fetchDav, type RawClientResponse} from '@plaatfm/core/client/raw_response';
-import {isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
 
 import type {APIClientInterface} from '@plaatfm/core/client/network_client';
 import type {ClientOptions} from '@plaatfm/core/client/client_types';
@@ -11,13 +9,14 @@ export default class ClientBase extends ClientTracking {
     // OpenCloud access tokens live ~5 minutes. The refresher is wired by
     // NetworkManager (`refreshServerToken`, single-flight + rotation-safe);
     // both transports below (REST `doFetchWithTracking`, overridden in
-    // rest/index.ts, and DAV `fetchDavWithRefresh`) share it: on a 401,
+    // rest/index.ts, and DAV `NetworkManager.fetchDavWithRefresh`) share it: on a 401,
     // refresh once and retry the same request with the new token. DAV needs
-    // the same path because `fetchDav` bypasses `doFetchWithTracking` —
+    // the same path because DAV bypasses `doFetchWithTracking` —
     // without it, a folder listing after token expiry fails instead of
     // renewing the session (specs/10.4).
     protected tokenRefresher: (() => Promise<string>) | null = null;
     protected authFailureHandler: ((error: unknown) => void) | null = null;
+    protected accessTokenRejectedHandler: ((error: unknown) => void) | null = null;
 
     /** The unlocked vault's root, which marks the resources it parses as `isInVault`. Set by the host. */
     vaultRoot: string | null = null;
@@ -33,34 +32,8 @@ export default class ClientBase extends ClientTracking {
         this.authFailureHandler = handler;
     }
 
-    /**
-     * `fetchDav` with the shared 401 refresh-retry. `makeInit` is a factory
-     * (not a fixed init) so the retry rebuilds headers from the client's
-     * current token via `getRequestHeaders` instead of replaying the stale
-     * Authorization header that just failed.
-     */
-    async fetchDavWithRefresh(url: string, makeInit: () => RequestInit, baseUrl = ''): Promise<RawClientResponse> {
-        try {
-            return await fetchDav(url, makeInit(), baseUrl);
-        } catch (error) {
-            if (this.tokenRefresher && isErrorWithStatusCode(error) && error.status_code === 401) {
-                let token: string;
-                try {
-                    token = await this.tokenRefresher();
-                } catch (refreshError) {
-                    // Only a rejected refresh ends the session. A retry that
-                    // fails for another reason (403/500/network) propagates
-                    // its own error instead of masquerading as a dead session.
-                    this.authFailureHandler?.(refreshError);
-                    throw error;
-                }
-                if (token) {
-                    this.setClientCredentials(token);
-                    return fetchDav(url, makeInit(), baseUrl);
-                }
-            }
-            throw error;
-        }
+    setAccessTokenRejectedHandler(handler: ((error: unknown) => void) | null) {
+        this.accessTokenRejectedHandler = handler;
     }
 
     constructor(apiClient: APIClientInterface, _serverUrl?: string, bearerToken?: string, csrfToken?: string) {

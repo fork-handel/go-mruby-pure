@@ -1,12 +1,19 @@
 import {isApiError, isNotFound} from '@plaatfm/core/client/error';
-import {fetchRaw} from '@plaatfm/core/client/raw_response';
+import {fetchRaw, type RawClientResponse} from '@plaatfm/core/client/raw_response';
 import {isInsideVault} from '@plaatfm/extension-system/vault';
 import {XMLParser} from 'fast-xml-parser';
+import {logDebug} from '@plaatfm/core/utils/log';
 
 import type ClientBase from '@plaatfm/core/client/base';
 import type {Constructor} from '@plaatfm/core/client/client_types';
 
 import type {ClientResponse} from '@plaatfm/core/client/network_client';
+
+// Lazy: NetworkManager imports the REST client (which mixes in this file), so a
+// static import here is a require cycle. Resolved at call time, after init.
+const fetchDav = (client: ClientBase, url: string, makeInit: () => RequestInit, baseUrl?: string): Promise<RawClientResponse> =>
+    require('@plaatfm/core/managers/network_manager').default.fetchDavWithRefresh(client, url, makeInit, baseUrl);
+
 
 export type Entry = {path: string; props: Record<string, any>};
 export type Lock = {token: string; timeout?: string};
@@ -283,7 +290,8 @@ const escapeXmlText = (value: string) => value.replace(/[<>&"']/g, (c) => `&#${c
 const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) =>
     class extends superclass {
         propfind = async (prefix: string, props: string, depth: number | 'infinity') => {
-            const res = await this.fetchDavWithRefresh(
+            logDebug('ClientWebdav: PROPFIND starting', prefix);
+            const res = await fetchDav(this, 
                 this.getDavUrl(prefix),
                 () => ({
                     method: 'PROPFIND',
@@ -296,6 +304,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
                 }),
                 this.getBaseUrl(),
             );
+            logDebug('ClientWebdav: PROPFIND response received', prefix);
             return String(res.data ?? '');
         };
 
@@ -387,7 +396,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
         };
 
         private transfer = async (method: 'MOVE' | 'COPY', from: string, to: string, overwrite: boolean) => {
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(from),
                 () => ({
                     method,
@@ -421,7 +430,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
         };
 
         mkcol = async (driveId: string, path: string) => {
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(spacesPath(driveId, path)),
                 () => ({
                     method: 'MKCOL',
@@ -490,7 +499,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
         };
 
         compliance = async (driveId: string, path = '/') => {
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(spacesPath(driveId, path)),
                 () => ({
                     method: 'OPTIONS',
@@ -533,7 +542,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
                 refresh,
             }: {owner?: string; timeout?: string; refresh?: string} = {},
         ): Promise<Lock> => {
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(spacesPath(driveId, path)),
                 () => {
                     const headers: Record<string, string> = {
@@ -563,7 +572,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
         };
 
         unlock = async (driveId: string, path: string, token: string) => {
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(spacesPath(driveId, path)),
                 () => ({
                     method: 'UNLOCK',
@@ -598,7 +607,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
         };
 
         removeProperties = async (driveId: string, path: string, names: string[]) => {
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(spacesPath(driveId, path)),
                 () => ({
                     method: 'PROPPATCH',
@@ -618,7 +627,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
                 })
                 .join('');
 
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(spacesPath(driveId, path)),
                 () => ({
                     method: 'PROPPATCH',
@@ -682,7 +691,7 @@ const ClientWebdav = <TBase extends Constructor<ClientBase>>(superclass: TBase) 
 
         customRequest = async (driveId: string, path: string, init: RequestInit) => {
             const method = (init.method || 'GET').toUpperCase();
-            const res = await this.fetchDavWithRefresh(
+            const res = await fetchDav(this, 
                 this.getDavUrl(spacesPath(driveId, path)),
                 () => ({
                     method,

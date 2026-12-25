@@ -10,6 +10,36 @@ import {logDebug, logWarning} from '@plaatfm/core/utils/log';
 
 type OidcCredentialFields = Pick<ServerCredential, 'refreshToken' | 'expiresAt' | 'clientId'>;
 
+// Mattermost's native BearerAuthenticationAdapter reads the internet-password
+// value directly as the access token. OIDC data belongs in a separate item.
+const OIDC_SERVICE_PREFIX = 'oidc-credentials::';
+const oidcOptions = (serverUrl: string) => ({
+    service: `${OIDC_SERVICE_PREFIX}${serverUrl}`,
+    accessGroup: getKeychainAccessGroup(),
+});
+
+const readOidcFields = async (serverUrl: string): Promise<OidcCredentialFields> => {
+    const stored = await KeyChain.getGenericPassword(oidcOptions(serverUrl));
+    if (!stored) return {};
+    try {
+        return JSON.parse(stored.password) as OidcCredentialFields;
+    } catch {
+        return {};
+    }
+};
+
+const writeOidcFields = async (serverUrl: string, fields: OidcCredentialFields) => {
+    if (!fields.refreshToken && !fields.expiresAt && !fields.clientId) {
+        await KeyChain.resetGenericPassword(oidcOptions(serverUrl));
+        return;
+    }
+    const stored = await KeyChain.setGenericPassword(serverUrl, JSON.stringify(fields), {
+        ...oidcOptions(serverUrl),
+        securityLevel: KeyChain.SECURITY_LEVEL.SECURE_SOFTWARE,
+    });
+    if (stored === false) throw new Error('failed to store OIDC credentials');
+};
+
 let cachedServerCredentials: ServerCredential[] | undefined;
 let cachedKeychainAccessGroup: string | undefined;
 // Credentials removed while `getAllServerCredentials()` is reading from the
@@ -57,7 +87,7 @@ const getAllKeychainServerUrls = async (): Promise<string[]> => {
     }
 
     const services = await KeyChain.getAllGenericPasswordServices();
-    return services.filter(Boolean);
+    return services.filter((service) => service && !service.startsWith(OIDC_SERVICE_PREFIX));
 };
 
 export const getAllServerCredentials = async (knownServerUrls?: string[]): Promise<ServerCredential[]> => {
@@ -109,15 +139,7 @@ export const getActiveServerUrl = async () => {
     return (await DatabaseManager.getActiveServerUrl()) || undefined;
 };
 
-/**
- * The keychain password holds the access token, or -- once OIDC fields are
- * present -- a JSON record of it plus the refresh token. A bare token (older
- * entries, or mattermost's own format) still reads back as just the token.
- */
-const encodeSecret = (token: string, oidc: OidcCredentialFields) => {
-    return oidc.refreshToken || oidc.expiresAt || oidc.clientId ? JSON.stringify({token, ...oidc}) : token;
-};
-
+/** Read the old combined entry so it can be migrated to Mattermost's token format. */
 const decodeSecret = (secret: string): {token: string} & OidcCredentialFields => {
     if (secret.startsWith('{')) {
         try {
@@ -177,7 +199,8 @@ export const setServerCredentials = async (
             clientId: oidc?.clientId ?? existing?.clientId,
         };
 
-        const stored = await KeyChain.setInternetCredentials(serverUrl, token, encodeSecret(token, fields), {
+        await writeOidcFields(serverUrl, fields);
+        const stored = await KeyChain.setInternetCredentials(serverUrl, token, token, {
             accessGroup: getKeychainAccessGroup(),
             securityLevel: KeyChain.SECURITY_LEVEL.SECURE_SOFTWARE,
         });
@@ -189,6 +212,7 @@ export const setServerCredentials = async (
         // flight; undo the write instead of resurrecting the server.
         if (isRemoved() && !options?.allowAfterRemoval) {
             await KeyChain.resetInternetCredentials({server: serverUrl});
+            await KeyChain.resetGenericPassword(oidcOptions(serverUrl));
             return;
         }
 
@@ -198,14 +222,16 @@ export const setServerCredentials = async (
         // when this server is the active one; a background token refresh must
         // not replace the active shell session. Dynamic import avoids a cycle:
         // shell_bridge reads credentials from this module.
-        void import('@plaatfm/core/managers/shell_bridge')
-            .then(async ({publishSession}) => {
-                const active = await getActiveServerUrl();
-                if (active === serverUrl) {
-                    await publishSession(serverUrl);
-                }
-            })
-            .catch(() => undefined);
+        if ((globalThis as {__plaatSession?: (session: unknown) => void}).__plaatSession) {
+            void import('@plaatfm/core/managers/shell_bridge')
+                .then(async ({publishSession}) => {
+                    const active = await getActiveServerUrl();
+                    if (active === serverUrl) {
+                        await publishSession(serverUrl);
+                    }
+                })
+                .catch(() => undefined);
+        }
     } catch (e) {
         logWarning('setServerCredentials: could not set credentials', getFullErrorMessage(e));
         throw e;
@@ -214,19 +240,22 @@ export const setServerCredentials = async (
 
 export const removeServerCredentials = async (serverUrl: string) => {
     await KeyChain.resetInternetCredentials({server: serverUrl});
+    await KeyChain.resetGenericPassword(oidcOptions(serverUrl));
     replaceCachedCredential(serverUrl, null);
 
     // Keep the GTK shell's MCP gateway in sync (specs/02 R2). Only clear the
     // published session when the removed server is the active one; forgetting a
     // non-active saved account must not log out the active shell session.
-    void import('@plaatfm/core/managers/shell_bridge')
-        .then(async ({publishSession}) => {
-            const active = await getActiveServerUrl();
-            if (!active || active === serverUrl) {
-                await publishSession(active || serverUrl);
-            }
-        })
-        .catch(() => undefined);
+    if ((globalThis as {__plaatSession?: (session: unknown) => void}).__plaatSession) {
+        void import('@plaatfm/core/managers/shell_bridge')
+            .then(async ({publishSession}) => {
+                const active = await getActiveServerUrl();
+                if (!active || active === serverUrl) {
+                    await publishSession(active || serverUrl);
+                }
+            })
+            .catch(() => undefined);
+    }
 };
 
 export const removeActiveServerCredentials = async () => {
@@ -261,10 +290,20 @@ export const getServerCredentials = async (
 
         const parts = credentials.username.split(',');
         const userId = parts[parts.length - 1];
-        const {token, ...oidc} = decodeSecret(credentials.password);
+        const {token, ...legacyOidc} = decodeSecret(credentials.password);
+        const oidc = credentials.password.startsWith('{') ? legacyOidc : await readOidcFields(serverUrl);
 
         if (!token || token === 'undefined') {
             return null;
+        }
+
+        if (credentials.password !== token) {
+            await writeOidcFields(serverUrl, oidc);
+            const stored = await KeyChain.setInternetCredentials(serverUrl, token, token, {
+                accessGroup: getKeychainAccessGroup(),
+                securityLevel: KeyChain.SECURITY_LEVEL.SECURE_SOFTWARE,
+            });
+            if (stored === false) throw new Error('failed to migrate credentials');
         }
 
         return {

@@ -85,3 +85,15 @@ export function onRefreshFailed(serverUrl: string, error: unknown): boolean {
     DeviceEventEmitter.emit(Events.SESSION_EXPIRED, serverUrl);
     return true;
 }
+
+/**
+ * A freshly refreshed access token was still rejected (401 on the retry):
+ * the session is dead even though the refresh itself succeeded (revoked
+ * session, deleted user). End it unconditionally — unlike `onRefreshFailed`,
+ * there is no "server merely unreachable" reading of a 401 to a new token.
+ */
+export function onAccessTokenRejected(serverUrl: string, error: unknown): boolean {
+    logWarning('access token rejected after refresh; ending session for', serverUrl, getFullErrorMessage(error));
+    DeviceEventEmitter.emit(Events.SESSION_EXPIRED, serverUrl);
+    return true;
+}

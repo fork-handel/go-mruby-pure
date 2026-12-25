@@ -1,3 +1,4 @@
+import NetworkManager from "@plaatfm/core/managers/network_manager";
 import DatabaseManager from "@plaatfm/core/database/manager";
 import { GROUPWARE_PATH, GROUPWARE_URL } from "@plaatfm/core/constants";
 import { getBaseUrl, getRequestHeaders } from "@plaatfm/core/client/useWebdavSource";
@@ -20,9 +21,19 @@ export async function mapsRequest(path: string, init: RequestInit = {}) {
     ...(serverUrl ? getRequestHeaders(serverUrl, (init.method || "get").toLowerCase()) : {}),
     ...(init.headers as Record<string, string> | undefined),
   };
-  const res = await fetch(`${base}/${path}`, { ...init, headers });
-  if (!res.ok) throw new Error(`${res.status} ${base}/${path}`);
-  return res;
+  const apiClient: any = await NetworkManager.getApiClient(base);
+  const method = (init.method || "GET").toUpperCase();
+  const response = await apiClient.request(`/${path}`, method, { headers, body: init.body as any });
+  if (!response.ok) throw new Error(`${response.code} ${base}/${path}`);
+  return {
+    ok: response.ok,
+    status: response.code,
+    code: response.code,
+    headers: response.headers,
+    data: response.data,
+    json: async () => response.data,
+    text: async () => (typeof response.data === "string" ? response.data : JSON.stringify(response.data)),
+  };
 }
 
 export const mapsGet = <T>(path: string) =>

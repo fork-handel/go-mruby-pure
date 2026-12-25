@@ -13,6 +13,7 @@ export enum SECURITY_LEVEL {
 }
 
 const PREFIX = 'plaat.keychain.internet:';
+const GENERIC_PREFIX = 'plaat.keychain.generic:';
 
 const read = (server: string): Stored | undefined => {
     try {
@@ -70,6 +71,34 @@ export async function resetInternetCredentials({server}: BaseOptions & {server?:
     if (server) {
         globalThis.localStorage?.removeItem(PREFIX + server);
     }
+    return true;
+}
+
+export async function setGenericPassword(
+    username: string,
+    password: string,
+    options?: SetOptions,
+): Promise<false | Result> {
+    const service = options?.service ?? '';
+    try {
+        globalThis.localStorage.setItem(GENERIC_PREFIX + service, JSON.stringify({username, password} satisfies Stored));
+        return {service, storage: 'localStorage'} as unknown as Result;
+    } catch {
+        return false;
+    }
+}
+
+export async function getGenericPassword(options?: BaseOptions): Promise<false | {username: string; password: string}> {
+    try {
+        const raw = globalThis.localStorage?.getItem(GENERIC_PREFIX + (options?.service ?? ''));
+        return raw ? (JSON.parse(raw) as Stored) : false;
+    } catch {
+        return false;
+    }
+}
+
+export async function resetGenericPassword(options?: BaseOptions): Promise<boolean> {
+    globalThis.localStorage?.removeItem(GENERIC_PREFIX + (options?.service ?? ''));
     return true;
 }
 

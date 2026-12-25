@@ -125,9 +125,9 @@ export const label = tv({
             'title-4': 'web:text-[118%] native:text-[17px] font-bold tracking-tight',
             heading: 'font-bold',
             document:
-                'font-[family-name:var(--document-font-family)] web:text-[length:var(--document-font-size)] native:text-[16px] leading-[140%]',
-            body: 'font-normal leading-[140%]',
-            caption: 'web:text-[82%] native:text-[12px] font-normal leading-[140%]',
+                'font-[family-name:var(--document-font-family)] web:text-[length:var(--document-font-size)] native:text-[16px] leading-[1.4]',
+            body: 'font-normal leading-[1.4]',
+            caption: 'web:text-[82%] native:text-[12px] font-normal leading-[1.4]',
             'caption-heading': 'web:text-[82%] native:text-[12px] font-bold',
             monospace:
                 'font-[family-name:var(--monospace-font-family)] web:text-[length:var(--monospace-font-size)] native:text-[15px]',

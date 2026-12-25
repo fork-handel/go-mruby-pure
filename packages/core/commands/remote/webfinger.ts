@@ -12,12 +12,8 @@ export const resolveWebfinger = async (serverUrl: string) => {
     try {
         const client = NetworkManager.getClient(serverUrl);
         const url = `${serverUrl}/.well-known/webfinger?resource=${encodeURIComponent(serverUrl)}`;
-        const response = await fetch(url, {headers: client.getRequestHeaders('get') as Record<string, string>});
-        if (!response.ok) {
-            throw new Error(`${response.status} ${url}`);
-        }
-        const data = (await response.json()) as {links?: WebfingerLink[]};
-        return {links: data.links ?? []};
+        const data = await client.get<{links?: WebfingerLink[]}>(url);
+        return {links: data?.links ?? []};
     } catch (error) {
         logDebug('error on resolveWebfinger', getFullErrorMessage(error));
         return {error};

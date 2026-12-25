@@ -5,7 +5,9 @@ node_modules
 .direnv
 dist
 .expo
-vendor
+vendor/*
+!vendor/
+!vendor/react-native-network-client
 !linux/vendor/
 !linux/vendor/plaat-fm-web-gtk.tar.xz
 !server/opencloud/overlay/vendor/

@@ -22,7 +22,9 @@ import ClientUsers, {type ClientUsersMix} from '@plaatfm/core/client/rest/users'
 import ClientVersions, {type ClientVersionsMix} from '@plaatfm/core/client/rest/versions';
 import ClientWebdav, {type ClientWebdavMix} from '@plaatfm/core/client/rest/webdav';
 
-import {isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
+import {getFullErrorMessage, isErrorWithStatusCode} from '@plaatfm/core/utils/errors';
+import {logDebug, logError} from '@plaatfm/core/utils/log';
+import {cleanUrlForLogging} from '@plaatfm/core/utils/url';
 
 import type {APIClientInterface} from '@plaatfm/core/client/network_client';
 import type {ClientOptions} from '@plaatfm/core/client/client_types';
@@ -82,6 +84,28 @@ class Client extends mix(ClientBase).with(
     // another reason — 403/500/network — propagates its own error instead).
     // This is the only OIDC extension over mattermost's transport.
     async doFetchWithTracking(url: string, options: ClientOptions, returnDataOnly = true) {
+        const method = (options.method || 'get').toLowerCase();
+        // The 401 that triggers a refresh is logged at debug by
+        // ClientTracking; only a final failure (refresh rejected, or the
+        // retry also fails) is an error worth surfacing in Metro/LogBox.
+        const logFinalFailure = (status_code: number | undefined, finalError: unknown) =>
+            logError(
+                'doFetchWithTracking: request failed',
+                'method',
+                method,
+                'status_code',
+                status_code,
+                'url',
+                cleanUrlForLogging(this.apiClient.baseUrl, url),
+                'full_url',
+                url,
+                'baseUrl',
+                this.apiClient.baseUrl,
+                'final',
+                true,
+                'error',
+                getFullErrorMessage(finalError),
+            );
         try {
             return await super.doFetchWithTracking(url, options, returnDataOnly);
         } catch (error) {
@@ -90,12 +114,27 @@ class Client extends mix(ClientBase).with(
                 try {
                     token = await this.tokenRefresher();
                 } catch (refreshError) {
+                    logFinalFailure(401, refreshError);
                     this.authFailureHandler?.(refreshError);
                     throw error;
                 }
                 if (token) {
+                    logDebug('Client: retrying request after token refresh', this.getBaseUrl());
                     this.setClientCredentials(token);
-                    return super.doFetchWithTracking(url, options, returnDataOnly);
+                    logDebug('Client: native retry starting', this.getBaseUrl());
+                    try {
+                        const response = await super.doFetchWithTracking(url, options, returnDataOnly);
+                        logDebug('Client: retry completed after token refresh', this.getBaseUrl());
+                        return response;
+                    } catch (retryError) {
+                        logFinalFailure(isErrorWithStatusCode(retryError) ? retryError.status_code : undefined, retryError);
+                        if (isErrorWithStatusCode(retryError) && retryError.status_code === 401) {
+                            // Fresh token still rejected: the session is dead,
+                            // not merely expired. End it (SESSION_EXPIRED).
+                            this.accessTokenRejectedHandler?.(retryError);
+                        }
+                        throw retryError;
+                    }
                 }
             }
             throw error;
