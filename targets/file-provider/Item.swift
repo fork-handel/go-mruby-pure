@@ -2,7 +2,9 @@ import FileProvider
 import UniformTypeIdentifiers
 
 /// Item identifiers are `<driveId>|<path>`; the drive root is `<driveId>|/`.
-/// The provider root lists the user's drives (personal, spaces, mounted shares).
+/// Path segments are escaped in the identifier (`%` -> `%25`, `|` -> `%7C`)
+/// so a file name containing either cannot corrupt the parse; `path` itself
+/// is always kept decoded, which is what DAV URLs are built from.
 struct ItemID {
     let drive: String
     let path: String
@@ -12,14 +14,22 @@ struct ItemID {
         self.path = API.normalize(path)
     }
 
+    init?(drive: String, identifierPath: String) {
+        self.init(drive: drive, path: Self.unescape(identifierPath))
+    }
+
     init?(_ identifier: NSFileProviderItemIdentifier) {
         let parts = identifier.rawValue.split(separator: "|", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return nil }
-        self.init(drive: parts[0], path: parts[1])
+        self.init(drive: parts[0], identifierPath: parts[1])
     }
 
-    var identifier: NSFileProviderItemIdentifier { .init(rawValue: "\(drive)|\(path)") }
+    var identifier: NSFileProviderItemIdentifier {
+        .init(rawValue: "\(drive)|\(Self.escape(path))")
+    }
+
     var isDriveRoot: Bool { path == "/" }
+
     var name: String { isDriveRoot ? drive : String(path.split(separator: "/").last ?? "") }
 
     var parent: NSFileProviderItemIdentifier {
@@ -30,6 +40,25 @@ struct ItemID {
 
     func child(_ name: String) -> ItemID {
         ItemID(drive: drive, path: (path == "/" ? "" : path) + "/" + name)
+    }
+
+    private static func escape(_ path: String) -> String {
+        path.split(separator: "/", omittingEmptySubsequences: false).map { segment in
+            String(segment)
+                .replacingOccurrences(of: "%", with: "%25")
+                .replacingOccurrences(of: "|", with: "%7C")
+        }.joined(separator: "/")
+    }
+
+    private static func unescape(_ path: String) -> String {
+        path.split(separator: "/", omittingEmptySubsequences: false).map { segment in
+            // %7C first: an escaped literal "%7C" in a name arrives as
+            // "%257C", which contains no "%7C" substring, so this order
+            // cannot corrupt it.
+            String(segment)
+                .replacingOccurrences(of: "%7C", with: "|")
+                .replacingOccurrences(of: "%25", with: "%")
+        }.joined(separator: "/")
     }
 }
 
@@ -43,7 +72,8 @@ final class Item: NSObject, NSFileProviderItem {
     let version: String
 
     private let mime: String?
-    /// `oc:permissions` as the server reported it; empty when unreported.
+    /// `oc:permissions`, the flag string the server grants on this item;
+    /// empty when unreported.
     private let permissions: String
     private let fileId: String?
 
@@ -86,7 +116,7 @@ final class Item: NSObject, NSFileProviderItem {
     var contentModificationDate: Date? { modified }
     var creationDate: Date? { modified }
 
-    /// `eTag_:_fileID`, as OCItem+FileProviderItem.m:258 composes it. The
+    /// `eTag_:_fileID`, as the OpenCloud client's OCItem composes it. The
     /// etag alone repeats across a delete-and-replace at the same path, and
     /// the system treats a repeated version as "unchanged".
     var itemVersion: NSFileProviderItemVersion {
@@ -95,15 +125,15 @@ final class Item: NSObject, NSFileProviderItem {
         return NSFileProviderItemVersion(contentVersion: data, metadataVersion: data)
     }
 
-    /// `oc:permissions` codes, from OCItem.h:55 -- "W" write file content,
-    /// "C" create file in folder, "K" create folder, "D" delete, "N" rename,
-    /// "V" move. Anything the server did not grant must not be offered, or
-    /// Files lets the user try and the server refuses.
+    /// `oc:permissions` codes: "W" write content, "C" create child,
+    /// "K" create folder, "D" delete, "N" rename, "V" move. Anything the
+    /// server did not grant must not be offered, or Files lets the user try
+    /// and the server refuses.
     private func granted(_ code: Character) -> Bool { permissions.contains(code) }
 
     var capabilities: NSFileProviderItemCapabilities {
-        // The provider root and the drive roots exist server-side; they can be
-        // listed and written into, but not renamed, moved or deleted.
+        // The provider root and the drive roots exist server-side; they can
+        // be listed and written into, but not renamed, moved or deleted.
         let fixed = itemIdentifier == .rootContainer || ItemID(itemIdentifier)?.isDriveRoot == true
 
         // A listing that carried no permissions at all predates this, or came

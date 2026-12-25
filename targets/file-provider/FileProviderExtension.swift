@@ -3,16 +3,19 @@ import OSLog
 import UniformTypeIdentifiers
 
 /// OpenCloud in the iOS Files app. Backed directly by the same WebDAV + Graph
-/// endpoints the React Native app uses; credentials come from the shared App
-/// Group (see `src/state/fileProvider.ts`).
+/// endpoints the React Native app uses (packages/core/client/rest);
+/// credentials come from the shared keychain (see Session.swift), mirroring
+/// the app's storage in packages/core/utils/credentials.ts.
 ///
 /// ponytail: no local cache or upload queue — every read hits the server and
-/// every write is a synchronous PUT. Add a cache once offline access matters.
+/// every write is a synchronous PUT, and the system materializes downloads
+/// from `fetchContents` itself. Add a cache once offline access matters.
 final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
     private let domain: NSFileProviderDomain
-    /// The domain identifier is the account (src/state/fileProvider.ts
-    /// registers one domain per signed-in server), so every request this
-    /// instance makes is scoped to it.
+    /// The domain identifier is the account (the server URL;
+    /// packages/core/managers/file_provider.ts registers one domain per
+    /// signed-in server), so every request this instance makes is scoped
+    /// to it.
     private let api: API
 
     required init(domain: NSFileProviderDomain) {

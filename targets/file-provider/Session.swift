@@ -6,67 +6,120 @@ import Security
 /// access token itself so Files.app keeps working while the app is not
 /// running.
 ///
-/// Keep this identifier in sync with `com.apple.security.application-groups`
-/// in `app.json` and `APP_GROUP` in `src/state/fileProvider.ts`.
+/// This reads exactly what the app writes today
+/// (`packages/core/utils/credentials.ts`, Mattermost-style storage):
+///   - access token: an *internet password* item whose server is the server
+///     URL, password (and account) the bare token;
+///   - OIDC fields: a *generic password* item, service
+///     `oidc-credentials::<serverUrl>`, account the server URL, password a
+///     JSON blob `{refreshToken, expiresAt, clientId}` (expiresAt in epoch ms).
+/// Rotated tokens are written back in the same formats, so the app's next
+/// keychain read adopts them; the app also mirrors the non-secret server URL
+/// here into the App Group defaults (`packages/core/managers/file_provider.ts`).
+///
+/// Keep these identifiers in sync with `com.apple.security.application-groups`
+/// and `keychain-access-groups` (targets/file-provider/expo-target.config.js),
+/// `APP_GROUP`/`KEYCHAIN_ACCESS_GROUP` in packages/core/constants, and the
+/// storage layout in credentials.ts.
 
 let appGroup = "group.fm.plaat.app"
-
-/// The session's tokens, written by the app through expo-secure-store
-/// (`src/state/session.ts`). Keep both in sync with `KEYCHAIN_ACCESS_GROUP`
-/// in `src/constants.ts` and the `keychain-access-groups` entitlement.
 let keychainAccessGroup = "A79KWU5V46.fm.plaat.shared"
-let keychainService = "plaat-session"
+let oidcServicePrefix = "oidc-credentials::"
 
-/// expo-secure-store suffixes the service name with ":no-auth" or ":auth" and
-/// searches both plus the bare name, so match that rather than depend on
-/// which one it happened to write.
+/// Failures log at `.error`; everything else at `.debug`, which os_log does
+/// not persist unless something is listening -- so the browsing trail costs
+/// nothing and leaks nothing when nobody is watching. Values are `%{public}`
+/// on purpose (see the expo-dev skill): watch with idevicesyslog, grep
+/// "plaat-fp".
+let log = Logger(subsystem: "fm.plaat.app.file-provider", category: "plaat-fp")
+
 enum SharedKeychain {
-    private static let services = [
-        "\(keychainService):no-auth",
-        "\(keychainService):auth",
-        keychainService,
-    ]
-
-    private static func base(_ service: String, _ key: String) -> [String: Any] {
-        let encodedKey = Data(key.utf8)
-        return [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrGeneric as String: encodedKey,
-            kSecAttrAccount as String: encodedKey,
+    /// The access token: password of the server's internet-password item.
+    static func accessToken(forServer server: String) -> String? {
+        string(query: [
+            kSecClass as String: kSecClassInternetPassword,
+            kSecAttrServer as String: server,
             kSecAttrAccessGroup as String: keychainAccessGroup,
-        ]
+            kSecAttrSynchronizable as String: kCFBooleanFalse,
+        ])
     }
 
-    static func string(forKey key: String) -> String? {
-        var statuses: [String] = []
-        for service in services {
-            var query = base(service, key)
-            query[kSecReturnData as String] = true
-            query[kSecMatchLimit as String] = kSecMatchLimitOne
+    /// The OIDC blob: password of the `oidc-credentials::<server>` generic item.
+    static func oidcBlob(forServer server: String) -> String? {
+        string(query: [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: oidcServicePrefix + server,
+            kSecAttrAccount as String: server,
+            kSecAttrAccessGroup as String: keychainAccessGroup,
+            kSecAttrSynchronizable as String: kCFBooleanFalse,
+        ])
+    }
 
-            var item: CFTypeRef?
-            let status = SecItemCopyMatching(query as CFDictionary, &item)
-            statuses.append("\(service)=\(status)")
-            if status == errSecSuccess, let data = item as? Data,
-               let value = String(data: data, encoding: .utf8) {
-                return value
-            }
+    private static func string(query: [String: Any]) -> String? {
+        var q = query
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
+
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(q as CFDictionary, &item)
+        guard status == errSecSuccess, let data = item as? Data,
+              let value = String(data: data, encoding: .utf8) else {
+            // -25300 is errSecItemNotFound; -34018 is a missing entitlement,
+            // a different bug entirely. Log the status, not the value.
+            let cls = query[kSecClass as String] as? String ?? "?"
+            log.error("plaat-fp keychain miss class=\(cls, privacy: .public) status=\(status, privacy: .public)")
+            return nil
         }
-        // -25300 is errSecItemNotFound (nothing under that service/account);
-        // -34018 is a missing entitlement, which is a different bug entirely.
-        log.error("plaat-fp keychain miss for \(key, privacy: .public) group=\(keychainAccessGroup, privacy: .public) [\(statuses.joined(separator: " "), privacy: .public)]")
-        return nil
+        return value
     }
 
-    static func set(_ value: String, forKey key: String) {
-        let query = base(services[0], key)
-        SecItemDelete(query as CFDictionary)
+    /// Mirror the app's write: password *and* account both carry the token
+    /// (the app's reader derives its user id from the account's last
+    /// comma-separated part, so account must stay the token, not a user id).
+    static func setAccessToken(_ token: String, forServer server: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassInternetPassword,
+            kSecAttrServer as String: server,
+            kSecAttrAccessGroup as String: keychainAccessGroup,
+            kSecAttrSynchronizable as String: kCFBooleanFalse,
+        ]
+        let attributes: [String: Any] = [
+            kSecValueData as String: Data(token.utf8),
+            kSecAttrAccount as String: token,
+        ]
+        if SecItemUpdate(query as CFDictionary, attributes as CFDictionary) == errSecSuccess {
+            return
+        }
+        var add = query
+        add[kSecAttrAccount as String] = token
+        add[kSecValueData as String] = Data(token.utf8)
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        let status = SecItemAdd(add as CFDictionary, nil)
+        if status != errSecSuccess && status != errSecDuplicateItem {
+            log.error("plaat-fp keychain add token failed status=\(status, privacy: .public)")
+        }
+    }
 
-        var insert = query
-        insert[kSecValueData as String] = Data(value.utf8)
-        insert[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
-        SecItemAdd(insert as CFDictionary, nil)
+    static func setOidcBlob(_ blob: String, forServer server: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: oidcServicePrefix + server,
+            kSecAttrAccount as String: server,
+            kSecAttrAccessGroup as String: keychainAccessGroup,
+            kSecAttrSynchronizable as String: kCFBooleanFalse,
+        ]
+        let attributes: [String: Any] = [kSecValueData as String: Data(blob.utf8)]
+        if SecItemUpdate(query as CFDictionary, attributes as CFDictionary) == errSecSuccess {
+            return
+        }
+        var add = query
+        add[kSecValueData as String] = Data(blob.utf8)
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        let status = SecItemAdd(add as CFDictionary, nil)
+        if status != errSecSuccess && status != errSecDuplicateItem {
+            log.error("plaat-fp keychain add oidc failed status=\(status, privacy: .public)")
+        }
     }
 }
 
@@ -74,26 +127,18 @@ struct Credentials {
     var server: String
     var accessToken: String
     var refreshToken: String
-    /// Epoch ms, matching `Session.expiresAt` in JS.
+    /// Epoch ms, matching `expiresAt` in credentials.ts.
     var expiresAt: Double
     var clientId: String
 }
 
 enum SessionError: Error { case signedOut }
 
-/// Failures log at `.error`; everything else at `.debug`, which os_log does
-/// not persist and does not emit unless something is listening -- so the
-/// browsing trail costs nothing and leaks nothing when nobody is watching.
-///
-/// Values are `%{public}` on purpose: os_log redacts interpolations by
-/// default, and a redacted diagnostic is no diagnostic. Watch with
-/// idevicesyslog and grep for "plaat-fp" (see the expo-dev skill).
-let log = Logger(subsystem: "fm.plaat.app.file-provider", category: "plaat-fp")
-
-/// One per account. The system runs an extension instance per domain and the
-/// domain identifier *is* the account (OCVault.h: "File provider domain
-/// matching the bookmark's UUID"), so a shared singleton would serve whichever
-/// server the app happened to be on rather than the one being browsed.
+/// One per account (server URL — the File Provider domain identifier is the
+/// account, registered per signed-in server by
+/// packages/core/managers/file_provider.ts). The system runs an extension
+/// instance per domain, so a shared singleton would serve whichever server
+/// the app was last on rather than the one being browsed.
 actor Session {
     let accountId: String
 
@@ -105,8 +150,6 @@ actor Session {
         self.accountId = accountId
     }
 
-    /// Reused per account so the refresh single-flight and the rotation
-    /// double-check still mean something.
     static func instance(for accountId: String) async -> Session {
         await registry.session(for: accountId)
     }
@@ -121,47 +164,45 @@ actor Session {
         }
     }
 
-    /// The App Group's plist carries only what is not secret, so URL building
-    /// stays synchronous and the tokens stay in the keychain. Keyed per
-    /// account, since each server has its own URL.
+    /// The App Group's plist carries only what is not secret, keyed per
+    /// server URL, so URL building stays synchronous; tokens stay in the
+    /// keychain. Returned without a trailing slash.
     nonisolated static func server(for accountId: String) throws -> String {
         let d = UserDefaults(suiteName: appGroup)
         guard let s = d?.string(forKey: "server:\(accountId)"), !s.isEmpty else {
-            // %{public}: os_log redacts interpolations by default, and a
-            // redacted diagnostic is no diagnostic -- see the expo-dev skill.
             log.error("no server for account \(accountId, privacy: .public); keys present: \(d?.dictionaryRepresentation().keys.sorted().joined(separator: ",") ?? "<no suite>", privacy: .public)")
             throw SessionError.signedOut
         }
-        return s
+        var server = s
+        while server.hasSuffix("/") { server.removeLast() }
+        return server
     }
 
-    /// `accessToken` is stored as the JSON blob `src/state/session.ts` writes.
     private var credentials: Credentials {
         get throws {
-            guard let d = defaults else { throw SessionError.signedOut }
-            let id = accountId
+            guard defaults != nil else { throw SessionError.signedOut }
 
-            var accessToken = ""
+            var refreshToken = ""
             var expiresAt: Double = 0
-            if let raw = SharedKeychain.string(forKey: "accessToken.\(id)")?.data(using: .utf8),
+            var clientId = defaults?.string(forKey: "clientId") ?? "ios"
+            if let raw = SharedKeychain.oidcBlob(forServer: accountId)?.data(using: .utf8),
                let json = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] {
-                accessToken = json["accessToken"] as? String ?? ""
-                expiresAt = json["expiresAt"] as? Double ?? 0
+                refreshToken = json["refreshToken"] as? String ?? ""
+                expiresAt = (json["expiresAt"] as? NSNumber)?.doubleValue ?? 0
+                clientId = json["clientId"] as? String ?? clientId
             }
 
             return Credentials(
                 server: try Session.server(for: accountId),
-                accessToken: accessToken,
-                refreshToken: SharedKeychain.string(forKey: "refreshToken.\(id)") ?? "",
+                accessToken: SharedKeychain.accessToken(forServer: accountId) ?? "",
+                refreshToken: refreshToken,
                 expiresAt: expiresAt,
-                clientId: d.string(forKey: "clientId") ?? "ios"
+                clientId: clientId
             )
         }
     }
 
     /// A token good for at least another two minutes, refreshing if needed.
-    /// The margin matches OA2RefreshSafetyMarginInSeconds in OpenCloud's iOS
-    /// SDK, and `src/api/client.ts`.
     func token(forceRefresh: Bool = false) async throws -> String {
         let c = try credentials
         let fresh = c.expiresAt > Date().timeIntervalSince1970 * 1000 + 120_000
@@ -174,10 +215,11 @@ actor Session {
             log.error("plaat-fp no refresh token for \(self.accountId, privacy: .public); server=\(c.server, privacy: .public) accessToken=\(c.accessToken.isEmpty ? "empty" : "present", privacy: .public)")
             throw SessionError.signedOut
         }
-        let id = accountId
 
-        // Another process may have rotated it while we were getting here --
-        // the same double-check the SDK does before spending a refresh token.
+        // Another process may have rotated the refresh token while we were
+        // getting here -- re-read before spending ours, the same double-check
+        // the app's refresh makes. Spending a rotated token gets invalid_grant
+        // and, worse, can revoke the session family server-side.
         let current = try credentials
         if current.accessToken != c.accessToken,
            current.expiresAt > Date().timeIntervalSince1970 * 1000 + 120_000 {
@@ -190,7 +232,7 @@ actor Session {
         req.httpBody = form([
             "grant_type": "refresh_token",
             "refresh_token": current.refreshToken,
-            "client_id": c.clientId,
+            "client_id": current.clientId,
         ])
         let (data, response) = try await URLSession.shared.data(for: req)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
@@ -198,21 +240,20 @@ actor Session {
               let access = body["access_token"] as? String
         else { throw SessionError.signedOut }
 
-        let ttl = (body["expires_in"] as? Double) ?? 300
+        let ttl = (body["expires_in"] as? NSNumber)?.doubleValue ?? 300
         let expiresAt = Date().timeIntervalSince1970 * 1000 + ttl * 1000
+
+        // Write back in the app's own formats so its next read adopts the
+        // rotation instead of spending a spent refresh token.
+        SharedKeychain.setAccessToken(access, forServer: accountId)
         let blob: [String: Any] = [
-            "accessToken": access,
+            "refreshToken": (body["refresh_token"] as? String) ?? current.refreshToken,
             "expiresAt": expiresAt,
-            "lifetimeMs": ttl * 1000,
+            "clientId": current.clientId,
         ]
         if let encoded = try? JSONSerialization.data(withJSONObject: blob),
            let json = String(data: encoded, encoding: .utf8) {
-            SharedKeychain.set(json, forKey: "accessToken.\(id)")
-        }
-        // LibreGraph Connect rotates refresh tokens; hand the new one back to
-        // the app through the same keychain.
-        if let rotated = body["refresh_token"] as? String {
-            SharedKeychain.set(rotated, forKey: "refreshToken.\(id)")
+            SharedKeychain.setOidcBlob(json, forServer: accountId)
         }
         return access
     }

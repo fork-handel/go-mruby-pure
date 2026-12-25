@@ -1,11 +1,12 @@
 import Foundation
 import OSLog
 
-/// The same OpenCloud endpoints `src/api/webdav.ts` and `src/api/graph.ts` speak,
-/// in Swift, for the File Provider extension.
+/// The same OpenCloud endpoints the app speaks from
+/// packages/core/client/rest (WebDAV under /dav/spaces, Graph under
+/// /graph/v1.0), in Swift, for the File Provider extension.
 /// Account-scoped: a File Provider instance serves one domain, and the domain
-/// identifier is the account, so every request has to go to that account's
-/// server with that account's token.
+/// identifier is the account (the server URL), so every request goes to that
+/// account's server with that account's token (see Session.swift).
 struct API {
     let account: String
     private var session: Session { get async { await Session.instance(for: account) } }
@@ -22,9 +23,7 @@ struct API {
         var etag: String?
         /// `oc:permissions`, the flag string the server grants on this item.
         var permissions = ""
-        /// `oc:fileid` -- "Unique identifier of the item on the server
-        /// (persists over lifetime of file, incl. across modifications)"
-        /// (OCItem.h:145). Stable across a rename, unlike the path.
+        /// `oc:fileid` -- stable across a rename, unlike the path.
         var fileId: String?
     }
 
