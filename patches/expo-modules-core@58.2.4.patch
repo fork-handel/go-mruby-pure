@@ -1,23 +1,26 @@
 diff --git a/ios/DevTools/ExpoRequestInterceptorProtocol.swift b/ios/DevTools/ExpoRequestInterceptorProtocol.swift
-index c8f0511eb33763f69b8ff715a96ee06780963f2f..c1fdbcc3df075eb4e08a6909ee8879ed7a77bfbc 100644
 --- a/ios/DevTools/ExpoRequestInterceptorProtocol.swift
 +++ b/ios/DevTools/ExpoRequestInterceptorProtocol.swift
-@@ -199,9 +199,16 @@ public final class ExpoRequestInterceptorProtocol: URLProtocol, URLSessionDataDe
-       let delegate = originalTask.delegate ?? originalSession.delegate as? URLSessionTaskDelegate else {
+@@ -195,13 +195,18 @@
+     // Fixes https://github.com/expo/expo/issues/28269
+     // swiftlint:enable line_length
+     guard let originalTask,
+-      let originalSession = originalTask.value(forKey: "session") as? URLSession,
+-      let delegate = originalTask.delegate ?? originalSession.delegate as? URLSessionTaskDelegate else {
++      let originalSession = originalTask.value(forKey: "session") as? URLSession else {
        return
      }
 -    delegate.urlSession?(
 -      originalSession, task: originalTask, didSendBodyData: bytesSent, totalBytesSent: totalBytesSent, totalBytesExpectedToSend: totalBytesExpectedToSend
 -    )
-+    let block: @Sendable () -> Void = {
++    // URLSession calls delegate methods on the session's `delegateQueue`, and delegates rely on it.
++    originalSession.delegateQueue.addOperation {
++      guard let delegate = originalTask.delegate ?? originalSession.delegate as? URLSessionTaskDelegate else {
++        return
++      }
 +      delegate.urlSession?(
 +        originalSession, task: originalTask, didSendBodyData: bytesSent, totalBytesSent: totalBytesSent, totalBytesExpectedToSend: totalBytesExpectedToSend
 +      )
-+    }
-+    if let queue = originalSession.delegateQueue.underlyingQueue {
-+      queue.async(execute: block)
-+    } else {
-+      originalSession.delegateQueue.addOperation(block)
 +    }
    }
  
