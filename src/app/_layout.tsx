@@ -17,6 +17,7 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 import {loadExtensions} from '@/extensions/load';
 import {BRAND_GROUND, BRAND_ON_GROUND, BRAND_RUST} from '@plaatfm/core/constants';
 import {startFileProviderSync} from '@plaatfm/core/managers/file_provider';
+import {startWatchSync} from '@plaatfm/core/managers/watch_sync';
 import {NavigationStore} from '@plaatfm/core/store/navigation_store';
 import {isSignInRedirect} from '@plaatfm/core/utils/oidc';
 import {logDebug, logError} from '@plaatfm/core/utils/log';
@@ -28,6 +29,7 @@ import '@/init/actions';
 import '@/init/vault';
 
 startFileProviderSync();
+startWatchSync();
 
 const styles = StyleSheet.create({
     gestureHandlerRootView: {
