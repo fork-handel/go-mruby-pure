@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@mattermost/react-native-emm@2.0.1': c186b275dd5c8d6faa47d9b73cb6879fd3b7203f9d4ac63b428d1ab07268cc68
-  '@mattermost/react-native-network-client@1.12.1': cf87ce951796a0f4c2e015fd7679c7fdba316a729a688fdd8e17560c82466ec6
+  '@mattermost/react-native-network-client@1.12.1': 770b80b8d90e5b7c60cfa1e1c03560daadfcce7dd522b3f8cab9a023c6f9a1f4
   '@nozbe/lokijs@1.5.12-wmelon8': 303c3874fb3f9007dde804518b2fdf859f5d6a4d5a1d592d8c95778a07311a49
   '@nozbe/watermelondb@0.28.1-0': 543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e
   browser-fs-access@0.29.1: f34da8a087625eeb5734a61ef8783a2eca6f15e4ba10fab1d96e19234d30b79b
@@ -433,7 +433,7 @@ importers:
         version: 34.2.1
       '@mattermost/react-native-network-client':
         specifier: ^1.12.1
-        version: 1.12.1(patch_hash=cf87ce951796a0f4c2e015fd7679c7fdba316a729a688fdd8e17560c82466ec6)(react-native@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
+        version: 1.12.1(patch_hash=770b80b8d90e5b7c60cfa1e1c03560daadfcce7dd522b3f8cab9a023c6f9a1f4)(react-native@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
       '@modelcontextprotocol/sdk':
         specifier: 1.32.1
         version: 1.32.1(@cfworker/json-schema@4.1.8)(supports-color@11.0.0)(zod@4.6.7)
@@ -541,7 +541,7 @@ importers:
         version: 2.0.1(patch_hash=c186b275dd5c8d6faa47d9b73cb6879fd3b7203f9d4ac63b428d1ab07268cc68)(react-native@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
       '@mattermost/react-native-network-client':
         specifier: ^1.12.1
-        version: 1.12.1(patch_hash=cf87ce951796a0f4c2e015fd7679c7fdba316a729a688fdd8e17560c82466ec6)(react-native@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
+        version: 1.12.1(patch_hash=770b80b8d90e5b7c60cfa1e1c03560daadfcce7dd522b3f8cab9a023c6f9a1f4)(react-native@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)
       '@nozbe/watermelondb':
         specifier: 0.28.1-0
         version: 0.28.1-0(patch_hash=543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e)
@@ -12415,7 +12415,7 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0)
 
-  '@mattermost/react-native-network-client@1.12.1(patch_hash=cf87ce951796a0f4c2e015fd7679c7fdba316a729a688fdd8e17560c82466ec6)(react-native@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)':
+  '@mattermost/react-native-network-client@1.12.1(patch_hash=770b80b8d90e5b7c60cfa1e1c03560daadfcce7dd522b3f8cab9a023c6f9a1f4)(react-native@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0))(react@19.3.0)':
     dependencies:
       react: 19.3.0
       react-native: 0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(@react-native/metro-config@0.88.2(@babel/core@7.29.7(supports-color@11.0.0))(supports-color@11.0.0))(@types/react@19.3.0)(react@19.3.0)(supports-color@11.0.0)
