@@ -34,6 +34,13 @@
     "ci:e2e:disable": "gh variable set E2E_TEST_STACK_ENABLED --body false"
   },
   "expo": {
+    "autolinking": {
+      "ios": {
+        "buildFromSource": [
+          "expo-modules-core"
+        ]
+      }
+    },
     "doctor": {
       "reactNativeDirectoryCheck": {
         "exclude": [

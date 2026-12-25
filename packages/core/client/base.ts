@@ -52,10 +52,11 @@ export default class ClientBase extends ClientTracking {
             const init = makeInit();
             const method = (init.method || 'GET').toUpperCase();
             const endpoint = this.toClientEndpoint(url);
-            logDebug('fetchDavWithRefresh: requesting', method, endpoint);
             const client: any = this.apiClient as any;
+            const hasRequest = typeof client.request === 'function';
+            logDebug('fetchDavWithRefresh: requesting', method, endpoint, 'hasRequest', hasRequest);
             let response: any;
-            if (typeof client.request === 'function') {
+            if (hasRequest) {
                 response = await client.request(endpoint, method, {
                     headers: (init.headers as Record<string, string>) || undefined,
                     body: init.body as any,
