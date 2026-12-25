@@ -55,7 +55,7 @@ diff --git a/ios/NetworkClient.swift b/ios/NetworkClient.swift
 -        let requestModifer = getRequestModifier(from: options)
 +        let baseRequestModifer = getRequestModifier(from: options)
 +        let requestModifer: Session.RequestModifier? = { request in
-+            baseRequestModifer?(request)
++            baseRequestModifer?(&request)
 +            if let rawBody = rawBody {
 +                request.httpBody = rawBody.data(using: .utf8)
 +            }
