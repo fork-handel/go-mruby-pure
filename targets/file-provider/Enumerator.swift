@@ -58,12 +58,12 @@ final class Enumerator: NSObject, NSFileProviderEnumerator {
                 let anchor = Snapshot.save(account: api.account, snapshot: current)
                 log.debug("plaat-fp changes: \(changed.count, privacy: .public) changed, \(deleted.count, privacy: .public) deleted")
                 if !changed.isEmpty {
-                    observer.didEnumerate(changed)
+                    observer.didUpdate(changed)
                 }
                 if !deleted.isEmpty {
-                    observer.didDelete(deleted)
+                    observer.didDeleteItems(withIdentifiers: deleted)
                 }
-                observer.finishEnumerating(upTo: anchor)
+                observer.finishEnumeratingChanges(upTo: anchor, moreComing: false)
             } catch {
                 log.error("plaat-fp enumerateChanges failed: \(String(describing: error), privacy: .public)")
                 observer.finishEnumeratingWithError(Errors.map(error))
