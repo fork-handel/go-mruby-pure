@@ -4,7 +4,7 @@
 import '@plaatfm/ui/global.css';
 
 import {useReactNavigationDevTools} from '@dev-plugins/react-navigation';
-import {Stack, useNavigationContainerRef} from 'expo-router';
+import {Stack, useNavigationContainerRef, usePathname} from 'expo-router';
 import {PortalHost} from '@rn-primitives/portal';
 import {DarkTheme, ThemeProvider} from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
@@ -22,6 +22,8 @@ import {isSignInRedirect} from '@plaatfm/core/utils/oidc';
 import {logDebug, logError} from '@plaatfm/core/utils/log';
 import {cleanup, initialize} from '@/init/app';
 import {hideBootSplash} from '@/lib/boot_splash';
+import {titleForPath} from '@/lib/page_title';
+import {setPageTitle} from '@/lib/set_page_title';
 import '@/init/actions';
 import '@/init/vault';
 
@@ -52,6 +54,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
     const [appReady, setAppReady] = useState(false);
     const navigationRef = useNavigationContainerRef();
+    const pathname = usePathname();
     useReactNavigationDevTools(navigationRef as unknown as Parameters<typeof useReactNavigationDevTools>[0]);
 
     useEffect(() => {
@@ -84,6 +87,12 @@ export default function RootLayout() {
             hideBootSplash();
         }
     }, [appReady]);
+
+    // The browser tab title follows the route (src/lib/page_title.ts);
+    // a screen that knows its own name overrides it via useDocumentTitle.
+    useEffect(() => {
+        setPageTitle(titleForPath(pathname));
+    }, [pathname]);
 
     // Track navigation state changes (mattermost-mobile app/routes/_layout.tsx).
     useEffect(() => {

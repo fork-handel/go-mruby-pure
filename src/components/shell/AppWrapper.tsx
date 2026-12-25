@@ -11,6 +11,7 @@ import ErrorScreen from '@/components/ErrorScreen';
 import {registerExtension} from '@plaatfm/extension-system/extension-types';
 import {setViewing} from '@plaatfm/core/store/route_store';
 import {closeAppView} from '@plaatfm/core/utils/navigation';
+import {useDocumentTitle} from '@/hooks/document_title';
 
 /**
  * These are the open file's own header contributions, so they belong to the
@@ -60,6 +61,10 @@ export default function AppWrapper({
     // gets the same close either way.
     const close = useCallback(() => closeAppView(onClose, closeHref), [onClose, closeHref]);
     useEffect(() => setViewing(close), [close]);
+
+    // The open file's name is the tab title while it is open -- every
+    // viewer and editor comes through here, so no screen sets it itself.
+    useDocumentTitle(resource?.name);
 
     const resourceName = resource?.name;
 

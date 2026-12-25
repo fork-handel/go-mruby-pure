@@ -5,6 +5,19 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="theme-color" content="#1e1e20" />
+    <!-- Fallback tab title, before the bundle boots and if it never does.
+         After boot, src/lib/page_title.ts owns document.title per route. -->
+    <title>plaat.fm</title>
+
+    <!-- PWA installability. Root-absolute paths throughout: the shell is
+         served for every route, so a relative URL would resolve under the
+         current route and hit the SPA fallback. iOS ignores the manifest,
+         hence the apple-* metas + touch icon for Add-to-Home-Screen. -->
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
     <!--
       `web.output: "single"` builds one shell for every route, and that shell
@@ -90,6 +103,17 @@
       gstatic.com is slow or unreachable.
     -->
     <script async src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+
+    <!-- Bare-minimum service worker (public/sw.js). Registration fails
+         soft where there is no SW (the GTK shell's custom origin, plain
+         http) -- an uninstalled PWA is the degraded case, not a broken app. -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+      }
+    </script>
   </head>
 
   <body>
