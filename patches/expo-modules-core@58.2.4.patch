@@ -9,7 +9,7 @@ index c8f0511eb33763f69b8ff715a96ee06780963f2f..c1fdbcc3df075eb4e08a6909ee8879ed
 -    delegate.urlSession?(
 -      originalSession, task: originalTask, didSendBodyData: bytesSent, totalBytesSent: totalBytesSent, totalBytesExpectedToSend: totalBytesExpectedToSend
 -    )
-+    let block = {
++    let block: @Sendable () -> Void = {
 +      delegate.urlSession?(
 +        originalSession, task: originalTask, didSendBodyData: bytesSent, totalBytesSent: totalBytesSent, totalBytesExpectedToSend: totalBytesExpectedToSend
 +      )
