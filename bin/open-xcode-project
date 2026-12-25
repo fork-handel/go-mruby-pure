@@ -6,5 +6,5 @@ cd "$root"
 
 nix_bin="${NIX_BIN:-$(command -v nix || echo /run/current-system/sw/bin/nix)}"
 
-"$nix_bin" develop --command npx expo prebuild --platform ios "$@"
+"$nix_bin" develop --command npx expo prebuild --platform ios --clean "$@"
 exec open ios/plaatfm.xcworkspace
