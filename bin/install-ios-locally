@@ -3,18 +3,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-nix_bin=""
-if command -v nix >/dev/null 2>&1; then
-  nix_bin="nix"
-elif [ -x /nix/var/nix/profiles/default/bin/nix ]; then
-  nix_bin="/nix/var/nix/profiles/default/bin/nix"
-elif [ -x "$HOME/.nix-profile/bin/nix" ]; then
-  nix_bin="$HOME/.nix-profile/bin/nix"
-else
-  echo "nix not found. Install Nix or open a Nix shell, then rerun." >&2
-  exit 1
-fi
-
 ipa="${1:-}"
 if [ -z "$ipa" ]; then
   ipa="$(ls -t build-*.ipa 2>/dev/null | head -1 || true)"
@@ -26,4 +14,36 @@ if [ -z "$ipa" ] || [ ! -f "$ipa" ]; then
 fi
 
 echo "Installing: $ipa"
-exec "$nix_bin" develop --command bash -lc 'exec pnpm dlx eas-cli@latest build:run -p ios --path "$1"' bash "$ipa"
+echo
+echo "Connected/available devices:"
+xcrun devicectl list devices 2>/dev/null || true
+echo
+
+device="${DEVICE:-}"
+if [ -z "$device" ]; then
+  # pick the first connected iPhone/iPad if any
+  device="$(xcrun devicectl list devices 2>/dev/null | awk -F'   +' 'NR>2 && $4 ~ /connected/ && $5 ~ /iPhone|iPad/ {print $3; exit}')"
+fi
+
+if [ -z "$device" ]; then
+  read -r -p "Device identifier (copy from list above): " device
+fi
+
+if [ -z "$device" ]; then
+  echo "No device selected." >&2
+  exit 1
+fi
+
+tmp="$(mktemp -d)"
+cleanup() { rm -rf "$tmp"; }
+trap cleanup EXIT
+
+unzip -q "$ipa" -d "$tmp"
+app="$(find "$tmp/Payload" -maxdepth 1 -name '*.app' | head -1 || true)"
+if [ -z "$app" ]; then
+  echo "Could not find .app inside ipa." >&2
+  exit 1
+fi
+
+echo "Installing to device: $device"
+xcrun devicectl device install app --device "$device" "$app"
