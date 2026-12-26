@@ -1,4 +1,52 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-pnpx -y eas-cli@latest build --platform ios --profile development-device --local --non-interactive "$@"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+nix_bin="${NIX_BIN:-$(command -v nix || echo /run/current-system/sw/bin/nix)}"
+
+exec "$nix_bin" develop --command bash -lc '
+  # Nix stdenv can override DEVELOPER_DIR/SDKROOT to the Nix apple-sdk, which breaks xcodebuild.
+  # Do not use xcode-select -p here: inside nix develop it may return the Nix apple-sdk path.
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+    unset SDKROOT
+  fi
+  # Ensure Nix ruby wins over macOS system Ruby 2.6 (Nix GEM_PATH can leak into system ruby).
+  for d in $(echo "$PATH" | tr ":" "\n"); do
+    if [[ "$d" == /nix/store/*ruby*bin ]] && [ -x "$d/ruby" ]; then
+      export PATH="$d:$PATH"
+      break
+    fi
+  done
+  # Nix stdenv leaks compiler/linker flags that break xcodebuild (especially watchOS linking).
+  unset NIX_CFLAGS_COMPILE NIX_LDFLAGS NIX_LDFLAGS_FOR_BUILD NIX_CC NIX_BINTOOLS \
+    NIX_CC_WRAPPER_TARGET_HOST_x86_64_apple_darwin NIX_BINTOOLS_WRAPPER_TARGET_HOST_x86_64_apple_darwin \
+    NIX_HARDENING_ENABLE NIX_DONT_SET_RPATH NIX_DONT_SET_RPATH_FOR_BUILD NIX_NO_SELF_RPATH \
+    NIX_IGNORE_LD_THROUGH_GCC NIX_ENFORCE_NO_NATIVE NIX_APPLE_SDK_VERSION \
+    CC CXX LD AR NM RANLIB STRIP SIZE STRINGS
+  if ! command -v fastlane >/dev/null 2>&1; then
+    echo "fastlane not found. Install it (it is in the Nix devshell on Darwin), then rerun." >&2
+    exit 1
+  fi
+  if ! xcodebuild -showsdks 2>/dev/null | grep -q iphoneos; then
+    echo "iOS platform SDK is not installed."
+    read -r -p "Download iOS platform SDK now? [y/N] " answer
+    if [[ "$answer" =~ ^[Yy]$ ]]; then
+      xcodebuild -downloadPlatform iOS
+    else
+      echo "Skipping iOS platform SDK download." >&2
+    fi
+  fi
+  if ! xcodebuild -showsdks 2>/dev/null | grep -q watchos; then
+    echo "watchOS platform SDK is not installed."
+    read -r -p "Download watchOS platform SDK now? [y/N] " answer
+    if [[ "$answer" =~ ^[Yy]$ ]]; then
+      xcodebuild -downloadPlatform watchOS
+    else
+      echo "Skipping watchOS platform SDK download." >&2
+    fi
+  fi
+  exec pnpm dlx eas-cli@latest build --platform ios --profile development-device --local "$@"
+' bash "$@"

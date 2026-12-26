@@ -143,6 +143,7 @@
               ++ lib.optionals (!hasGitHooks) [ pkgs.biome ]
               ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
                 pkgs.cocoapods
+                pkgs.fastlane
                 pkgs.ruby
               ];
 
@@ -153,6 +154,14 @@
               shellHook = ''
                 ${gitHookShell}
 
+                export PATH="${pkgs.ruby}/bin:$PATH"
+                # Nix's apple-sdk sets DEVELOPER_DIR/SDKROOT to a store path, which breaks
+                # real Xcode/iOS builds (xcodebuild, pod install, EAS local builds).
+                # Do not use xcode-select -p here: inside nix develop it may return the Nix apple-sdk path.
+                if [[ "$(uname -s)" == "Darwin" ]]; then
+                  export DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer"
+                  unset SDKROOT
+                fi
                 export E2E_PLATFORM="''${E2E_PLATFORM:-web}"
                 export EXPO_UNSTABLE_MCP_SERVER="''${EXPO_UNSTABLE_MCP_SERVER-1}"
                 export PM2_HOME="$PWD/.pm2"
