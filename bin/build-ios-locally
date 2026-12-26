@@ -38,14 +38,32 @@ exec "$nix_bin" develop --command bash -lc '
     else
       echo "Skipping iOS platform SDK download." >&2
     fi
-  fi
-  if ! xcodebuild -showsdks 2>/dev/null | grep -q watchos; then
-    echo "watchOS platform SDK is not installed."
-    read -r -p "Download watchOS platform SDK now? [y/N] " answer
+  elif ! xcrun simctl runtime list 2>/dev/null | grep -q "iOS"; then
+    echo "iOS simulator/runtime is not installed (required for asset catalog builds)."
+    read -r -p "Download iOS platform/runtime now? [y/N] " answer
     if [[ "$answer" =~ ^[Yy]$ ]]; then
-      xcodebuild -downloadPlatform watchOS
+      xcodebuild -downloadPlatform iOS
     else
-      echo "Skipping watchOS platform SDK download." >&2
+      echo "Skipping iOS platform/runtime download." >&2
+    fi
+  fi
+  if [ -d targets/watch ] || grep -q watchapp ios/plaatfm.xcodeproj/project.pbxproj 2>/dev/null; then
+    if ! xcodebuild -showsdks 2>/dev/null | grep -q watchos; then
+      echo "watchOS platform SDK is not installed."
+      read -r -p "Download watchOS platform SDK now? [y/N] " answer
+      if [[ "$answer" =~ ^[Yy]$ ]]; then
+        xcodebuild -downloadPlatform watchOS
+      else
+        echo "Skipping watchOS platform SDK download." >&2
+      fi
+    elif ! xcrun simctl runtime list 2>/dev/null | grep -q "watchOS"; then
+      echo "watchOS simulator/runtime is not installed (required for embedded watch app archive)."
+      read -r -p "Download watchOS platform/runtime now? [y/N] " answer
+      if [[ "$answer" =~ ^[Yy]$ ]]; then
+        xcodebuild -downloadPlatform watchOS
+      else
+        echo "Skipping watchOS platform/runtime download." >&2
+      fi
     fi
   fi
   exec pnpm dlx eas-cli@latest build --platform ios --profile development-device --local "$@"

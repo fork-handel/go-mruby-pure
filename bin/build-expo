@@ -156,16 +156,28 @@ PY
 start_build ()
 {
   local build_json
+  local -a args
 
   echo "==> building" >&2
 
-  build_json=$(pnpx -y eas-cli@latest build \
-    --platform "$BUILD_PLATFORM" \
-    --profile "$BUILD_PROFILE" \
-    --refresh-ad-hoc-provisioning-profile \
-    --non-interactive \
-    --no-wait \
-    --json) || die "eas build failed to start"
+  args=(
+    --platform "$BUILD_PLATFORM"
+    --profile "$BUILD_PROFILE"
+    --non-interactive
+    --no-wait
+    --json
+  )
+
+  # EAS-managed ad-hoc refresh cannot provision watchOS targets (eas-cli
+  # treats watchos SDKROOT as IOS and filters out Apple Watch devices), which
+  # produces a watch profile missing the watch UDID. Use local credentials
+  # (credentials.json) for watch builds; only refresh when no local creds.
+  if [ ! -f credentials.json ]; then
+    args+=(--refresh-ad-hoc-provisioning-profile)
+  fi
+
+  build_json=$(pnpx -y eas-cli@latest build "${args[@]}") \
+    || die "eas build failed to start"
 
   printf '%s' "$build_json" \
     | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])'
@@ -290,7 +302,9 @@ print(urllib.parse.quote("https://download/?url=" + urllib.parse.quote(sys.argv[
 cd "$(dirname "$0")/.."
 
 require_login
-load_apple_credentials
+if [ ! -f credentials.json ]; then
+  load_apple_credentials
+fi
 
 build_id=$(start_build)
 echo "    $EAS_PROJECT_URL/$build_id"

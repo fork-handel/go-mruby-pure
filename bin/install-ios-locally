@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+nix_bin=""
+if command -v nix >/dev/null 2>&1; then
+  nix_bin="nix"
+elif [ -x /nix/var/nix/profiles/default/bin/nix ]; then
+  nix_bin="/nix/var/nix/profiles/default/bin/nix"
+elif [ -x "$HOME/.nix-profile/bin/nix" ]; then
+  nix_bin="$HOME/.nix-profile/bin/nix"
+else
+  echo "nix not found. Install Nix or open a Nix shell, then rerun." >&2
+  exit 1
+fi
+
+ipa="${1:-}"
+if [ -z "$ipa" ]; then
+  ipa="$(ls -t build-*.ipa 2>/dev/null | head -1 || true)"
+fi
+
+if [ -z "$ipa" ] || [ ! -f "$ipa" ]; then
+  echo "No .ipa found. Pass a path or build one first (bin/build-ios-locally)." >&2
+  exit 1
+fi
+
+echo "Installing: $ipa"
+exec "$nix_bin" develop --command bash -lc 'exec pnpm dlx eas-cli@latest build:run -p ios --path "$1"' bash "$ipa"
