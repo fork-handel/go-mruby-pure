@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pnpx -y eas-cli@latest build --platform ios --profile development-device --local --non-interactive "$@"
