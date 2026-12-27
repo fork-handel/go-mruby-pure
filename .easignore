@@ -60,7 +60,7 @@ touch
 .opencode
 
 # Backend / self-hosted server
-server
+/server
 
 # Linux desktop build
 linux
@@ -97,7 +97,6 @@ Gemfile.lock
 .mcp.json
 opencode.json
 .tbls.yml
-reactDevtools.js
 
 # Workspace packages not used by the Expo app (also excluded from pnpm-workspace.yaml)
 packages/app-store1

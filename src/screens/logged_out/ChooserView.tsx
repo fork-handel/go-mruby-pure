@@ -61,7 +61,7 @@ export default function ChooserView({onUseDifferent, redirectUrl}: {onUseDiffere
             <AdwClamp maximumSize={420}>
                 <GtkBox className='w-full items-center gap-6'>
                     <Image
-                        source={require('../../../linux/data/plaatfm-logo.png')}
+                        source={require('../../../assets/plaat-fm/images/plaatfm-logo.png')}
                         style={{width: 220, height: 29}}
                         resizeMode='contain'
                     />

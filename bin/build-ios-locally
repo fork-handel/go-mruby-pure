@@ -66,8 +66,21 @@ exec "$nix_bin" develop --command bash -lc '
       fi
     fi
   fi
+  # Default to the original device build when no profile is supplied.
+  profile=development-device
+  suffix=""
+  case "${1:-}" in
+    development|development-device) shift ;;
+    preview|production)
+      profile="$1"
+      suffix="-$profile"
+      export EAS_LOCAL_BUILD_ARTIFACTS_DIR="${EAS_LOCAL_BUILD_ARTIFACTS_DIR:-$PWD/tmp/$profile}"
+      shift
+      ;;
+  esac
+
   # Stable workingdir (inside repo) so DerivedData/Pods/node_modules survive across runs.
-  export EAS_LOCAL_BUILD_WORKINGDIR="${EAS_LOCAL_BUILD_WORKINGDIR:-$PWD/tmp/eas-local-build}"
+  export EAS_LOCAL_BUILD_WORKINGDIR="${EAS_LOCAL_BUILD_WORKINGDIR:-$PWD/tmp/eas-local-build$suffix}"
   mkdir -p "$EAS_LOCAL_BUILD_WORKINGDIR"
 
   # Xcode archives rebuild intermediates even with clean(false) in Gym.
@@ -77,11 +90,11 @@ exec "$nix_bin" develop --command bash -lc '
   # Keep the build database and objects across Expo checkouts and Xcode archives.
   export GYM_XCARGS="$GYM_XCARGS OBJROOT=\"$EAS_LOCAL_BUILD_WORKINGDIR/objects\""
 
-  export EAS_LOCAL_BUILD_PLUGIN_PATH="$PWD/build/ios.cjs"
+  export EAS_LOCAL_BUILD_PLUGIN_PATH="$PWD/build/ios-development.cjs"
   if [ ! -d "$PWD/node_modules/eas-cli-local-build-plugin" ]; then
     echo "eas-cli-local-build-plugin not found; run: nix develop --command pnpm install" >&2
     exit 1
   fi
 
-  exec pnpm dlx eas-cli@latest build --platform ios --profile development-device --local "$@"
+  exec pnpm dlx eas-cli@latest build --platform ios --profile "$profile" --local "$@"
 ' bash "$@"

@@ -3,10 +3,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-ipa="${1:-${EAS_LOCAL_BUILD_ARTIFACTS_DIR:-tmp}/plaatfm.ipa}"
+case "${1:-development}" in
+  development) ipa="${EAS_LOCAL_BUILD_ARTIFACTS_DIR:-tmp}/plaatfm.ipa" ;;
+  preview) ipa="${EAS_LOCAL_BUILD_ARTIFACTS_DIR:-tmp/preview}/plaatfm.ipa" ;;
+  *) ipa="$1" ;;
+esac
 
 if [ -z "$ipa" ] || [ ! -f "$ipa" ]; then
-  echo "No .ipa found. Pass a path or build one first (bin/build-ios-locally)." >&2
+  echo "Missing $ipa. Run bin/build-ios-locally [development|preview] or pass an IPA path." >&2
   exit 1
 fi
 

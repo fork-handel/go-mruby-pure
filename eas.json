@@ -21,10 +21,18 @@
     },
     "preview": {
       "extends": "base",
+      "developmentClient": false,
+      "ios": {
+        "buildConfiguration": "Release"
+      },
       "distribution": "internal"
     },
     "production": {
       "extends": "base",
+      "developmentClient": false,
+      "ios": {
+        "buildConfiguration": "Release"
+      },
       "autoIncrement": true
     }
   },
