@@ -106,3 +106,7 @@ packages/app-store2
 # local build workingdir (kept for caching)
 tmp
 tmp/
+
+# A previous local export and editor state are not inputs to another build.
+/build-*.ipa
+*.swp

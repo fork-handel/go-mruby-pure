@@ -69,13 +69,16 @@ exec "$nix_bin" develop --command bash -lc '
   # Stable workingdir (inside repo) so DerivedData/Pods/node_modules survive across runs.
   export EAS_LOCAL_BUILD_WORKINGDIR="${EAS_LOCAL_BUILD_WORKINGDIR:-$PWD/tmp/eas-local-build}"
   mkdir -p "$EAS_LOCAL_BUILD_WORKINGDIR"
-  export EAS_LOCAL_BUILD_SKIP_CLEANUP=1
-  export EAS_LOCAL_BUILD_REUSE_WORKINGDIR=1
 
-  # Use the workspace pnpm-patched local-build-plugin (patches/) directly.
-  # eas-cli supports EAS_LOCAL_BUILD_PLUGIN_PATH, so no npx shim is needed.
-  export EAS_LOCAL_BUILD_PLUGIN_PATH="$PWD/node_modules/eas-cli-local-build-plugin/bin/run"
-  if [ ! -x "$EAS_LOCAL_BUILD_PLUGIN_PATH" ]; then
+  # Xcode archives rebuild intermediates even with clean(false) in Gym.
+  # Cache compiler outputs in DerivedData and report hits in the raw Gym log.
+  export GYM_XCARGS="${GYM_XCARGS:-} CLANG_ENABLE_EXPLICIT_MODULES=YES COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES"
+
+  # Keep the build database and objects across Expo checkouts and Xcode archives.
+  export GYM_XCARGS="$GYM_XCARGS OBJROOT=\"$EAS_LOCAL_BUILD_WORKINGDIR/objects\""
+
+  export EAS_LOCAL_BUILD_PLUGIN_PATH="$PWD/build/ios.cjs"
+  if [ ! -d "$PWD/node_modules/eas-cli-local-build-plugin" ]; then
     echo "eas-cli-local-build-plugin not found; run: nix develop --command pnpm install" >&2
     exit 1
   fi

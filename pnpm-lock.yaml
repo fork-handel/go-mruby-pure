@@ -5,13 +5,11 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  '@expo/build-tools@28.5.0': 6a70471a63198e71d615ad7d01596e2d49748e86344b93900bf110af19d3a3f3
   '@mattermost/react-native-emm@2.0.1': c186b275dd5c8d6faa47d9b73cb6879fd3b7203f9d4ac63b428d1ab07268cc68
   '@mattermost/react-native-network-client@1.12.1': 770b80b8d90e5b7c60cfa1e1c03560daadfcce7dd522b3f8cab9a023c6f9a1f4
   '@nozbe/lokijs@1.5.12-wmelon8': 303c3874fb3f9007dde804518b2fdf859f5d6a4d5a1d592d8c95778a07311a49
   '@nozbe/watermelondb@0.28.1-0': 543ebbfc1687d30d1bf95abeee10cccdf0a1e788f999704a40216a855dd24a0e
   browser-fs-access@0.29.1: f34da8a087625eeb5734a61ef8783a2eca6f15e4ba10fab1d96e19234d30b79b
-  eas-cli-local-build-plugin@28.5.0: e0ce88cf5043cf392e6bb5a5026cb8cc58ada61d68254f8b020863221df37662
   expo-modules-core@58.2.4: 19f9381860fb1edd5a689c9c7228e1abfa973a99880681968912a59210636504
   expo-modules-jsi@58.0.24: 5c7dae010e760291508db6c37515d6d53689ee71b29ce952d54e4b5aa44fb1d2
   expo-router@58.1.2: 4a22b612199196c86a002c64c7c4a77eefbe6c279af10046051c5ddd024649a6
@@ -477,7 +475,7 @@ importers:
         version: 3.2.1
       eas-cli-local-build-plugin:
         specifier: 28.5.0
-        version: 28.5.0(patch_hash=e0ce88cf5043cf392e6bb5a5026cb8cc58ada61d68254f8b020863221df37662)(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3)
+        version: 28.5.0(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3)
       eslint:
         specifier: ^10.10.0
         version: 10.10.0(jiti@2.7.0)(supports-color@11.0.0)
@@ -11959,7 +11957,7 @@ snapshots:
 
   '@excalidraw/random-username@1.1.0': {}
 
-  '@expo/build-tools@28.5.0(patch_hash=6a70471a63198e71d615ad7d01596e2d49748e86344b93900bf110af19d3a3f3)(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3)':
+  '@expo/build-tools@28.5.0(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
       '@expo/config': 55.0.10(supports-color@11.0.0)(typescript@6.0.3)
       '@expo/config-plugins': 55.0.7(supports-color@11.0.0)
@@ -16339,9 +16337,9 @@ snapshots:
       es-errors: 1.3.0
       gopd: 1.2.0
 
-  eas-cli-local-build-plugin@28.5.0(patch_hash=e0ce88cf5043cf392e6bb5a5026cb8cc58ada61d68254f8b020863221df37662)(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3):
+  eas-cli-local-build-plugin@28.5.0(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3):
     dependencies:
-      '@expo/build-tools': 28.5.0(patch_hash=6a70471a63198e71d615ad7d01596e2d49748e86344b93900bf110af19d3a3f3)(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3)
+      '@expo/build-tools': 28.5.0(graphql@16.14.2)(supports-color@11.0.0)(typescript@6.0.3)
       '@expo/bunyan': 4.0.1
       '@expo/eas-build-job': 28.5.0
       '@expo/logger': 28.5.0
