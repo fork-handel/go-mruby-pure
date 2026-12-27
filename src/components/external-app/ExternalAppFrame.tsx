@@ -63,14 +63,15 @@ export default function ExternalAppFrame({appId, name, url, formParameters, view
             mediaCapturePermissionGrantType={wantsMedia ? 'grant' : 'deny'}
             allowsFullscreenVideo
             startInLoadingState
+            opaque={false}
             renderLoading={() => (
-                <GtkBox className='flex-1 items-center justify-center'>
+                <GtkBox className='flex-1 items-center justify-center bg-background'>
                     <AdwSpinner />
                 </GtkBox>
             )}
             onError={({nativeEvent}) => setError(nativeEvent.description || `${name} could not be loaded.`)}
             onHttpError={({nativeEvent}) => setError(`${name} returned ${nativeEvent.statusCode}.`)}
-            style={{flex: 1}}
+            style={{flex: 1, backgroundColor: 'transparent'}}
         />
     );
 }

@@ -71,7 +71,7 @@ private final class WatchSender: NSObject, WCSessionDelegate {
           let drive = (message["drive"] as? String) ?? ""
           let path = (message["path"] as? String) ?? "/"
           let entries = try await WatchBrowse.list(server: server, drive: drive, path: path)
-          let items = entries.map { ["name": $0.name, "path": $0.path, "isFolder": $0.isFolder, "size": $0.size] as [String: Any] }
+          let items = entries.map { ["id": $0.path, "name": $0.name, "path": $0.path, "isFolder": $0.isFolder, "size": $0.size] as [String: Any] }
           replyHandler(["items": items])
         default:
           replyHandler(["error": "unknown request"])

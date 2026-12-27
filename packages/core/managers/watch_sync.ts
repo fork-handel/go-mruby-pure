@@ -30,6 +30,7 @@ async function publish(servers: ServersModel[]) {
             signedIn.push({id: server.url, name: serverLabel(server)});
         }
     }
+    signedIn.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
     const snapshot = {
         'watch.updatedAt': Math.floor(Date.now() / 1000),
         servers: signedIn,

@@ -15,19 +15,12 @@ struct WatchDrive: Identifiable, Codable, Hashable {
 }
 
 struct WatchEntry: Identifiable, Codable, Hashable {
-    let id: String
     let name: String
     let path: String
     let isFolder: Bool
     let size: Int64
 
-    init(name: String, path: String, isFolder: Bool, size: Int64) {
-        self.id = path
-        self.name = name
-        self.path = path
-        self.isFolder = isFolder
-        self.size = size
-    }
+    var id: String { path }
 }
 
 private func decodeItems<T: Decodable>(_ reply: [String: Any]) throws -> [T] {
@@ -87,6 +80,7 @@ final class WatchSession: NSObject, ObservableObject, WCSessionDelegate {
         do {
             let data = try JSONSerialization.data(withJSONObject: raw)
             let servers = try JSONDecoder().decode([WatchServer].self, from: data)
+                .sorted { ($0.name, $0.id) < ($1.name, $1.id) }
             self.servers = servers
             Self.saveServers(servers)
             self.status = servers.isEmpty ? "No signed-in servers" : "Connected"

@@ -54,8 +54,8 @@ function MediaPreviewInner({
             details={resource ? <ViewerDetails resource={resource} driveId={driveId} /> : null}
             {...chrome.appWrapperProps(tools)}
         >
-            <GtkBox className='min-h-0 flex-1'>
-                <GtkBox className='min-h-0 flex-1 items-center justify-center overflow-hidden'>
+            <GtkBox className='min-h-0 flex-1 bg-background'>
+                <GtkBox className={`min-h-0 flex-1 overflow-hidden ${isMedia ? 'items-center justify-center' : ''}`}>
                     {isMedia ? (
                         stage
                     ) : resource && claim ? (

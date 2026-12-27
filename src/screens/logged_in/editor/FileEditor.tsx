@@ -59,7 +59,7 @@ function FileEditorInner({
             details={resource ? <ViewerDetails resource={resource} driveId={driveId} /> : null}
             {...chrome.appWrapperProps()}
         >
-            <GtkBox className='min-h-0 flex-1 items-center justify-center overflow-hidden'>
+            <GtkBox className='min-h-0 flex-1 overflow-hidden bg-background'>
                 {resource && claim && !handedOver ? (
                     <AppHost
                         kind='file'

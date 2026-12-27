@@ -29,7 +29,7 @@ export function autoSubmitForm(url: string, formParameters: Record<string, strin
     const inputs = Object.entries(formParameters)
         .map(([name, value]) => `<input type="hidden" name="${escape(name)}" value="${escape(String(value))}">`)
         .join('');
-    return `<!doctype html><html><body style="margin:0">
+    return `<!doctype html><html><head><meta name="color-scheme" content="light dark"></head><body style="margin:0;background:transparent">
 <form id="f" method="post" action="${escape(url)}">${inputs}</form>
 <script>document.getElementById("f").submit()</script>
 </body></html>`;

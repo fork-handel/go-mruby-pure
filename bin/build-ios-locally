@@ -66,5 +66,9 @@ exec "$nix_bin" develop --command bash -lc '
       fi
     fi
   fi
+  # Stable workingdir path so Xcode DerivedData can be reused across local builds.
+  # eas-cli refuses a non-empty dir, so clear contents but keep the path stable.
+  export EAS_LOCAL_BUILD_WORKINGDIR="${EAS_LOCAL_BUILD_WORKINGDIR:-/tmp/eas-local-build-plaatfm}"
+  rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"
   exec pnpm dlx eas-cli@latest build --platform ios --profile development-device --local "$@"
 ' bash "$@"

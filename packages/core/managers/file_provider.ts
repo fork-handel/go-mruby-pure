@@ -15,9 +15,14 @@ let generation = 0;
 // URL as the keychain key and map the encoded ID back to it in the App Group.
 const domainId = (url: string) => encodeURIComponent(url);
 
-/** Two locations with one name would be ambiguous in Files; hosts differ
- * because accounts are deduplicated by URL. */
-const displayName = (server: ServersModel) => server.displayName || server.url.replace(/^https?:\/\//, '');
+/** Show the server domain as the Files location subtitle (the provider is the app). */
+const displayName = (server: ServersModel) => {
+    try {
+        return new URL(server.url).host || server.url.replace(/^https?:\/\//, '');
+    } catch {
+        return server.url.replace(/^https?:\/\//, '');
+    }
+};
 
 /**
  * The File Provider extension is a separate process that runs while the app is
