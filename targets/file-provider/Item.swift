@@ -122,7 +122,7 @@ final class Item: NSObject, NSFileProviderItem {
     var itemVersion: NSFileProviderItemVersion {
         let stamp = fileId.map { "\(version)_:_\($0)" } ?? version
         let data = Data(stamp.utf8)
-        return NSFileProviderItemVersion(contentVersion: data, metadataVersion: data)
+        return NSFileProviderItemVersion(contentVersion: data, metadataVersion: Data("\(stamp)|\(filename)|\(size)|\(permissions)|\(isFolder)".utf8))
     }
 
     /// `oc:permissions` codes: "W" write content, "C" create child,
@@ -135,6 +135,7 @@ final class Item: NSObject, NSFileProviderItem {
         // The provider root and the drive roots exist server-side; they can
         // be listed and written into, but not renamed, moved or deleted.
         let fixed = itemIdentifier == .rootContainer || ItemID(itemIdentifier)?.isDriveRoot == true
+        if itemIdentifier == .rootContainer { return [.allowsContentEnumerating, .allowsReading] }
 
         // A listing that carried no permissions at all predates this, or came
         // from an endpoint that does not report them; assume the server will

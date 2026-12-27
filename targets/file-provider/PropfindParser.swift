@@ -8,12 +8,12 @@ final class PropfindParser: NSObject, XMLParserDelegate {
     private var text = ""
     private var inResourceType = false
 
-    static func parse(_ data: Data) -> [API.Entry] {
+    static func parse(_ data: Data) throws -> [API.Entry] {
         let delegate = PropfindParser()
         let parser = XMLParser(data: data)
         parser.shouldProcessNamespaces = true
         parser.delegate = delegate
-        parser.parse()
+        guard parser.parse(), !delegate.entries.isEmpty else { throw URLError(.cannotParseResponse) }
         return delegate.entries
     }
 

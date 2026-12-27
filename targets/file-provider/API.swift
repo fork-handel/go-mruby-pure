@@ -65,7 +65,7 @@ struct API {
                          forHTTPHeaderField: "Authorization")
             let (data, response) = try await URLSession.shared.data(for: req)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-            log.debug("plaat-fp \(method, privacy: .public) \(url.path, privacy: .public) -> \(status, privacy: .public)")
+            log.debug("plaat-fp \(method, privacy: .public) \(url.path, privacy: .private) -> \(status, privacy: .public)")
             if status == 401 && !forceRefresh { continue }
             guard (200..<300).contains(status) else { throw Self.httpError(status) }
             return data
@@ -132,9 +132,9 @@ struct API {
     func drives() async throws -> [Drive] {
         let data = try await send(try self.url(path: "/graph/v1.0/me/drives"))
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-        let all = (json?["value"] as? [[String: Any]]) ?? []
+        guard let all = json?["value"] as? [[String: Any]], json?["@odata.nextLink"] == nil else { throw URLError(.cannotParseResponse) }
 
-        log.debug("plaat-fp drives: \(all.map { "\($0["name"] as? String ?? "?"):\($0["driveType"] as? String ?? "?")" }.joined(separator: " "), privacy: .public)")
+        log.debug("plaat-fp drives: \(all.map { "\($0["name"] as? String ?? "?"):\($0["driveType"] as? String ?? "?")" }.joined(separator: " "), privacy: .private)")
 
         return all.compactMap {
             guard let id = $0["id"] as? String,
@@ -159,7 +159,7 @@ struct API {
             xmlns:oc="http://owncloud.org/ns"><d:prop>\(props)</d:prop></d:propfind>
             """.utf8)
         )
-        return PropfindParser.parse(data)
+        return try PropfindParser.parse(data)
     }
 
     func mkcol(drive: String, path: String) async throws {

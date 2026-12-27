@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import Security
+import LocalAuthentication
 
 /// Server URL + OIDC tokens, shared with the app. The extension refreshes the
 /// access token itself so Files.app keeps working while the app is not
@@ -40,7 +41,7 @@ enum SharedKeychain {
             kSecClass as String: kSecClassInternetPassword,
             kSecAttrServer as String: server,
             kSecAttrAccessGroup as String: keychainAccessGroup,
-            kSecAttrSynchronizable as String: kCFBooleanFalse,
+            kSecAttrSynchronizable as String: false,
         ])
     }
 
@@ -51,7 +52,7 @@ enum SharedKeychain {
             kSecAttrService as String: oidcServicePrefix + server,
             kSecAttrAccount as String: server,
             kSecAttrAccessGroup as String: keychainAccessGroup,
-            kSecAttrSynchronizable as String: kCFBooleanFalse,
+            kSecAttrSynchronizable as String: false,
         ])
     }
 
@@ -59,18 +60,39 @@ enum SharedKeychain {
         var q = query
         q[kSecReturnData as String] = true
         q[kSecMatchLimit as String] = kSecMatchLimitOne
-        q[kSecUseAuthenticationUI as String] = kSecUseAuthenticationUIFail
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        q[kSecUseAuthenticationContext as String] = context
 
         var item: CFTypeRef?
-        let status = SecItemCopyMatching(q as CFDictionary, &item)
+        var status = SecItemCopyMatching(q as CFDictionary, &item)
+        if status == errSecItemNotFound {
+            // react-native-keychain may store with a different synchronizable
+            // attribute than we queried for; retry without the constraint.
+            var loose = q
+            loose.removeValue(forKey: kSecAttrSynchronizable as String)
+            status = SecItemCopyMatching(loose as CFDictionary, &item)
+        }
+        if status == errSecItemNotFound, query[kSecAttrAccessGroup as String] != nil {
+            // Migration: older app builds stored in the default keychain group.
+            var legacy = q
+            legacy.removeValue(forKey: kSecAttrAccessGroup as String)
+            legacy.removeValue(forKey: kSecAttrSynchronizable as String)
+            status = SecItemCopyMatching(legacy as CFDictionary, &item)
+            if status == errSecSuccess {
+                NSLog("plaat-fp keychain hit (legacy group) class=%@", (query[kSecClass as String] as? String ?? "?"))
+            }
+        }
         guard status == errSecSuccess, let data = item as? Data,
               let value = String(data: data, encoding: .utf8) else {
             // -25300 is errSecItemNotFound; -34018 is a missing entitlement,
             // a different bug entirely. Log the status, not the value.
             let cls = query[kSecClass as String] as? String ?? "?"
-            log.error("plaat-fp keychain miss class=\(cls, privacy: .public) status=\(status, privacy: .public)")
+
+            NSLog("plaat-fp keychain miss class=%@ status=%d", cls, status)
             return nil
         }
+        NSLog("plaat-fp keychain hit class=%@", (query[kSecClass as String] as? String ?? "?"))
         return value
     }
 
@@ -82,7 +104,7 @@ enum SharedKeychain {
             kSecClass as String: kSecClassInternetPassword,
             kSecAttrServer as String: server,
             kSecAttrAccessGroup as String: keychainAccessGroup,
-            kSecAttrSynchronizable as String: kCFBooleanFalse,
+            kSecAttrSynchronizable as String: false,
         ]
         let attributes: [String: Any] = [
             kSecValueData as String: Data(token.utf8),
@@ -107,7 +129,7 @@ enum SharedKeychain {
             kSecAttrService as String: oidcServicePrefix + server,
             kSecAttrAccount as String: server,
             kSecAttrAccessGroup as String: keychainAccessGroup,
-            kSecAttrSynchronizable as String: kCFBooleanFalse,
+            kSecAttrSynchronizable as String: false,
         ]
         let attributes: [String: Any] = [kSecValueData as String: Data(blob.utf8)]
         if SecItemUpdate(query as CFDictionary, attributes as CFDictionary) == errSecSuccess {
@@ -118,7 +140,7 @@ enum SharedKeychain {
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         let status = SecItemAdd(add as CFDictionary, nil)
         if status != errSecSuccess && status != errSecDuplicateItem {
-            log.error("plaat-fp keychain add oidc failed status=\(status, privacy: .public)")
+            NSLog("plaat-fp keychain add oidc failed status=%d", status)
         }
     }
 }
@@ -169,32 +191,75 @@ actor Session {
     /// keychain. Returned without a trailing slash.
     nonisolated static func server(for accountId: String) throws -> String {
         let d = UserDefaults(suiteName: appGroup)
-        guard let s = d?.string(forKey: "server:\(accountId)"), !s.isEmpty else {
-            log.error("no server for account \(accountId, privacy: .public); keys present: \(d?.dictionaryRepresentation().keys.sorted().joined(separator: ",") ?? "<no suite>", privacy: .public)")
+        let stored = d?.string(forKey: "server:\(accountId)")
+        let raw = (stored?.isEmpty == false ? stored : nil) ?? accountId
+        guard raw.hasPrefix("http://") || raw.hasPrefix("https://") else {
+            NSLog("plaat-fp no server")
             throw SessionError.signedOut
         }
-        var server = s
+        var server = raw
         while server.hasSuffix("/") { server.removeLast() }
         return server
     }
 
+    /// Server URL candidates to try for keychain lookups. The app may have
+    /// stored credentials under a slightly different normalized form than the
+    /// domain identifier (trailing slash etc.).
+    private var serverCandidates: [String] {
+        let resolved = (try? Session.server(for: accountId)) ?? accountId
+        var out: [String] = []
+        for v in [accountId, resolved] {
+            var s = v
+            while s.hasSuffix("/") { s.removeLast() }
+            if !s.isEmpty && !out.contains(s) { out.append(s) }
+            let slashed = s + "/"
+            if !out.contains(slashed) { out.append(slashed) }
+        }
+        return out
+    }
+
+    private func keychainAccessToken() -> String {
+        for server in serverCandidates {
+            if let token = SharedKeychain.accessToken(forServer: server), !token.isEmpty {
+                return token
+            }
+        }
+        NSLog("plaat-fp no access token")
+        return ""
+    }
+
+    private func keychainOidcBlob() -> String? {
+        for server in serverCandidates {
+            if let blob = SharedKeychain.oidcBlob(forServer: server), !blob.isEmpty {
+                return blob
+            }
+        }
+        NSLog("plaat-fp no oidc blob")
+        return nil
+    }
+
     private var credentials: Credentials {
         get throws {
-            guard defaults != nil else { throw SessionError.signedOut }
+            if defaults == nil {
+                NSLog("plaat-fp no app group defaults")
+            }
 
             var refreshToken = ""
             var expiresAt: Double = 0
             var clientId = defaults?.string(forKey: "clientId") ?? "ios"
-            if let raw = SharedKeychain.oidcBlob(forServer: accountId)?.data(using: .utf8),
+            if let raw = keychainOidcBlob()?.data(using: .utf8),
                let json = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] {
                 refreshToken = json["refreshToken"] as? String ?? ""
                 expiresAt = (json["expiresAt"] as? NSNumber)?.doubleValue ?? 0
                 clientId = json["clientId"] as? String ?? clientId
             }
 
+            let server = try Session.server(for: accountId)
+            let accessToken = keychainAccessToken()
+            NSLog("plaat-fp credentials token=%@ refresh=%@", accessToken.isEmpty ? "empty" : "present", refreshToken.isEmpty ? "empty" : "present")
             return Credentials(
-                server: try Session.server(for: accountId),
-                accessToken: SharedKeychain.accessToken(forServer: accountId) ?? "",
+                server: server,
+                accessToken: accessToken,
                 refreshToken: refreshToken,
                 expiresAt: expiresAt,
                 clientId: clientId
@@ -202,17 +267,23 @@ actor Session {
         }
     }
 
+    private var refreshing: Task<String, Error>?
+
     /// A token good for at least another two minutes, refreshing if needed.
     func token(forceRefresh: Bool = false) async throws -> String {
         let c = try credentials
         let fresh = c.expiresAt > Date().timeIntervalSince1970 * 1000 + 120_000
-        if !forceRefresh && fresh && !c.accessToken.isEmpty { return c.accessToken }
-        return try await refresh(c)
+        if !forceRefresh && (fresh || c.refreshToken.isEmpty) && !c.accessToken.isEmpty { return c.accessToken }
+        if let refreshing { return try await refreshing.value }
+        let task = Task { try await refresh(c) }
+        refreshing = task
+        defer { refreshing = nil }
+        return try await task.value
     }
 
     private func refresh(_ c: Credentials) async throws -> String {
         guard !c.refreshToken.isEmpty else {
-            log.error("plaat-fp no refresh token for \(self.accountId, privacy: .public); server=\(c.server, privacy: .public) accessToken=\(c.accessToken.isEmpty ? "empty" : "present", privacy: .public)")
+            log.error("plaat-fp no refresh token")
             throw SessionError.signedOut
         }
 
@@ -235,16 +306,26 @@ actor Session {
             "client_id": current.clientId,
         ])
         let (data, response) = try await URLSession.shared.data(for: req)
-        guard (response as? HTTPURLResponse)?.statusCode == 200,
-              let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        log.info("plaat-fp refresh HTTP \(status)")
+        guard status == 200 else {
+            if status == 400 || status == 401 { throw SessionError.signedOut }
+            throw URLError(.badServerResponse)
+        }
+        guard let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let access = body["access_token"] as? String
-        else { throw SessionError.signedOut }
+        else { throw URLError(.cannotParseResponse) }
 
         let ttl = (body["expires_in"] as? NSNumber)?.doubleValue ?? 300
         let expiresAt = Date().timeIntervalSince1970 * 1000 + ttl * 1000
 
         // Write back in the app's own formats so its next read adopts the
         // rotation instead of spending a spent refresh token.
+        let latest = try credentials
+        guard latest.refreshToken == current.refreshToken, latest.accessToken == current.accessToken else {
+            guard !latest.accessToken.isEmpty else { throw SessionError.signedOut }
+            return latest.accessToken
+        }
         SharedKeychain.setAccessToken(access, forServer: accountId)
         let blob: [String: Any] = [
             "refreshToken": (body["refresh_token"] as? String) ?? current.refreshToken,
@@ -260,11 +341,11 @@ actor Session {
 
     private func discoverTokenEndpoint(_ server: String) async throws -> URL {
         if let cached = tokenEndpoint { return cached }
-        guard let url = URL(string: server + "/.well-known/openid-configuration") else { throw SessionError.signedOut }
+        guard let url = URL(string: server + "/.well-known/openid-configuration") else { throw URLError(.cannotParseResponse) }
         let (data, _) = try await URLSession.shared.data(from: url)
         guard let doc = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let endpoint = (doc["token_endpoint"] as? String).flatMap(URL.init(string:))
-        else { throw SessionError.signedOut }
+        else { throw URLError(.cannotParseResponse) }
         tokenEndpoint = endpoint
         return endpoint
     }

@@ -28,8 +28,6 @@ import {setPageTitle} from '@/lib/set_page_title';
 import '@/init/actions';
 import '@/init/vault';
 
-startFileProviderSync();
-startWatchSync();
 
 const styles = StyleSheet.create({
     gestureHandlerRootView: {
@@ -68,6 +66,8 @@ export default function RootLayout() {
         async function initializeApp() {
             try {
                 await initialize();
+                startFileProviderSync();
+                startWatchSync();
                 logDebug('RootLayout: initialize completed');
             } catch (error) {
                 logError('RootLayout: initialize failed', error);

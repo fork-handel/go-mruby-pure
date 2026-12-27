@@ -11,6 +11,10 @@ let store: ExtensionStorage | null = null;
 let lastServers: ServersModel[] = [];
 let generation = 0;
 
+// FileProvider rejects ":" and "/" in a domain identifier. Keep the original
+// URL as the keychain key and map the encoded ID back to it in the App Group.
+const domainId = (url: string) => encodeURIComponent(url);
+
 /** Two locations with one name would be ambiguous in Files; hosts differ
  * because accounts are deduplicated by URL. */
 const displayName = (server: ServersModel) => server.displayName || server.url.replace(/^https?:\/\//, '');
@@ -27,7 +31,7 @@ const displayName = (server: ServersModel) => server.displayName || server.url.r
  */
 export function startFileProviderSync() {
     const domain = FileProviderDomain;
-    if (Platform.OS !== 'ios' || !domain) return;
+    if (Platform.OS !== 'ios' || !domain || store) return;
     store = new ExtensionStorage(APP_GROUP);
 
     const mirror = async (servers: ServersModel[], current: number) => {
@@ -41,8 +45,7 @@ export function startFileProviderSync() {
         store!.set('server', active?.url ?? '');
 
         // Not secret, so it belongs beside the account id rather than in the
-        // keychain -- the split OCAppIdentity.m makes between the App Group's
-        // defaults and the shared keychain. Per server URL (the stable identity).
+        // keychain. Keyed by the server URL (the account identity the extension uses).
         for (const server of servers) {
             store!.set(`server:${server.url}`, server.url);
         }
@@ -52,7 +55,7 @@ export function startFileProviderSync() {
 
     subscribeActiveServers?.((servers) => {
         const current = ++generation;
-        void mirror(servers, current).catch(() => undefined);
+        void mirror(servers, current).catch(() => console.warn('plaat-fp domain sync failed'));
     });
 
     // The extension refreshes tokens while the app is closed, and LibreGraph
@@ -82,6 +85,8 @@ async function syncDomains(domain: typeof FileProviderDomain, servers: ServersMo
 
     const signedIn: ServersModel[] = [];
     for (const server of servers) {
+        // An encoded domain key is never a server or a second account.
+        if (!/^https?:\/\//i.test(server.url)) continue;
         const credential = await getServerCredentials(server.url);
         if (current !== generation) {
             return;
@@ -91,16 +96,28 @@ async function syncDomains(domain: typeof FileProviderDomain, servers: ServersMo
         }
     }
 
-    const existing = new Map((await domain.list().catch(() => [])).map((d) => [d.identifier, d.displayName] as const));
+    const existing = new Map((await domain.list()).map((d) => [d.identifier, d.displayName] as const));
     if (current !== generation) {
         return;
     }
 
-    const wanted = new Map(signedIn.map((s) => [s.url, displayName(s)]));
+    const wanted = new Map(signedIn.map((s) => [domainId(s.url), displayName(s)]));
 
+    if (__DEV__) console.debug('plaat-fp domains', {registered: existing.size, signedIn: wanted.size});
     for (const [id, name] of wanted) {
-        if (existing.get(id) === name) continue;
-        await domain.add(id, name).catch(() => {});
+        let operation = existing.get(id) === name ? 'resume' : 'add';
+        try {
+            if (operation === 'add') {
+                await domain.add(id, name);
+            }
+            if (current !== generation) return;
+            operation = 'resume';
+            await domain.resume(id);
+        } catch (error) {
+            const failure = error as {code?: string; message?: string};
+            const message = failure.message?.split(id).join('[domain]').split(decodeURIComponent(id)).join('[server]').slice(0, 320);
+            console.warn('plaat-fp', operation, failure.code, message);
+        }
         if (current !== generation) {
             return;
         }
@@ -124,7 +141,7 @@ export function adoptExtensionTokens() {
         const domain = FileProviderDomain;
         if (domain && Platform.OS === 'ios') {
             const current = ++generation;
-            void syncDomains(domain, lastServers, current).catch(() => undefined);
+            void syncDomains(domain, lastServers, current).catch(() => console.warn('plaat-fp domain sync failed'));
         }
     }
 }
@@ -137,7 +154,7 @@ export function stopFileProviderSync() {
     // The tokens themselves are cleared from the keychain by clearSession().
     store.set('accountId', '');
     void (async () => {
-        for (const d of await domain.list().catch(() => [])) {
+        for (const d of await domain.list()) {
             await domain.remove(d.identifier).catch(() => {});
         }
     })();

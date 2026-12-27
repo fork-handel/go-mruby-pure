@@ -1,17 +1,8 @@
+import CryptoKit
 import FileProvider
 import Foundation
 import OSLog
 
-/// Enumeration, in both forms the system asks for:
-///
-/// - `enumerateItems`: one container at a time (the provider root lists
-///   drives, every other container is a PROPFIND with Depth 1).
-/// - `enumerateChanges`: the diff since the last sync anchor. There is no
-///   server change feed wired up (the app signals us on domain changes), so
-///   this computes the diff against a snapshot of the whole tree taken at
-///   the previous call: a full walk, compared identifier by identifier.
-///   Correct at any scale this app serves today; replace the walk with the
-///   sync API if it ever gets slow.
 final class Enumerator: NSObject, NSFileProviderEnumerator {
     private let container: NSFileProviderItemIdentifier
     private let api: API
@@ -21,72 +12,147 @@ final class Enumerator: NSObject, NSFileProviderEnumerator {
         self.api = api
     }
 
-    func invalidate() {}
 
-    func enumerateItems(for observer: NSFileProviderEnumerationObserver, startingAt page: NSFileProviderPage) {
-        Task {
-            do {
-                let items = try await children(of: container)
-                log.debug("plaat-fp enumerated \(items.count, privacy: .public) in \(self.container.rawValue, privacy: .public)")
-                observer.didEnumerate(items)
-                observer.finishEnumerating(upTo: nil)
-            } catch {
-                log.error("plaat-fp enumerate \(self.container.rawValue, privacy: .public) failed: \(String(describing: error), privacy: .public)")
-                observer.finishEnumeratingWithError(Errors.map(error))
+    private let lock = NSLock()
+    private var tasks: [UUID: Task<Void, Never>] = [:]
+    private var invalidated = false
+    private var baseline: NSFileProviderSyncAnchor?
+
+    private var kind: String {
+        container == .workingSet ? "working" : container == .rootContainer ? "root" : "directory"
+    }
+
+    private var scope: String {
+        Snapshot.key(api.account + "\0" + container.rawValue)
+    }
+
+    private var latestAnchorKey: String { "anchor.latest." + scope }
+
+    private func remember(_ anchor: NSFileProviderSyncAnchor) {
+        lock.withLock { baseline = anchor }
+        UserDefaults.standard.set(anchor.rawValue.base64EncodedString(), forKey: latestAnchorKey)
+    }
+
+    private func latestAnchor() -> NSFileProviderSyncAnchor? {
+        if let baseline = lock.withLock({ baseline }) { return baseline }
+        guard let raw = UserDefaults.standard.string(forKey: latestAnchorKey),
+              let data = Data(base64Encoded: raw) else { return nil }
+        return NSFileProviderSyncAnchor(data)
+    }
+
+    func invalidate() {
+        let pending = lock.withLock {
+            invalidated = true
+            return Array(tasks.values)
+        }
+        pending.forEach { $0.cancel() }
+    }
+
+    private func run(_ failure: @escaping (Error) -> Void, operation: @escaping () async throws -> Void) {
+        let id = UUID()
+        lock.withLock {
+            tasks[id] = Task {
+                defer { lock.withLock { tasks[id] = nil } }
+                do {
+                    if lock.withLock({ invalidated }) { throw CancellationError() }
+                    try await operation()
+                } catch {
+                    let mapped = error is CancellationError ? URLError(.cancelled) : Errors.map(error)
+                    let ns = mapped as NSError
+                    log.error("plaat-fp \(self.kind, privacy: .public) failed \(ns.domain, privacy: .public) \(ns.code)")
+                    failure(mapped)
+                }
             }
         }
     }
 
-    func enumerateChanges(for observer: NSFileProviderChangeObserver, startingAt page: NSFileProviderPage) {
-        Task {
-            do {
-                let items = try await allItems()
-                let snapshot = Snapshot.load(account: api.account)
-                var changed: [Item] = []
-                var current: [String: String] = [:]
-                for item in items {
-                    let key = item.itemIdentifier.rawValue
-                    let version = "\(item.version)|\(item.size)"
-                    current[key] = version
-                    if snapshot[key] != version {
-                        changed.append(item)
-                    }
-                }
-                let deleted = snapshot.keys
-                    .filter { current[$0] == nil }
-                    .map { NSFileProviderItemIdentifier(rawValue: $0) }
-                let anchor = Snapshot.save(account: api.account, snapshot: current)
-                log.debug("plaat-fp changes: \(changed.count, privacy: .public) changed, \(deleted.count, privacy: .public) deleted")
-                if !changed.isEmpty {
-                    observer.didUpdate(changed)
-                }
-                if !deleted.isEmpty {
-                    observer.didDeleteItems(withIdentifiers: deleted)
-                }
-                observer.finishEnumeratingChanges(upTo: anchor, moreComing: false)
-            } catch {
-                log.error("plaat-fp enumerateChanges failed: \(String(describing: error), privacy: .public)")
-                observer.finishEnumeratingWithError(Errors.map(error))
+    func enumerateItems(for observer: NSFileProviderEnumerationObserver, startingAt page: NSFileProviderPage) {
+        run(observer.finishEnumeratingWithError) { [self] in
+            let listing = try await listScope()
+            let anchor = try await Snapshot.shared.save(listing.versions, scope: scope)
+            try Task.checkCancellation()
+            remember(anchor)
+            log.info("plaat-fp items \(self.kind, privacy: .public) count=\(listing.items.count) anchor=\(anchor.rawValue.base64EncodedString(), privacy: .public)")
+            observer.didEnumerate(listing.items)
+            observer.finishEnumerating(upTo: nil)
+        }
+    }
+
+    func enumerateChanges(for observer: NSFileProviderChangeObserver, from anchor: NSFileProviderSyncAnchor) {
+        log.info("plaat-fp changes requested \(self.kind, privacy: .public) anchor=\(anchor.rawValue.base64EncodedString(), privacy: .public)")
+        run(observer.finishEnumeratingWithError) { [self] in
+            let old = try await Snapshot.shared.load(anchor, scope: scope)
+            let listing = try await listScope()
+            let changed = listing.items.filter {
+                let key = $0.itemIdentifier.rawValue
+                return old[key] != listing.versions[key]
             }
+            // Evicting a directory from the recent list is not a remote deletion.
+            let removed = old.keys.compactMap { key -> NSFileProviderItemIdentifier? in
+                let identifier = NSFileProviderItemIdentifier(rawValue: key)
+                guard listing.versions[key] == nil, let parent = ItemID(identifier)?.parent,
+                      listing.parents.contains(parent) else { return nil }
+                return identifier
+            }
+            let next = try await Snapshot.shared.save(listing.versions, scope: scope)
+            try Task.checkCancellation()
+            remember(next)
+            log.info("plaat-fp changes \(self.kind, privacy: .public) updates=\(changed.count) deletes=\(removed.count)")
+            if !changed.isEmpty { observer.didUpdate(changed) }
+            if !removed.isEmpty { observer.didDeleteItems(withIdentifiers: removed) }
+            observer.finishEnumeratingChanges(upTo: next, moreComing: false)
         }
     }
 
     func currentSyncAnchor(completionHandler: @escaping (NSFileProviderSyncAnchor?) -> Void) {
-        completionHandler(Snapshot.anchor(account: api.account))
+        // Prefer the last anchor we issued so restarts can resume incrementally.
+        let anchor = latestAnchor() ?? Snapshot.empty(scope)
+        log.debug("plaat-fp anchor \(self.kind, privacy: .public) persisted=\(self.latestAnchor() != nil)")
+        completionHandler(anchor)
     }
 
-    // MARK: - Listing
+    private struct Listing {
+        var items: [Item] = []
+        var parents: Set<NSFileProviderItemIdentifier> = []
+        var versions: [String: String] = [:]
 
-    func children(of container: NSFileProviderItemIdentifier) async throws -> [Item] {
-        // The working set is what stays available offline; nothing is pinned.
-        if container == .workingSet { return [] }
-
-        if container == .rootContainer {
-            return try await driveItems()
+        mutating func append(_ children: [Item], of parent: NSFileProviderItemIdentifier) {
+            parents.insert(parent)
+            for item in children {
+                let key = item.itemIdentifier.rawValue
+                guard versions[key] == nil else { continue }
+                versions[key] = item.itemVersion.metadataVersion.base64EncodedString()
+                items.append(item)
+            }
         }
+    }
 
-        guard let id = ItemID(container) else { throw NSFileProviderError(.noSuchItem) }
-        return try await listFolder(id)
+    private func listScope() async throws -> Listing {
+        var listing = Listing()
+        let recentKey = "recent." + Snapshot.key(api.account)
+        if container == .workingSet || container == .rootContainer {
+            let drives = try await driveItems()
+            listing.append(drives, of: .rootContainer)
+            if container == .workingSet {
+                let available = Set(drives.compactMap { ItemID($0.itemIdentifier)?.drive })
+                for raw in await Snapshot.shared.recent(recentKey) {
+                    try Task.checkCancellation()
+                    let identifier = NSFileProviderItemIdentifier(rawValue: raw)
+                    guard let id = ItemID(identifier), available.contains(id.drive) else { continue }
+                    do {
+                        listing.append(try await listFolder(id), of: identifier)
+                    } catch let error as ServerError where [403, 404, 410].contains(error.status) {
+                        // An inaccessible folder cannot establish that its children were deleted.
+                        continue
+                    }
+                }
+            }
+        } else {
+            guard let id = ItemID(container) else { throw NSFileProviderError(.noSuchItem) }
+            listing.append(try await listFolder(id), of: container)
+            await Snapshot.shared.visit(container.rawValue, key: recentKey)
+        }
+        return listing
     }
 
     private func driveItems() async throws -> [Item] {
@@ -106,25 +172,6 @@ final class Enumerator: NSObject, NSFileProviderEnumerator {
         }
     }
 
-    /// Every item in every drive, breadth-first. Only used to diff against
-    /// the previous snapshot for `enumerateChanges`.
-    private func allItems() async throws -> [Item] {
-        var result = try await driveItems()
-        var queue = result.compactMap { ItemID($0.itemIdentifier) }
-        var index = 0
-        while index < queue.count {
-            let folder = queue[index]
-            index += 1
-            for item in try await listFolder(folder) {
-                result.append(item)
-                if item.isFolder, let child = ItemID(item.itemIdentifier) {
-                    queue.append(child)
-                }
-            }
-        }
-        return result
-    }
-
     /// Last path segment of the (percent-encoded) href.
     private static func name(of entry: API.Entry) -> String? {
         let href = entry.href.removingPercentEncoding ?? entry.href
@@ -133,30 +180,64 @@ final class Enumerator: NSObject, NSFileProviderEnumerator {
     }
 }
 
-/// The last full-tree snapshot, persisted in the App Group so it survives
-/// this process being relaunched between change enumerations. The anchor is
-/// a counter bumped on every save -- opaque to the system, it only has to
-/// differ when the snapshot does.
-enum Snapshot {
-    private static var defaults: UserDefaults? { UserDefaults(suiteName: appGroup) }
 
-    static func load(account: String) -> [String: String] {
-        defaults?.dictionary(forKey: "fpSnapshot.\(account)") as? [String: String] ?? [:]
+/// Immutable, scope-specific snapshots allow retries even after a process restart.
+/// Cache eviction causes a fresh enumeration, never an inferred mass deletion.
+private actor Snapshot {
+    static let shared = Snapshot()
+    typealias Versions = [String: String]
+
+    static func key(_ value: String) -> String {
+        SHA256.hash(data: Data(value.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    static func anchor(account: String) -> NSFileProviderSyncAnchor? {
-        let counter = defaults?.integer(forKey: "fpAnchor.\(account)") ?? 0
-        guard counter > 0 else { return nil }
-        return NSFileProviderSyncAnchor(Data(String(counter).utf8))
+    static func empty(_ scope: String) -> NSFileProviderSyncAnchor {
+        NSFileProviderSyncAnchor(Data(scope.utf8))
     }
 
-    /// Persists the snapshot and returns the new anchor.
-    static func save(account: String, snapshot: [String: String]) -> NSFileProviderSyncAnchor {
-        let d = defaults
-        d?.set(snapshot, forKey: "fpSnapshot.\(account)")
-        let counter = (d?.integer(forKey: "fpAnchor.\(account)") ?? 0) + 1
-        d?.set(counter, forKey: "fpAnchor.\(account)")
-        return NSFileProviderSyncAnchor(Data(String(counter).utf8))
+    func recent(_ key: String) -> [String] {
+        UserDefaults.standard.stringArray(forKey: key) ?? []
+    }
+
+    func visit(_ folder: String, key: String) {
+        let others = recent(key).filter { $0 != folder }
+        UserDefaults.standard.set([folder] + others.prefix(3), forKey: key)
+    }
+
+    private func directory(_ scope: String) -> URL {
+        URL.cachesDirectory.appending(path: "enumeration/" + scope)
+    }
+
+    func load(_ anchor: NSFileProviderSyncAnchor, scope: String) throws -> Versions {
+        if anchor == Self.empty(scope) { return [:] }
+        let key = Self.key(anchor.rawValue.base64EncodedString())
+        let url = directory(scope).appending(path: key)
+        guard let data = try? Data(contentsOf: url),
+              let versions = try? JSONDecoder().decode(Versions.self, from: data)
+        else { throw NSFileProviderError(.syncAnchorExpired) }
+        return versions
+    }
+
+    func save(_ versions: Versions, scope: String) throws -> NSFileProviderSyncAnchor {
+        try Task.checkCancellation()
+        if versions.isEmpty { return Self.empty(scope) }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let data = try encoder.encode(versions)
+        let anchor = NSFileProviderSyncAnchor(Data(SHA256.hash(data: Data(scope.utf8) + data)))
+        let dir = directory(scope)
+        let fm = FileManager.default
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        let url = dir.appending(path: Self.key(anchor.rawValue.base64EncodedString()))
+        try data.write(to: url, options: .atomic)
+        let files = try fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])
+        func date(_ url: URL) -> Date {
+            (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+        }
+        for file in files.filter({ $0 != url }).sorted(by: { date($0) > date($1) }).dropFirst(3) {
+            try? fm.removeItem(at: file)
+        }
+        return anchor
     }
 }
 

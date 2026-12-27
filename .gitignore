@@ -58,3 +58,4 @@ touch
 # Local EAS credentials (certs/profiles) - not for commit
 credentials.json
 ios/certs/
+/certs/

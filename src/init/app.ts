@@ -58,6 +58,31 @@ export async function initialize() {
 
             // Keystore entries with no matching active DB row are skipped (accepted vs listing every service).
             const activeUrls = ((await queryAllActiveServers()?.fetch()) ?? []).map((s) => s.url);
+            if (__DEV__) {
+                const {getServerCredentials, setServerCredentials, removeServerCredentials} = require('@plaatfm/core/utils/credentials');
+                const claims = (token) => {
+                    try {return JSON.parse(require('base-64').decode(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));} catch {return {};}
+                };
+                for (const url of activeUrls.filter(u => /^https?:\/\//.test(u))) {
+                    const fresh = {fresh:true};
+                    const key = encodeURIComponent(url);
+                    const a = await getServerCredentials(url,fresh);
+                    const b = await getServerCredentials(key,fresh);
+                    const x = claims(a?.token), y = claims(b?.token);
+                    const same = !!(x.iss && x.sub && x.iss === y.iss && x.sub === y.sub && a?.clientId === b?.clientId && x.sid === y.sid);
+                    const newer = !!(a?.refreshToken && b?.refreshToken && b.expiresAt > a.expiresAt);
+                    console.debug('plaat-fp reconciliation', {canonical:!!a, duplicate:!!b, same, newer});
+                    if (same && newer && (await getServerCredentials(url,fresh))?.token === a.token) {
+                        await setServerCredentials(url,b.token,b);
+                        const check = await getServerCredentials(url,fresh);
+                        if (check?.token === b.token && check?.refreshToken === b.refreshToken && (await getServerCredentials(key,fresh))?.token === b.token) {
+                            await removeServerCredentials(key);
+                            console.debug('plaat-fp rotation verified');
+                        }
+                    }
+                    if (newer && !same) throw Error('Unconfirmed account identity');
+                }
+            }
             if (shellSession && !activeUrls.includes(shellSession.serverUrl)) {
                 activeUrls.push(shellSession.serverUrl);
             }

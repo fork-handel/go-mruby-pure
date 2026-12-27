@@ -4,6 +4,7 @@
 import {Platform} from 'react-native';
 import * as KeyChain from '@plaatfm/core/utils/keychain';
 
+import {KEYCHAIN_ACCESS_GROUP} from '@plaatfm/core/constants';
 import DatabaseManager from '@plaatfm/core/database/manager';
 import {getFullErrorMessage} from '@plaatfm/core/utils/errors';
 import {logDebug, logWarning} from '@plaatfm/core/utils/log';
@@ -48,14 +49,13 @@ const pendingCredentialRemovals = new Set<string>();
 let getAllServerCredentialsInFlight: Promise<ServerCredential[]> | undefined;
 
 const getKeychainAccessGroup = () => {
-    // MDM/app-group (mattermost_managed) is out of scope for plaat.fm.
-    // Keep the hook point but return no access group by default.
+    // Shared with the file-provider/action/share extensions (targets/*/Session.swift).
     if (Platform.OS !== 'ios') {
         return undefined;
     }
 
-    if (!cachedKeychainAccessGroup) {
-        cachedKeychainAccessGroup = undefined;
+    if (cachedKeychainAccessGroup === undefined) {
+        cachedKeychainAccessGroup = KEYCHAIN_ACCESS_GROUP;
     }
 
     return cachedKeychainAccessGroup;
@@ -211,7 +211,7 @@ export const setServerCredentials = async (
         // Removal may have landed while the (native) keychain write was in
         // flight; undo the write instead of resurrecting the server.
         if (isRemoved() && !options?.allowAfterRemoval) {
-            await KeyChain.resetInternetCredentials({server: serverUrl});
+            await KeyChain.resetInternetCredentials({server: serverUrl, accessGroup: getKeychainAccessGroup()});
             await KeyChain.resetGenericPassword(oidcOptions(serverUrl));
             return;
         }
@@ -239,7 +239,7 @@ export const setServerCredentials = async (
 };
 
 export const removeServerCredentials = async (serverUrl: string) => {
-    await KeyChain.resetInternetCredentials({server: serverUrl});
+    await KeyChain.resetInternetCredentials({server: serverUrl, accessGroup: getKeychainAccessGroup()});
     await KeyChain.resetGenericPassword(oidcOptions(serverUrl));
     replaceCachedCredential(serverUrl, null);
 
@@ -282,7 +282,7 @@ export const getServerCredentials = async (
     }
 
     try {
-        const credentials = await KeyChain.getInternetCredentials(serverUrl);
+        const credentials = await KeyChain.getInternetCredentials(serverUrl, {accessGroup: getKeychainAccessGroup()});
 
         if (!credentials) {
             return null;

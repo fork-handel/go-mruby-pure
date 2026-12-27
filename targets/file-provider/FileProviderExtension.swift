@@ -12,17 +12,16 @@ import UniformTypeIdentifiers
 /// from `fetchContents` itself. Add a cache once offline access matters.
 final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
     private let domain: NSFileProviderDomain
-    /// The domain identifier is the account (the server URL;
-    /// packages/core/managers/file_provider.ts registers one domain per
-    /// signed-in server), so every request this instance makes is scoped
-    /// to it.
+    // Session reads and rotates credentials using the original URL.
     private let api: API
 
     required init(domain: NSFileProviderDomain) {
         self.domain = domain
-        self.api = API(account: domain.identifier.rawValue)
+        let identifier = domain.identifier.rawValue
+        let account = identifier.contains("://") ? identifier : (identifier.removingPercentEncoding ?? identifier)
+        self.api = API(account: account)
         super.init()
-        log.debug("plaat-fp init domain=\(domain.identifier.rawValue, privacy: .public) name=\(domain.displayName, privacy: .public)")
+        log.info("plaat-fp initialized domain")
     }
 
     func invalidate() {}
