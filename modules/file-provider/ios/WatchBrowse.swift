@@ -36,7 +36,7 @@ enum WatchBrowse {
 
   static func list(server: String, drive: String, path: String) async throws -> [WatchEntry] {
     let normalized = normalize(path)
-    let davPath = "/dav/spaces/" + drive + normalized
+    let davPath = "/dav/spaces/" + drive + encodePath(normalized)
     let body = Data("""
     <?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop>\
     <oc:size/><oc:fileid/><d:getcontentlength/><d:getcontenttype/><d:resourcetype/>\
@@ -52,16 +52,38 @@ enum WatchBrowse {
     }
   }
 
+  static func preview(server: String, drive: String, path: String) async throws -> Data {
+    let normalized = normalize(path)
+    let previewQuery = "?scalingup=0&preview=1&a=1&x=320&y=320&processor=thumbnail"
+    let davPath = "/dav/spaces/" + drive + encodePath(normalized) + previewQuery
+    if let data = try? await request(server: server, method: "GET", path: davPath), !data.isEmpty, data.count <= 250_000 {
+      return data
+    }
+    let filePath = "/dav/spaces/" + drive + encodePath(normalized)
+    let data = try await request(server: server, method: "GET", path: filePath)
+    guard data.count <= 250_000 else { throw URLError(.dataLengthExceedsMaximum) }
+    return data
+  }
+
   private static func normalize(_ path: String) -> String {
     let trimmed = path.hasSuffix("/") && path != "/" ? String(path.dropLast()) : path
     return trimmed.hasPrefix("/") ? trimmed : "/" + trimmed
+  }
+
+  private static func encodePath(_ path: String) -> String {
+    path.split(separator: "/", omittingEmptySubsequences: false).map { segment in
+      segment.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String(segment)
+    }.joined(separator: "/")
   }
 
   private static func request(server: String, method: String, path: String, headers: [String: String] = [:], body: Data? = nil) async throws -> Data {
     let serverURL = server.hasSuffix("/") ? String(server.dropLast()) : server
     for forceRefresh in [false, true] {
       guard var comps = URLComponents(string: serverURL) else { throw URLError(.badURL) }
-      comps.path = comps.path + path
+      let parts = path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
+      let pathPart = String(parts[0])
+      comps.percentEncodedPath = (comps.percentEncodedPath.hasSuffix("/") ? String(comps.percentEncodedPath.dropLast()) : comps.percentEncodedPath) + pathPart
+      if parts.count > 1 { comps.percentEncodedQuery = String(parts[1]) }
       guard let url = comps.url else { throw URLError(.badURL) }
       var req = URLRequest(url: url)
       req.httpMethod = method

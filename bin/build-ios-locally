@@ -66,9 +66,19 @@ exec "$nix_bin" develop --command bash -lc '
       fi
     fi
   fi
-  # Stable workingdir path so Xcode DerivedData can be reused across local builds.
-  # eas-cli refuses a non-empty dir, so clear contents but keep the path stable.
-  export EAS_LOCAL_BUILD_WORKINGDIR="${EAS_LOCAL_BUILD_WORKINGDIR:-/tmp/eas-local-build-plaatfm}"
-  rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"
+  # Stable workingdir (inside repo) so DerivedData/Pods/node_modules survive across runs.
+  export EAS_LOCAL_BUILD_WORKINGDIR="${EAS_LOCAL_BUILD_WORKINGDIR:-$PWD/tmp/eas-local-build}"
+  mkdir -p "$EAS_LOCAL_BUILD_WORKINGDIR"
+  export EAS_LOCAL_BUILD_SKIP_CLEANUP=1
+  export EAS_LOCAL_BUILD_REUSE_WORKINGDIR=1
+
+  # Use the workspace pnpm-patched local-build-plugin (patches/) directly.
+  # eas-cli supports EAS_LOCAL_BUILD_PLUGIN_PATH, so no npx shim is needed.
+  export EAS_LOCAL_BUILD_PLUGIN_PATH="$PWD/node_modules/eas-cli-local-build-plugin/bin/run"
+  if [ ! -x "$EAS_LOCAL_BUILD_PLUGIN_PATH" ]; then
+    echo "eas-cli-local-build-plugin not found; run: nix develop --command pnpm install" >&2
+    exit 1
+  fi
+
   exec pnpm dlx eas-cli@latest build --platform ios --profile development-device --local "$@"
 ' bash "$@"

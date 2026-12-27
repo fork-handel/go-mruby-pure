@@ -1,0 +1,51 @@
+diff --git a/tmp/expo-patch-src2/build-tools-orig/package/dist/common/projectSources.js b/tmp/expo-patch-src2/build-tools/package/dist/common/projectSources.js
+index 9585224..3d98006 100644
+--- a/dist/common/projectSources.js
++++ b/dist/common/projectSources.js
+@@ -86,6 +86,28 @@ async function prepareProjectSourcesLocallyAsync(ctx, projectArchivePath, destin
+     });
+ }
+ async function unpackTarGzAsync({ logger, source, destination, }) {
++    const reuse = process.env.EAS_LOCAL_BUILD_REUSE_WORKINGDIR === '1' || process.env.EAS_LOCAL_BUILD_SKIP_CLEANUP === '1';
++    if (reuse) {
++        const tmp = destination + '.extract-tmp';
++        await promises_1.default.rm(tmp, { recursive: true, force: true });
++        await promises_1.default.mkdir(tmp, { recursive: true });
++        await (0, turtle_spawn_1.default)('tar', ['-C', tmp, '--strip-components', '1', '-zxf', source], { logger });
++        logger.info('Syncing project sources (preserving caches/mtimes for unchanged files)');
++        await (0, turtle_spawn_1.default)('rsync', [
++            '-a', '--checksum', '--delete',
++            '--exclude', 'node_modules/',
++            '--exclude', 'ios/Pods/',
++            '--exclude', 'ios/build/',
++            '--exclude', 'android/.gradle/',
++            '--exclude', 'android/build/',
++            '--exclude', 'android/app/build/',
++            tmp + '/', destination + '/'
++        ], { logger });
++        await promises_1.default.rm(tmp, { recursive: true, force: true });
++        logger.info('Normalizing project source permissions');
++        await (0, turtle_spawn_1.default)('chmod', ['-R', 'u+rwX', destination], { logger });
++        return;
++    }
+     await (0, turtle_spawn_1.default)('tar', ['-C', destination, '--strip-components', '1', '-zxf', source], {
+         logger,
+     });
+diff --git a/tmp/expo-patch-src2/build-tools-orig/package/dist/common/setup.js b/tmp/expo-patch-src2/build-tools/package/dist/common/setup.js
+index d16de8a..e760d0a 100644
+--- a/dist/common/setup.js
++++ b/dist/common/setup.js
+@@ -31,8 +31,11 @@ class InstallDependenciesTimeoutError extends Error {
+ async function setupAsync(ctx, { jobHooksRef }) {
+     await ctx.runBuildPhase(eas_build_job_1.BuildPhase.PREPARE_PROJECT, async () => {
+         await (0, retry_1.retryAsync)(async () => {
+-            await fs_extra_1.default.rm(ctx.buildDirectory, { recursive: true, force: true });
+-            await fs_extra_1.default.mkdir(ctx.buildDirectory, { recursive: true });
++            const reuse = process.env.EAS_LOCAL_BUILD_REUSE_WORKINGDIR === '1' || process.env.EAS_LOCAL_BUILD_SKIP_CLEANUP === '1';
++            if (!reuse) {
++                await fs_extra_1.default.rm(ctx.buildDirectory, { recursive: true, force: true });
++            }
++            await fs_extra_1.default.mkdirp(ctx.buildDirectory);
+             await (0, projectSources_1.prepareProjectSourcesAsync)(ctx, ctx.buildDirectory);
+         }, {
+             retryOptions: {

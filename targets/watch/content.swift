@@ -1,6 +1,7 @@
 import SwiftUI
 import WatchConnectivity
 import OSLog
+import UIKit
 
 private let watchLog = Logger(subsystem: "fm.plaat.app.watch", category: "plaat-watch")
 
@@ -232,7 +233,11 @@ struct FolderView: View {
                             row(entry)
                         }
                     } else {
-                        row(entry)
+                        NavigationLink {
+                            PreviewView(session: session, server: server, drive: drive, entry: entry)
+                        } label: {
+                            row(entry)
+                        }
                     }
                 }
             }
@@ -266,6 +271,94 @@ struct FolderView: View {
         error = nil
         do {
             entries = try await session.request(["kind": "list", "server": server.id, "drive": drive.id, "path": path])
+        } catch {
+            self.error = error.localizedDescription
+        }
+        loading = false
+    }
+}
+
+struct PreviewView: View {
+    @ObservedObject var session: WatchSession
+    let server: WatchServer
+    let drive: WatchDrive
+    let entry: WatchEntry
+    @State private var imageData: Data?
+    @State private var error: String?
+    @State private var loading = true
+
+    var body: some View {
+        ScrollView {
+            if loading {
+                ProgressView("Loading preview…")
+                    .frame(maxWidth: .infinity, minHeight: 80)
+            } else if let imageData, let image = UIImage(data: imageData) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            } else if let error {
+                VStack(spacing: 8) {
+                    Image(systemName: "doc")
+                        .font(.title2)
+                    Text(entry.name)
+                        .font(.caption2)
+                        .multilineTextAlignment(.center)
+                    Text(error)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+            } else {
+                VStack(spacing: 8) {
+                    Image(systemName: "doc")
+                        .font(.title2)
+                    Text("No preview")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .navigationTitle(entry.name)
+        .task { await load() }
+    }
+
+    private func load() async {
+        loading = true
+        error = nil
+        do {
+            let reply: [String: Any] = try await withCheckedThrowingContinuation { continuation in
+                guard WCSession.isSupported() else {
+                    continuation.resume(throwing: NSError(domain: "watch", code: 2, userInfo: [NSLocalizedDescriptionKey: "WatchConnectivity unavailable"]))
+                    return
+                }
+                let wc = WCSession.default
+                guard wc.activationState == .activated, wc.isReachable else {
+                    continuation.resume(throwing: NSError(domain: "watch", code: 4, userInfo: [NSLocalizedDescriptionKey: "Open plaat.fm on your iPhone"]))
+                    return
+                }
+                wc.sendMessage([
+                    "kind": "preview",
+                    "server": server.id,
+                    "drive": drive.id,
+                    "path": entry.path,
+                    "name": entry.name,
+                ], replyHandler: { reply in
+                    continuation.resume(returning: reply)
+                }, errorHandler: { err in
+                    continuation.resume(throwing: err)
+                })
+            }
+            if let message = reply["error"] as? String, !message.isEmpty {
+                throw NSError(domain: "watch", code: 1, userInfo: [NSLocalizedDescriptionKey: message])
+            }
+            guard let data = reply["data"] as? Data, !data.isEmpty else {
+                throw NSError(domain: "watch", code: 5, userInfo: [NSLocalizedDescriptionKey: "No preview available"])
+            }
+            imageData = data
         } catch {
             self.error = error.localizedDescription
         }
