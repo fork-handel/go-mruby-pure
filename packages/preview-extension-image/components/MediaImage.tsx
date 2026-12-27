@@ -64,7 +64,13 @@ export default function MediaImage({
     [currentImageRotation, zoom, fit],
   );
 
-  if (!imageSource) return <AdwSpinner />;
+  if (!imageSource) {
+    return (
+      <GtkBox className="size-full items-center justify-center">
+        <AdwSpinner />
+      </GtkBox>
+    );
+  }
 
   // App.vue's `activeMediaFile.isError`: a preview the server refused, or
   // bytes that will not decode, must say so. Without this the stage simply

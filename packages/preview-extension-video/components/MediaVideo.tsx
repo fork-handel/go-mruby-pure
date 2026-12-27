@@ -3,6 +3,7 @@ import AdwSpinner from "@plaatfm/ui/AdwSpinner";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { withUniwind } from "uniwind";
 import type { MediaFile } from "@plaatfm/extension-system";
+import GtkBox from "@plaatfm/ui/GtkBox";
 import { useVideoStream } from "../queries/useVideoStream";
 import type { VideoViewHandle } from "../queries/useVideoStream.types";
 import { rememberPosition, resumeFor } from "../queries/videoResume";
@@ -53,7 +54,13 @@ export default function MediaVideo({
     return () => subscription.remove();
   }, [player, path]);
 
-  if (!ready) return <AdwSpinner />;
+  if (!ready) {
+    return (
+      <GtkBox className="size-full items-center justify-center">
+        <AdwSpinner />
+      </GtkBox>
+    );
+  }
 
   return (
     <UniwindVideoView
