@@ -61,6 +61,7 @@ export function stopWatchSync() {
     if (FileProviderDomain?.publishWatch) {
         FileProviderDomain.publishWatch({
             'watch.updatedAt': Math.floor(Date.now() / 1000),
+            'watch.signOut': true,
             servers: [],
         });
     }

@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import OSLog
 import Security
 import LocalAuthentication
@@ -18,9 +19,19 @@ struct WatchEntry: Codable {
   let path: String
   let isFolder: Bool
   let size: Int64
+  let mime: String
+  let modified: String
+  let owner: String
+  let dimensions: String
+  let hasPreview: Bool
 }
 
 enum WatchBrowse {
+  static func pack<T: Encodable>(_ values: [T]) throws -> Data {
+    let json = try JSONEncoder().encode(values)
+    return try (json as NSData).compressed(using: .lzfse) as Data
+  }
+
   static func drives(server: String) async throws -> [WatchDrive] {
     let data = try await request(server: server, method: "GET", path: "/graph/v1.0/me/drives")
     let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -39,7 +50,7 @@ enum WatchBrowse {
     let davPath = "/dav/spaces/" + drive + encodePath(normalized)
     let body = Data("""
     <?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop>\
-    <oc:size/><oc:fileid/><d:getcontentlength/><d:getcontenttype/><d:resourcetype/>\
+    <oc:size/><oc:owner-display-name/><oc:image/><oc:has-preview/><d:getlastmodified/><d:getcontentlength/><d:getcontenttype/><d:resourcetype/>\
     </d:prop></d:propfind>
     """.utf8)
     let data = try await request(server: server, method: "PROPFIND", path: davPath, headers: ["Depth": "1", "Content-Type": "application/xml"], body: body)
@@ -48,21 +59,25 @@ enum WatchBrowse {
       let href = entry.href.removingPercentEncoding ?? entry.href
       guard let name = href.split(separator: "/").last.map(String.init), !name.isEmpty else { return nil }
       let child = normalized == "/" ? "/" + name : normalized + "/" + name
-      return WatchEntry(name: name, path: child, isFolder: entry.isFolder, size: entry.size)
+      return WatchEntry(name: name, path: child, isFolder: entry.isFolder, size: entry.size,
+                        mime: entry.mime, modified: entry.modified, owner: entry.owner,
+                        dimensions: entry.dimensions, hasPreview: entry.hasPreview)
     }
   }
 
-  static func preview(server: String, drive: String, path: String) async throws -> Data {
-    let normalized = normalize(path)
-    let previewQuery = "?scalingup=0&preview=1&a=1&x=320&y=320&processor=thumbnail"
-    let davPath = "/dav/spaces/" + drive + encodePath(normalized) + previewQuery
-    if let data = try? await request(server: server, method: "GET", path: davPath), !data.isEmpty, data.count <= 250_000 {
-      return data
+  // Only send a bounded thumbnail. The source file may be huge or not an image.
+  static func thumbnail(server: String, drive: String, path: String) async throws -> Data? {
+    let query = "?scalingup=0&preview=1&a=1&x=320&y=320&processor=thumbnail"
+    let davPath = "/dav/spaces/" + drive + encodePath(normalize(path)) + query
+    let data = try await request(server: server, method: "GET", path: davPath)
+    guard let image = UIImage(data: data) else { return nil }
+    if data.count <= 48_000 { return data }
+    for quality in [0.8, 0.55, 0.3] {
+      if let compressed = image.jpegData(compressionQuality: quality), compressed.count <= 48_000 {
+        return compressed
+      }
     }
-    let filePath = "/dav/spaces/" + drive + encodePath(normalized)
-    let data = try await request(server: server, method: "GET", path: filePath)
-    guard data.count <= 250_000 else { throw URLError(.dataLengthExceedsMaximum) }
-    return data
+    return nil
   }
 
   private static func normalize(_ path: String) -> String {
@@ -72,7 +87,7 @@ enum WatchBrowse {
 
   private static func encodePath(_ path: String) -> String {
     path.split(separator: "/", omittingEmptySubsequences: false).map { segment in
-      segment.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String(segment)
+      segment.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "%"))) ?? String(segment)
     }.joined(separator: "/")
   }
 
@@ -227,6 +242,13 @@ enum WatchBrowse {
 }
 
 private struct WatchPropEntry {
+  var modified = ""
+  var owner = ""
+  var width = 0
+  var height = 0
+  var hasPreview = true
+  var dimensions: String { width > 0 && height > 0 ? "\(width) × \(height)" : "" }
+  var mime = ""
   var href = ""
   var isFolder = false
   var size: Int64 = 0
@@ -270,6 +292,12 @@ private final class WatchPropfind: NSObject, XMLParserDelegate {
       inResourceType = false
     case "href":
       if current?.href.isEmpty == true { current?.href = value }
+    case "owner-display-name": current?.owner = value
+    case "getlastmodified": current?.modified = value
+    case "width": current?.width = Int(value) ?? 0
+    case "height": current?.height = Int(value) ?? 0
+    case "has-preview": current?.hasPreview = !["0", "false"].contains(value.lowercased())
+    case "getcontenttype": current?.mime = String(value.prefix { $0 != ";" })
     case "getcontentlength", "size":
       if let n = Int64(value), current?.size == 0 { current?.size = n }
     default:

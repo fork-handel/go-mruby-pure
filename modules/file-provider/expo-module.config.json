@@ -1,6 +1,7 @@
 {
   "platforms": ["apple"],
   "apple": {
-    "modules": ["FileProviderDomainModule"]
+    "modules": ["FileProviderDomainModule"],
+    "appDelegateSubscribers": ["WatchAppDelegateSubscriber"]
   }
 }

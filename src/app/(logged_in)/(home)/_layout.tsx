@@ -1,4 +1,5 @@
 import {Slot} from 'expo-router';
+import {useWatchOpen} from '@/hooks/watch_open';
 import HomeShell from '@/components/shell/HomeShell';
 
 /**
@@ -7,6 +8,7 @@ import HomeShell from '@/components/shell/HomeShell';
  * authenticated layout above owns only the credential gate and providers.
  */
 export default function HomeLayout() {
+    useWatchOpen();
     return (
         <HomeShell>
             <Slot />
